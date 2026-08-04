@@ -51,3 +51,6 @@
   3 open questions listed inside.
 - One-time user setup pending: @BotFather token + chat_id →
   ~/.config/cqd-workflows/telegram.env
+
+## Maintenance log
+- 2026-08-04: Reviewed these notes. No open items changed.
