@@ -136,7 +136,10 @@ async function loadDownloadHandler(options: LoadOptions = {}): Promise<TestConte
     // FileRef; the id never affects sweep decisions.
     extractDriveFileId: () => null,
   }));
-  vi.doMock('../entrypoints/background/url-helpers', () => ({
+  // Faithful module: the URL routing and the spies are replaced. The naming
+  // helpers stay real, because the Firefox download call composes a filename (#940).
+  vi.doMock('../entrypoints/background/url-helpers', async (importOriginal) => ({
+    ...(await importOriginal<typeof import('../entrypoints/background/url-helpers')>()),
     normalizeUrl: normalizeUrlSpy,
     buildUrlWithAuthUser: buildUrlSpy,
     getFilenameExt: vi.fn((filename?: string) => filename?.split('.').pop()?.toLowerCase()),
