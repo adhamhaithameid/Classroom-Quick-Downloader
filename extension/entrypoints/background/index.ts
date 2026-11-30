@@ -38,9 +38,9 @@ import { createIconAnimationController } from './icon-animation';
 import { createUpdateDotController, ensureUpdateCheckAlarm } from './update-dot';
 import { createIconUpdaters, isClassroomUrl, setActionIcon, GRAY_ICON_PATHS } from './icon-manager';
 import { extractDriveFileId } from './auth-utils';
-import { composeSuggestedFilename, getFilenameExt, buildUrlWithAuthUser } from './url-helpers';
+import { getFilenameExt, buildUrlWithAuthUser } from './url-helpers';
 import { sanitizeFileName } from '../../src/core/name/sanitize';
-import { applyNamingTemplate, getNamingTemplateSync, startNameTemplateWatcher } from './name-template';
+import { resolveDownloadFilename, startNameTemplateWatcher } from './name-template';
 import { cleanup, cleanupOrphanedPendingDownloads } from './cleanup';
 import { ensureAnalyticsAlarm, checkAndCloseFileTab } from './analytics-alarm';
 import { sendStatusToTab } from './message-sender';
@@ -540,21 +540,19 @@ export default defineBackground(() => {
       // template only adds the folder shape around it. Template-off users
       // (the default, and every free user until they pick one) see zero
       // change.
-      const baseName = composeSuggestedFilename({
-        name: pending.fileMeta?.name,
-        fallbackName: item.filename ? sanitizeFileName(item.filename) : undefined,
-        knownExt: pending.finalExtension || pending.fileMeta?.ext,
-        mime: actualMime,
-      });
-      const template = getNamingTemplateSync();
       suggest({
-        filename: applyNamingTemplate(
+        filename: resolveDownloadFilename(
           {
-            baseName,
+            name: pending.fileMeta?.name,
+            ext: pending.fileMeta?.ext,
+            finalExtension: pending.finalExtension,
             courseTitle: pending.fileMeta?.courseTitle,
             kind: pending.fileMeta?.kind,
           },
-          template,
+          {
+            fallbackName: item.filename ? sanitizeFileName(item.filename) : undefined,
+            mime: actualMime,
+          },
         ),
         conflictAction: 'uniquify',
       });

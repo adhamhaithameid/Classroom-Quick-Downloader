@@ -13,10 +13,12 @@ import {
   pendingByRequestId,
   isRegistered,
   cancelledByUs,
+  IS_FIREFOX,
 } from './state';
 import { sanitizeFileName } from '../../src/core/name/sanitize';
 import { extractAuthUserFromUrl, extractDriveFileId } from './auth-utils';
 import { normalizeUrl, buildUrlWithAuthUser, getFilenameExt } from './url-helpers';
+import { resolveDownloadFilename } from './name-template';
 import {
   nextAcquireState,
   type AcquireEffect,
@@ -141,8 +143,26 @@ export function startDownloadWithTimeout(
     onTimeout();
   }, DOWNLOAD_START_TIMEOUT_MS);
   try {
+    // Firefox has no onDeterminingFilename, so nothing can name the file
+    // after it starts (#940): Drive responses then save as a bare `download`.
+    // Pass the Classroom title up front. Chromium names the file in that
+    // event, where the response facts are known.
+    const firefoxFilename =
+      IS_FIREFOX && pending.fileMeta?.name?.trim()
+        ? resolveDownloadFilename({
+            name: pending.fileMeta.name,
+            ext: pending.fileMeta.ext,
+            courseTitle: pending.fileMeta.courseTitle,
+            kind: pending.fileMeta.kind,
+          })
+        : undefined;
     chrome.downloads.download(
-      { url, saveAs: false, conflictAction: 'uniquify' },
+      {
+        url,
+        saveAs: false,
+        conflictAction: 'uniquify',
+        ...(firefoxFilename ? { filename: firefoxFilename } : {}),
+      },
       (downloadId) => {
         clearTimeout(timer);
         if (pending.startTimedOut) {
