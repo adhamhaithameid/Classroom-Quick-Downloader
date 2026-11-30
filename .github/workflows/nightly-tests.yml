@@ -21,7 +21,9 @@ jobs:
   nightly:
     name: Nightly test:strict
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    # The mutation step needs 71 to 76 minutes on main (2026-11-20 and
+    # 2026-11-21) and once hit a 90-minute cap (run 44999054315, 2026-11-22).
+    timeout-minutes: 150
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -55,9 +57,15 @@ jobs:
       # below; failing this step makes the job fail and auto-file an issue.
       # Incremental results live in extension/.stryker/incremental.json
       # (committed) which keeps reruns fast and documents accepted survivors.
+      - name: Record mutation start time
+        id: mutation_start
+        run: echo "at=$(date -u +%s)" >> "$GITHUB_OUTPUT"
+
+      # The cap below is compared a second time in "File mutation failure
+      # issue" (MUTATION_CAP). Change both together.
       - name: Mutation testing (src/core >= 80)
         id: mutation
-        timeout-minutes: 90
+        timeout-minutes: 120
         run: |
           pnpm -C extension run test:mutation
           node extension/tools/mutation-score-check.mjs 80
@@ -95,10 +103,19 @@ jobs:
             echo "Open mutation-failure issue already exists — not duplicating."
             exit 0
           fi
+          # A step that reaches its cap also ends as "failure". Separate a
+          # timeout (no score was produced) from a surviving-mutant run.
+          MUTATION_CAP=120
+          START="${{ steps.mutation_start.outputs.at }}"
+          ELAPSED_MIN=$(( ( $(date -u +%s) - ${START:-0} ) / 60 ))
+          REASON="failed — see the run's mutation report for surviving mutants."
+          if [ "${START:-0}" -gt 0 ] && [ "$ELAPSED_MIN" -ge "$MUTATION_CAP" ]; then
+            REASON="hit its ${MUTATION_CAP}-minute cap before it produced a score. That is a slow runner, not a surviving mutant: re-run the workflow."
+          fi
           gh issue create --repo "${{ github.repository }}" \
             --label "ci-failure" \
             --title "${TITLE}" \
-            --body "The nightly mutation run (\`pnpm -C extension run test:mutation\`, Stryker on extension/src/core) failed — see the run's mutation report for surviving mutants.
+            --body "The nightly mutation run (\`pnpm -C extension run test:mutation\`, Stryker on extension/src/core) ${REASON}
 
           **Run log:** ${RUN_URL}
 
