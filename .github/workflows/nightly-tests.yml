@@ -21,7 +21,9 @@ jobs:
   nightly:
     name: Nightly test:strict
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    # The mutation step needs 71 to 76 minutes on main (2026-11-20 and
+    # 2026-11-21) and once hit a 90-minute cap (run 44999054315, 2026-11-22).
+    timeout-minutes: 150
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -53,14 +55,44 @@ jobs:
       # exits 0 (thresholds.break is null — see extension/stryker.config.json:
       # high 80 / low 70), so the >= 80 gate is enforced by the score check
       # below; failing this step makes the job fail and auto-file an issue.
-      # Incremental results live in extension/.stryker/incremental.json
-      # (committed) which keeps reruns fast and documents accepted survivors.
+      # Incremental results live in extension/.stryker/incremental.json. The
+      # committed file is the baseline of 2026-09-18, and nothing refreshed it,
+      # so each nightly re-tested every mutant that changed since (measurement
+      # 2026-12-01: 286 of 1415 results reused). Restore the newest baseline
+      # that a green nightly saved. A run after a cache miss does the full run
+      # and stores a fresh baseline for the next night.
+      - name: Restore Stryker incremental baseline
+        continue-on-error: true
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: extension/.stryker/incremental.json
+          key: stryker-incremental-${{ github.run_id }}
+          restore-keys: |
+            stryker-incremental-
+
+      - name: Record mutation start time
+        id: mutation_start
+        run: echo "at=$(date -u +%s)" >> "$GITHUB_OUTPUT"
+
+      # The cap below is compared a second time in "File mutation failure
+      # issue" (MUTATION_CAP). Change both together.
       - name: Mutation testing (src/core >= 80)
         id: mutation
-        timeout-minutes: 90
+        timeout-minutes: 120
         run: |
           pnpm -C extension run test:mutation
           node extension/tools/mutation-score-check.mjs 80
+
+      # Store the baseline only after a green run. A run that reached its cap
+      # must not store a partial baseline. The key is unique per run, so each
+      # green nightly stores one entry and older entries age out.
+      - name: Save Stryker incremental baseline
+        if: steps.mutation.conclusion == 'success'
+        continue-on-error: true
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: extension/.stryker/incremental.json
+          key: stryker-incremental-${{ github.run_id }}
 
       - name: File failure issue
         if: failure() && steps.tests.conclusion == 'failure'
@@ -95,10 +127,19 @@ jobs:
             echo "Open mutation-failure issue already exists — not duplicating."
             exit 0
           fi
+          # A step that reaches its cap also ends as "failure". Separate a
+          # timeout (no score was produced) from a surviving-mutant run.
+          MUTATION_CAP=120
+          START="${{ steps.mutation_start.outputs.at }}"
+          ELAPSED_MIN=$(( ( $(date -u +%s) - ${START:-0} ) / 60 ))
+          REASON="failed — see the run's mutation report for surviving mutants."
+          if [ "${START:-0}" -gt 0 ] && [ "$ELAPSED_MIN" -ge "$MUTATION_CAP" ]; then
+            REASON="hit its ${MUTATION_CAP}-minute cap before it produced a score. That is a slow runner, not a surviving mutant: re-run the workflow."
+          fi
           gh issue create --repo "${{ github.repository }}" \
             --label "ci-failure" \
             --title "${TITLE}" \
-            --body "The nightly mutation run (\`pnpm -C extension run test:mutation\`, Stryker on extension/src/core) failed — see the run's mutation report for surviving mutants.
+            --body "The nightly mutation run (\`pnpm -C extension run test:mutation\`, Stryker on extension/src/core) ${REASON}
 
           **Run log:** ${RUN_URL}
 

@@ -225,7 +225,9 @@ jobs:
     name: Mutation gate (src/core ≥ 80%)
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    # The same run takes 71 to 76 minutes in the nightly and once passed a
+    # 90-minute cap there (run 44999054315). Match nightly-tests.yml.
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6.0.10
