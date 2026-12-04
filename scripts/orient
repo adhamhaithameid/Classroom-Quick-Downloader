@@ -14,7 +14,7 @@ dirs=$(printf '%s\n' "$dirty" | awk 'NF {print $2}' | cut -d/ -f1 | sort -u | tr
 echo "dirty:  ${dirty_n} files (touched: ${dirs:-none})"
 if [ "${dirty_n:-0}" -gt 0 ]; then
   printf '%s\n' "$dirty" | head -6 | sed 's/^/  /'
-  [ "$dirty_n" -gt 6 ] && echo "  ... $(("$dirty_n" - 6)) more"
+  [ "$dirty_n" -gt 6 ] && echo "  ... $((dirty_n - 6)) more"
 fi
 
 if command -v bd >/dev/null 2>&1; then
