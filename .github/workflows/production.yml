@@ -125,7 +125,9 @@ jobs:
 
   full-e2e:
     name: Full E2E (chromium + edge + headed + signed-firefox)
-    runs-on: ubuntu-latest
+    # Pinned: the msedge `--with-deps` install breaks on the ubuntu-latest
+    # (26.04) image; 24.04 is the last image where it is proven green.
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
       AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
@@ -173,7 +175,8 @@ jobs:
 
   qa-replay:
     name: Manual-QA replay (chromium + edge)
-    runs-on: ubuntu-latest
+    # Pinned with full-e2e for the same msedge --with-deps reason.
+    runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
