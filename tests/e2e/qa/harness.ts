@@ -408,15 +408,20 @@ export async function launchQaContext(
   if (browser === "firefox" && opts.skipIfExtensionUnavailable !== false) {
     let pages = context.backgroundPages();
     if (pages.length === 0) {
+      // The 8s window (w5r6 era) missed real activations on busy CI runners
+      // where the leg runs right after the Edge suite (PR #951 evidence:
+      // 10 of 11 sessions reported false, the later warm sessions passed).
+      // The event still returns early on the happy path; 30s only costs the
+      // genuinely-dead launches.
       await context
-        .waitForEvent("backgroundpage", { timeout: 8_000 })
+        .waitForEvent("backgroundpage", { timeout: 30_000 })
         .catch(() => undefined);
       pages = context.backgroundPages();
     }
     if (pages.length === 0) {
       extensionAvailable = false;
       EXTENSION_UNAVAILABLE_REASON =
-        "ENVIRONMENT: the extension did not activate — no background page within 8s of launch (protocol install failed; see the [qa-console:ff] profile dump above)";
+        "ENVIRONMENT: the extension did not activate — no background page within 30s of launch (protocol install failed; see the [qa-console:ff] profile dump above)";
     }
   }
   if (verbose && browser === "firefox") {
