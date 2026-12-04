@@ -38,9 +38,10 @@ import { createIconAnimationController } from './icon-animation';
 import { createUpdateDotController, ensureUpdateCheckAlarm } from './update-dot';
 import { createIconUpdaters, isClassroomUrl, setActionIcon, GRAY_ICON_PATHS } from './icon-manager';
 import { extractDriveFileId } from './auth-utils';
-import { getFilenameExt, buildUrlWithAuthUser } from './url-helpers';
+import { loadEngineBase } from '../../src/engines/engine-base';
+import { composeSuggestedFilename, getFilenameExt, buildUrlWithAuthUser } from './url-helpers';
 import { sanitizeFileName } from '../../src/core/name/sanitize';
-import { resolveDownloadFilename, startNameTemplateWatcher } from './name-template';
+import { applyNamingTemplate, getNamingTemplateSync, startNameTemplateWatcher } from './name-template';
 import { cleanup, cleanupOrphanedPendingDownloads } from './cleanup';
 import { ensureAnalyticsAlarm, checkAndCloseFileTab } from './analytics-alarm';
 import { sendStatusToTab } from './message-sender';
@@ -158,6 +159,8 @@ function isStudentWorkResolvePublishMessage(value: unknown): value is StudentWor
 }
 
 export default defineBackground(() => {
+  // 82gr: load the persisted engineBase flag first (never rejects).
+  void loadEngineBase();
   // Initialize analytics alarms
   ensureAnalyticsAlarm();
   // Levels + confetti must start from the real history, not from zero: a
@@ -540,19 +543,21 @@ export default defineBackground(() => {
       // template only adds the folder shape around it. Template-off users
       // (the default, and every free user until they pick one) see zero
       // change.
+      const baseName = composeSuggestedFilename({
+        name: pending.fileMeta?.name,
+        fallbackName: item.filename ? sanitizeFileName(item.filename) : undefined,
+        knownExt: pending.finalExtension || pending.fileMeta?.ext,
+        mime: actualMime,
+      });
+      const template = getNamingTemplateSync();
       suggest({
-        filename: resolveDownloadFilename(
+        filename: applyNamingTemplate(
           {
-            name: pending.fileMeta?.name,
-            ext: pending.fileMeta?.ext,
-            finalExtension: pending.finalExtension,
+            baseName,
             courseTitle: pending.fileMeta?.courseTitle,
             kind: pending.fileMeta?.kind,
           },
-          {
-            fallbackName: item.filename ? sanitizeFileName(item.filename) : undefined,
-            mime: actualMime,
-          },
+          template,
         ),
         conflictAction: 'uniquify',
       });
