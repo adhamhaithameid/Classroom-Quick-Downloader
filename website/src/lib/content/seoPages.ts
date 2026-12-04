@@ -16,12 +16,29 @@ export type SeoSection = {
   heading: string;
   paragraphs?: string[];
   bullets?: string[];
+  table?: SeoTable;
   links?: SeoSectionLink[];
 };
 
 export type SeoFaq = {
   question: string;
   answer: string;
+};
+
+// Comparison tables render as real <table> markup — the most extractable
+// format for answer engines evaluating "X vs Y" queries (GEO guidance: data
+// in tables, not prose).
+export type SeoTable = {
+  caption?: string;
+  columns: string[];
+  rows: string[][];
+};
+
+// HowTo schema payload for pages with a true step sequence. Google retired
+// HowTo rich results, but answer engines still parse the type.
+export type SeoHowTo = {
+  name: string;
+  steps: string[];
 };
 
 export type SeoPageConfig = {
@@ -33,6 +50,7 @@ export type SeoPageConfig = {
   intro: string;
   keywords: string;
   sections: SeoSection[];
+  howto?: SeoHowTo;
   faqs?: SeoFaq[];
   primaryCta?: SeoCta;
   secondaryCta?: SeoCta;
@@ -69,6 +87,16 @@ export const seoPages = {
       'To download all attachments from Google Classroom in one pass, install a bulk-download extension such as Classroom Quick Downloader (CQD), open the assignment or class, and click Download All — every attached file saves to your device in one queued run. Manually, you would open each file\'s preview and save it one at a time.',
     keywords:
       'download all google classroom attachments, bulk download google classroom files, classroom quick downloader',
+    howto: {
+      name: 'How to download all attachments from Google Classroom',
+      steps: [
+        'Install Classroom Quick Downloader from the Chrome Web Store, Firefox Add-ons, or Edge Add-ons — no account required.',
+        'Open classroom.google.com and go to the class with the files you need.',
+        'Open the Classwork tab; CQD detects downloadable attachments on every post automatically.',
+        'Click Download All on the assignment whose attachments you want.',
+        'Let the browser queue and save every file to your Downloads folder under original names.'
+      ]
+    },
     sections: [
       {
         heading: 'Why This Workflow Matters',
@@ -258,6 +286,15 @@ export const seoPages = {
       "That warning appears when a file is too large for Drive's automated scan preview. It does not always mean the file is malicious.",
     keywords:
       "google drive can't scan this file for viruses, google classroom download warning, large file download",
+    howto: {
+      name: "How to download a file Google Drive can't scan for viruses",
+      steps: [
+        'Confirm the source is trusted — for Classroom work, the file should come from a teacher post.',
+        'On the warning page, click "Download anyway" to save the file through the normal flow.',
+        'For many large files, install CQD and run Download All on the Classroom post so the browser queues each fetch.',
+        'After download, run a local antivirus scan if you want a deeper check — your machine\'s scanner is not size-limited the way Drive\'s preview scan is.'
+      ]
+    },
     sections: [
       {
         heading: 'What The Warning Actually Means',
@@ -504,6 +541,15 @@ export const seoPages = {
     h1: 'Install CQD For Chrome',
     intro: 'Chrome is the fastest way to get started with CQD. Installation takes less than a minute.',
     keywords: 'install classroom quick downloader chrome, chrome classroom extension, classroom downloader chrome',
+    howto: {
+      name: 'How to install Classroom Quick Downloader for Chrome',
+      steps: [
+        'Open the Chrome Web Store listing via the install button on this page.',
+        'Click "Add to Chrome", then confirm "Add extension" in the permission dialog.',
+        'Pin CQD from the extensions menu for one-click popup access.',
+        'Open classroom.google.com — if the tab was already open, refresh it once.'
+      ]
+    },
     primaryCta: { label: 'Install from Chrome Web Store', href: STORE_LINKS.chrome, external: true },
     sections: [
       {
@@ -592,6 +638,15 @@ export const seoPages = {
     h1: 'Install CQD For Firefox',
     intro: 'CQD is available on Firefox Add-ons with the same one-click download workflow.',
     keywords: 'install classroom quick downloader firefox, firefox classroom extension',
+    howto: {
+      name: 'How to install Classroom Quick Downloader for Firefox',
+      steps: [
+        'Open the Firefox Add-ons listing via the install button above.',
+        'Click "Add to Firefox", then approve the permission prompt.',
+        'Open classroom.google.com; refresh any already-open Classroom tab once.',
+        'Click Download All on a post with attachments to test on a real class.'
+      ]
+    },
     primaryCta: { label: 'Install from Firefox Add-ons', href: STORE_LINKS.firefox, external: true },
     sections: [
       {
@@ -680,6 +735,15 @@ export const seoPages = {
     h1: 'Install CQD For Edge',
     intro: 'Edge users can install CQD directly from Microsoft Edge Add-ons.',
     keywords: 'install classroom quick downloader edge, edge google classroom extension',
+    howto: {
+      name: 'How to install Classroom Quick Downloader for Microsoft Edge',
+      steps: [
+        'Open the Edge Add-ons listing via the install button above.',
+        'Click "Get", then confirm in the permission dialog.',
+        'Open classroom.google.com; refresh already-open Classroom tabs once.',
+        'Look for download controls on attachment cards and run Download All on a real post.'
+      ]
+    },
     primaryCta: { label: 'Install from Edge Add-ons', href: STORE_LINKS.edge, external: true },
     sections: [
       {
@@ -884,6 +948,21 @@ export const seoPages = {
     keywords: 'classroom quick downloader vs classroom one click downloader',
     sections: [
       {
+        heading: 'Comparison At A Glance',
+        table: {
+          caption: 'Classroom Quick Downloader vs Classroom One Click Downloader at a glance.',
+          columns: ['Dimension', 'Classroom Quick Downloader', 'Classroom One Click Downloader'],
+          rows: [
+            ['Price', 'Free; no paid tier exists.', 'Check the store listing.'],
+            ['Source code', 'Public on GitHub (PolyForm Noncommercial).', 'Not public — verify on the listing.'],
+            ['Native browsers', 'Chrome, Firefox, Edge, plus Chromium derivatives.', 'Verify coverage on the store listing.'],
+            ['Bulk workflow', 'Detect-first controls, one-click Download All, per-file cancel.', 'One-click downloads; verify queue handling on the listing.'],
+            ['Data practices', 'No accounts; aggregate-only reliability metrics.', 'Read the privacy section of the listing.'],
+            ['Maintenance', 'Public changelog for every release.', 'Check the listing update history.']
+          ]
+        }
+      },
+      {
         heading: 'How To Compare These Two Extensions Fairly',
         paragraphs: [
           'Both tools exist to solve the same problem: Classroom attachments should not require per-file clicking. Because their core promise overlaps this much, the decision lives in the details — transparency, maintenance rhythm, privacy posture, and how each behaves when a page gets big. This page gives you the evaluation axes; verify every claim against both store listings before installing either.'
@@ -963,6 +1042,20 @@ export const seoPages = {
       'A practical side-by-side comparison for students evaluating browser extensions for Classroom downloads.',
     keywords: 'classroom quick downloader vs classmate',
     sections: [
+      {
+        heading: 'Comparison At A Glance',
+        table: {
+          caption: 'CQD and Classmate-style tools solve different problems.',
+          columns: ['Dimension', 'CQD (download tool)', 'Classmate-style organizers'],
+          rows: [
+            ['Category', 'Bulk downloader for Google Classroom attachments.', 'Study aid and assignment organizer.'],
+            ['Core job', 'Collect every assignment file onto your device.', 'Plan, track, and summarize schoolwork.'],
+            ['Best when', 'Collecting files costs you hours every week.', 'Your problem is planning, not file access.'],
+            ['Data posture', 'Aggregate-only metrics; no accounts.', 'Read the privacy policy before granting access.'],
+            ['Working together', 'Feeds original-named files to any downstream tool.', 'Organizes the local files CQD downloads.']
+          ]
+        }
+      },
       {
         heading: 'Different Categories, Adjacent Problems',
         paragraphs: [
@@ -1049,6 +1142,21 @@ export const seoPages = {
     intro: 'This page compares key workflow outcomes and practical differences between CQD and Classfetch.',
     keywords: 'classroom quick downloader vs classfetch',
     sections: [
+      {
+        heading: 'Comparison At A Glance',
+        table: {
+          caption: 'CQD vs Classfetch: axes you can verify yourself.',
+          columns: ['Dimension', 'Classroom Quick Downloader', 'Classfetch'],
+          rows: [
+            ['Transfer speed', 'Network-bound — identical for every extension.', 'Network-bound — identical for every extension.'],
+            ['Starting a batch', 'One click: Download All on the post.', 'Verify the current flow on its listing.'],
+            ['Queue handling', 'Browser-native queueing with per-item cancel.', 'Verify on its listing.'],
+            ['Source code', 'Public repository on GitHub.', 'Public repository on GitHub.'],
+            ['Browsers', 'Chrome, Firefox, and Edge natively.', 'Verify coverage in its repository.'],
+            ['Switching cost', 'Original filenames; no lock-in.', 'Standard files; no lock-in.']
+          ]
+        }
+      },
       {
         heading: 'The Direct Comparison Students Ask About',
         paragraphs: [
