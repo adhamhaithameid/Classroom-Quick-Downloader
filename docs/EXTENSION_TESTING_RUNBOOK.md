@@ -179,6 +179,17 @@ has no CDP for extension-world probes; the content-script journeys prove the
 extension itself works) or the env-gated live canary. CI activates the same
 leg automatically now that the secrets exist.
 
+**UPDATED 2026-12-04 — the AMO sign+poll is gone from the QA leg (bead 5mnc).**
+The harness installs the built UNPACKED `firefox-mv2` dir through Firefox's
+remote-debugging protocol at launch (`launchFirefoxContext`), which ignores
+signing entirely, so `pnpm -C extension test:qa:firefox` now runs the whole
+journey suite on real Firefox with no signed xpi, no `QA_SIGNED_XPI`, and no
+`[amo-qa]` commit marker. CI runs it on every push (ci.yml and the
+production full-e2e job). Downloads are pinned to
+`tests/e2e/.firefox-downloads/`, where the qa-06 `#940` check asserts the
+real filenames on disk. The QA companion add-on stays registered on AMO but
+is no longer needed for QA runs.
+
 ## Zero-tab Drive downloads (2026-09-13)
 
 The bypass-tab mechanism is gone. All Drive downloads target

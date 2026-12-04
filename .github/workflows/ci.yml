@@ -146,18 +146,8 @@ jobs:
     name: Extension — Real Browser E2E
     runs-on: ubuntu-latest
     # 20 min for the Chromium leg + 5 for the Edge smoke leg (S11 gate G5)
-    # + headroom for the conditional signed Firefox leg (S11 T3).
+    # + headroom for the Firefox QA leg (protocol install, no AMO).
     timeout-minutes: 35
-    # Secrets cannot be referenced in `if:` directly — map them to job env
-    # (absent repo secrets resolve to "") and branch on env in the steps
-    # below. Required repo secrets for the signed Firefox leg (S11 T3):
-    #   AMO_JWT_ISSUER — Mozilla addons-server API key issuer
-    #                    (https://addons.mozilla.org/developers/addon/api/key/)
-    #   AMO_JWT_SECRET — the matching API key secret
-    # Without them the signed leg is skipped with a log line, not a failure.
-    env:
-      AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
-      AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -197,53 +187,17 @@ jobs:
           sudo apt-get install -y xvfb
           xvfb-run -a pnpm run test:e2e:headed-security
 
-      # Signed Firefox leg (S11 T3): AMO-sign the firefox-mv2 zip, then run
-      # the qa journeys against the signed xpi (it survives Playwright's
-      # bundled Firefox, unlike the unsigned sideload). Only runs when both
-      # secrets exist; QA_SIGNED_XPI is scoped to this step so the config
-      # gains the qa-firefox-signed project only here.
-      - name: Sign extension (AMO) + signed Firefox QA leg
-        # continue-on-error: Mozilla-side review/signing state can queue
-        # unlisted versions beyond this job's control (tracked as bead
-        # 0h4d.12.9); the two real-browser legs above stay blocking.
-        # QUOTA/FLOOD GATE (2026-09-30): every push used to create a fresh
-        # AMO version (1.8.0qa<N>), flooding the QA companion with
-        # auto-approved versions. The leg now runs only when explicitly
-        # requested: workflow_dispatch, or [amo-qa] in the commit message.
-        continue-on-error: true
-        if: >-
-          env.AMO_JWT_ISSUER != '' &&
-          env.AMO_JWT_SECRET != '' &&
-          (github.event_name == 'workflow_dispatch' ||
-           contains(github.event.head_commit.message, '[amo-qa]'))
-        env:
-          QA_SIGNED_XPI: ${{ github.workspace }}/extension/.output/signed.xpi
-          # CI signs the self-distribution QA companion add-on
-          # (docs/EXTENSION_TESTING_RUNBOOK.md), never the store listing.
-          # Defaulting to the store listing's guid wedges the leg: its
-          # already-registered version is owner-invisible to some API
-          # surfaces (version GET 404s) and the create flow 409s.
-          AMO_ADDON_ID: classroom-quick-downloader-qa@adhamhaitham.dev
-          # 2026-10-25: GUID-form addon URLs 404 on AMO; version endpoints
-          # go by slug.
-          # The QA companion's slug is its auto-generated id (status
-          # 'incomplete' add-ons never get a human slug; verified 2026-10-27).
-          AMO_ADDON_SLUG: bf0853ae322743548ea0
-          # 2026-10-24: review of a fresh unlisted QA version took ~12 min
-          # end to end; 10 min timed out before the signature landed.
-          AMO_POLL_TIMEOUT_MS: "1800000"
+      # Firefox QA leg: the harness installs the built unpacked firefox-mv2
+      # dir through the remote-debugging protocol (playwright-webextext), so
+      # no AMO signing is involved (bead 5mnc). Runs on every push — the old
+      # [amo-qa] gate existed only for the AMO sign+poll, which also flooded
+      # the QA companion with fresh versions (2026-09-30 quota gate).
+      - name: Firefox QA leg (protocol install)
         run: |
           pnpm exec playwright install firefox
-          # Build the Firefox zip with the QA companion guid and a unique
-          # per-run version: AMO rejects mismatched manifest ids, and a
-          # reused version number wedges the sign flow on server-side state
-          # (the "1.8.0" registered earlier exposes no signed file). Unique
-          # version = the create flow always completes fresh.
-          FIREFOX_GECKO_ID=$AMO_ADDON_ID FIREFOX_VERSION="1.8.0qa$GITHUB_RUN_NUMBER" pnpm -C extension firefox
-          pnpm -C extension sign:extension
           # w5r6: stream the extension's console into the run log so the
           # Firefox injection failure is diagnosable from CI artifacts.
-          QA_CONSOLE_VERBOSE=1 pnpm -C extension test:qa:firefox-signed
+          QA_CONSOLE_VERBOSE=1 pnpm -C extension test:qa:firefox
       - name: Upload firefox leg artifacts
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
@@ -254,10 +208,6 @@ jobs:
             qa-artifacts/
           if-no-files-found: ignore
           retention-days: 7
-
-      - name: Signed Firefox QA leg skipped (no AMO credentials)
-        if: ${{ env.AMO_JWT_ISSUER == '' || env.AMO_JWT_SECRET == '' }}
-        run: echo "Signed Firefox QA leg skipped — set repo secrets AMO_JWT_ISSUER and AMO_JWT_SECRET to enable (see extension/tools/sign-extension.mjs)."
 
       - name: Upload Playwright Report
         if: failure()

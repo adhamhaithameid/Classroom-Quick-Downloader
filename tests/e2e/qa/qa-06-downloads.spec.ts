@@ -14,8 +14,10 @@
  *   3. the CQD button state machine (success).
  * Nothing is mocked: the download genuinely flows browser → proxy → bytes.
  */
+import fs from "node:fs";
+import path from "node:path";
 import { test, expect, type BrowserContext, type Page } from "@playwright/test";
-import { launchQaContext, captureConsole, runCheck, SELECTORS, instrumentSw, projectBrowser, type SwProbe } from "./harness";
+import { launchQaContext, captureConsole, runCheck, SELECTORS, instrumentSw, projectBrowser, FIREFOX_DOWNLOAD_DIR, type SwProbe } from "./harness";
 import { createScenario, streamPath, drive, sheets } from "../../simulator/scenario";
 
 const STREAM = streamPath();
@@ -116,6 +118,56 @@ test.describe("qa-06 downloads", () => {
         await expect(btn).toHaveClass(/cqd-success/, { timeout: 10_000 });
         await check.screenshot(`download-${i + 1}-success`);
       }
+    });
+  });
+
+  test("#940: Firefox saves downloads on disk under their real names", async () => {
+    test.setTimeout(180_000);
+    await runCheck(test.info(), page, capture, "qa-06-filenames", RUNBOOK_REF + " (Firefox filenames)", async (check) => {
+      if (browser === "chromium") {
+        check.skip("Chromium names files through onDeterminingFilename (SW probe above); this check proves the Firefox downloads.download filename on disk");
+        return;
+      }
+      // #940 regression: Firefox used to save Drive responses as an
+      // extensionless `download`, `download(1)`, … because nothing passed a
+      // filename. The extension must hand downloads.download the real name,
+      // and each attachment must land as its own file in the pinned folder.
+      const cases = [
+        { id: "dl-pdf-1", filename: "lecture.pdf", magic: "%PDF" },
+        { id: "dl-zip-1", filename: "bundle.zip", magic: "PK" },
+        { id: "dl-xlsx-1", filename: "grades.xlsx", magic: "PK" },
+      ];
+      for (const [i, c] of cases.entries()) {
+        const btn = page.locator(`[data-attachment-id="${c.id}"] ${SELECTORS.downloadButton}`);
+        await btn.click();
+
+        // The file must exist on disk under its real name with the served
+        // bytes (a bare `download` stem here is exactly the #940 bug).
+        await expect
+          .poll(async () => {
+            const p = path.join(FIREFOX_DOWNLOAD_DIR, c.filename);
+            return fs.existsSync(p) && fs.statSync(p).size > 0;
+          }, { timeout: 30_000 })
+          .toBe(true);
+        const bytes = fs.readFileSync(path.join(FIREFOX_DOWNLOAD_DIR, c.filename));
+        check.assert(
+          `${c.filename} landed on disk with the served magic bytes`,
+          bytes.subarray(0, c.magic.length).toString("latin1") === c.magic,
+          `first bytes: ${bytes.subarray(0, 8).toString("hex")}`,
+        );
+
+        await expect(btn).toHaveClass(/cqd-success/, { timeout: 15_000 });
+        await check.screenshot(`firefox-filename-${i + 1}-success`);
+      }
+
+      const onDisk = fs.readdirSync(FIREFOX_DOWNLOAD_DIR);
+      check.assert(
+        "three attachments produced three distinct on-disk names",
+        cases.every((c) => onDisk.includes(c.filename)),
+        `dir: ${JSON.stringify(onDisk)}`,
+      );
+      const junk = onDisk.filter((f) => /^download(\s*\(\d+\))?($|\.)/i.test(f));
+      check.assert("no extensionless download junk names exist", junk.length === 0, JSON.stringify(junk));
     });
   });
 
