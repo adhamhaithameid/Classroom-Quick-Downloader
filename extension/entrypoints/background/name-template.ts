@@ -19,6 +19,7 @@
 
 import { renderNamingTemplate } from '../../src/core/name/template';
 import { loadSettings, watchSettings } from '../../src/ui/settings/store';
+import { composeSuggestedFilename } from './url-helpers';
 
 let cachedTemplate: string | null = null;
 let watcherStarted = false;
@@ -87,6 +88,45 @@ export function applyNamingTemplate(
     filename: input.baseName,
     index,
   });
+}
+
+/** What the background knows about a download before the response arrives. */
+export interface DownloadNamingFacts {
+  /** Classroom title of the attachment, when the page supplied one. */
+  name?: string;
+  /** Extension known from the page. */
+  ext?: string;
+  finalExtension?: string;
+  courseTitle?: string;
+  kind?: string;
+}
+
+/** What only the response can tell: the MIME type and the name the browser suggests. */
+export interface DownloadResponseFacts {
+  fallbackName?: string;
+  mime?: string;
+}
+
+/**
+ * The one place that turns the facts of a download into the filename the
+ * browser receives. Chromium calls it from onDeterminingFilename, where the
+ * response facts are known. Firefox has no such event, so the download call
+ * passes the result as `filename` with the response facts absent (#940).
+ */
+export function resolveDownloadFilename(
+  facts: DownloadNamingFacts,
+  response: DownloadResponseFacts = {},
+): string {
+  const baseName = composeSuggestedFilename({
+    name: facts.name,
+    fallbackName: response.fallbackName,
+    knownExt: facts.finalExtension || facts.ext,
+    mime: response.mime,
+  });
+  return applyNamingTemplate(
+    { baseName, courseTitle: facts.courseTitle, kind: facts.kind },
+    getNamingTemplateSync(),
+  );
 }
 
 /**
