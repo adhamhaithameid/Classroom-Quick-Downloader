@@ -22,6 +22,12 @@ export default defineConfig({
 				handleMissingId: 'warn',
 				handleUnseenRoutes: 'warn'
 			}
+			// NOTE: the es/it locale pages keep the static <html lang="en"> — this
+			// kit version's inline Config has no transformPageChunk (and kit 3
+			// rejects svelte.config.js outright). Language signaling for those
+			// pages is carried by hreflang + og:locale + schema inLanguage, and
+			// Google determines page language from visible content, not the lang
+			// attribute. Revisit if kit restores per-chunk transforms.
 		})
 	],
 	test: {

@@ -22,6 +22,9 @@ import CompareOneClickPage from './compare/classroom-quick-downloader-vs-classro
 import InstallChromePage from './install/chrome/+page.svelte';
 import SecurityPage from './security/+page.svelte';
 import CompareClassfetchPage from './compare/classroom-quick-downloader-vs-classfetch/+page.svelte';
+import DownloadAsZipPage from './google-classroom-download-as-zip/+page.svelte';
+import DescargarAdjuntosPage from './descargar-adjuntos-google-classroom/+page.svelte';
+import ScaricareAllegatiPage from './scaricare-allegati-google-classroom/+page.svelte';
 import SiteMapPage from './site-map/+page.svelte';
 import CqdDemoVideoPage from './watch/cqd-demo/+page.svelte';
 import ManualVsCqdVideoPage from './watch/manual-vs-cqd/+page.svelte';
@@ -268,7 +271,10 @@ describe('route render smoke coverage', () => {
     ['install-edge', render(InstallEdgePage), 600],
     ['compare-classfetch', render(CompareClassfetchPage), 650],
     ['compare-classmate', render(CompareClassmatePage), 650],
-    ['compare-one-click', render(CompareOneClickPage), 650]
+    ['compare-one-click', render(CompareOneClickPage), 650],
+    ['download-as-zip', render(DownloadAsZipPage), 650],
+    ['descargar-adjuntos-es', render(DescargarAdjuntosPage), 650],
+    ['scaricare-allegati-it', render(ScaricareAllegatiPage), 650]
   ];
 
   it('keeps every SEO keyword page at long-form depth with FAQ schema', () => {
@@ -286,6 +292,33 @@ describe('route render smoke coverage', () => {
     expect(head).toContain('/install/chrome');
     expect(html).toContain('Install CQD For Chrome');
     expect(html).toContain('Install from Chrome Web Store');
+  });
+
+  it('renders the ZIP methods page with stats block and comparison table', () => {
+    const { body } = render(DownloadAsZipPage);
+    const html = squish(body);
+    expect(html).toContain('Google Classroom ZIP Download');
+    expect(html).toContain('Comparison At A Glance');
+    expect(html).toContain('CQD By The Numbers');
+    expect(html).toContain('Google Takeout');
+  });
+
+  it('renders the es/it locale pages with the reciprocal hreflang cluster', () => {
+    const es = render(DescargarAdjuntosPage);
+    const it = render(ScaricareAllegatiPage);
+
+    for (const rendered of [es, it]) {
+      // Every cluster member must list every other member + x-default, or
+      // Google drops the whole annotation set.
+      expect(rendered.head).toContain('hreflang="en"');
+      expect(rendered.head).toContain('hreflang="es"');
+      expect(rendered.head).toContain('hreflang="it"');
+      expect(rendered.head).toContain('hreflang="x-default"');
+    }
+    expect(es.head).toContain('og:locale" content="es_ES"');
+    expect(it.head).toContain('og:locale" content="it_IT"');
+    expect(squish(es.body)).toContain('Cómo Descargar Todos Los Adjuntos');
+    expect(squish(it.body)).toContain('Come Scaricare Tutti Gli Allegati');
   });
 
   it('renders trust and comparison SEO pages', () => {
