@@ -35,6 +35,7 @@ Historical/point-in-time files live in `archive/`.
 - [MANUAL_CHANGELOG_OPERATIONS.md](MANUAL_CHANGELOG_OPERATIONS.md) — operating the two manual changelogs
 - [SEO_DEPLOY_CHECKLIST.md](SEO_DEPLOY_CHECKLIST.md) — post-deploy SEO checks
 - [SEO_WEEKLY_MAINTENANCE.md](SEO_WEEKLY_MAINTENANCE.md) — weekly SEO routine
+- [AEO_SEO_GEO_LOG.md](AEO_SEO_GEO_LOG.md) — master AEO/SEO/GEO playbook + round log: toolbox, cycle, keyword map, gotchas, roadmap
 - [ai-visibility-log.md](ai-visibility-log.md) — AI/search visibility log
 - [LAUNCH_PACKAGE.md](LAUNCH_PACKAGE.md) — launch & distribution checklist
 - [STORE_LISTINGS.md](STORE_LISTINGS.md) — store listing copy (ASO)
