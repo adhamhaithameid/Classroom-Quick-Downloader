@@ -4548,10 +4548,15 @@ export class DownloadsDurable {
     // =========================================================================
     // CLEANUP - Trim processedIds to prevent unbounded growth
     // =========================================================================
-    const MAX_PROCESSED_IDS_TRIM = 5000;
-    if (this.d.processedIds.length > MAX_PROCESSED_IDS_TRIM) {
+    // The dedupe ring must outlive the buffer's whole capacity (bead nwb4):
+    // a lost HTTP ack replays events that can still sit buffered, and the
+    // old fixed 5000-entry ring evicted their ids once 5000 newer events
+    // were accepted — the replay then passed dedupe and double-counted.
+    const maxBufferSizeForIds = this.d.configMaxBufferSize || 50_000;
+    const maxProcessedIds = maxBufferSizeForIds + 10_000;
+    if (this.d.processedIds.length > maxProcessedIds) {
       // Keep newest IDs (from end)
-      this.d.processedIds = this.d.processedIds.slice(-MAX_PROCESSED_IDS_TRIM);
+      this.d.processedIds = this.d.processedIds.slice(-maxProcessedIds);
     }
 
     if (invalidCount > 0) {

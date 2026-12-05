@@ -946,6 +946,30 @@ describe('background/index', () => {
   // ─────────────────────────────────────────────────────────────────────────
 
   describe('onChanged complete — Drive HTML guard', () => {
+    it('keys the Firefox tab-close map by the final disk filename (bead seyu)', async () => {
+      // Firefox uniquifies duplicates ("Lecture (1).pdf") and composes the
+      // extension; the file:// tab URL carries the DISK name, not the
+      // Classroom title. Keying recentDownloads by the title meant the
+      // auto-close lookup never matched and the tab stayed open.
+      const pending = makeBgPending({
+        fileMeta: { name: 'Lecture.pdf', ext: 'pdf' },
+      });
+      const { downloadChangedListeners, sendStatusToTab, stateModule } = await loadBackground({
+        isFirefox: false,
+        pendingByDownloadId: new Map([[42, pending]]),
+      });
+
+      chrome.downloads.search = vi.fn(
+        (_q: unknown, cb: (items: Array<Record<string, unknown>>) => void) =>
+          cb([{ id: 42, mime: 'application/pdf', filename: '/Downloads/Lecture (1).pdf', totalBytes: 10, bytesReceived: 10 }]),
+      ) as never;
+
+      downloadChangedListeners[0]({ id: 42, state: { current: 'complete' } });
+
+      expect(sendStatusToTab).toHaveBeenCalledWith(pending, 'success');
+      expect(stateModule.recentDownloads.has('Lecture (1).pdf')).toBe(true);
+    });
+
     it('settles a completed wanted .html Drive attachment instead of erasing it', async () => {
       const pending = makeBgPending({
         isDrive: true,

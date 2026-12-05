@@ -295,6 +295,28 @@ describe('background download handler', () => {
     }));
   });
 
+  it('Drive INVALID_URL terminal gets the full settle accounting (bead mwqs)', async () => {
+    const ctx = await loadDownloadHandler({});
+    ctx.validateSpy.mockReturnValue({ valid: false, reason: 'not drive' });
+    const pending = makePending({ isDrive: true, attemptedAuthUsers: [] });
+    ctx.stateModule.registerPending(pending);
+
+    ctx.mod.startDriveFlow(pending);
+
+    expect(ctx.sendStatusSpy).toHaveBeenCalledWith(
+      pending,
+      'error',
+      'Download blocked: invalid URL.',
+      'INVALID_URL',
+    );
+    // The Drive branch used to skip analytics, history, and the icon settle
+    // that every sibling terminal path performs.
+    expect(ctx.recordSpy).toHaveBeenCalledWith(
+      expect.objectContaining({ error_type: 'INVALID_URL', status: 'fail' }),
+    );
+    expect(ctx.cleanupSpy).toHaveBeenCalledWith(pending);
+  });
+
   it('settleExpiredPending sends a terminal error and records the failure (bead fyc2)', async () => {
     const ctx = await loadDownloadHandler({});
     const pending = makePending({});

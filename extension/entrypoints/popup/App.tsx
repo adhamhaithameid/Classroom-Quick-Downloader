@@ -469,6 +469,21 @@ function App() {
     }>
   >([]);
   const [historyQuery, setHistoryQuery] = useState('');
+  // Bead 36e9: the store changes while the popup sits open — every settle
+  // writes cqd_history_v1. A tick bump refetches through the same debounced
+  // path below.
+  const [historyRefreshTick, setHistoryRefreshTick] = useState(0);
+  useEffect(() => {
+    const browserApi = (globalThis as any).chrome;
+    const onChanged = browserApi?.storage?.onChanged;
+    if (!onChanged?.addListener) return;
+    const listener = (changes: Record<string, { newValue?: unknown }>, area: string) => {
+      if (area !== 'local' || !changes.cqd_history_v1) return;
+      setHistoryRefreshTick((tick) => tick + 1);
+    };
+    onChanged.addListener(listener);
+    return () => onChanged.removeListener(listener);
+  }, []);
   useEffect(() => {
     const browserApi = (globalThis as any).chrome;
     if (!browserApi?.runtime?.sendMessage) return;
@@ -483,7 +498,7 @@ function App() {
       alive = false;
       clearTimeout(timer);
     };
-  }, [historyQuery]);
+  }, [historyQuery, historyRefreshTick]);
 
   // Load collapse state from storage
   useEffect(() => {
@@ -1436,10 +1451,13 @@ function App() {
                     onQueryChange={setHistoryQuery}
                     onClear={() => {
                       const browserApi = (globalThis as any).chrome;
-                      browserApi?.runtime?.sendMessage?.({ type: 'CQD_HISTORY_CLEAR' }, () => {
+                      // Bead 36e9: clear the local view only after the
+                      // background acks — a failed clear must not show an
+                      // empty panel over surviving rows.
+                      browserApi?.runtime?.sendMessage?.({ type: 'CQD_HISTORY_CLEAR' }, (res: any) => {
                         void chrome.runtime.lastError;
+                        if (res?.ok) setHistoryRows([]);
                       });
-                      setHistoryRows([]);
                     }}
                     onRedownload={(url) => {
                       const browserApi = (globalThis as any).chrome;
