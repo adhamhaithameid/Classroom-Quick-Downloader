@@ -406,22 +406,24 @@ export async function launchQaContext(
 
   let extensionAvailable = true;
   if (browser === "firefox" && opts.skipIfExtensionUnavailable !== false) {
-    let pages = context.backgroundPages();
-    if (pages.length === 0) {
-      // The 8s window (w5r6 era) missed real activations on busy CI runners
-      // where the leg runs right after the Edge suite (PR #951 evidence:
-      // 10 of 11 sessions reported false, the later warm sessions passed).
-      // The event still returns early on the happy path; 30s only costs the
-      // genuinely-dead launches.
-      await context
-        .waitForEvent("backgroundpage", { timeout: 30_000 })
-        .catch(() => undefined);
-      pages = context.backgroundPages();
-    }
-    if (pages.length === 0) {
+    // Probe activation FUNCTIONALLY. The old probe waited for Playwright's
+    // "backgroundpage" event, which juggler fires unreliably for temporary
+    // protocol installs (PR #951: 10+ of 13 sessions never fired it within
+    // 30s while the same extension injected and qa-03/v3 journeys passed —
+    // Playwright's own helper even documents that Firefox MV2 background
+    // pages are not exposed). The content script marking the document is
+    // the activation the journeys actually depend on.
+    const probe = await context.newPage();
+    const activated = await probe
+      .goto(`https://classroom.google.com${scenario.initialPath}`, { waitUntil: "domcontentloaded" })
+      .then(() => probe.waitForSelector("html[data-cqd-bootstrap]", { timeout: 20_000 }))
+      .then(() => true)
+      .catch(() => false);
+    await probe.close().catch(() => undefined);
+    if (!activated) {
       extensionAvailable = false;
       EXTENSION_UNAVAILABLE_REASON =
-        "ENVIRONMENT: the extension did not activate — no background page within 30s of launch (protocol install failed; see the [qa-console:ff] profile dump above)";
+        "ENVIRONMENT: the extension did not activate — no content-script bootstrap marker on a scenario page within 20s (protocol install failed; see the [qa-console:ff] profile dump above)";
     }
   }
   if (verbose && browser === "firefox") {
