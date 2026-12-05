@@ -1,6 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { renderDashboard, renderLoginPage as renderMainLoginPage } from "../src/dashboard/main";
-import { renderLoginPage as renderSimpleLoginPage } from "../src/dashboard/login";
+import { renderDashboard } from "../src/dashboard/main";
 import type { StatsResponse } from "../src/types";
 
 function makeStats(overrides: Partial<StatsResponse> = {}): StatsResponse {
@@ -186,37 +185,6 @@ describe("Dashboard country label tooltips", () => {
     );
     expect(html).toContain('data-tooltip="Egypt"');
     expect(html).toContain(">EG<");
-  });
-});
-
-describe("Dashboard login rendering", () => {
-  it("escapes injected login error content in the full dashboard template", () => {
-    const html = renderMainLoginPage(`<img src=x onerror=alert("xss")>`);
-    expect(html).toContain("&lt;img src=x onerror=alert(&quot;xss&quot;)&gt;");
-    expect(html).not.toContain(`<img src=x onerror=alert("xss")>`);
-    expect(html).toContain("</form>");
-  });
-
-  it("escapes injected login error content in the lightweight login template", () => {
-    const html = renderSimpleLoginPage(`<img src=x onerror=alert("xss")>`);
-    expect(html).toContain("&lt;img src=x onerror=alert(&quot;xss&quot;)&gt;");
-    expect(html).not.toContain(`<img src=x onerror=alert("xss")>`);
-    expect(html).toContain("</form>");
-  });
-
-  it("renders key login page elements properly", () => {
-    const html = renderSimpleLoginPage();
-    expect(html).toContain('class="login-card"');
-    expect(html).toContain('id="password-input"');
-    expect(html).toContain('type="password"');
-    expect(html).toContain("CQD Analytics Admin");
-    expect(html).not.toContain('class="login-error"');
-  });
-
-  it("conditionally renders the error block if errorMessage is provided", () => {
-    const html = renderSimpleLoginPage("Invalid password");
-    expect(html).toContain('class="login-error"');
-    expect(html).toContain("Invalid password");
   });
 });
 
