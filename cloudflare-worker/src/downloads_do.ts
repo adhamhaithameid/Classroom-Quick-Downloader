@@ -3231,8 +3231,11 @@ export class DownloadsDurable {
       ...core
     } = d;
     await this.state.storage.put(STORAGE_KEY, core);
-    await this.state.storage.put(STORAGE_KEY_BUFFER, buffer);
+    // Batches shard BEFORE the buffer shard (bead tp6o): a crash between the
+    // two puts then reloads the full buffer WITH the batch (replayable), not
+    // a trimmed buffer without its batch (permanent loss).
     await this.state.storage.put(STORAGE_KEY_BATCHES, pendingBatches);
+    await this.state.storage.put(STORAGE_KEY_BUFFER, buffer);
     await this.state.storage.put(STORAGE_KEY_IDS, processedIds);
     await this.state.storage.put(STORAGE_KEY_TELEMETRY, {
       websiteTelemetryQueue,
@@ -6506,6 +6509,19 @@ export class DownloadsDurable {
     return this.deadLetterHeadBatch(lastStatus, lastError);
   }
 
+  /**
+   * Drop buffered events whose seq is at or below `maxSeq` (bead tp6o).
+   * Compaction enqueues a batch WITHOUT removing its events from the
+   * buffer, so the batch's durable commit is the only point that may
+   * retire them — a crash before that replays the full buffer instead of
+   * losing the compacted head.
+   */
+  private trimBufferThroughSeq(maxSeq: number): void {
+    if (!this.d.buffer.length) return;
+    const kept = this.d.buffer.filter((ev) => (ev.seq || 0) > maxSeq);
+    if (kept.length !== this.d.buffer.length) this.d.buffer = kept;
+  }
+
   /** Unconditional head-batch dead-letter — for errors that classify as
    * guaranteed-to-fail-on-every-retry (payload size), where burning the
    * attempts ladder adds nothing. */
@@ -6518,6 +6534,10 @@ export class DownloadsDurable {
 
     this.d.pendingBatches.shift();
     this.d.pendingEvents = Math.max(0, this.d.pendingEvents - (head.weightedCount || 0));
+    // Compaction no longer trims the buffer up front (bead tp6o), so a
+    // dead-lettered batch's events must leave the buffer here — the drop is
+    // deliberate, recorded in the dead-letter entry above.
+    this.trimBufferThroughSeq(head.maxSeq);
     this.d.oracleDeadLetters.unshift({
       batchId: head.batch.batchId,
       eventCount: head.weightedCount || 0,
@@ -7425,6 +7445,9 @@ export class DownloadsDurable {
         this.d.pendingBatches.shift();
         this.d.pendingEvents = Math.max(0, this.d.pendingEvents - pendingMeta.weightedCount);
         this.d.committedSeq = Math.max(this.d.committedSeq, pendingMeta.maxSeq);
+        // The batch is durable in D1 — only now may its events leave the
+        // buffer (bead tp6o; compaction no longer pre-trims).
+        this.trimBufferThroughSeq(pendingMeta.maxSeq);
       } else {
         const maxSeq = eventsToFlush.reduce((m, ev) => Math.max(m, ev.seq || 0), this.d.committedSeq || 0);
         const weightedCount = this.sumWeightedEventCount(eventsToFlush);

@@ -135,6 +135,16 @@ export function buildNotifications(inputs: NotificationInputs): AdminNotificatio
   // 4. Uptime (commit-2 self-check ring).
   const uptime = inputs.uptime ?? null;
   if (uptime) {
+    if (uptime.stale) {
+      // A dead cron freezes the ring on all-success data — without this the
+      // monitor reads permanently green (bead 5gaz).
+      notifications.push({
+        id: "uptime:stale-heartbeat",
+        severity: "warn",
+        title: "Uptime heartbeat stopped",
+        detail: `No self-check for over 15 minutes (last at ${uptime.lastCheck ? new Date(uptime.lastCheck.timestamp).toISOString() : "never"}). The monitor may be blind.`,
+      });
+    }
     if (uptime.lastCheck && !uptime.lastCheck.ok) {
       notifications.push({
         id: "uptime:last-check",
@@ -143,16 +153,18 @@ export function buildNotifications(inputs: NotificationInputs): AdminNotificatio
         detail: `Self-check at ${new Date(uptime.lastCheck.timestamp).toISOString()} did not answer OK.`,
       });
     }
+    // Per-severity ids (bead 4exl): one shared id let a warn dismissal
+    // silence the critical escalation. Mirrors pipeline:warn / pipeline:critical.
     if (uptime.consecutiveFailures >= 12) {
       notifications.push({
-        id: "uptime:consecutive-failures",
+        id: "uptime:consecutive-failures:critical",
         severity: "critical",
         title: "Uptime checks failing for an hour or more",
         detail: `${uptime.consecutiveFailures} consecutive failed self-checks (5-minute cadence).`,
       });
     } else if (uptime.consecutiveFailures >= 3) {
       notifications.push({
-        id: "uptime:consecutive-failures",
+        id: "uptime:consecutive-failures:warn",
         severity: "warn",
         title: "Uptime checks failing",
         detail: `${uptime.consecutiveFailures} consecutive failed self-checks (5-minute cadence).`,

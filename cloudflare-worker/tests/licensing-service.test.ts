@@ -493,6 +493,35 @@ describe("webhook processing (fake provider, idempotency)", () => {
     expect(dump).not.toContain(TEST_LICENSE_KEY);
   });
 
+  it("leaves the stored expiry alone when a subscription update carries no dates (bead ekai)", async () => {
+    const { fakeDb, fakeProvider } = freshHarness();
+    const headers = new Headers({ "X-Test-Signature": "valid" });
+    // The base webhook creates the license row.
+    await processLicenseWebhook(
+      makeEnv(),
+      fakeDb.db as LicensingD1,
+      fakeProvider.provider,
+      webhookBody(),
+      headers,
+    );
+    const originalExpiry = Date.now() + 30 * 24 * 60 * 60 * 1000;
+    fakeDb.licenses[0].expires_at = originalExpiry;
+
+    // A paused Lemon Squeezy subscription sends subscription_updated with
+    // neither ends_at nor renews_at — the provider used to map that to
+    // expiresAt: null, and the null slipped past the !== undefined guard,
+    // wiping the row into a perpetual license.
+    const updated = await processLicenseWebhook(
+      makeEnv(),
+      fakeDb.db as LicensingD1,
+      fakeProvider.provider,
+      webhookBody({ eventName: "subscription_updated", eventId: "evt-paused" }),
+      headers,
+    );
+    expect(updated.ok).toBe(true);
+    expect(fakeDb.licenses[0].expires_at).toBe(originalExpiry);
+  });
+
   it("records a custom provider name per row while the fake still serves the path", async () => {
     const { fakeDb, fakeProvider } = freshHarness();
     const env = makeEnv();

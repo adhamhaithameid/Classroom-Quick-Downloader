@@ -287,6 +287,36 @@ describe("ldlz: daily alarm catch-up window", () => {
   });
 });
 
+describe("bead tp6o: compaction survives a crash between shard puts", () => {
+  it("reconciles the batch with the untrimmed buffer via seq trim at commit", async () => {
+    vi.setSystemTime(new Date("2026-10-24T05:00:00.000Z"));
+    // persist() writes the batches shard BEFORE the buffer shard, so a crash
+    // between the two puts reloads the NEW batch plus the OLD untrimmed
+    // buffer. The events are durable in the batch; the commit-time seq trim
+    // must retire the buffered copies without archiving them twice. (The
+    // pre-fix order — buffer first — reloaded a trimmed buffer with no
+    // batch, losing the compacted head permanently.)
+    const events = Array.from({ length: 5000 }, (_, i) => makeEvent(i + 1));
+    const batch = makePendingBatch("do-compact-1", 0, 5000);
+    const { obj } = makeDO({
+      buffer: events,
+      pendingBatches: [batch],
+      lastFlushAt: Date.parse("2026-10-23T12:00:00.000Z"),
+      retryState: { consecutiveFailures: 0 },
+      configMaxBufferSize: 6000,
+    });
+
+    await obj.alarm();
+    expect(archiveBatchMock).toHaveBeenCalledTimes(1);
+
+    // A second alarm (next day) must not re-archive the buffered copies the
+    // commit already retired — and must not lose them either.
+    vi.setSystemTime(new Date("2026-10-25T05:00:00.000Z"));
+    await obj.alarm();
+    expect(archiveBatchMock).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe("0wmv: exception path dead-letters the exhausted head batch", () => {
   it("moves the head batch to the dead-letter queue when the archive write throws", async () => {
     vi.setSystemTime(new Date("2026-10-24T00:30:00.000Z"));

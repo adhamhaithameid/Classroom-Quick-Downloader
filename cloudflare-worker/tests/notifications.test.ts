@@ -143,13 +143,44 @@ describe("buildNotifications aggregation", () => {
         checks24h: 40,
         checks7d: 0,
         consecutiveFailures: 14,
+        stale: false,
       },
     });
     const ids = notifications.map((notification) => notification.id);
     expect(ids).toContain("uptime:last-check");
-    expect(ids).toContain("uptime:consecutive-failures");
+    expect(ids).toContain("uptime:consecutive-failures:critical");
     expect(ids).toContain("uptime:24h-below-99");
-    expect(notifications.find((notification) => notification.id === "uptime:consecutive-failures")?.severity).toBe("critical");
+    expect(notifications.find((notification) => notification.id === "uptime:consecutive-failures:critical")?.severity).toBe("critical");
+  });
+
+  it("a dismissed uptime warn does not silence the critical escalation (bead 4exl)", () => {
+    const base = {
+      lastCheck: { timestamp: 1_000, ok: true, latencyMs: 200 },
+      uptime24h: 100,
+      uptime7d: null,
+      checks24h: 40,
+      checks7d: 0,
+      stale: false,
+    };
+    const warn = buildNotifications({
+      stats: makeStats(),
+      uptime: { ...base, consecutiveFailures: 4 },
+    });
+    expect(warn.map((n) => n.id)).toContain("uptime:consecutive-failures:warn");
+
+    const critical = buildNotifications({
+      stats: makeStats(),
+      uptime: { ...base, consecutiveFailures: 14 },
+    });
+    expect(critical.map((n) => n.id)).toContain("uptime:consecutive-failures:critical");
+    expect(critical.map((n) => n.id)).not.toContain("uptime:consecutive-failures:warn");
+
+    // Dismissing the warn rung leaves the critical escalation visible.
+    const { visible } = applyDismissals(
+      critical,
+      [{ id: "uptime:consecutive-failures:warn", dismissedAt: 1_000 }],
+    );
+    expect(visible.map((n) => n.id)).toContain("uptime:consecutive-failures:critical");
   });
 
   it("sorts critical before warn", () => {
