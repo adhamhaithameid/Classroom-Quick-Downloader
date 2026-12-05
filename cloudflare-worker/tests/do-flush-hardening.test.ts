@@ -217,6 +217,45 @@ describe("ldlz: daily alarm catch-up window", () => {
     expect(state.storage.dump().lastFlushAt).toBe(Date.now());
   });
 
+  it("flushes a never-flushed DO's buffer on any alarm, not just hour 0 (bead dtj9)", async () => {
+    vi.setSystemTime(new Date("2026-10-24T05:00:00.000Z"));
+    // Fresh or restored DO: lastFlushAt never set, buffer holds events, and
+    // the alarm fires mid-day. The old condition (lastFlushDay != null)
+    // skipped the flush and waited up to 24h for the next 00:15 re-arm.
+    const { obj, state } = makeDO({
+      buffer: [makeEvent(1), makeEvent(2)],
+      pendingBatches: [],
+      retryState: { consecutiveFailures: 0 },
+      configMaxBufferSize: 50000,
+    });
+
+    await obj.alarm();
+
+    expect(archiveBatchMock).toHaveBeenCalledTimes(1);
+    expect(state.storage.dump().lastFlushAt).toBe(Date.now());
+  });
+
+  it("archives cancelled downloads as cancelled, not failures (bead ipvj)", async () => {
+    vi.setSystemTime(new Date("2026-10-24T05:00:00.000Z"));
+    const { obj } = makeDO({
+      buffer: [{ ...makeEvent(1), status: "cancelled" as const }],
+      pendingBatches: [],
+      lastFlushAt: Date.parse("2026-10-23T12:00:00.000Z"),
+      retryState: { consecutiveFailures: 0 },
+      configMaxBufferSize: 50000,
+    });
+
+    await obj.alarm();
+
+    const payload = JSON.parse(archiveBatchMock.mock.calls[0]![1].payload as string) as {
+      summary: { totals: Record<string, number> };
+    };
+    // The live DO counter separates cancelled from failed (4489); the
+    // durable archive record must keep that distinction.
+    expect(payload.summary.totals.totalCancelled).toBe(1);
+    expect(payload.summary.totals.totalFail).toBe(0);
+  });
+
   it("does not re-flush on the same day after a successful flush", async () => {
     vi.setSystemTime(new Date("2026-10-24T05:00:00.000Z"));
     const { obj } = makeDO({

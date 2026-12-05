@@ -730,8 +730,9 @@ const QUOTA_VERY_SOFT_LIMIT = 30_000;
 const QUOTA_SOFT_LIMIT = 40_000;
 const QUOTA_VERY_NORMAL_LIMIT = 50_000;
 const QUOTA_NORMAL_LIMIT = 60_000;
-const QUOTA_HARD_NORMAL_LIMIT = 70_000;
-const QUOTA_HARD_LIMIT = 80_000;
+// 70k is the documented emergency rung AND the remote-analytics cutoff —
+// the two former rungs between 60k and it (70k "busy", 80k "very busy")
+// could never display: the 70k emergency branch overwrote both (bead a9f6).
 const QUOTA_VERY_HARD_LIMIT = 70_000;
 
 // Backpressure thresholds to prevent cascading failures
@@ -2120,16 +2121,6 @@ function computeQuotaDescriptor(
     quotaLevel = "QUOTA_NORMAL_LIMIT";
     modeLabel = "kinda busy";
     batchSizeSuggestion = 250;
-  }
-  if (requestsToday >= QUOTA_HARD_NORMAL_LIMIT) {
-    quotaLevel = "QUOTA_HARD_NORMAL_LIMIT";
-    modeLabel = "busy";
-    batchSizeSuggestion = 300;
-  }
-  if (requestsToday >= QUOTA_HARD_LIMIT) {
-    quotaLevel = "QUOTA_HARD_LIMIT";
-    modeLabel = "very busy";
-    batchSizeSuggestion = 500;
   }
   if (requestsToday >= QUOTA_VERY_HARD_LIMIT) {
     quotaLevel = "QUOTA_VERY_HARD_LIMIT";
@@ -3685,8 +3676,11 @@ export class DownloadsDurable {
         ? new Date(this.d.lastFlushAt).toISOString().slice(0, 10)
         : null;
     const todayUtc = new Date(now).toISOString().slice(0, 10);
+    // Never-flushed DOs (fresh, restored, or post-reset) are due on any
+    // alarm — waiting for the next 00:15 re-arm delays their first flush
+    // by up to 24h (bead dtj9). The callers gate on non-empty queues.
     const dailyFlushDue =
-      currentHour === 0 || (lastFlushDay != null && lastFlushDay !== todayUtc);
+      currentHour === 0 || lastFlushDay == null || lastFlushDay !== todayUtc;
     if ((this.d.buffer.length > 0 || this.d.pendingBatches.length > 0) && dailyFlushDue) {
       logEvent("info", "alarm_daily_flush", {
         bufferedEvents: this.d.buffer.length,
@@ -7010,8 +7004,11 @@ export class DownloadsDurable {
       summary.totals.totalDownloads += weight; // All events are download attempts
       
       if (ev.status === "success") summary.totals.totalSuccess += weight;
-      else if (ev.status === "cancelled") summary.totals.totalFail += weight;
-      else summary.totals.totalFail += weight;
+      else if (ev.status === "cancelled") {
+        // Keep the live counter's distinction (bead ipvj): cancellations are
+        // not failures — the durable record must not overstate totalFail.
+        summary.totals.totalCancelled = (summary.totals.totalCancelled ?? 0) + weight;
+      } else summary.totals.totalFail += weight;
 
       // Aggregations
       const browser = (ev.browser || "unknown").toLowerCase();
@@ -7131,6 +7128,9 @@ export class DownloadsDurable {
       
       if (ev.status === "success") {
         totals.totalSuccess += weight;
+      } else if (ev.status === "cancelled") {
+        // Keep the live counter's distinction (bead ipvj).
+        totals.totalCancelled = (totals.totalCancelled ?? 0) + weight;
       } else {
         totals.totalFail += weight;
       }
