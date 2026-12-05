@@ -273,3 +273,26 @@ describe("cron dispatch", () => {
     expect(kv.store.get("site:v1:uptime") ?? null).toBeNull();
   });
 });
+
+describe("stale heartbeat detection (bead 5gaz)", () => {
+  it("flags stale when the last check is older than 15 minutes", () => {
+    let ring = emptyUptimeRing();
+    // All-success ring frozen at T; the cron died right after.
+    for (let i = 0; i < 5; i++) {
+      ring = appendUptimeCheck(ring, makeEntry(true, 1_000_000 + i * 300_000));
+    }
+    const now = 1_000_000 + 5 * 300_000 + 16 * 60_000; // 16 minutes later
+    const summary = computeUptimeSummary(ring, now);
+    expect(summary.stale).toBe(true);
+  });
+
+  it("does not flag stale while checks keep landing", () => {
+    let ring = emptyUptimeRing();
+    for (let i = 0; i < 5; i++) {
+      ring = appendUptimeCheck(ring, makeEntry(true, 1_000_000 + i * 300_000));
+    }
+    const now = 1_000_000 + 5 * 300_000 + 5 * 60_000; // 5 minutes later: on cadence
+    const summary = computeUptimeSummary(ring, now);
+    expect(summary.stale).toBe(false);
+  });
+});

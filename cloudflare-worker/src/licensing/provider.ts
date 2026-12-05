@@ -277,7 +277,10 @@ export function createLemonSqueezyProvider(env: WorkerEnv): LicenseProvider {
         providerResourceId: resourceId || undefined,
         status: mapLsStatus(attrs.status),
         plan: planName,
-        expiresAt: endsAt ?? renewsAt,
+        // No dates = no information (bead ekai): a paused LS subscription
+        // sends both null, and mapping that to expiresAt: null slipped a
+        // perpetual license past the service's !== undefined guard.
+        expiresAt: endsAt ?? renewsAt ?? undefined,
       };
     },
   };
