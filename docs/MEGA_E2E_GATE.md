@@ -36,7 +36,7 @@ Report: `qa-artifacts/mega-e2e/report.md` (+ `report.json`, per-stage logs,
 | golden | `pnpm -C extension run test:golden` | yes |
 | e2e-chromium | `pnpm test:e2e` | yes |
 | e2e-edge | `pnpm test:e2e:edge` | when Edge installed |
-| e2e-firefox | `pnpm -C extension test:qa:firefox-signed` | with `--require-firefox` |
+| e2e-firefox | `pnpm -C extension test:qa:firefox` | with `--require-firefox` |
 | popup-qa | `playwright --project=qa-chromium` | optional |
 | live | `LIVE_CLASSROOM=1 playwright --project=live-chromium tests/e2e/live/` | with `--require-live` |
 | drift | `node tools/mega-e2e/drift-probes.mjs` | yes |

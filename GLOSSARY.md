@@ -17,7 +17,9 @@ relying on them; docs can lag behind the code.
   to produce signed Firefox builds for testing. Its versions are invisible
   to the AMO API (known Mozilla issue, web-ext#3913); its signed file is
   downloaded from the AMO dev hub UI and staged at
-  `extension/.output/signed.xpi` (`QA_SIGNED_XPI`).
+  `extension/.output/signed.xpi`. QA legs stopped consuming it 2026-12-04 —
+  the harness protocol-installs the unpacked firefox-mv2 build (bead 5mnc);
+  the file stays a protected path for release QA.
 - **AMO dev hub** — addons.mozilla.org/developers, the owner's console for
   API keys, the QA companion, and signed files.
 - **HITL check** — human-in-the-loop live-Classroom verification before a
