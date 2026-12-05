@@ -127,7 +127,11 @@ describe('EngineV3 ApiDetector wiring (S13)', () => {
     await engine.init(ViewKind.STREAM, controller.signal);
     expect(setup.getAuthToken).not.toHaveBeenCalled();
 
-    await engine.init(ViewKind.STUDENT_WORK_TEACHER, controller.signal);
+    // Live signal (bead trgm): an aborted refresh must not run discovery —
+    // the old pre-aborted shortcut skipped the scan but still fetched a
+    // token, which is exactly the surface the privacy contract forbids.
+    const live = new AbortController();
+    await engine.init(ViewKind.STUDENT_WORK_TEACHER, live.signal);
     expect(setup.getAuthToken).toHaveBeenCalledTimes(1);
 
     engine.destroy();
@@ -196,5 +200,69 @@ describe('EngineV3 ApiDetector wiring (S13)', () => {
 
     engine.destroy();
     expect(engine.getApiCorroborationTrace('post-1')).toBeNull();
+  });
+});
+
+describe('stale-route snapshot suppression (bead trgm)', () => {
+  beforeEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+    vi.resetModules();
+    document.body.innerHTML = '';
+    vi.stubGlobal(
+      'location',
+      new URL('https://classroom.google.com/c/C/a/A/submissions/by-status/and-sort-name/all/all'),
+    );
+  });
+
+  it('does not republish a snapshot whose discovery landed after destroy()', async () => {
+    const setup = await loadEngineWithApiMocks();
+
+    const engine = new setup.EngineV3();
+    const controller = new AbortController();
+    await engine.init(ViewKind.STUDENT_WORK_TEACHER, controller.signal);
+
+    // Park the fullScan refresh mid-flight — currentView is still set here.
+    let release!: (value?: unknown) => void;
+    const gate = new Promise((resolve) => (release = resolve));
+    setup.discover.mockImplementationOnce(() => gate.then(() => makeSnapshot()));
+    engine.fullScan();
+    await flushAsync();
+
+    engine.destroy(); // teardown lands DURING the discovery await
+    release();
+    // Let the whole refresh chain (publish → detector refresh → trailing
+    // passes) settle on real timers before reading the publish log.
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    await flushAsync();
+
+    // The stale route's snapshot must never re-arm after destroy() cleared
+    // it — the last publish stays null (a resolver reading the shared key
+    // would otherwise answer the DEAD route for up to the snapshot TTL).
+    const publishes = setup.publishStudentWorkApiSnapshot.mock.calls;
+    expect(publishes[publishes.length - 1]?.[0]).toBeNull();
+  });
+
+  it('does not republish when the init signal aborted mid-discovery', async () => {
+    const setup = await loadEngineWithApiMocks();
+    let release!: (value?: unknown) => void;
+    const gate = new Promise((resolve) => (release = resolve));
+    setup.discover.mockImplementationOnce(() => gate.then(() => makeSnapshot()));
+
+    const engine = new setup.EngineV3();
+    const controller = new AbortController();
+    const initPromise = engine.init(ViewKind.STUDENT_WORK_TEACHER, controller.signal);
+    await flushAsync();
+    controller.abort(); // SPA teardown while discovery is in flight
+    release();
+    await initPromise.catch(() => {});
+    await flushAsync();
+
+    // No snapshot may publish for an aborted route — the resolver must keep
+    // answering from the DOM, never from a dead route's API data.
+    const snapshotPublishes = setup.publishStudentWorkApiSnapshot.mock.calls.filter(
+      (call) => call[0] !== null,
+    );
+    expect(snapshotPublishes).toHaveLength(0);
   });
 });

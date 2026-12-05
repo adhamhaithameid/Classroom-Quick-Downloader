@@ -79,31 +79,43 @@ function setJobs(jobs: JobMap): void {
   }
 }
 
+/**
+ * One serialized write chain for the mirror (bead xk4c). Two uncoordinated
+ * writers (the registry listener starting from an empty map, and the
+ * reconcile's stale final set) used to overwrite each other's records —
+ * a register landing during the reconcile's awaits was lost, so a second
+ * worker death lost that download's recovery. The chain seeds once from
+ * the stored snapshot, and every writer appends a mutation onto the SAME
+ * latest state.
+ */
+let mirrorChain: Promise<JobMap> | null = null;
+
+function enqueueMirrorWrite(apply: (jobs: JobMap) => JobMap): void {
+  if (!mirrorChain) mirrorChain = getJobs().catch(() => ({}));
+  mirrorChain = mirrorChain
+    .then((jobs) => {
+      const next = apply(jobs);
+      setJobs(next);
+      return next;
+    })
+    .catch(() => ({}));
+}
+
 /** RegistryListener mirroring registry mutations into storage. */
 export function createStoragePersistence(): RegistryListener {
-  let write: Promise<JobMap> = Promise.resolve({});
   const upsert = (pending: PendingDownload): void => {
-    write = write
-      .then((jobs) => {
-        const next = { ...jobs, [pending.requestId]: pending };
-        setJobs(next);
-        return next;
-      })
-      .catch(() => ({}));
+    enqueueMirrorWrite((jobs) => ({ ...jobs, [pending.requestId]: pending }));
   };
   return {
     onRegister: upsert,
     onBind: upsert,
     onUnregister: (requestId) => {
-      write = write
-        .then((jobs) => {
-          if (!(requestId in jobs)) return jobs;
-          const next = { ...jobs };
-          delete next[requestId];
-          setJobs(next);
-          return next;
-        })
-        .catch(() => ({}));
+      enqueueMirrorWrite((jobs) => {
+        if (!(requestId in jobs)) return jobs;
+        const next = { ...jobs };
+        delete next[requestId];
+        return next;
+      });
     },
   };
 }
@@ -141,15 +153,23 @@ export async function reconcilePersistedJobs(deps: ReconcileDeps = {}): Promise<
   const jobs = await getJobs();
   let rebound = 0;
   let dropped = 0;
+  // Ids this reconcile removed from the boot view (bead xk4c): the final
+  // mirror write deletes exactly these from the chain's LATEST state, so
+  // registrations that landed during the awaits survive.
+  const removedIds = new Set<string>();
+  const removeId = (requestId: string): void => {
+    delete jobs[requestId];
+    removedIds.add(requestId);
+  };
 
   for (const [requestId, pending] of Object.entries(jobs)) {
     if (!pending || typeof pending !== 'object' || !pending.requestId) {
-      delete jobs[requestId];
+      removeId(requestId);
       dropped += 1;
       continue;
     }
     if (now() - pending.startTime > PENDING_DOWNLOAD_TTL_MS) {
-      delete jobs[requestId];
+      removeId(requestId);
       dropped += 1;
       continue;
     }
@@ -158,11 +178,11 @@ export async function reconcilePersistedJobs(deps: ReconcileDeps = {}): Promise<
       // whose starters are in-memory only. Re-enter the queue (D6) instead
       // of dropping the request on the floor.
       if (deps.onRequeue) {
-        delete jobs[requestId];
+        removeId(requestId);
         deps.onRequeue(pending);
         rebound += 1;
       } else {
-        delete jobs[requestId];
+        removeId(requestId);
         dropped += 1;
       }
       continue;
@@ -183,17 +203,23 @@ export async function reconcilePersistedJobs(deps: ReconcileDeps = {}): Promise<
     } else if (item && item.state === 'complete' && deps.onComplete) {
       // D6: the file landed while the worker was dead. Settle honestly —
       // the host reports success and records history; the mirror row goes.
-      delete jobs[requestId];
+      removeId(requestId);
       deps.onComplete(pending);
       dropped += 1;
     } else {
       // interrupted, no longer known, or a complete with no settle host.
-      delete jobs[requestId];
+      removeId(requestId);
       dropped += 1;
     }
   }
 
-  setJobs(jobs);
+  // Final write through the shared chain (bead xk4c): deletions apply to
+  // the chain's latest state, never over a stale boot snapshot.
+  enqueueMirrorWrite((live) => {
+    const next = { ...live };
+    for (const requestId of removedIds) delete next[requestId];
+    return next;
+  });
   if (rebound + dropped > 0) {
     console.info(`[cqd] job-persistence: reconciled ${rebound} rebound, ${dropped} dropped`);
   }

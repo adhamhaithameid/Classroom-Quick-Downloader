@@ -629,6 +629,8 @@ export interface BucketTotals {
   totalDownloads: number;
   totalSuccess: number;
   totalFail: number;
+  /** Present from the 2026-12 archive format on; older rows lack it. */
+  totalCancelled?: number;
 }
 
 /**

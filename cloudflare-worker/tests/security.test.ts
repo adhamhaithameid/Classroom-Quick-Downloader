@@ -825,8 +825,7 @@ describe("Durable Object security behaviors", () => {
 
   it("rejects oversized track bodies before parsing", async () => {
     const { obj } = makeDO();
-    const bigBody = "a".repeat(5 * 1024 * 1024 + 64);
-    const res = await callDORaw(obj, "/track", bigBody, {
+    const bigBody = "a".repeat(5 * 1024 * 1024 + 64);    const res = await callDORaw(obj, "/track", bigBody, {
       "Content-Length": String(bigBody.length),
     });
     expect(res.status).toBe(413);
@@ -1652,5 +1651,36 @@ describe("Durable Object security behaviors", () => {
 
     const storedAfter = await readFullState(state);
     expect(storedAfter?.failureRollups?.every((entry) => Number((entry as { unsentCount?: number }).unsentCount ?? 0) === 0)).toBe(true);
+  });
+});
+
+describe("track dedupe ring sizing (bead nwb4)", () => {
+  it("keeps the ring at buffer capacity plus headroom, not a fixed 5000", async () => {
+    // A lost HTTP ack replays events that may still sit in the 50k buffer.
+    // The old 5000-entry ring evicted their ids after 5000 newer
+    // acceptances, so the replay passed dedupe and double-counted.
+    const seededIds = Array.from({ length: 6000 }, (_, i) => `evt-seed-${i}`);
+    // Seed BEFORE construction: the DO loads its shards in the constructor.
+    const state = new MockState();
+    // Core blob must exist: load() early-returns on a bare DO before the
+    // shard merge. Production persist() always writes both.
+    state.storage.seed("analytics_state", { batchSeq: 1 });
+    state.storage.seed("analytics_processed_ids", seededIds);
+    const obj = new DownloadsDurable(
+      state as unknown as DurableObjectState,
+      { DO_SHARED_SECRET: "secret", MAX_BATCH_EVENTS: "10000" } as Env,
+    );
+
+    const res = await callDO(obj, "/track", {
+      events: [makeEvent({ id: "evt-new-1" })],
+    }, { "CF-Connecting-IP": "5.5.5.5" });
+    expect(res.status).toBe(202);
+
+    const stored = await readFullState(state);
+    const ring = stored?.processedIds as string[];
+    expect(ring).toHaveLength(6001);
+    // The oldest seeded id survived — it would dedupe a replay.
+    expect(ring[0]).toBe("evt-seed-0");
+    expect(ring).toContain("evt-new-1");
   });
 });

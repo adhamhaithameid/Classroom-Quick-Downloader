@@ -151,6 +151,22 @@ describe("download-count reports (1.9.0, dormant)", () => {
     expect(raised.body.monotonicGuard).toBe(false);
   });
 
+  it("adds only the delta to per-country totals when a known install reports again (bead p7nk)", async () => {
+    const { obj, state } = makeDO();
+    await postReport(obj, countReport({ clientBatchId: "dlc-r1" })); // 1000
+    // Same install reports growth with a fresh batch id (not a duplicate).
+    await postReport(
+      obj,
+      countReport({ lifetimeCount: 1200, clientBatchId: "dlc-r2" }),
+    );
+
+    const core = (await state.storage.get<Record<string, unknown>>("analytics_state")) ?? {};
+    const country = (core.downloadCountsByCountry ?? {}) as Record<string, number>;
+    const total = Object.values(country).reduce((sum, n) => sum + n, 0);
+    // 1000 + (1200 - 1000) = 1200 — NOT 1000 + 1200 = 2200.
+    expect(total).toBe(1200);
+  });
+
   it("sums across installs and splits by browser", async () => {
     const { obj } = makeDO();
     await postReport(obj, countReport());

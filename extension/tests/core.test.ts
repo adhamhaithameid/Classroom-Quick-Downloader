@@ -18,6 +18,7 @@ import {
   getEditedKeywords,
   isExcludedCommentPattern,
   isExcludedEditedPattern,
+  hasDatePattern,
 } from '../entrypoints/content/detection-keywords';
 import { NORMALIZATION_TEST_DATA, DATE_PARSING_TEST_DATA } from './fixtures';
 
@@ -168,6 +169,16 @@ describe('getCommentKeywords()', () => {
     const keywords = getCommentKeywords('ar');
     expect(keywords.singular).toContain('تعليق');
     expect(keywords.plural).toContain('تعليقات');
+  });
+
+  it('keeps both Vietnamese comment words across the table merge (bead 68o0)', () => {
+    // COMMENT_KEYWORDS_OTHER.vi used to override COMMENT_KEYWORDS_LATIN.vi,
+    // deleting the primary word bình luận — Vietnamese comment posts then
+    // produced no verdict.
+    const keywords = getCommentKeywords('vi');
+    expect(keywords.singular).toContain('bình luận');
+    expect(keywords.singular).toContain('nhận xét');
+    expect(keywords.plural).toContain('bình luận');
   });
 
   it('should return Japanese keywords', () => {
@@ -393,5 +404,27 @@ describe('Time Difference Calculations', () => {
     const editDate = new Date('2026-01-10T12:00:00.000Z');
     const result = calculateDiffString(editDate, createDate);
     expect(result).toBe('9d 12h');
+  });
+});
+
+describe('hasDatePattern — non-Latin signals (bead glp6)', () => {
+  it('matches non-Latin relative dates next to non-ASCII words', () => {
+    // ASCII word boundaries cannot fire next to CJK/Cyrillic/Arabic words,
+    // so these alternatives were dead and edited posts lost their date
+    // bonus (verdicts flipped to none).
+    expect(hasDatePattern('編集済み 昨日')).toBe(true);
+    expect(hasDatePattern('изменено вчера')).toBe(true);
+    expect(hasDatePattern('تم التعديل أمس')).toBe(true);
+  });
+
+  it('matches non-Latin month words in the letter-run positions', () => {
+    expect(hasDatePattern('24 января 2026')).toBe(true);
+    expect(hasDatePattern('24 января 2026 г.')).toBe(true);
+  });
+
+  it('still matches the Latin and numeric forms', () => {
+    expect(hasDatePattern('Edited yesterday')).toBe(true);
+    expect(hasDatePattern('24/01/2026')).toBe(true);
+    expect(hasDatePattern('Jan 24, 2026')).toBe(true);
   });
 });

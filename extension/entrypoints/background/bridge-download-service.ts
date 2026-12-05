@@ -67,12 +67,30 @@ export function mapStatusToOutcome(
 }
 
 /**
+ * Re-admit a request id recovered by the restart reconcile (bead 6b9c).
+ * A recreated service never saw the page's original request, so without
+ * this the reconcile's settle statuses drop on the accepted-set filter and
+ * the page requester stalls until its watchdog declares failure for a file
+ * that actually landed on disk.
+ */
+let acceptIntoActiveService: ((requestId: string) => void) | null = null;
+
+export function acceptRecoveredRequestId(requestId: string): void {
+  acceptIntoActiveService?.(requestId);
+}
+
+/**
  * Serve bridge download requests on the worker side. Returns the off fn:
  * detaches the status observer and stops serving requests.
  */
 export function startBridgeDownloadService(worker: BridgePort): () => void {
   const settled = new Set<string>();
   const accepted = new Set<string>();
+
+  acceptIntoActiveService = (requestId: string) => {
+    accepted.add(requestId);
+    capInsertionOrder(accepted);
+  };
 
   const settleOnce = (requestId: string, outcome: AcquireOutcome): void => {
     if (settled.has(requestId)) return;
@@ -130,5 +148,6 @@ export function startBridgeDownloadService(worker: BridgePort): () => void {
   return () => {
     offRequests();
     setDownloadStatusListener(null);
+    acceptIntoActiveService = null;
   };
 }

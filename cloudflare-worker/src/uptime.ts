@@ -49,6 +49,8 @@ export interface UptimeSummary {
   checks24h: number;
   checks7d: number;
   consecutiveFailures: number;
+  /** True when the newest check is older than 15 minutes — the cron died. */
+  stale: boolean;
 }
 
 export function emptyUptimeRing(): UptimeRing {
@@ -133,6 +135,11 @@ export function computeUptimeSummary(ring: UptimeRing, _now = Date.now()): Uptim
   const ok24h = ring.recent.filter((entry) => entry.ok).length;
   const total7d = ring.hourly.reduce((sum, bucket) => sum + bucket.total, 0);
   const ok7d = ring.hourly.reduce((sum, bucket) => sum + bucket.okCount, 0);
+  // A dead cron freezes the ring on all-success data — the only honest
+  // signal is the heartbeat's age (bead 5gaz). Three missed 5-minute
+  // checks mark the monitor stale.
+  const UPTIME_STALE_MS = 15 * 60_000;
+  const stale = lastCheck != null && _now - lastCheck.timestamp > UPTIME_STALE_MS;
   return {
     lastCheck,
     uptime24h: percent(ok24h, total24h),
@@ -140,6 +147,7 @@ export function computeUptimeSummary(ring: UptimeRing, _now = Date.now()): Uptim
     checks24h: total24h,
     checks7d: total7d,
     consecutiveFailures,
+    stale,
   };
 }
 
