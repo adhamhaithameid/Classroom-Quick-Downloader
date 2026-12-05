@@ -1,4 +1,5 @@
 import {
+  DOWNLOAD_ALL_LOCALE_CLUSTER,
   INDEXABLE_SITE_PATHS,
   lastModForPath,
   SITEMAP_IMAGE_ASSET_PATHS,
@@ -33,6 +34,19 @@ function imageTagsForPath(path: string): string {
     .map((assetPath) => `    <image:image><image:loc>${escapeXml(toAbsoluteSiteUrl(assetPath))}</image:loc></image:image>`)
     .join('\n');
   return tags ? `${tags}\n` : '';
+}
+
+function alternatesTagsForPath(path: string): string {
+  const cluster = DOWNLOAD_ALL_LOCALE_CLUSTER;
+  if (!cluster.some((member) => member.path === path)) return '';
+  const tags = [
+    ...cluster.map(
+      (member) =>
+        `    <xhtml:link rel="alternate" hreflang="${member.hreflang}" href="${escapeXml(toAbsoluteSiteUrl(member.path))}"/>`
+    ),
+    `    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(toAbsoluteSiteUrl(cluster[0].path))}"/>`
+  ].join('\n');
+  return `${tags}\n`;
 }
 
 function videoTagsForPath(path: string): string {
@@ -73,19 +87,21 @@ export function GET() {
   const body = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
   xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"
-  xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
+  xmlns:video="http://www.google.com/schemas/sitemap-video/1.1"
+  xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${INDEXABLE_SITE_PATHS.map((path) => {
   const loc = escapeXml(toAbsoluteSiteUrl(path));
   const changefreq = changeFreqForPath(path);
   const priority = priorityForPath(path);
   const imageTags = imageTagsForPath(path);
+  const alternatesTags = alternatesTagsForPath(path);
   const videoTags = videoTagsForPath(path);
   return `  <url>
     <loc>${loc}</loc>
     <lastmod>${lastModForPath(path)}</lastmod>
     <changefreq>${changefreq}</changefreq>
     <priority>${priority}</priority>
-${imageTags}${videoTags}  </url>`;
+${imageTags}${alternatesTags}${videoTags}  </url>`;
 }).join('\n')}
 </urlset>
 `;

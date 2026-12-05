@@ -14,9 +14,13 @@
   export let imageAlt = SOCIAL_IMAGE.alt;
   export let imageWidth = SOCIAL_IMAGE.width;
   export let imageHeight = SOCIAL_IMAGE.height;
-  export let language = DEFAULT_LANGUAGE;
-  export let locale = SITE_LOCALE;
+  export let language: string = DEFAULT_LANGUAGE;
+  export let locale: string = SITE_LOCALE;
   export let siteName = SITE_NAME;
+  // Full reciprocal hreflang set (every member + x-default). When provided it
+  // REPLACES the default self-reference pair — a partial set gets the whole
+  // annotation dropped by Google.
+  export let alternates: Array<{ hreflang: string; href: string }> | null = null;
 
   function normalizePath(value: string): string {
     const trimmed = value.trim();
@@ -105,6 +109,17 @@
             width: 512,
             height: 512
           },
+          founder: {
+            '@type': 'Person',
+            name: 'Adham Haitham',
+            url: STORE_LINKS.github
+          },
+          contactPoint: {
+            '@type': 'ContactPoint',
+            contactType: 'customer support',
+            email: 'adhamhaithameid@gmail.com',
+            availableLanguage: ['en']
+          },
           sameAs: [STORE_LINKS.github, STORE_LINKS.chrome, STORE_LINKS.firefox, STORE_LINKS.edge]
         }
       ]
@@ -131,8 +146,14 @@
   <meta name="googlebot" content={botPreviewDirectives} />
   <meta name="bingbot" content={botPreviewDirectives} />
   <link rel="canonical" href={canonical} />
-  <link rel="alternate" hreflang={language} href={canonical} />
-  <link rel="alternate" hreflang="x-default" href={canonical} />
+  {#if alternates && alternates.length > 0}
+    {#each alternates as alt}
+      <link rel="alternate" hreflang={alt.hreflang} href={alt.href} />
+    {/each}
+  {:else}
+    <link rel="alternate" hreflang={language} href={canonical} />
+    <link rel="alternate" hreflang="x-default" href={canonical} />
+  {/if}
 
   <meta property="og:type" content={type} />
   <meta property="og:site_name" content={siteName} />

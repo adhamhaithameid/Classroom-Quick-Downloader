@@ -28,10 +28,16 @@ const svelteFiles = walkSvelte(SRC_DIR);
 
 describe('static asset references', () => {
   it('never ships an uninterpolated {placeholder} asset path', () => {
+    // ANY `images/{name}` inside a plain string literal is a bug — the 2026-12-05
+    // Lighthouse crawl caught live 404s for the `{browser}` / `{detectedBrowser}`
+    // variants after the original `{b}` fix. Template literals (`images/${x}`)
+    // do NOT match this pattern and stay legal.
     const offenders = svelteFiles
-      .filter((file) => readFileSync(file, 'utf8').includes('images/{b}.svg'))
+      .filter((file) => /images\/\{[A-Za-z_]+\}/.test(readFileSync(file, 'utf8')))
       .map((file) => file.replace(SRC_DIR, ''));
-    expect(offenders, `files still shipping images/{b}.svg: ${offenders.join(', ')}`).toEqual([]);
+    expect(offenders, `files still shipping images/{placeholder}: ${offenders.join(', ')}`).toEqual(
+      [],
+    );
   });
 
   it('builds image asset attributes through resolvePath, not resolve("") concat', () => {
