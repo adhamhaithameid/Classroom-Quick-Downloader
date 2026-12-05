@@ -2473,7 +2473,7 @@
                           on:click={() => trackInstallClick('map_prompt_install')}
                         >
                           <img
-                            src={resolvePath('images/{detectedBrowser}.svg')}
+                            src={resolvePath(`images/${detectedBrowser}.svg`)}
                             alt=""
                             class="l2-cta-icon"
                           />
