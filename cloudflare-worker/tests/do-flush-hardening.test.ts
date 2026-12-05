@@ -154,6 +154,52 @@ beforeEach(() => {
   };
 });
 
+describe("y2qn: concurrent archive flushes serialize", () => {
+  it("archives buffered events exactly once when a second flush enters during the D1 await", async () => {
+    vi.setSystemTime(new Date("2026-10-24T05:00:00.000Z"));
+    // Hold the FIRST archiveBatch in-flight so the second flush overlaps it —
+    // the DO input gate stays open across the D1 subrequest await.
+    let releaseFirst!: () => void;
+    const gate = new Promise<void>((resolve) => (releaseFirst = resolve));
+    archiveBatchMock.mockImplementationOnce(async () => {
+      await gate;
+      return { ok: true };
+    });
+
+    const { obj, state } = makeDO({
+      buffer: [makeEvent(1), makeEvent(2), makeEvent(3), makeEvent(4)],
+      pendingBatches: [],
+      lastFlushAt: Date.parse("2026-10-23T12:00:00.000Z"),
+      retryState: { consecutiveFailures: 0 },
+      configMaxBufferSize: 50000,
+    });
+
+    const flush = (obj as unknown as {
+      loaded: Promise<void>;
+      flushBufferToArchive: (force: boolean) => Promise<unknown>;
+    });
+    await flush.loaded;
+    const first = flush.flushBufferToArchive.call(obj, true);
+    const second = flush.flushBufferToArchive.call(obj, true); // enters while the first awaits archiveBatch
+    releaseFirst();
+    const results = (await Promise.all([first, second])) as Array<{
+      ok: boolean;
+      sent: number;
+      error?: string;
+    }>;
+
+    // The events were archived exactly once — not double-archived under two
+    // batch ids, and the trim did not silently drop the tail.
+    expect(archiveBatchMock).toHaveBeenCalledTimes(1);
+    expect(state.storage.dump().buffer).toEqual([]);
+    expect(state.storage.dump().committedSeq).toBe(4);
+    // Exactly one flush moved events; the second drained honestly (sent 0).
+    const moved = results.filter((r) => r.ok && r.sent > 0);
+    expect(moved).toHaveLength(1);
+    expect(moved[0]?.sent).toBe(4);
+  });
+});
+
 describe("ldlz: daily alarm catch-up window", () => {
   it("flushes later in the day when the hour-0 alarm was missed", async () => {
     vi.setSystemTime(new Date("2026-10-24T05:00:00.000Z"));

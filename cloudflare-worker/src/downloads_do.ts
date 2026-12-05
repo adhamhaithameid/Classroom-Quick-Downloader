@@ -4001,6 +4001,10 @@ export class DownloadsDurable {
           );
         }
 
+        // The batch is durable in D1 — only now are the ids recorded as seen
+        // (bead 0t1h). A batch that later dead-letters keeps its ids
+        // unrecorded, so a client re-send can restore the data.
+        this.appendWebsiteTelemetrySeenEventIDs(batch.events.map((event) => event.eventId));
         this.d.websiteTelemetryQueue.shift();
         this.d.websiteTelemetryLastBatchAckAt = Date.now();
         this.d.websiteTelemetryLastError = null;
@@ -4154,7 +4158,9 @@ export class DownloadsDurable {
       lastError: null,
     };
     this.d.websiteTelemetryQueue.push(queuedBatch);
-    this.appendWebsiteTelemetrySeenEventIDs(acceptedEvents.map((event) => event.eventId));
+    // Seen-ids are recorded when the batch durably commits (bead 0t1h) —
+    // recording at accept time burned the ids even when the batch
+    // dead-lettered, so client re-sends could never restore the data.
     this.d.websiteTelemetryLastBatchCreatedAt = now;
     this.d.websiteTelemetryLastBatchID = batchId;
     this.d.websiteTelemetryLastCorrelationID = correlationId;
@@ -5225,12 +5231,18 @@ export class DownloadsDurable {
     // Worldwide map: fold the report's server-captured country into the
     // bounded per-country totals. Unknown/junk codes land in the ZZ rest
     // bucket; the collapse keeps the map at top-N named countries plus ZZ.
+    // Only the growth over the install's previous count enters the map —
+    // the lifetime figure itself would re-accumulate on every accepted
+    // report (bead p7nk).
     const countryKey = normalizeCountryCode(country) || DOWNLOAD_COUNTS_REST_COUNTRY;
-    this.d.downloadCountsByCountry[countryKey] =
-      (this.d.downloadCountsByCountry[countryKey] ?? 0) + lifetimeCount;
-    this.d.downloadCountsByCountry = collapseDownloadCountsByCountry(
-      this.d.downloadCountsByCountry,
-    );
+    const countryDelta = nextCount - (existing?.count ?? 0);
+    if (countryDelta > 0) {
+      this.d.downloadCountsByCountry[countryKey] =
+        (this.d.downloadCountsByCountry[countryKey] ?? 0) + countryDelta;
+      this.d.downloadCountsByCountry = collapseDownloadCountsByCountry(
+        this.d.downloadCountsByCountry,
+      );
+    }
 
     await this.persist();
     return json(
@@ -7217,7 +7229,28 @@ export class DownloadsDurable {
     }
   }
 
-  private async flushBufferToArchive(
+  /**
+   * Serialize archive flushes (bead y2qn). The DO input gate stays open
+   * across the D1 subrequest await, so two overlapping flushes used to
+   * slice the same buffer prefix and double-archive it under fresh batch
+   * ids while the losing trim dropped never-archived events (committedSeq
+   * then advanced past them, so clients would never resend). Calls now
+   * run one at a time, in order.
+   */
+  private archiveFlushChain: Promise<unknown> = Promise.resolve();
+
+  flushBufferToArchive(
+    _force: boolean,
+  ): Promise<{ ok: boolean; sent: number; error?: string }> {
+    const run = this.archiveFlushChain.then(() => this.doFlushBufferToArchive(_force));
+    this.archiveFlushChain = run.then(
+      () => undefined,
+      () => undefined,
+    );
+    return run;
+  }
+
+  private async doFlushBufferToArchive(
     _force: boolean,
   ): Promise<{ ok: boolean; sent: number; error?: string }> {
     const now = Date.now();
