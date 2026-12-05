@@ -37,6 +37,15 @@ describe('store stats parsers', () => {
     expect(parseChromeStoreStats('')).toBeNull();
   });
 
+  it('does not scrape a random version-like string when the version rows miss (bead wffn)', () => {
+    // Store markup changed: no "Version</div><div>" row, no escaped JSON —
+    // but the page bundle contains unrelated version-shaped numbers.
+    const html = '10,000+ users ... 4.5 out of 5 ... 120 ratings ... build 2.31.4 toolkit';
+    const stats = parseChromeStoreStats(html);
+    expect(stats?.usersCount).toBe(10000);
+    expect(stats?.version).toBe('');
+  });
+
   it('parses the Firefox AMO API payload', () => {
     const stats = parseFirefoxAddonStats({
       average_daily_users: 94,

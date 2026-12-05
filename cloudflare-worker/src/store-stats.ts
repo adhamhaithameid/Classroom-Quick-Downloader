@@ -80,10 +80,12 @@ export function parseChromeStoreStats(html: string): ChromeStoreStats | null {
   const usersMatch = html.match(/([\d,]+)\+?\s*users/);
   const ratingMatch = html.match(/([\d.]+)\s*out of 5/);
   const ratingCountMatch = html.match(/([\d,]+)\s*ratings?/);
+  // Targeted rows only (bead wffn): a catch-all version regex scraped the
+  // first version-shaped number in the page bundle — build/toolkit versions
+  // published as the extension version whenever store markup moved.
   const versionMatch =
     html.match(/Version<\/div><div[^>]*>([\d.]+)</) ||
-    html.match(/\\"version\\":\\"([\d.]+)\\"/) ||
-    html.match(/(\d+\.\d+\.\d+)/);
+    html.match(/\\"version\\":\\"([\d.]+)\\"/);
 
   const usersCount = usersMatch ? parseCountToken(usersMatch[1]) : 0;
   const ratingCount = ratingCountMatch ? parseCountToken(ratingCountMatch[1]) : 0;

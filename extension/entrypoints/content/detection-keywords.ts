@@ -471,7 +471,8 @@ const COMMENT_KEYWORDS_OTHER: Record<string, CommentKeywords> = {
   pa: { singular: ['ਟਿੱਪਣੀ'], plural: ['ਟਿੱਪਣੀਆਂ'], classComment: ['ਕਲਾਸ ਟਿੱਪਣੀ'] },
   sw: { singular: ['maoni'], plural: ['maoni'], classComment: ['maoni ya darasa', 'maoni kwa darasa'] },
   uz: { singular: ['fikr', 'sharh', 'sharhlar'], plural: ['sharhlar'], classComment: ['fikr'] },
-  vi: { singular: ['nhận xét'], plural: ['nhận xét'], classComment: ['nhận xét trong lớp học'] },
+  // No vi entry here (bead 68o0): it used to override COMMENT_KEYWORDS_LATIN.vi
+  // in the spread merge and delete the primary word bình luận.
 };
 
 // Merge all keyword groups

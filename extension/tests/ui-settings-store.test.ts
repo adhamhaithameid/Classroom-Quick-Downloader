@@ -183,6 +183,26 @@ describe('settings store (0h4d.1.8)', () => {
     expect(chrome.storage.onChanged.removeListener).toHaveBeenCalled();
   });
 
+  it('watchSettings delivers stored values for untouched keys, not defaults (bead 38te)', async () => {
+    installStorage({ namingTemplate: '{course}/{filename}' });
+    const seen: Array<Record<string, unknown>> = [];
+    const unwatch = watchSettings((s) => seen.push({ ...s }));
+    // Let the boot read fill the last-known-good snapshot.
+    await loadSettings();
+
+    const listener = (chrome.storage.onChanged.addListener as any).mock.calls[0][0];
+    listener({ reducedMotionPreferred: { newValue: true } }, 'local');
+
+    const delivered = seen[seen.length - 1]!;
+    expect(delivered.reducedMotionPreferred).toBe(true);
+    // The old listener reduced changed keys over DEFAULT_SETTINGS, so every
+    // untouched key arrived at its default — the download-naming template
+    // silently vanished and reduce-motion users got confetti.
+    expect(delivered.namingTemplate).toBe('{course}/{filename}');
+
+    unwatch();
+  });
+
   it('loadSettings runs the migration write once when keys are missing', async () => {
     const { setSpy } = installStorage({ commentsFlagEnabled: false });
     await loadSettings();

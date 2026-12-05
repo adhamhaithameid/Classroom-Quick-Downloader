@@ -3,12 +3,18 @@
  * resolver.ts and extractor.ts (census finding); one home, both import.
  */
 
-/** Pull the raw student-work user hint from ?u / ?userId or the hash
- * fragment of a Classroom URL. Null when absent or malformed. */
+/** Pull the raw student-work user hint from ?userId or the hash fragment
+ * of a Classroom URL. Null when absent or malformed.
+ *
+ * The bare query `u` key is NOT a hint — it is the Classroom authuser slot
+ * (resolver.ts and background-auth-utils read it as authuser). Treating it
+ * as a hint armed strict-hint resolution on account URLs and could resolve
+ * another student's attachment (bead ug4l). The hash `u` stays: it is
+ * app-internal and carries the SPA hint form (#u=USER_42). */
 export function resolveStudentWorkUserHint(rawUrl: string): string | null {
   try {
     const parsed = new URL(rawUrl, window.location.href);
-    const fromQuery = parsed.searchParams.get('u') || parsed.searchParams.get('userId');
+    const fromQuery = parsed.searchParams.get('userId');
     if (fromQuery && fromQuery.trim().length > 0) return fromQuery.trim();
 
     const rawHash = parsed.hash.startsWith('#') ? parsed.hash.slice(1) : parsed.hash;

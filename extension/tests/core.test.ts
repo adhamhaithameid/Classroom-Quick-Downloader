@@ -170,6 +170,16 @@ describe('getCommentKeywords()', () => {
     expect(keywords.plural).toContain('تعليقات');
   });
 
+  it('keeps both Vietnamese comment words across the table merge (bead 68o0)', () => {
+    // COMMENT_KEYWORDS_OTHER.vi used to override COMMENT_KEYWORDS_LATIN.vi,
+    // deleting the primary word bình luận — Vietnamese comment posts then
+    // produced no verdict.
+    const keywords = getCommentKeywords('vi');
+    expect(keywords.singular).toContain('bình luận');
+    expect(keywords.singular).toContain('nhận xét');
+    expect(keywords.plural).toContain('bình luận');
+  });
+
   it('should return Japanese keywords', () => {
     const keywords = getCommentKeywords('ja');
     expect(keywords.singular).toContain('コメント');
