@@ -28,6 +28,18 @@ function componentSource(): string {
   return readFileSync(new URL('./SeoContentPage.svelte', import.meta.url), 'utf8');
 }
 
+function jsonLdItems(head: string): Array<Record<string, unknown>> {
+  return [...head.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)]
+    .flatMap((match) => {
+      try {
+        return JSON.parse(match[1].trim()) as unknown;
+      } catch {
+        return [];
+      }
+    })
+    .flat() as Array<Record<string, unknown>>;
+}
+
 describe('SeoContentPage brand guard', () => {
   it('renders the full content structure', () => {
     const { body } = render(SeoContentPage, { props: { config } });
@@ -78,5 +90,52 @@ describe('SeoContentPage brand guard', () => {
     const sizes = [...fontSize.matchAll(/([\d.]+)rem/g)].map((m) => parseFloat(m[1]));
     expect(sizes.length).toBeGreaterThan(0);
     expect(Math.min(...sizes)).toBeGreaterThan(1.2);
+  });
+
+  it('renders section tables as real HTML tables for answer-engine extraction', () => {
+    const configWithTable: SeoPageConfig = {
+      ...config,
+      sections: [
+        ...config.sections,
+        {
+          heading: 'Comparison At A Glance',
+          table: {
+            caption: 'Test caption.',
+            columns: ['Dimension', 'CQD', 'Other'],
+            rows: [['Price', 'Free', 'Varies']]
+          }
+        }
+      ]
+    };
+    const { body } = render(SeoContentPage, { props: { config: configWithTable } });
+    const html = body.replace(/\s+/g, ' ');
+    // Svelte injects scoping classes on elements, so match the structural
+    // tags with attribute-tolerant patterns instead of exact tags.
+    expect(html).toMatch(/<table[\s>]/);
+    expect(html).toMatch(/<th scope="col"[^>]*>\s*Dimension\s*<\/th>/);
+    expect(html).toMatch(/<th scope="row"[^>]*>\s*Price\s*<\/th>/);
+    expect(html).toContain('Comparison At A Glance');
+  });
+
+  it('stamps FAQPage schema with the curated dateModified', () => {
+    const { head } = render(SeoContentPage, { props: { config } });
+    const faq = jsonLdItems(head).find((item) => item['@type'] === 'FAQPage');
+    expect(faq).toBeDefined();
+    expect(faq?.['dateModified']).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+
+  it('emits HowTo schema with ordered dated steps when configured', () => {
+    const configWithHowTo: SeoPageConfig = {
+      ...config,
+      howto: { name: 'Test How-To', steps: ['Step one.', 'Step two.'] }
+    };
+    const { head } = render(SeoContentPage, { props: { config: configWithHowTo } });
+    const howTos = jsonLdItems(head).filter((item) => item['@type'] === 'HowTo');
+    expect(howTos).toHaveLength(1);
+    const steps = howTos[0]?.['step'] as Array<Record<string, unknown>>;
+    expect(steps).toHaveLength(2);
+    expect(steps[0]?.['position']).toBe(1);
+    expect(steps[0]?.['text']).toBe('Step one.');
+    expect(howTos[0]?.['dateModified']).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 });
