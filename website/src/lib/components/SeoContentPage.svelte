@@ -2,8 +2,9 @@
   import { resolvePath } from '#lib/navigation/resolvePath.ts';
   import { APP_VERSION, SITE_URL, STORE_LINKS } from '#lib/config.ts';
   import SeoMeta from '#lib/components/SeoMeta.svelte';
+  import { PRODUCT_STATS } from '#lib/content/stats.ts';
   import { relatedPagesFor, type SeoPageConfig } from '#lib/content/seoPages.ts';
-  import { SITE_NAME, SOCIAL_IMAGE, lastModForPath } from '#lib/seo/site.ts';
+  import { SITE_NAME, SOCIAL_IMAGE, alternatesForPath, lastModForPath } from '#lib/seo/site.ts';
   import { trackGuideCtaClick, trackGuideEngaged, GUIDE_ENGAGEMENT_PERCENT } from '#lib/analytics/websiteEvents.ts';
   import { magnetic } from '#lib/actions/magnetic.ts';
 
@@ -125,13 +126,19 @@
   // the TechArticle dateModified both come from the curated lastmod map.
   $: updatedIso = lastModForPath(config.path);
   $: updatedLabel = formatUpdatedDate(updatedIso);
+  // Locale pages carry their own language + og:locale + reciprocal hreflang
+  // set; English pages keep the single-language defaults.
+  const CONFIG_LOCALES = { en: 'en_US', es: 'es_ES', it: 'it_IT' } as const;
+  $: pageLanguage = config.language ?? 'en';
+  $: pageLocale = CONFIG_LOCALES[pageLanguage];
+  $: pageAlternates = alternatesForPath(config.path);
   $: webPageStructuredData = {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
     name: config.h1,
     description: config.description,
     url: canonicalUrl,
-    inLanguage: 'en',
+    inLanguage: pageLanguage,
     isPartOf: {
       '@type': 'WebSite',
       name: SITE_NAME,
@@ -155,7 +162,7 @@
     '@type': 'TechArticle',
     headline: config.h1,
     description: config.description,
-    inLanguage: 'en',
+    inLanguage: pageLanguage,
     author: { '@type': 'Person', name: 'Adham Haitham', url: STORE_LINKS.github },
     publisher: { '@id': `${SITE_URL}/#organization` },
     mainEntityOfPage: canonicalUrl,
@@ -225,6 +232,9 @@
   path={config.path}
   keywords={config.keywords}
   type="article"
+  language={pageLanguage}
+  locale={pageLocale}
+  alternates={pageAlternates}
   structuredData={seoStructuredData}
 />
 
@@ -264,6 +274,30 @@
       {/if}
     </div>
   </section>
+
+  {#if config.showProductStats}
+    <section class="seo-stats glass-panel" aria-label="Classroom Quick Downloader usage statistics">
+      <h2>CQD By The Numbers</h2>
+      <dl class="seo-stats-grid">
+        <div class="seo-stat">
+          <dd>{PRODUCT_STATS.downloadsLabel}</dd>
+          <dt>Files downloaded through CQD to date</dt>
+        </div>
+        <div class="seo-stat">
+          <dd>{PRODUCT_STATS.successRateLabel}</dd>
+          <dt>Download attempts that completed successfully</dt>
+        </div>
+        <div class="seo-stat">
+          <dd>{PRODUCT_STATS.syncedLabel}</dd>
+          <dt>Date the telemetry snapshot was synced</dt>
+        </div>
+      </dl>
+      <p class="seo-stats-note">
+        Live product telemetry, checked into the public repository — every figure on this page can
+        be reproduced from the bootstrap snapshot in the GitHub source.
+      </p>
+    </section>
+  {/if}
 
   <section class="seo-sections">
     {#each config.sections as section, i}
@@ -537,6 +571,56 @@
 
   .seo-table-wrap td {
     color: var(--text-secondary);
+  }
+
+  .seo-stats {
+    margin-top: 1.1rem;
+    border-radius: 0.9rem;
+    padding: 1.25rem 1.2rem;
+  }
+
+  .seo-stats h2 {
+    margin: 0 0 0.6rem;
+    color: var(--text);
+    font-size: clamp(1.35rem, 2.2vw, 1.6rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+  }
+
+  .seo-stats-grid {
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.8rem;
+  }
+
+  .seo-stat dd {
+    margin: 0;
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    font-weight: 800;
+    color: var(--gc-green-dark);
+    letter-spacing: -0.02em;
+  }
+
+  .seo-stat dt {
+    margin-top: 0.25rem;
+    font-size: 0.82rem;
+    line-height: 1.45;
+    color: var(--text-secondary);
+  }
+
+  .seo-stats-note {
+    margin: 0.8rem 0 0;
+    font-size: 0.8rem;
+    line-height: 1.55;
+    color: var(--text-secondary);
+  }
+
+  @media (max-width: 740px) {
+    .seo-stats-grid {
+      grid-template-columns: 1fr;
+    }
   }
 
   .seo-related {

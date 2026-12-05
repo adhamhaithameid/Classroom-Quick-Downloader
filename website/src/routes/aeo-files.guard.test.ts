@@ -3,6 +3,7 @@ import { GET as getLlmsFullTxt } from './llms-full.txt/+server';
 import { GET as getLlmsTxt } from './llms.txt/+server';
 import { GET as getPricingMd } from './pricing.md/+server';
 import { GET as getRobotsTxt } from './robots.txt/+server';
+import { GET as getRssXml } from './rss.xml/+server';
 import { GET as getSitemapXml } from './sitemap.xml/+server';
 import { faqSections } from '#lib/content/faqContent.ts';
 import { seoPages } from '#lib/content/seoPages.ts';
@@ -92,12 +93,42 @@ describe('cross-file machine surface', () => {
     expect(body).toContain('/llms-full.txt');
   });
 
-  it('sitemap lastmod reflects the 2026-12-04 comparison-table content change', async () => {
+  it('sitemap lastmod reflects the 2026-12-05 ClassMate rewrite', async () => {
     const body = await getSitemapXml().text();
     expect(body).toMatch(
-      /\/compare\/classroom-quick-downloader-vs-classmate<\/loc>\s*<lastmod>2026-12-04<\/lastmod>/
+      /\/compare\/classroom-quick-downloader-vs-classmate<\/loc>\s*<lastmod>2026-12-05<\/lastmod>/
     );
     // Changelog data gained releases on 2026-11-01; its lastmod must follow.
     expect(body).toContain('<lastmod>2026-11-01</lastmod>');
+  });
+
+  it('sitemap carries the reciprocal hreflang cluster for the money page', async () => {
+    const body = await getSitemapXml().text();
+    expect(body).toContain('xmlns:xhtml=');
+    for (const path of [
+      '/download-all-attachments-google-classroom',
+      '/descargar-adjuntos-google-classroom',
+      '/scaricare-allegati-google-classroom'
+    ]) {
+      const block = body.slice(body.indexOf(path));
+      expect(block).toContain('hreflang="en"');
+      expect(block).toContain('hreflang="es"');
+      expect(block).toContain('hreflang="it"');
+      expect(block).toContain('hreflang="x-default"');
+    }
+    // The cluster pages themselves must be in the sitemap.
+    expect(body).toContain('/descargar-adjuntos-google-classroom</loc>');
+    expect(body).toContain('/scaricare-allegati-google-classroom</loc>');
+    expect(body).toContain('/google-classroom-download-as-zip</loc>');
+  });
+
+  it('rss.xml serves the release feed', async () => {
+    const response = getRssXml();
+    expect(response.headers.get('content-type')).toContain('application/rss+xml');
+    const body = await response.text();
+    expect(body).toContain('<rss version="2.0"');
+    expect(body).toContain('atom:link');
+    expect((body.match(/<item>/g) ?? []).length).toBeGreaterThanOrEqual(10);
+    expect(body).toContain('<pubDate>');
   });
 });
