@@ -369,7 +369,7 @@
               on:click={() => trackReinstallClick(browser)}
             >
               <img
-                src={resolvePath('images/{browser}.svg')}
+                src={resolvePath(`images/${browser}.svg`)}
                 alt=""
                 class="un-browser-icon"
               />

@@ -16,7 +16,9 @@ import { engineRegistry } from '../src/engines/engine-registry';
 import type { ViewKind } from '../src/engines/types';
 import {
   wireDownloadPath,
+  ensurePostClickWiring,
   resetDownloadController,
+  SETTLE_WATCHDOG_MS,
   type DownloadRuntime,
 } from '../src/v2/render/download-controller';
 import {
@@ -27,6 +29,7 @@ import {
   handleRunDownloadAllRequest,
   runDownloadAllForActiveMode,
   getRunFor,
+  setGroupApiFiles,
   PER_FILE_STAGGER_MS,
   GROUP_FEEDBACK_MS,
   GROUP_CANCELLED_RESET_MS,
@@ -495,5 +498,201 @@ describe('CQD_RUN_DOWNLOAD_ALL shortcut (v3 mode parity)', () => {
     engineRegistry.setMode('v3');
 
     expect(runDownloadAllForActiveMode()).toBe(false);
+  });
+  it('API-only files join the run through the same publish path (v3-base phase 2)', () => {
+    const { group } = makePost(2);
+    setGroupApiFiles('post-1', [
+      {
+        fileId: 'API_DRIVE_ID_0000000001',
+        url: 'https://drive.google.com/uc?export=download&id=API_DRIVE_ID_0000000001',
+        name: 'hidden.pdf',
+        ext: 'pdf',
+      },
+    ]);
+    handleDownloadAllClickV2('post-1', group);
+    vi.advanceTimersByTime(PER_FILE_STAGGER_MS * 3);
+
+    expect(requested).toHaveLength(3);
+    expect(requested[2]!.file.fileId).toBe('API_DRIVE_ID_0000000001');
+    expect(requested[2]!.file.url).toContain('API_DRIVE_ID_0000000001');
+    expect(requested[2]!.file.ext).toBe('pdf');
+    // No DOM node joined the page for it.
+    expect(document.querySelectorAll('.cqd-download-btn')).toHaveLength(2);
+  });
+
+  it('API files already covered by a DOM button are not requested twice', () => {
+    const { group } = makePost(2);
+    setGroupApiFiles('post-1', [
+      { fileId: 'drive-file-0', url: 'https://x/dup', name: 'f0.pdf', ext: 'pdf' },
+    ]);
+    handleDownloadAllClickV2('post-1', group);
+    vi.advanceTimersByTime(PER_FILE_STAGGER_MS * 3);
+    expect(requested).toHaveLength(2);
+  });
+
+  it('with no API files the run is exactly the DOM buttons (flag OFF pin)', () => {
+    const { group } = makePost(2);
+    setGroupApiFiles('post-1', []);
+    handleDownloadAllClickV2('post-1', group);
+    vi.advanceTimersByTime(PER_FILE_STAGGER_MS * 3);
+    expect(requested).toHaveLength(2);
+  });
+
+  it('collapsed post: API files + anchored files but no DOM buttons → no partial run (finding 1)', () => {
+    // Collapsed accordion post: placement emits no single buttons, yet the
+    // label counts 2 anchored + 1 API = 3. A run of only the API file would
+    // download 1 of the 3 the label promises — bail instead.
+    const { group } = makePost(0);
+    group.dataset.cqdGroupCount = '3';
+    setGroupApiFiles('post-1', [
+      { fileId: 'API_ONLY_0000000000001', url: 'https://drive.google.com/uc?export=download&id=API_ONLY_0000000000001', name: 'a.pdf', ext: 'pdf' },
+    ]);
+    expect(handleRunDownloadAllRequest()).toBe(false);
+    handleDownloadAllClickV2('post-1', group);
+    vi.advanceTimersByTime(PER_FILE_STAGGER_MS * 3);
+    expect(requested).toHaveLength(0);
+    expect(getRunFor('post-1')).toBeUndefined();
+  });
+
+  it('d2li: the collapsed-post bail shows a visible status on the group button, then resets', () => {
+    const { group } = makePost(0);
+    group.dataset.cqdGroupCount = '3';
+    setGroupApiFiles('post-1', [
+      { fileId: 'API_ONLY_0000000000001', url: 'https://drive.google.com/uc?export=download&id=API_ONLY_0000000000001', name: 'a.pdf', ext: 'pdf' },
+    ]);
+    expect(handleDownloadAllClickV2('post-1', group)).toBe(false);
+    expect(requested).toHaveLength(0);
+    expect(group.classList.contains('cqd-all-error')).toBe(true);
+    expect(group.querySelector('.cqd-download-all-main')?.textContent).toBe('Expand post');
+    expect(group.querySelector('.cqd-download-all-sub')?.textContent).toBe('to download all');
+    vi.advanceTimersByTime(GROUP_FEEDBACK_MS + 10);
+    expect(group.classList.contains('cqd-all-error')).toBe(false);
+    expect(group.querySelector('.cqd-download-all-main')?.textContent).toBe('Download all');
+    expect(group.querySelector('.cqd-download-all-sub')?.textContent).toBe('3 files');
+  });
+
+  it('d2li: an API file whose Drive id a dataid-/url- DOM button already carries is not requested twice', () => {
+    const { group, files } = makePost(2);
+    files[0].setAttribute('data-cqd-file-id', 'dataid-9-3');
+    files[0].dataset.cqdUrl = 'https://drive.usercontent.google.com/download?id=FILE_SHARED_0001&export=download&confirm=t';
+    files[1].setAttribute('data-cqd-file-id', 'url-https://example.com/other');
+    files[1].dataset.cqdUrl = 'https://drive.usercontent.google.com/download?id=FILE_OTHER_0002&export=download&confirm=t';
+    setGroupApiFiles('post-1', [
+      { fileId: 'drive-FILE_SHARED_0001', url: 'https://drive.google.com/uc?export=download&id=FILE_SHARED_0001', name: 'a.pdf', ext: 'pdf' },
+      { fileId: 'drive-FILE_OTHER_0002', url: 'https://drive.google.com/uc?export=download&id=FILE_OTHER_0002', name: 'b.pdf', ext: 'pdf' },
+      { fileId: 'drive-FILE_NEW_0003', url: 'https://drive.google.com/uc?export=download&id=FILE_NEW_0003', name: 'c.pdf', ext: 'pdf' },
+    ]);
+    handleDownloadAllClickV2('post-1', group);
+    vi.advanceTimersByTime(PER_FILE_STAGGER_MS * 5);
+    expect(requested.map((r) => r.file.fileId).sort()).toEqual(
+      ['dataid-9-3', 'drive-FILE_NEW_0003', 'url-https://example.com/other'].sort(),
+    );
+  });
+
+  it('API-only post (no anchored files, no DOM buttons) still runs (details-page shape)', () => {
+    const { group } = makePost(0);
+    group.dataset.cqdGroupCount = '2';
+    setGroupApiFiles('post-1', [
+      { fileId: 'API_A_00000000000000001', url: 'https://drive.google.com/uc?export=download&id=API_A_00000000000000001', name: 'a.pdf', ext: 'pdf' },
+      { fileId: 'API_B_00000000000000001', url: 'https://drive.google.com/uc?export=download&id=API_B_00000000000000001', name: 'b.pdf', ext: 'pdf' },
+    ]);
+    handleDownloadAllClickV2('post-1', group);
+    vi.advanceTimersByTime(PER_FILE_STAGGER_MS * 3);
+    expect(requested).toHaveLength(2);
+  });
+
+  const API_ONE = {
+    fileId: 'API_ONLY_0000000000009',
+    url: 'https://drive.google.com/uc?export=download&id=API_ONLY_0000000000009',
+    name: 'a.pdf',
+    ext: 'pdf',
+  };
+
+  it('review 6 #3: a reset while an API-only request is in flight does not let a re-click re-request it', () => {
+    const { group } = makePost(2);
+    setGroupApiFiles('post-1', [API_ONE]);
+    handleDownloadAllClickV2('post-1', group);
+    vi.advanceTimersByTime(PER_FILE_STAGGER_MS * 3);
+    expect(requested).toHaveLength(3);
+
+    resetDownloadAllController(); // destroy/init drops the live run
+    setGroupApiFiles('post-1', [API_ONE]);
+    handleDownloadAllClickV2('post-1', group);
+    vi.advanceTimersByTime(PER_FILE_STAGGER_MS * 3);
+    expect(requested).toHaveLength(3); // API file NOT requested again
+  });
+
+  it('review 6 #3: once the API request settles it can be requested again', () => {
+    const { group } = makePost(0);
+    group.dataset.cqdGroupCount = '1';
+    setGroupApiFiles('post-1', [API_ONE]);
+    handleDownloadAllClickV2('post-1', group);
+    expect(requested).toHaveLength(1);
+    bus.publish('download:settled', {
+      requestId: requested[0]!.requestId,
+      outcome: { status: 'saved' },
+    });
+    vi.advanceTimersByTime(GROUP_FEEDBACK_MS + 100);
+    handleDownloadAllClickV2('post-1', group);
+    expect(requested).toHaveLength(2);
+  });
+
+  it('review 6 #4: an untrusted (script-made) click does not download API-only files', () => {
+    const { group } = makePost(2);
+    setGroupApiFiles('post-1', [API_ONE]);
+    ensurePostClickWiring(group.closest<HTMLElement>('[data-stream-item-id]')!);
+    group.click(); // element.click() from script: isTrusted === false
+    vi.advanceTimersByTime(PER_FILE_STAGGER_MS * 3);
+    expect(requested.map((r) => r.file.fileId)).not.toContain(API_ONE.fileId);
+    expect(requested).toHaveLength(2); // DOM files only
+  });
+
+  it('review final #1: an API file whose request the watchdog dropped can be requested again', () => {
+    const { group } = makePost(0);
+    group.dataset.cqdGroupCount = '1';
+    setGroupApiFiles('post-1', [API_ONE]);
+    handleDownloadAllClickV2('post-1', group);
+    expect(requested).toHaveLength(1);
+    // The background never answers: both watchdog stages fire, nothing settles.
+    vi.advanceTimersByTime(SETTLE_WATCHDOG_MS * 3);
+    resetDownloadAllController();
+    setGroupApiFiles('post-1', [API_ONE]);
+    handleDownloadAllClickV2('post-1', group);
+    expect(requested).toHaveLength(2);
+  });
+
+  it('v2qe: a request the watchdog drops still settles its group run (no hang on Downloading)', () => {
+    const { group, files } = makePost(1);
+    handleDownloadAllClickV2('post-1', group);
+    expect(requested).toHaveLength(1);
+    expect(group.classList.contains('cqd-all-busy')).toBe(true);
+    // The background never answers: both watchdog stages fire.
+    vi.advanceTimersByTime(SETTLE_WATCHDOG_MS * 2 + 10);
+    expect(getButtonStateV2(files[0])).toBe('error');
+    expect(group.classList.contains('cqd-all-busy')).toBe(false);
+    expect(group.classList.contains('cqd-all-error')).toBe(true);
+  });
+
+  it('review final #1: a genuinely in-flight API request is still skipped by the next run', () => {
+    const { group } = makePost(0);
+    group.dataset.cqdGroupCount = '1';
+    setGroupApiFiles('post-1', [API_ONE]);
+    handleDownloadAllClickV2('post-1', group);
+    expect(requested).toHaveLength(1);
+    resetDownloadAllController();
+    setGroupApiFiles('post-1', [API_ONE]);
+    handleDownloadAllClickV2('post-1', group);
+    expect(requested).toHaveLength(1);
+  });
+
+  it('review final #3: reset drops the remembered click so it cannot taint a later run', () => {
+    const { group } = makePost(0);
+    group.dataset.cqdGroupCount = '1';
+    setGroupApiFiles('post-1', [API_ONE]);
+    group.click(); // untrusted click; no wired handler consumes it
+    resetDownloadAllController();
+    setGroupApiFiles('post-1', [API_ONE]);
+    handleDownloadAllClickV2('post-1', group); // direct call, no click event
+    expect(requested.map((r) => r.file.fileId)).toContain(API_ONE.fileId);
   });
 });

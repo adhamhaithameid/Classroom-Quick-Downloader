@@ -16,12 +16,29 @@ export type SeoSection = {
   heading: string;
   paragraphs?: string[];
   bullets?: string[];
+  table?: SeoTable;
   links?: SeoSectionLink[];
 };
 
 export type SeoFaq = {
   question: string;
   answer: string;
+};
+
+// Comparison tables render as real <table> markup — the most extractable
+// format for answer engines evaluating "X vs Y" queries (GEO guidance: data
+// in tables, not prose).
+export type SeoTable = {
+  caption?: string;
+  columns: string[];
+  rows: string[][];
+};
+
+// HowTo schema payload for pages with a true step sequence. Google retired
+// HowTo rich results, but answer engines still parse the type.
+export type SeoHowTo = {
+  name: string;
+  steps: string[];
 };
 
 export type SeoPageConfig = {
@@ -33,9 +50,14 @@ export type SeoPageConfig = {
   intro: string;
   keywords: string;
   sections: SeoSection[];
+  howto?: SeoHowTo;
   faqs?: SeoFaq[];
   primaryCta?: SeoCta;
   secondaryCta?: SeoCta;
+  /** Content language — drives og:locale, html lang, and hreflang self-reference. */
+  language?: 'en' | 'es' | 'it';
+  /** Render the first-party telemetry block (downloads, success rate, sync date). */
+  showProductStats?: boolean;
 };
 
 const defaultPrimaryCta: SeoCta = {
@@ -69,6 +91,17 @@ export const seoPages = {
       'To download all attachments from Google Classroom in one pass, install a bulk-download extension such as Classroom Quick Downloader (CQD), open the assignment or class, and click Download All — every attached file saves to your device in one queued run. Manually, you would open each file\'s preview and save it one at a time.',
     keywords:
       'download all google classroom attachments, bulk download google classroom files, classroom quick downloader',
+    showProductStats: true,
+    howto: {
+      name: 'How to download all attachments from Google Classroom',
+      steps: [
+        'Install Classroom Quick Downloader from the Chrome Web Store, Firefox Add-ons, or Edge Add-ons — no account required.',
+        'Open classroom.google.com and go to the class with the files you need.',
+        'Open the Classwork tab; CQD detects downloadable attachments on every post automatically.',
+        'Click Download All on the assignment whose attachments you want.',
+        'Let the browser queue and save every file to your Downloads folder under original names.'
+      ]
+    },
     sections: [
       {
         heading: 'Why This Workflow Matters',
@@ -160,6 +193,7 @@ export const seoPages = {
     intro:
       'When one class has dozens of files, manual downloads waste time. CQD provides a practical bulk-download workflow built for students.',
     keywords: 'bulk download google classroom assignments, classroom assignment downloader, download class materials fast',
+    showProductStats: true,
     sections: [
       {
         heading: 'The Bulk Problem, Quantified',
@@ -258,6 +292,15 @@ export const seoPages = {
       "That warning appears when a file is too large for Drive's automated scan preview. It does not always mean the file is malicious.",
     keywords:
       "google drive can't scan this file for viruses, google classroom download warning, large file download",
+    howto: {
+      name: "How to download a file Google Drive can't scan for viruses",
+      steps: [
+        'Confirm the source is trusted — for Classroom work, the file should come from a teacher post.',
+        'On the warning page, click "Download anyway" to save the file through the normal flow.',
+        'For many large files, install CQD and run Download All on the Classroom post so the browser queues each fetch.',
+        'After download, run a local antivirus scan if you want a deeper check — your machine\'s scanner is not size-limited the way Drive\'s preview scan is.'
+      ]
+    },
     sections: [
       {
         heading: 'What The Warning Actually Means',
@@ -422,6 +465,7 @@ export const seoPages = {
     intro:
       'CQD is designed for speed: fewer clicks, fewer context switches, and faster access to your study files.',
     keywords: 'download google classroom materials fast, google classroom speed extension, student productivity extension',
+    showProductStats: true,
     sections: [
       {
         heading: 'Where The Time Actually Goes',
@@ -504,6 +548,15 @@ export const seoPages = {
     h1: 'Install CQD For Chrome',
     intro: 'Chrome is the fastest way to get started with CQD. Installation takes less than a minute.',
     keywords: 'install classroom quick downloader chrome, chrome classroom extension, classroom downloader chrome',
+    howto: {
+      name: 'How to install Classroom Quick Downloader for Chrome',
+      steps: [
+        'Open the Chrome Web Store listing via the install button on this page.',
+        'Click "Add to Chrome", then confirm "Add extension" in the permission dialog.',
+        'Pin CQD from the extensions menu for one-click popup access.',
+        'Open classroom.google.com — if the tab was already open, refresh it once.'
+      ]
+    },
     primaryCta: { label: 'Install from Chrome Web Store', href: STORE_LINKS.chrome, external: true },
     sections: [
       {
@@ -592,6 +645,15 @@ export const seoPages = {
     h1: 'Install CQD For Firefox',
     intro: 'CQD is available on Firefox Add-ons with the same one-click download workflow.',
     keywords: 'install classroom quick downloader firefox, firefox classroom extension',
+    howto: {
+      name: 'How to install Classroom Quick Downloader for Firefox',
+      steps: [
+        'Open the Firefox Add-ons listing via the install button above.',
+        'Click "Add to Firefox", then approve the permission prompt.',
+        'Open classroom.google.com; refresh any already-open Classroom tab once.',
+        'Click Download All on a post with attachments to test on a real class.'
+      ]
+    },
     primaryCta: { label: 'Install from Firefox Add-ons', href: STORE_LINKS.firefox, external: true },
     sections: [
       {
@@ -680,6 +742,15 @@ export const seoPages = {
     h1: 'Install CQD For Edge',
     intro: 'Edge users can install CQD directly from Microsoft Edge Add-ons.',
     keywords: 'install classroom quick downloader edge, edge google classroom extension',
+    howto: {
+      name: 'How to install Classroom Quick Downloader for Microsoft Edge',
+      steps: [
+        'Open the Edge Add-ons listing via the install button above.',
+        'Click "Get", then confirm in the permission dialog.',
+        'Open classroom.google.com; refresh already-open Classroom tabs once.',
+        'Look for download controls on attachment cards and run Download All on a real post.'
+      ]
+    },
     primaryCta: { label: 'Install from Edge Add-ons', href: STORE_LINKS.edge, external: true },
     sections: [
       {
@@ -872,6 +943,291 @@ export const seoPages = {
     ]
   }),
 
+  downloadAllZip: withDefaults({
+    path: '/google-classroom-download-as-zip',
+    title: 'Google Classroom ZIP Download: What Works',
+    description:
+      'All the working ways to get Google Classroom files as a ZIP: Takeout, the Drive folder, paid ZIP extensions — and why CQD saves original files.',
+    eyebrow: 'Use Case',
+    h1: 'Google Classroom ZIP Download: Every Working Method',
+    intro:
+      'There is no native "download everything as ZIP" button in Google Classroom. The working paths are Google Takeout, the Classroom folder in Drive, a paid ZIP extension, or a bulk downloader like CQD that saves original files you can zip yourself in one step.',
+    keywords:
+      'google classroom download all files zip, zip google classroom files, google classroom zip download, download google classroom folder',
+    showProductStats: true,
+    sections: [
+      {
+        heading: 'Comparison At A Glance',
+        table: {
+          caption: 'Every method that produces Classroom files in bulk, honestly compared.',
+          columns: ['Method', 'What You Get', 'Limits'],
+          rows: [
+            ['Google Takeout', 'A ZIP archive of Classroom data, including attachments.', 'School-dependent: Workspace admins can disable Takeout. Slow for big accounts.'],
+            ['Drive Classroom folder', 'Select the class folder in Drive and download it as a ZIP.', 'Drive download limits; folder structure is by class, not by assignment.'],
+            ['Paid ZIP extensions', 'Every attachment of an assignment packed into one ZIP.', 'Typically paid (a common example charges a one-time fee); ZIP only, single browser.'],
+            ['CQD + one zip step', 'Every attachment saved natively under original names; zip the folder yourself.', 'No automatic ZIP — a deliberate design choice, not a missing feature.']
+          ]
+        }
+      },
+      {
+        heading: 'The Official Route: Google Takeout',
+        paragraphs: [
+          'Takeout is Google\'s own export tool, and it is the only method where Google does the packaging for you. Request your Classroom data, wait for the archive email, and download the resulting ZIP. For school accounts the catch is administrative: Workspace for Education admins can restrict Takeout entirely, so many students never see the option work.'
+        ]
+      },
+      {
+        heading: 'The Drive Folder Method',
+        paragraphs: [
+          'Classroom stores attachment copies in a "Classroom" folder in your Drive. Select a class folder, choose Download, and Drive builds a ZIP. It works without extensions, but Drive throttles large downloads, the structure mirrors classes rather than assignments, and Drive\'s own "can\'t scan for viruses" interstitial waits for large files.'
+        ]
+      },
+      {
+        heading: 'Why CQD Downloads Original Files Instead Of A ZIP',
+        paragraphs: [
+          'CQD hands every file to your browser\'s native download manager under its original name — worksheet_03.pdf stays worksheet_03.pdf. That is a deliberate design choice: original names survive unzipping unchanged, you can cancel one bad file without losing the batch, and nothing waits on a server-side packaging step. When you genuinely need a single archive, run Download All, then zip the result folder once — a right-click on Windows, a Compress on macOS, or a terminal one-liner.'
+        ]
+      },
+      {
+        heading: 'Which Method Should You Pick',
+        paragraphs: [
+          'Need an official archive of everything, including announcements and grades data, and your school allows it: Takeout. Need one class\'s files and dislike extensions: the Drive folder method. Need assignment-level speed with real filenames: CQD, then zip the folder if a single archive is required.'
+        ]
+      }
+    ],
+    howto: {
+      name: 'How to get Google Classroom files as a ZIP with CQD',
+      steps: [
+        'Install Classroom Quick Downloader from your browser\'s official store — free, no account.',
+        'Open the class and run Download All; every attachment saves under its original name.',
+        'Create a folder and move the downloaded files into it.',
+        'Right-click the folder and choose Compress (macOS) or Send to → Compressed folder (Windows).',
+        'Share or store the resulting ZIP; the originals stay untouched beside it.'
+      ]
+    },
+    faqs: [
+      {
+        question: 'Does Classroom Quick Downloader create a ZIP file?',
+        answer:
+          'No — and that is deliberate. CQD saves every attachment separately under its original name through your browser\'s native download manager. Zip the resulting folder afterwards if you need one archive; two clicks, no re-download.'
+      },
+      {
+        question: 'Is Google Takeout available for school accounts?',
+        answer:
+          'Sometimes not. Workspace for Education administrators can disable Takeout for the domain, so the official export route may simply be unavailable to students. The Drive folder method and browser extensions keep working regardless.'
+      },
+      {
+        question: 'Why do paid extensions charge for zipping?',
+        answer:
+          'Because server-side packaging is their whole value proposition. Zipping files yourself after a free bulk download takes one right-click, which is why CQD treats the ZIP as your decision rather than a paid feature.'
+      },
+      {
+        question: 'Are ZIP files from Classroom attachments safe to open?',
+        answer:
+          'A ZIP is a container, not a safety check — the same caution applies to its contents as to the original files. Files your teacher posted come through a trusted chain; scan anything unexpected with your local antivirus before opening.'
+      }
+    ]
+  }),
+
+  downloadAllEs: withDefaults({
+    path: '/descargar-adjuntos-google-classroom',
+    title: 'Descargar Todos Los Adjuntos De Google Classroom',
+    description:
+      'Descarga todos los adjuntos de Google Classroom de una sola vez. Extensión gratuita para Chrome, Firefox y Edge — sin cuenta, sin registro y sin subidas.',
+    eyebrow: 'Guía',
+    h1: 'Cómo Descargar Todos Los Adjuntos De Google Classroom',
+    intro:
+      'Para descargar todos los adjuntos de Google Classroom de una sola vez, instala una extensión de descarga masiva como Classroom Quick Downloader (CQD), abre la clase y pulsa Download All: todos los archivos se guardan en tu dispositivo en una sola pasada. A mano, tendrías que abrir la vista previa de cada archivo y guardarlo uno por uno.',
+    keywords:
+      'descargar todos los adjuntos google classroom, descargar archivos google classroom, descargar tareas google classroom rapido',
+    language: 'es',
+    showProductStats: true,
+    sections: [
+      {
+        heading: 'Por Qué Este Flujo Importa',
+        paragraphs: [
+          'Google Classroom no tiene un botón nativo para descargar todo. Cuando un profesor publica una tarea con una hoja de trabajo, una presentación, un PDF y tres enlaces, Classroom trata cada adjunto como una tarea aparte: abrir el archivo, esperar la vista previa, buscar el botón de descarga, guardarlo y volver para repetir el proceso con el siguiente.',
+          'Ese ciclo cuesta entre diez y veinte segundos por archivo. En una tarea con treinta adjuntos son de cinco a diez minutos solo pulsando y esperando. Multiplicado por seis clases en una semana de exámenes, recopilar tus propios materiales se convierte en una de las partes más lentas de estudiar.',
+          'Classroom Quick Downloader elimina ese ciclo: la extensión añade los controles de descarga dentro de la propia interfaz de Google Classroom.'
+        ]
+      },
+      {
+        heading: 'Paso A Paso: Descargar Todo En Un Clic',
+        paragraphs: ['Una vez instalada la extensión, todo ocurre en las páginas que ya usas:'],
+        bullets: [
+          'Instala CQD desde la Chrome Web Store, desde [nuestra guía de Firefox](/install/firefox) o desde [nuestra guía de Edge](/install/edge) — sin cuenta ni registro.',
+          'Abre Google Classroom y entra en cualquier clase.',
+          'En la pestaña Trabajo de clase (o en el muro), CQD detecta automáticamente los adjuntos de cada publicación.',
+          'Pulsa Download All en la tarea que necesites.',
+          'Tu navegador encola y guarda todos los archivos detectados con sus nombres originales.',
+          'Sigue trabajando mientras termina la cola; puedes cancelar descargas individuales en curso.'
+        ]
+      },
+      {
+        heading: 'Qué Pasa Por Debajo',
+        paragraphs: [
+          'CQD lee la estructura de la página de Classroom para encontrar las tarjetas de adjuntos y dispara el mismo flujo de descarga del navegador. Los archivos van directamente de los servidores de Google a tu dispositivo: la extensión nunca sube tus archivos a ningún sitio ni los pasa por servidores de terceros.',
+          'Los archivos aterrizan en tu carpeta de Descargas con sus nombres originales. Sin formatos propietarios y sin penalización si cierras la pestaña a mitad de la descarga.'
+        ]
+      },
+      {
+        heading: 'Casos Límite Que Conviene Conocer',
+        bullets: [
+          'Enlaces frente a archivos: los enlaces web no son descargables; CQD descarga adjuntos reales (PDF, Docs exportados, imágenes, vídeos, hojas de cálculo).',
+          'Archivos grandes de Drive: pueden mostrar el aviso de "no se puede analizar en busca de virus"; tenemos una guía dedicada para ese aviso.',
+          'Recarga tras instalar: si los botones no aparecen, recarga la pestaña de Classroom una vez.',
+          'Trabajos de alumnos: las versiones recientes también descargan adjuntos de entregas donde el profesor lo permite.'
+        ],
+        links: [
+          { label: 'Solucionar el aviso de virus de Drive', href: '/google-drive-cant-scan-virus-warning-download' },
+          { label: 'Compatible con Google Workspace for Education', href: '/google-workspace-school-accounts-support' }
+        ]
+      },
+      {
+        heading: 'Quién Se Beneficia Más',
+        paragraphs: [
+          'Estudiantes que preparan paquetes de estudio sin conexión antes de los exámenes, profesores que archivan sus materiales al final del curso y cualquiera con una conexión lenta o limitada que prefiera una sola pasada en lugar de pulsaciones durante todo el día.'
+        ]
+      }
+    ],
+    howto: {
+      name: 'Cómo descargar todos los adjuntos de Google Classroom',
+      steps: [
+        'Instala Classroom Quick Downloader desde la Chrome Web Store, Firefox Add-ons o Edge Add-ons — sin cuenta.',
+        'Abre classroom.google.com y entra en la clase con los archivos que necesitas.',
+        'Abre la pestaña Trabajo de clase; CQD detecta los adjuntos de cada publicación automáticamente.',
+        'Pulsa Download All en la tarea cuyos adjuntos quieras.',
+        'Deja que el navegador guarde todos los archivos en Descargas con sus nombres originales.'
+      ]
+    },
+    faqs: [
+      {
+        question: '¿Está permitido descargar todos los adjuntos de Google Classroom?',
+        answer:
+          'Sí, para tus propios materiales. Descargas archivos que tu profesor compartió contigo, desde tu propia cuenta, con el mecanismo normal del navegador. CQD no omite ningún permiso: si no puedes abrir un archivo a mano, no se descargará.'
+      },
+      {
+        question: '¿Necesito crear una cuenta?',
+        answer:
+          'No hay nada que registrar. Instala la extensión desde la tienda oficial de tu navegador, abre Classroom y los controles de descarga aparecen. No existe ninguna cuenta, correo ni perfil de CQD.'
+      },
+      {
+        question: '¿Sabrá mi profesor que descargué los archivos?',
+        answer:
+          'CQD usa los mismos endpoints de descarga que un clic manual, desde tu propia cuenta. No publica, comenta ni modifica nada en la clase, y no hay ningún feed de actividad para profesores.'
+      },
+      {
+        question: '¿Dónde se guardan los archivos descargados?',
+        answer:
+          'En la carpeta de Descargas estándar de tu navegador, con sus nombres originales, listos para organizar en carpetas por clase. La extensión no comprime ni renombra nada.'
+      },
+      {
+        question: '¿Funciona en Chromebook?',
+        answer:
+          'Sí, siempre que el Chromebook ejecute Chrome y permita instalar extensiones. Los dispositivos gestionados por el centro pueden requerir aprobación del administrador — consulta nuestra guía de Workspace for Education.'
+      }
+    ]
+  }),
+
+  downloadAllIt: withDefaults({
+    path: '/scaricare-allegati-google-classroom',
+    title: 'Scaricare Tutti Gli Allegati Di Google Classroom',
+    description:
+      'Scarica tutti gli allegati di Google Classroom in un clic. Estensione gratuita per Chrome, Firefox ed Edge — senza account, senza registrazione e senza upload.',
+    eyebrow: 'Guida',
+    h1: 'Come Scaricare Tutti Gli Allegati Da Google Classroom',
+    intro:
+      'Per scaricare tutti gli allegati da Google Classroom in una sola passata, installa un\'estensione di download in blocco come Classroom Quick Downloader (CQD), apri la classe e premi Download All: ogni file viene salvato sul tuo dispositivo in una volta sola. Manualmente, dovresti aprire l\'anteprima di ogni file e salvarlo uno alla volta.',
+    keywords:
+      'scaricare tutti gli allegati google classroom, scaricare file google classroom, scaricare compiti google classroom veloce',
+    language: 'it',
+    showProductStats: true,
+    sections: [
+      {
+        heading: 'Perché Questo Flusso È Importante',
+        paragraphs: [
+          'Google Classroom non ha un pulsante nativo per scaricare tutto. Quando un insegnante pubblica un compito con un foglio di lavoro, una presentazione, un PDF e tre link, Classroom tratta ogni allegato come un compito a sé: apri il file, aspetti l\'anteprima, trovi il pulsante di download, salvi e torni indietro per il successivo.',
+          'Quel ciclo costa dai dieci ai venti secondi per file. Con trenta allegati in un compito sono dai cinque ai dieci minuti passati solo a cliccare e aspettare. Moltiplicato per sei materie in una settimana di verifiche, raccogliere i tuoi materiali diventa una delle parti più lente dello studiare.',
+          'Classroom Quick Downloader elimina il ciclo: l\'estensione aggiunge i controlli di download direttamente nell\'interfaccia di Google Classroom.'
+        ]
+      },
+      {
+        heading: 'Passo Per Passo: Scaricare Tutto Con Un Clic',
+        paragraphs: ['Dopo l\'installazione, tutto avviene nelle pagine che usi già:'],
+        bullets: [
+          'Installa CQD dal Chrome Web Store, dalla [nostra guida Firefox](/install/firefox) o dalla [nostra guida Edge](/install/edge) — senza account.',
+          'Apri Google Classroom ed entra in una qualsiasi classe.',
+          'Nella scheda Compiti (o nel flusso), CQD rileva automaticamente gli allegati di ogni post.',
+          'Premi Download All sul compito che ti serve.',
+          'Il browser mette in coda e salva tutti i file rilevati con i nomi originali.',
+          'Continua a lavorare mentre la coda si svuota; puoi annullare i singoli download in corso.'
+        ]
+      },
+      {
+        heading: 'Cosa Succede Sotto Il Cofano',
+        paragraphs: [
+          'CQD legge la struttura della pagina di Classroom per trovare le schede degli allegati e attiva lo stesso flusso di download del browser. I file viaggiano direttamente dai server di Google al tuo dispositivo: l\'estensione non carica mai i tuoi file da nessuna parte e non li instrada tramite server di terze parti.',
+          'I file arrivano nella cartella Download con i nomi originali. Nessun formato proprietario e nessuna penalità se chiudi la scheda a metà download.'
+        ]
+      },
+      {
+        heading: 'Casi Particolari Da Conoscere',
+        bullets: [
+          'Link e file: i link web non sono scaricabili; CQD punta agli allegati reali (PDF, esportazioni di Docs, immagini, video, fogli di calcolo).',
+          'File grandi su Drive: possono mostrare l\'avviso "non è possibile analizzare il file alla ricerca di virus"; abbiamo una guida dedicata.',
+          'Ricarica dopo l\'installazione: se i pulsanti non compaiono, ricarica la scheda di Classroom una volta.',
+          'Lavori degli studenti: le versioni recenti scaricano anche gli allegati delle consegne dove l\'insegnante lo consente.'
+        ],
+        links: [
+          { label: 'Risolvere l\'avviso virus di Drive', href: '/google-drive-cant-scan-virus-warning-download' },
+          { label: 'Compatibile con Google Workspace for Education', href: '/google-workspace-school-accounts-support' }
+        ]
+      },
+      {
+        heading: 'A Chi Serve Di Più',
+        paragraphs: [
+          'Studenti che preparano pacchetti di studio offline prima delle verifiche, insegnanti che archiviano i materiali a fine corso e chiunque abbia una connessione lenta o a consumo e preferisca una sola passata invece di clic distribuiti per tutta la giornata.'
+        ]
+      }
+    ],
+    howto: {
+      name: 'Come scaricare tutti gli allegati da Google Classroom',
+      steps: [
+        'Installa Classroom Quick Downloader dal Chrome Web Store, da Firefox Add-ons o da Edge Add-ons — senza account.',
+        'Apri classroom.google.com ed entra nella classe con i file che ti servono.',
+        'Apri la scheda Compiti; CQD rileva gli allegati di ogni post automaticamente.',
+        'Premi Download All sul compito di cui ti servono gli allegati.',
+        'Lascia che il browser salvi tutti i file in Download con i nomi originali.'
+      ]
+    },
+    faqs: [
+      {
+        question: 'È consentito scaricare tutti gli allegati da Google Classroom?',
+        answer:
+          'Sì, per i tuoi materiali di corso. Scarichi file che l\'insegnante ha condiviso con te, dal tuo account, con il normale meccanismo di download del browser. CQD non aggira alcun permesso: se non puoi aprire un file manualmente, non verrà scaricato.'
+      },
+      {
+        question: 'Devo creare un account?',
+        answer:
+          'Non c\'è nulla da registrare. Installa l\'estensione dallo store ufficiale del tuo browser, apri Classroom e i controlli di download compaiono. Non esiste alcun account, email o profilo CQD.'
+      },
+      {
+        question: 'Il mio insegnante saprà che ho scaricato i file?',
+        answer:
+          'CQD usa gli stessi endpoint di un clic manuale, dal tuo account. Non pubblica, non commenta e non modifica nulla nella classe, e non esiste alcun feed di attività per gli insegnanti.'
+      },
+      {
+        question: 'Dove finiscono i file scaricati?',
+        answer:
+          'Nella cartella Download standard del browser, con i nomi originali, pronti per essere organizzati in cartelle per materia. L\'estensione non comprime e non rinomina nulla.'
+      },
+      {
+        question: 'Funziona sui Chromebook?',
+        answer:
+          'Sì, se il Chromebook esegue Chrome e consente l\'installazione di estensioni. I dispositivi gestiti dalla scuola possono richiedere l\'approvazione dell\'amministratore — consulta la nostra guida su Workspace for Education.'
+      }
+    ]
+  }),
+
   compareOneClick: withDefaults({
     path: '/compare/classroom-quick-downloader-vs-classroom-one-click-downloader',
     title: 'Classroom Quick Downloader vs One Click Downloader',
@@ -883,6 +1239,21 @@ export const seoPages = {
       'This comparison page focuses on practical workflow differences so students can choose the right tool for their classes.',
     keywords: 'classroom quick downloader vs classroom one click downloader',
     sections: [
+      {
+        heading: 'Comparison At A Glance',
+        table: {
+          caption: 'Classroom Quick Downloader vs Classroom One Click Downloader at a glance.',
+          columns: ['Dimension', 'Classroom Quick Downloader', 'Classroom One Click Downloader'],
+          rows: [
+            ['Price', 'Free; no paid tier exists.', 'Check the store listing.'],
+            ['Source code', 'Public on GitHub (PolyForm Noncommercial).', 'Not public — verify on the listing.'],
+            ['Native browsers', 'Chrome, Firefox, Edge, plus Chromium derivatives.', 'Verify coverage on the store listing.'],
+            ['Bulk workflow', 'Detect-first controls, one-click Download All, per-file cancel.', 'One-click downloads; verify queue handling on the listing.'],
+            ['Data practices', 'No accounts; aggregate-only reliability metrics.', 'Read the privacy section of the listing.'],
+            ['Maintenance', 'Public changelog for every release.', 'Check the listing update history.']
+          ]
+        }
+      },
       {
         heading: 'How To Compare These Two Extensions Fairly',
         paragraphs: [
@@ -956,33 +1327,49 @@ export const seoPages = {
     path: '/compare/classroom-quick-downloader-vs-classmate',
     title: 'Classroom Quick Downloader vs Classmate: Compared',
     description:
-      'Classroom Quick Downloader vs Classmate compared on permissions requested, download reliability, privacy, and how fast each finishes a full class.',
+      'Classroom Quick Downloader vs Classmate: two free Classroom bulk downloaders, compared on store install, browser coverage, file handling, and updates.',
     eyebrow: 'Comparison',
     h1: 'Classroom Quick Downloader vs Classmate',
     intro:
-      'A practical side-by-side comparison for students evaluating browser extensions for Classroom downloads.',
-    keywords: 'classroom quick downloader vs classmate',
+      'Both tools bulk-download Google Classroom content for free. The honest differences are distribution (store install vs load-unpacked), browser coverage, and how files land on your device.',
+    keywords: 'classroom quick downloader vs classmate, classmate classroom downloader, google classroom downloader comparison',
     sections: [
       {
-        heading: 'Different Categories, Adjacent Problems',
+        heading: 'Comparison At A Glance',
+        table: {
+          caption: 'Facts checked against ClassMate\'s site and GitHub repository in December 2026.',
+          columns: ['Dimension', 'Classroom Quick Downloader', 'ClassMate'],
+          rows: [
+            ['Category', 'Bulk downloader for Classroom attachments.', 'Bulk downloader for materials, assignments, announcements, and attachments.'],
+            ['Install method', 'Official store listings — Chrome Web Store, Firefox Add-ons, Edge Add-ons.', 'Load-unpacked from a GitHub ZIP (Chrome Developer mode, "unverified app" warning).'],
+            ['Native browsers', 'Chrome, Firefox, and Edge, plus Chromium derivatives.', 'Chrome only.'],
+            ['Updates', 'Automatic through each browser\'s store.', 'Manual: re-download and re-load a new ZIP for every release.'],
+            ['File handling', 'Original filenames and formats, straight to your Downloads folder.', 'Converts Docs to PDF, Sheets to Excel, Slides to PDF; sorts into course folders.'],
+            ['Source code', 'Public on GitHub (PolyForm Noncommercial).', 'Public on GitHub.'],
+            ['Price', 'Free, no tiers.', 'Free, no tiers.']
+          ]
+        }
+      },
+      {
+        heading: 'Two Downloaders, Two Distribution Models',
         paragraphs: [
-          'These two names get compared often because they both live in the student-productivity space, but they are not the same category of tool: CQD is a bulk-download extension for Google Classroom attachments, while tools in the "classmate" family generally focus on study aids, assignment organization, or AI-assisted answers. The real question is whether you need file collection or study assistance — many students eventually want both.'
+          'Older comparisons framed these tools as different categories, and that framing is now wrong: ClassMate is a bulk downloader for Classroom content — course materials, assignments, announcements, and their attachments — exactly the problem CQD solves. The real decision is the distribution model. CQD installs from official browser stores, so updates arrive automatically and every version passes store review. ClassMate ships as a GitHub ZIP you load through Chrome\'s Developer mode, which Chrome flags as an "unverified app" and which you update by re-downloading each release.'
         ]
       },
       {
-        heading: 'Where CQD Is The Right Tool',
+        heading: 'Where CQD Is The Stronger Fit',
         bullets: [
           'You need every attachment from a class on your device — offline packs, exam prep, term-end archiving.',
           'You want downloads queued natively with per-file cancellation.',
           'You care about edited/commented flags that surface what changed in Classroom posts.',
           'You need it to work identically across Chrome, Firefox, and Edge.'
         ],
-        paragraphs: ['If your pain is "collecting files takes forever," a download tool is the correct category — an organizer will not click for you.']
+        paragraphs: ['Both tools remove the clicking loop — weigh the differences below, not the category.']
       },
       {
-        heading: 'Where An Organizer-Style Tool Wins',
+        heading: 'Where ClassMate Takes A Different Approach',
         paragraphs: [
-          'If your actual problem is forgetting due dates or wanting AI summaries rather than file access, a download accelerator solves nothing. Be honest about which problem you have before installing anything — the wrong category wastes more time than manual clicking does.'
+          'ClassMate bundles two ideas CQD deliberately skips: format conversion and in-app organization. It converts Google Docs to PDF, Sheets to Excel, and Slides to PDF on the way down, then sorts files into folders by course and category with a search filter on top. If your goal is a tidy, pre-converted archive and you work exclusively in Chrome, that workflow can fit — at the cost of manual re-installs for every update.'
         ]
       },
       {
@@ -1009,27 +1396,27 @@ export const seoPages = {
         ]
       },
       {
-        heading: 'Using Both Together',
+        heading: 'Do Not Run Both At Once',
         paragraphs: [
-          'They are not mutually exclusive. A common pattern: CQD pulls all course materials down weekly into organized folders, while whatever organizational layer you prefer works on top of local files. Because CQD preserves original filenames and never locks files into its own format, any downstream tool stays compatible.'
+          'Two extensions injecting download controls into the same Classroom pages cause duplicate buttons and confused detection — a failure mode CQD specifically hardens against for single-tool use. Pick the one whose distribution and file model you prefer, uninstall the other, and evaluate for a week. Switching later costs nothing: neither tool locks files into a proprietary format.'
         ]
       }
     ],
     faqs: [
       {
-        question: 'Is Classroom Quick Downloader the same kind of app as Classmate?',
+        question: 'Is ClassMate the same kind of tool as Classroom Quick Downloader?',
         answer:
-          'No. CQD batch-downloads attachments inside Google Classroom; Classmate-style tools organize studying. Compare them only insofar as both touch student workflows — they solve different problems.'
+          'Yes — both are free bulk downloaders for Google Classroom content. They differ in distribution (store install with automatic updates vs load-unpacked from a GitHub ZIP), browser coverage (CQD adds native Firefox and Edge builds), and file handling (CQD preserves original names; ClassMate converts Docs to PDF and sorts into course folders).'
       },
       {
-        question: 'Can I use CQD alongside Classmate?',
+        question: 'Can I run CQD and ClassMate at the same time?',
         answer:
-          'Yes — there is no overlap in function. CQD gets files onto your disk with original names; organizer tools then work with those local files however they like.'
+          'Not recommended. Two extensions injecting similar controls into the same Classroom pages cause duplicate buttons and detection conflicts. Choose one, evaluate it for a week on a real class, and uninstall the other.'
       },
       {
         question: 'Which one should a student install first?',
         answer:
-          'Whichever matches your sharpest pain. If collecting materials costs you hours weekly, start with CQD; if your issue is planning rather than file access, an organizer serves you better.'
+          'Whichever matches your device mix and file workflow. On Chrome-only personal devices both work; if you also use Firefox or Edge, CQD\'s native builds are the simpler path. If you want Docs auto-converted to PDF before they land, ClassMate\'s conversion pipeline does that for you.'
       },
       {
         question: 'Do either of them see my grades or emails?',
@@ -1049,6 +1436,21 @@ export const seoPages = {
     intro: 'This page compares key workflow outcomes and practical differences between CQD and Classfetch.',
     keywords: 'classroom quick downloader vs classfetch',
     sections: [
+      {
+        heading: 'Comparison At A Glance',
+        table: {
+          caption: 'CQD vs Classfetch: axes you can verify yourself.',
+          columns: ['Dimension', 'Classroom Quick Downloader', 'Classfetch'],
+          rows: [
+            ['Transfer speed', 'Network-bound — identical for every extension.', 'Network-bound — identical for every extension.'],
+            ['Starting a batch', 'One click: Download All on the post.', 'Verify the current flow on its listing.'],
+            ['Queue handling', 'Browser-native queueing with per-item cancel.', 'Verify on its listing.'],
+            ['Source code', 'Public repository on GitHub.', 'Public repository on GitHub.'],
+            ['Browsers', 'Chrome, Firefox, and Edge natively.', 'Verify coverage in its repository.'],
+            ['Switching cost', 'Original filenames; no lock-in.', 'Standard files; no lock-in.']
+          ]
+        }
+      },
       {
         heading: 'The Direct Comparison Students Ask About',
         paragraphs: [
@@ -1135,13 +1537,27 @@ const RELATED_PATHS: Record<string, string[]> = {
     '/bulk-download-google-classroom-assignments',
     '/download-google-classroom-materials-fast',
     '/google-drive-cant-scan-virus-warning-download',
+    '/google-classroom-download-as-zip',
     '/install/chrome'
   ],
   '/bulk-download-google-classroom-assignments': [
     '/download-all-attachments-google-classroom',
     '/download-google-classroom-materials-fast',
-    '/google-workspace-school-accounts-support',
+    '/google-classroom-download-as-zip',
     '/compare/classroom-quick-downloader-vs-classroom-one-click-downloader'
+  ],
+  '/google-classroom-download-as-zip': [
+    '/download-all-attachments-google-classroom',
+    '/google-drive-cant-scan-virus-warning-download',
+    '/bulk-download-google-classroom-assignments'
+  ],
+  '/descargar-adjuntos-google-classroom': [
+    '/download-all-attachments-google-classroom',
+    '/scaricare-allegati-google-classroom'
+  ],
+  '/scaricare-allegati-google-classroom': [
+    '/download-all-attachments-google-classroom',
+    '/descargar-adjuntos-google-classroom'
   ],
   '/google-drive-cant-scan-virus-warning-download': [
     '/download-all-attachments-google-classroom',

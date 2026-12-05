@@ -11,6 +11,7 @@ import {
 import { registerButtonsInSubtree } from '../src/download-all/group-manager';
 import { scheduleRefresh } from '../src/download-all/refresh';
 import { getPageDomPort } from '../src/adapters/dom/mutation-observer-dom-port';
+import { cleanupFlagArtifacts } from './content/cleanup-flag-artifacts';
 
 const BY_STATUS_ROUTE_RE =
   /^\/(?:u\/\d+\/)?c\/[^/]+\/a\/[^/]+\/submissions\/by-status\/and-sort-name\/[^/]+\/[^/]+/;
@@ -28,29 +29,6 @@ const DOWNLOAD_ALL_GROUP_ID = 'cqd-sw-bs-host';
  *    status handling in src/student_work/button.ts (do not remove).
  * 3) Sidecar overlap: by-status owns this route; sidecar must stay isolated.
  */
-const FLAG_ARTIFACT_SELECTOR = [
-  '.cqd-flag',
-  '.cqd-comment-badge',
-  '.cqd-edited-badge',
-  '.cqd-both-badge',
-  '.cqd-overlay-container',
-  '.cqd-v2-flag',
-  '.cqd-v2-overlay',
-].join(',');
-const FLAG_ARTIFACT_ATTRS = [
-  'data-cqd-v2-flag',
-  'data-cqd-v2-flag-verdict',
-  'data-cqd-v2-flag-click',
-  'data-cqd-injected',
-  'data-cqd-comments-processed',
-  'data-cqd-edited-processed',
-  'data-cqd-comment-count',
-  'data-cqd-edit-diff',
-  'data-cqd-edit-tooltip',
-  'data-cqd-comments-processed',
-  'data-cqd-edit-processed',
-  'data-cqd-processed',
-];
 
 let running = false;
 // S10 3b: rides the shared page DomPort (one platform observer per page).
@@ -218,22 +196,6 @@ function cleanupLegacyButtons(root: ParentNode = document): void {
     '.cqd-download-btn[data-cqd-sw="true"]:not([data-cqd-sw-bs="true"])',
   );
   legacyButtons.forEach((button) => button.remove());
-}
-
-function cleanupStudentWorkFlags(root: ParentNode = document): void {
-  const artifacts = root.querySelectorAll<HTMLElement>(FLAG_ARTIFACT_SELECTOR);
-  artifacts.forEach((node) => node.remove());
-
-  const maybeFlagged = root.querySelectorAll<HTMLElement>(
-    '[data-cqd-v2-flag], [data-cqd-v2-flag-verdict], [data-cqd-v2-flag-click], [data-cqd-injected], [data-cqd-comment-count], [data-cqd-edit-diff], [data-cqd-edit-tooltip], [data-cqd-comments-processed], [data-cqd-edited-processed], [data-cqd-edit-processed], [data-cqd-processed]',
-  );
-  for (const element of maybeFlagged) {
-    for (const attr of FLAG_ARTIFACT_ATTRS) {
-      if (element.hasAttribute(attr)) {
-        element.removeAttribute(attr);
-      }
-    }
-  }
 }
 
 function ensurePositionedContainer(element: HTMLElement): void {
@@ -552,7 +514,7 @@ export function scanStudentWorkByStatus(root: ParentNode = document): void {
   if (!isByStatusRoute(window.location.pathname)) return;
 
   cleanupLegacyButtons(root);
-  cleanupStudentWorkFlags(document);
+  cleanupFlagArtifacts(document);
 
   const anchors = Array.from(root.querySelectorAll<HTMLAnchorElement>('a[href]'));
   const authUser = getAuthUserParam();

@@ -39,6 +39,18 @@ describe('language controller', () => {
     expect(await languageController.getCurrentLanguage()).toBe('en-us');
   });
 
+  it('treats an empty storage result as the default state without an error', async () => {
+    // #940: on Firefox 160 the storage read resolved without a result object.
+    chrome.storage.local.get = vi.fn(async () => undefined) as never;
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const { languageController } = await loadLanguageController();
+
+    const state = await languageController.getState();
+    expect(state.mode).toBe('auto');
+    expect(state.detectedLang).toBe('en');
+    expect(warn).not.toHaveBeenCalled();
+  });
+
   it('setMode auto detects page language and broadcasts update', async () => {
     document.documentElement.lang = 'fr-FR';
     const { languageController } = await loadLanguageController();

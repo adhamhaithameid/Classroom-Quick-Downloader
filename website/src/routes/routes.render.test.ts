@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { render } from 'svelte/server';
 import RootRedirectPage from './+page.svelte';
 import Landing2RedirectPage from './landing2/+page.svelte';
+import EmailsRedirectPage from './emails/+page.svelte';
 import OverviewPage from './overview/+page.svelte';
 import OverviewEditorPage from './overview-editor/+page.svelte';
 import ChangelogPage from './changelog/+page.svelte';
@@ -21,6 +22,9 @@ import CompareOneClickPage from './compare/classroom-quick-downloader-vs-classro
 import InstallChromePage from './install/chrome/+page.svelte';
 import SecurityPage from './security/+page.svelte';
 import CompareClassfetchPage from './compare/classroom-quick-downloader-vs-classfetch/+page.svelte';
+import DownloadAsZipPage from './google-classroom-download-as-zip/+page.svelte';
+import DescargarAdjuntosPage from './descargar-adjuntos-google-classroom/+page.svelte';
+import ScaricareAllegatiPage from './scaricare-allegati-google-classroom/+page.svelte';
 import SiteMapPage from './site-map/+page.svelte';
 import CqdDemoVideoPage from './watch/cqd-demo/+page.svelte';
 import ManualVsCqdVideoPage from './watch/manual-vs-cqd/+page.svelte';
@@ -59,13 +63,35 @@ describe('route render smoke coverage', () => {
     expect(html).toContain('Download all Google Classroom files in one click for every assignment.');
   });
 
+  it('renders /emails as a no-JS-safe redirect page (QA F3)', () => {
+    // QA F3 (2026-11-18): the server redirect prerenders to a 94-byte stub
+    // (`<script>location.href…` + meta refresh). On static hosts that have
+    // no edge worker in front, a no-JS visitor gets a blank page. The page
+    // itself must carry the meta refresh AND a visible link; production
+    // keeps its 308 via the Pages _worker.js edge redirect.
+    const { body, head } = render(EmailsRedirectPage);
+    const html = squish(body);
+
+    expect(head).toContain('http-equiv="refresh"');
+    expect(head).toContain('/emails2');
+    expect(head).toContain('noindex, nofollow');
+    expect(html).toContain('href="/emails2"');
+    expect(plainText(body)).toContain('Redirecting');
+  });
+
   it('renders landing2 redirect fallback and metadata', () => {
     const { body, head } = render(Landing2RedirectPage);
     const html = squish(body);
+    const expectedBaseUrl = SITE_URL.replace(/\/+$/, '');
 
     expect(html).toContain('Redirecting…');
     expect(head).toContain('Classroom Quick Downloader — Redirecting To Overview');
     expect(head).toContain('noindex, nofollow');
+    // QA F2 (2026-11-18): the canonical must point straight at '/' — the old
+    // value ('/overview') formed a chain /landing2 → /overview → /, which
+    // Google discounts.
+    expect(head).toContain(`<link rel="canonical" href="${expectedBaseUrl}/"`);
+    expect(head).not.toContain(`href="${expectedBaseUrl}/overview"`);
   });
 
   it('renders overview page shell, hero copy, and CTA sections', () => {
@@ -112,6 +138,17 @@ describe('route render smoke coverage', () => {
     expect(html).toContain('l2-page-floats');
     expect(head).toContain('Plus+Jakarta+Sans');
     expect(head).not.toContain('family=Inter');
+  });
+
+  it('keeps the duplicate /overview route out of indexing (QA F1)', () => {
+    // /overview serves the same bytes as / (the component's seoPath defaults
+    // to '/'). Rendered with no props — exactly how the route serves it — it
+    // must ship noindex so crawlers see one indexable home page. The '/'
+    // route passes noindex={false} explicitly (asserted in the homepage test
+    // above via 'not noindex').
+    const { head } = render(OverviewPage);
+    expect(head).toContain('noindex, nofollow');
+    expect(head).toContain('Classroom Quick Downloader — Google Classroom Files');
   });
 
   it('server-renders final AnimatedNumber values for crawlers and no-JS visitors', () => {
@@ -234,7 +271,10 @@ describe('route render smoke coverage', () => {
     ['install-edge', render(InstallEdgePage), 600],
     ['compare-classfetch', render(CompareClassfetchPage), 650],
     ['compare-classmate', render(CompareClassmatePage), 650],
-    ['compare-one-click', render(CompareOneClickPage), 650]
+    ['compare-one-click', render(CompareOneClickPage), 650],
+    ['download-as-zip', render(DownloadAsZipPage), 650],
+    ['descargar-adjuntos-es', render(DescargarAdjuntosPage), 650],
+    ['scaricare-allegati-it', render(ScaricareAllegatiPage), 650]
   ];
 
   it('keeps every SEO keyword page at long-form depth with FAQ schema', () => {
@@ -252,6 +292,33 @@ describe('route render smoke coverage', () => {
     expect(head).toContain('/install/chrome');
     expect(html).toContain('Install CQD For Chrome');
     expect(html).toContain('Install from Chrome Web Store');
+  });
+
+  it('renders the ZIP methods page with stats block and comparison table', () => {
+    const { body } = render(DownloadAsZipPage);
+    const html = squish(body);
+    expect(html).toContain('Google Classroom ZIP Download');
+    expect(html).toContain('Comparison At A Glance');
+    expect(html).toContain('CQD By The Numbers');
+    expect(html).toContain('Google Takeout');
+  });
+
+  it('renders the es/it locale pages with the reciprocal hreflang cluster', () => {
+    const es = render(DescargarAdjuntosPage);
+    const it = render(ScaricareAllegatiPage);
+
+    for (const rendered of [es, it]) {
+      // Every cluster member must list every other member + x-default, or
+      // Google drops the whole annotation set.
+      expect(rendered.head).toContain('hreflang="en"');
+      expect(rendered.head).toContain('hreflang="es"');
+      expect(rendered.head).toContain('hreflang="it"');
+      expect(rendered.head).toContain('hreflang="x-default"');
+    }
+    expect(es.head).toContain('og:locale" content="es_ES"');
+    expect(it.head).toContain('og:locale" content="it_IT"');
+    expect(squish(es.body)).toContain('Cómo Descargar Todos Los Adjuntos');
+    expect(squish(it.body)).toContain('Come Scaricare Tutti Gli Allegati');
   });
 
   it('renders trust and comparison SEO pages', () => {

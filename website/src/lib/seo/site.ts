@@ -59,24 +59,31 @@ export const SITE_PATH_LASTMOD: Record<string, string> = {
   '/': '2026-09-12',
   '/privacy': '2026-09-12',
   '/faq': '2026-06-07',
-  '/changelog': '2026-08-22',
+  '/changelog': '2026-11-01',
   '/site-map': '2026-03-22',
   '/gamification': '2026-10-09',
   '/brand': '2026-10-31',
   '/watch/cqd-demo': '2026-03-22',
   '/watch/manual-vs-cqd': '2026-03-22',
   // Pages whose copy was corrected in the September 2026 accuracy pass.
-  '/download-all-attachments-google-classroom': '2026-09-12',
   '/google-workspace-school-accounts-support': '2026-09-12',
-  '/download-google-classroom-materials-fast': '2026-09-12',
   '/install/chrome': '2026-09-12',
   '/install/firefox': '2026-09-12',
   '/install/edge': '2026-09-12',
-  '/bulk-download-google-classroom-assignments': '2026-09-12',
   '/security': '2026-09-12',
-  '/compare/classroom-quick-downloader-vs-classroom-one-click-downloader': '2026-09-12',
-  '/compare/classroom-quick-downloader-vs-classmate': '2026-09-12',
-  '/compare/classroom-quick-downloader-vs-classfetch': '2026-09-12'
+  // 2026-12-05 round: first-party stats blocks on the money pages, the
+  // ClassMate comparison rewritten against real facts, and three new pages
+  // (ZIP methods + the es/it hreflang cluster).
+  '/download-all-attachments-google-classroom': '2026-12-05',
+  '/download-google-classroom-materials-fast': '2026-12-05',
+  '/bulk-download-google-classroom-assignments': '2026-12-05',
+  // Comparison tables added in the 2026-12-04 AEO/GEO pass.
+  '/compare/classroom-quick-downloader-vs-classroom-one-click-downloader': '2026-12-04',
+  '/compare/classroom-quick-downloader-vs-classmate': '2026-12-05',
+  '/compare/classroom-quick-downloader-vs-classfetch': '2026-12-04',
+  '/google-classroom-download-as-zip': '2026-12-05',
+  '/descargar-adjuntos-google-classroom': '2026-12-05',
+  '/scaricare-allegati-google-classroom': '2026-12-05'
 };
 
 export function lastModForPath(path: string): string {
@@ -88,6 +95,28 @@ export function toAbsoluteSiteUrl(path: string): string {
   const base = SITE_URL.replace(/\/+$/, '');
   const normalizedPath = path === '/' ? '/' : `/${path.replace(/^\/+/, '').replace(/\/+$/, '')}`;
   return normalizedPath === '/' ? `${base}/` : `${base}${normalizedPath}`;
+}
+
+// hreflang cluster for the flagship money page. Spain (#2) + Italy (#3) are
+// the largest non-English user blocs in the live download map, so the topic
+// exists in genuinely written es/it pages rather than machine translation.
+// Every member must list every other member (reciprocity) or Google drops
+// the whole annotation set.
+export const DOWNLOAD_ALL_LOCALE_CLUSTER = [
+  { hreflang: 'en', path: '/download-all-attachments-google-classroom' },
+  { hreflang: 'es', path: '/descargar-adjuntos-google-classroom' },
+  { hreflang: 'it', path: '/scaricare-allegati-google-classroom' }
+] as const;
+
+export type HreflangAlternate = { hreflang: string; href: string };
+
+export function alternatesForPath(path: string): HreflangAlternate[] | null {
+  const cluster = DOWNLOAD_ALL_LOCALE_CLUSTER;
+  if (!cluster.some((member) => member.path === path)) return null;
+  return [
+    ...cluster.map((member) => ({ hreflang: member.hreflang, href: toAbsoluteSiteUrl(member.path) })),
+    { hreflang: 'x-default', href: toAbsoluteSiteUrl(cluster[0].path) }
+  ];
 }
 
 export function escapeXml(value: string): string {

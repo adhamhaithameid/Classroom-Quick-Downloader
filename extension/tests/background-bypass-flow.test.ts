@@ -41,6 +41,7 @@ function makeFlowState(options: FlowOptions = {}) {
   return {
     setPendingExpiredHook: vi.fn(),
     setRegistryListener: vi.fn(),
+    rearmDeadline: vi.fn(),
     pendingByRequestId,
     pendingByDownloadId,
     pendingByUrl,
@@ -127,7 +128,10 @@ async function loadFlow(options: FlowOptions = {}) {
     extractDriveFileId: vi.fn(() => null),
     extractAuthUserFromUrl: vi.fn(() => undefined),
   }));
-  vi.doMock('../entrypoints/background/url-helpers', () => ({
+  // Faithful module: only the URL routing is replaced. The naming helpers
+  // stay real, because the Firefox download call composes a filename (#940).
+  vi.doMock('../entrypoints/background/url-helpers', async (importOriginal) => ({
+    ...(await importOriginal<typeof import('../entrypoints/background/url-helpers')>()),
     getFilenameExt: (f: string) => f?.split('.').pop()?.toLowerCase() ?? '',
     normalizeUrl: vi.fn(() => ({ baseUrl: DRIVE_BASE, isDrive: true })),
     buildUrlWithAuthUser: vi.fn(

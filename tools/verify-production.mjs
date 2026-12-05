@@ -42,6 +42,9 @@ await check('robots.txt serves + references sitemap', async () => {
   const body = await fetchOk('/robots.txt');
   expectContains(body, `Sitemap: ${BASE}/sitemap.xml`, 'robots');
   expectContains(body, 'GPTBot', 'AI crawler allows');
+  // Answer-engine surfaces added in the 2026-12-04 AEO/GEO pass.
+  expectContains(body, 'meta-webindexer', 'answer-engine crawler allows');
+  expectContains(body, 'MistralAI-User', 'answer-engine crawler allows');
 });
 await check('sitemap.xml has 22+ canonical URLs, no legacy domain', async () => {
   const body = await fetchOk('/sitemap.xml');
@@ -56,6 +59,20 @@ await check('llms.txt states source-available license + version + support', asyn
   expectContains(body, 'PolyForm Noncommercial', 'license name');
   expectContains(body, 'adhamhaithameid@gmail.com', 'support contact');
   if (/open.?source/i.test(body)) throw new Error('false open-source claim present');
+  expectContains(body, '/llms-full.txt', 'machine-readable links');
+  expectContains(body, '/pricing.md', 'machine-readable links');
+});
+await check('llms-full.txt carries guides + full FAQ bank', async () => {
+  const body = await fetchOk('/llms-full.txt');
+  expectContains(body, '## FAQ — Full Question Bank', 'FAQ bank');
+  expectContains(body, '/compare/classroom-quick-downloader-vs-classfetch', 'guide pages');
+  expectContains(body, 'Updated: ', 'freshness dates');
+});
+await check('pricing.md states the single free tier', async () => {
+  const body = await fetchOk('/pricing.md');
+  expectContains(body, '$0', 'price');
+  expectContains(body, 'No paid tier', 'tier statement');
+  expectContains(body, 'Last verified:', 'verification date');
 });
 await check('indexnow key file serves', async () => {
   const body = await fetchOk('/indexnow-key.txt');
@@ -73,6 +90,7 @@ const pages = [
   ['/install/chrome', 'Install CQD For Chrome', true],
   ['/faq', 'Frequently Asked Questions', false],
   ['/changelog', 'Changelog', false],
+  ['/compare/classroom-quick-downloader-vs-classmate', 'Comparison At A Glance', true],
 ];
 for (const [path, marker, expectByline] of pages) {
   await check(`page ${path} serves with expected content`, async () => {
@@ -89,8 +107,8 @@ for (const [path, marker, expectByline] of pages) {
   });
 }
 
-// 3) Structured data parses on the homepage + flagship
-for (const path of ['/', '/download-all-attachments-google-classroom']) {
+// 3) Structured data parses on the homepage + flagship + an install guide
+for (const path of ['/', '/download-all-attachments-google-classroom', '/install/chrome']) {
   await check(`JSON-LD parses on ${path}`, async () => {
     const body = await fetchOk(path);
     const blocks = [...body.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
@@ -98,6 +116,7 @@ for (const path of ['/', '/download-all-attachments-google-classroom']) {
     for (const block of blocks) JSON.parse(block[1]);
     if (path === '/' && !body.includes('"@type":"SoftwareApplication"')) throw new Error('SoftwareApplication missing');
     if (path !== '/' && !body.includes('"@type":"TechArticle"')) throw new Error('TechArticle missing');
+    if (path === '/install/chrome' && !body.includes('"@type":"HowTo"')) throw new Error('HowTo missing');
   });
 }
 
