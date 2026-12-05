@@ -472,9 +472,17 @@ function getFlushDecision(
 }
 
 /**
+ * Telemetry events that ride the download pipeline but are not downloads.
+ * They must never enter the local stats fold (bead kwqo — the popup donut
+ * showed 'Runtime_error' as a file type).
+ */
+const TELEMETRY_FILE_TYPES = new Set(['runtime_error', 'engine_router_decision']);
+
+/**
  * Update local stats with an event.
  */
 export async function updateLocalStats(event: AnalyticsEvent): Promise<void> {
+  if (TELEMETRY_FILE_TYPES.has(event.file_type)) return;
   const stats = await loadStats();
 
   const isCountedDownload = event.status === 'success' || event.status === 'fail';

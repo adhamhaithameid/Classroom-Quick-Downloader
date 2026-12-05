@@ -295,6 +295,25 @@ describe('background download handler', () => {
     }));
   });
 
+  it('settleExpiredPending sends a terminal error and records the failure (bead fyc2)', async () => {
+    const ctx = await loadDownloadHandler({});
+    const pending = makePending({});
+
+    ctx.mod.settleExpiredPending(pending);
+
+    expect(ctx.sendStatusSpy).toHaveBeenCalledWith(
+      pending,
+      'error',
+      expect.stringContaining('expired'),
+      'EXPIRED',
+    );
+    expect(ctx.recordSpy).toHaveBeenCalledWith(
+      expect.objectContaining({ error_type: 'EXPIRED', status: 'fail' }),
+    );
+    // The sweep owns cleanup — settleExpiredPending only notifies and records.
+    expect(ctx.cleanupSpy).not.toHaveBeenCalled();
+  });
+
   it('startNextDriveAttempt downloads natively in Firefox mode (zero-tab contract)', async () => {
     const ctx = await loadDownloadHandler({ isFirefox: true });
     const pending = makePending({ isDrive: true, attemptedAuthUsers: [] });

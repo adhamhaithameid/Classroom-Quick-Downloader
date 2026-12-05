@@ -50,6 +50,23 @@ describe('background cleanup', () => {
     expect(pendingByUrl.size).toBe(0);
   });
 
+  it('passes each reaped pending to the onReap terminal callback (bead fyc2)', () => {
+    const staleStart = Date.now() - PENDING_DOWNLOAD_TTL_MS - 1000;
+    const freshStart = Date.now() - 100;
+    const stale = makePending({ requestId: 'stale', startTime: staleStart });
+    const fresh = makePending({ requestId: 'fresh', startTime: freshStart });
+    pendingByRequestId.set(stale.requestId, stale);
+    pendingByRequestId.set(fresh.requestId, fresh);
+
+    const reaped: string[] = [];
+    cleanupOrphanedPendingDownloads((p) => reaped.push(p.requestId));
+
+    expect(reaped).toEqual(['stale']);
+    // The sweep still removes the entry itself.
+    expect(pendingByRequestId.has('stale')).toBe(false);
+    expect(pendingByRequestId.has('fresh')).toBe(true);
+  });
+
   it('removes stale pending downloads and old recent-download records', () => {
     const staleStart = Date.now() - PENDING_DOWNLOAD_TTL_MS - 1000;
     const freshStart = Date.now() - 100;

@@ -141,8 +141,10 @@ describe('EngineV3 student work API scope', () => {
   it('runs API discovery only on student-work views and republishes on fullScan', async () => {
     const setup = await loadEngineWithApiMocks();
     const engine = new setup.EngineV3();
+    // Live signal on purpose (bead trgm): an aborted refresh must not
+    // publish — the old pre-aborted shortcut now (honestly) publishes
+    // nothing, so this contract needs a route that is actually live.
     const controller = new AbortController();
-    controller.abort();
 
     await engine.init(ViewKind.STUDENT_WORK_TEACHER, controller.signal);
 

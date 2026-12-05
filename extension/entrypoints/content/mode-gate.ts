@@ -38,6 +38,7 @@ import {
   MODE_STORAGE_KEY,
   isValidMode,
   readMode,
+  resolveAutoMode,
 } from '../../src/v2/orchestrator/mode-controller';
 import {
   ENGINE_BASE_STORAGE_KEY,
@@ -81,8 +82,19 @@ export async function isV1Suppressed(): Promise<boolean> {
  * Returns an unsubscribe function.
  */
 export function onEngineModeChange(cb: (suppressed: boolean) => void): () => void {
-  const suppressedFrom = (mode: unknown): boolean =>
-    suppressesV1(isValidMode(mode) ? mode : DEFAULT_MODE);
+  // Bead q8ur: the stored value may be 'auto' (hhpa.3) — resolve it through
+  // the same controller path readMode uses. Validating the raw value against
+  // isValidMode sent 'auto' to DEFAULT_MODE (v2 → suppressed) while the
+  // registry ran the router's actual answer, leaving no rendering engine.
+  // Concrete modes stay synchronous; only 'auto' resolves async.
+  const suppressedFrom = (mode: unknown): boolean | Promise<boolean> => {
+    if (mode === 'auto') return resolveAutoMode().then(suppressesV1);
+    return suppressesV1(isValidMode(mode) ? mode : DEFAULT_MODE);
+  };
+  const fireSuppression = (result: boolean | Promise<boolean>): void => {
+    if (typeof result === 'boolean') safeCb(result);
+    else void result.then(safeCb);
+  };
 
   const safeCb = (suppressed: boolean): void => {
     try {
@@ -99,7 +111,7 @@ export function onEngineModeChange(cb: (suppressed: boolean) => void): () => voi
       // suppression math so the gate never decides on a stale OFF.
       chrome.storage.local.get([MODE_STORAGE_KEY, ENGINE_BASE_STORAGE_KEY], (result: Record<string, unknown>) => {
         applyStoredEngineBase(result?.[ENGINE_BASE_STORAGE_KEY]);
-        safeCb(suppressedFrom(result?.[MODE_STORAGE_KEY]));
+        fireSuppression(suppressedFrom(result?.[MODE_STORAGE_KEY]));
       });
     } catch (e) {
       console.warn('[CQD ModeGate] initial mode read failed:', e);
@@ -119,7 +131,7 @@ export function onEngineModeChange(cb: (suppressed: boolean) => void): () => voi
     if (areaName !== 'local') return;
     const change = changes[MODE_STORAGE_KEY];
     if (!change) return;
-    safeCb(suppressedFrom(change.newValue));
+    fireSuppression(suppressedFrom(change.newValue));
   };
 
   try {
