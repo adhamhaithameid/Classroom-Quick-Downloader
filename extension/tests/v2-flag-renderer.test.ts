@@ -608,4 +608,21 @@ describe('Flag Styles', () => {
     expect(document.getElementById('cqd-v2-flag-styles')).toBeNull();
     expect(areFlagStylesInjected()).toBe(false);
   });
+
+  it('carries the post border radius into the overlay variable (bead ubp1)', () => {
+    const post = createPost();
+    post.style.borderRadius = '24px';
+    const decision = makeDecision({
+      finalVerdict: 'edited',
+      editedScore: 80,
+    });
+
+    renderFlagBadge(decision, post);
+
+    const overlay = post.querySelector<HTMLElement>('[data-cqd-v2-flag="overlay"]');
+    expect(overlay).not.toBeNull();
+    // The radius used to be read from overlay.parentElement BEFORE insertion
+    // — always null, so every overlay sat at the 16px floor.
+    expect(overlay!.style.getPropertyValue('--cqd-overlay-radius')).toBe('24px');
+  });
 });
