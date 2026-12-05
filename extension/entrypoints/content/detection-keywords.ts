@@ -667,16 +667,23 @@ export const EDITED_EXCLUSION_PATTERNS: string[] = [
 // ============================================================================
 
 export const DATE_PATTERNS: RegExp[] = [
-  // European: DD MMM. YYYY with universal digits
-  new RegExp(`${D}{1,2}\\s+\\w{3,9}\\.?\\s+${D}{2,4}`, 'iu'),
+  // European: DD MMM. YYYY with universal digits.
+  // Letter runs use \p{L} (bead glp6): ASCII \w never matched month words
+  // in Cyrillic, Arabic, or CJK.
+  new RegExp(`${D}{1,2}\\s+[\\p{L}]{3,9}\\.?\\s+${D}{2,4}`, 'iu'),
   // American: MMM DD, YYYY
-  new RegExp(`\\w{3,9}\\.?\\s+${D}{1,2}[,،]?\\s*${D}{2,4}`, 'iu'),
+  new RegExp(`[\\p{L}]{3,9}\\.?\\s+${D}{1,2}[,،]?\\s*${D}{2,4}`, 'iu'),
   // Numeric: DD/MM/YYYY (universal digits)
   new RegExp(`${D}{1,4}[/\\-.]${D}{1,2}[/\\-.]${D}{1,4}`, 'u'),
   // Short: DD/MM
   new RegExp(`${D}{1,2}[/\\-.]${D}{1,2}`, 'u'),
-  // Relative dates (multilingual)
-  /\b(?:today|yesterday|aujourd'hui|hier|hoy|ayer|heute|gestern|oggi|ieri|vandaag|gisteren|اليوم|أمس|oggi|昨日|어제|昨天|сегодня|вчера)\b/iu,
+  // Relative dates (multilingual). Boundaries are letter lookarounds, not
+  // \b: the ASCII word boundary never fires next to a non-ASCII word, so
+  // every non-Latin alternative here was dead.
+  new RegExp(
+    "(?<![\\p{L}])(?:today|yesterday|aujourd'hui|hier|hoy|ayer|heute|gestern|oggi|ieri|vandaag|gisteren|اليوم|أمس|昨日|어제|昨天|сегодня|вчера)(?![\\p{L}])",
+    'iu',
+  ),
   // Time: HH:MM with universal digits
   new RegExp(`${D}{1,2}:${D}{2}\\s*(?:AM|PM|am|pm|ص|م)?`, 'u'),
 ];

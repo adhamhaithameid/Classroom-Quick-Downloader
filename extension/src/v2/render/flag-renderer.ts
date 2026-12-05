@@ -115,10 +115,10 @@ export function renderFlagBadge(decision: FlagDecision, post: HTMLElement): void
   if (kind === 'comment') {
     post.appendChild(buildCommentBadge(commentCount ?? 0, dark));
   } else if (kind === 'edited') {
-    post.appendChild(buildOverlay('edited', dark));
+    post.appendChild(buildOverlay('edited', dark, post));
     post.appendChild(buildEditedBadge(dark));
   } else {
-    const overlay = buildOverlay('both', dark);
+    const overlay = buildOverlay('both', dark, post);
     overlay.appendChild(buildBothBadge(commentCount ?? 0, dark));
     post.appendChild(overlay);
   }
@@ -242,15 +242,17 @@ function buildEditedBadge(dark: boolean): HTMLElement {
   return badge;
 }
 
-/** The frame overlay a post gets for edited/both verdicts (V1 structure). */
-function buildOverlay(kind: 'edited' | 'both', dark: boolean): HTMLElement {
+/** The frame overlay a post gets for edited/both verdicts (V1 structure).
+ * The post element comes in because the overlay is not yet attached when
+ * its radius is computed — reading parentElement here always returned null
+ * and every overlay sat at the 16px floor (bead ubp1). */
+function buildOverlay(kind: 'edited' | 'both', dark: boolean, post?: HTMLElement): HTMLElement {
   const overlay = document.createElement('div');
   overlay.className = `cqd-overlay-container cqd-${kind}`;
   overlay.setAttribute('data-cqd-injected', 'true');
   overlay.setAttribute(V2_FLAG_ATTR, 'overlay');
   if (dark) overlay.classList.add('cqd-theme-dark');
 
-  const post = overlay.parentElement;
   const radius = post ? parseInt(getComputedStyle(post).borderRadius || '0', 10) || 0 : 0;
   overlay.style.setProperty('--cqd-overlay-radius', `${Math.max(radius, 16)}px`);
   return overlay;
