@@ -449,7 +449,14 @@ export default defineBackground(() => {
       bypass_used: false,
       retries: pending.retryCount ?? 0,
     });
+    // Firefox tab auto-close keys on the file:// URL's last segment — the
+    // FINAL disk name (post-uniquify, composed extension). The Classroom
+    // title stays keyed too; the TTL sweep bounds both (bead seyu).
     if (pending.fileMeta?.name) recentDownloads.set(pending.fileMeta.name, Date.now());
+    if (finalFilename) {
+      const diskName = finalFilename.split(/[\\/]/).pop();
+      if (diskName) recentDownloads.set(diskName, Date.now());
+    }
     // 0h4d.1.6: one history row per terminal settle.
     void recordDownloadHistory(pending, 'success');
     iconAnimation.notifySettled('success');
