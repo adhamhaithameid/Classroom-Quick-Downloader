@@ -53,13 +53,14 @@ import {
   startDownloadWithTimeout,
   restartPending,
   eventContextFor,
+  settleExpiredPending,
 } from './download-handler';
 import { Analytics, recordDownloadEvent } from '../utils/analytics';
 import { installRuntimeErrorReporting } from '../utils/analytics/runtime-errors';
 import { buildUninstallUrl } from '../utils/analytics/flush';
 import { loadStats } from '../utils/analytics/storage';
 import { createWorkerRuntimeBridge } from '../../src/adapters/bridge/runtime-bridge';
-import { startBridgeDownloadService } from './bridge-download-service';
+import { acceptRecoveredRequestId, startBridgeDownloadService } from './bridge-download-service';
 import { handleApiTokenRequest } from './api-token';
 import { UNINSTALL_SITE_URL } from '../utils/analytics/constants';
 import { t } from '../content/i18n';
@@ -193,9 +194,10 @@ export default defineBackground(() => {
     void initializeUninstallUrl();
   });
 
-  // Memory leak prevention: periodic cleanup
-  setInterval(cleanupOrphanedPendingDownloads, CLEANUP_INTERVAL_MS);
-  setTimeout(cleanupOrphanedPendingDownloads, 60 * 1000);
+  // Memory leak prevention: periodic cleanup. Reaped pendings get an honest
+  // terminal status first (bead fyc2 — no dead ends on the tab).
+  setInterval(() => cleanupOrphanedPendingDownloads(settleExpiredPending), CLEANUP_INTERVAL_MS);
+  setTimeout(() => cleanupOrphanedPendingDownloads(settleExpiredPending), 60 * 1000);
 
   // MV3 restarts wipe the in-memory registry; mirror it into storage and
   // reconcile persisted job records on every worker boot (bead 0h4d.1.1).
@@ -213,9 +215,18 @@ export default defineBackground(() => {
   // D6: reconcile now settles what happened while the worker was dead —
   // downloads that completed are reported (status + history + stats), and
   // never-started (queued) records re-enter the queue instead of vanishing.
+  // Recovered ids re-enter the bridge's accepted set FIRST (bead 6b9c): the
+  // recreated service never saw the page's original request, so without
+  // this the settle status drops and the requester stalls to its watchdog.
   void reconcilePersistedJobs({
-    onRecovered: queueRecoverActive,
-    onComplete: settleReconciledComplete,
+    onRecovered: (requestId) => {
+      acceptRecoveredRequestId(requestId);
+      queueRecoverActive(requestId);
+    },
+    onComplete: (pending) => {
+      acceptRecoveredRequestId(pending.requestId);
+      settleReconciledComplete(pending);
+    },
     onRequeue: restartPending,
   });
 
@@ -695,7 +706,13 @@ export default defineBackground(() => {
           const _ = chrome.runtime.lastError;
           const item = items?.[0];
           const itemMime = (item?.mime || '').toLowerCase();
-          if (pending.isDrive && !pending.finalized && itemMime.includes('html')) {
+          // Same handshake as onDeterminingFilename: a genuinely wanted .html
+          // attachment must never take the interstitial path (bead rwsy).
+          const expectedKind = pending.fileMeta?.kind;
+          const expectedExt = pending.fileMeta?.ext?.toLowerCase();
+          const userWantedHtml =
+            expectedKind === 'html' || expectedExt === 'html' || expectedExt === 'htm';
+          if (pending.isDrive && !pending.finalized && !userWantedHtml && itemMime.includes('html')) {
             cancelledByUs.add(delta.id);
             chrome.downloads.cancel(delta.id, () => {
               const _e = chrome.runtime.lastError;

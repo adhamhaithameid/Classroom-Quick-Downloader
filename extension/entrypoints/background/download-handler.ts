@@ -557,3 +557,29 @@ export function handleDownloadRequest(
 
 // Re-export utilities needed by other modules
 export { getFilenameExt, buildUrlWithAuthUser };
+
+/**
+ * Terminal settle for pendings the TTL sweep reaps (bead fyc2 — no dead
+ * ends). Sends the tab an honest terminal, records the failure in analytics
+ * and history, and settles the toolbar icon. Cleanup itself stays with the
+ * sweep: this function only notifies and records.
+ */
+export function settleExpiredPending(pending: PendingDownload): void {
+  sendStatusToTab(
+    pending,
+    'error',
+    'Download expired before it could complete. Please retry.',
+    'EXPIRED',
+  );
+  recordDownloadEvent({
+    ...eventContextFor(pending),
+    type: pending.fileMeta?.ext || 'unknown',
+    status: 'fail',
+    duration_ms: Date.now() - pending.startTime,
+    bypass_used: false,
+    retries: pending.retryCount ?? 0,
+    error_type: 'EXPIRED',
+  });
+  void recordDownloadHistory(pending, 'failed', 'EXPIRED');
+  getIconAnimationController()?.notifySettled('fail');
+}

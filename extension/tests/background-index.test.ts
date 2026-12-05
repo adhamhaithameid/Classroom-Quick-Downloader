@@ -941,6 +941,39 @@ describe('background/index', () => {
     });
   });
 
+  // ─────────────────────────────────────────────────────────────────────────
+  // onChanged complete — Drive HTML guard (bead rwsy)
+  // ─────────────────────────────────────────────────────────────────────────
+
+  describe('onChanged complete — Drive HTML guard', () => {
+    it('settles a completed wanted .html Drive attachment instead of erasing it', async () => {
+      const pending = makeBgPending({
+        isDrive: true,
+        baseUrl: 'https://drive.usercontent.google.com/download?id=abc&export=download&confirm=t',
+        fileMeta: { name: 'page.html', ext: 'html', kind: 'html' },
+      });
+      const { downloadChangedListeners, sendStatusToTab } = await loadBackground({
+        isFirefox: false,
+        pendingByDownloadId: new Map([[42, pending]]),
+      });
+
+      chrome.downloads.search = vi.fn(
+        (_q: unknown, cb: (items: Array<Record<string, unknown>>) => void) =>
+          cb([{ id: 42, mime: 'text/html', totalBytes: 128, bytesReceived: 128 }]),
+      ) as never;
+      chrome.downloads.cancel = vi.fn() as never;
+      chrome.downloads.removeFile = vi.fn() as never;
+      chrome.downloads.erase = vi.fn() as never;
+
+      downloadChangedListeners[0]({ id: 42, state: { current: 'complete' } });
+
+      expect(sendStatusToTab).toHaveBeenCalledWith(pending, 'success');
+      expect(chrome.downloads.cancel).not.toHaveBeenCalled();
+      expect(chrome.downloads.erase).not.toHaveBeenCalled();
+      expect(chrome.downloads.removeFile).not.toHaveBeenCalled();
+    });
+  });
+
   // Bypass tab message handlers were removed with the zero-tab flow:
   // CQD_BYPASS_SUCCESS / CQD_403_SEEN / CQD_QUERY_BYPASS_CONSENT /
   // CQD_REGISTER_BYPASS_URL no longer exist. The forbidden-failure behavior

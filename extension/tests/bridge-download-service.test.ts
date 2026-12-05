@@ -10,6 +10,7 @@ import type { PendingDownload } from '../entrypoints/background/types';
 import { createInMemoryBridge } from './fakes/fake-bridge-port';
 import {
   startBridgeDownloadService,
+  acceptRecoveredRequestId,
   mapStatusToOutcome,
 } from '../entrypoints/background/bridge-download-service';
 
@@ -183,6 +184,27 @@ describe('bridge download service (worker side)', () => {
 
     expect(mocks.handleDownloadRequest).not.toHaveBeenCalled();
     expect(mocks.setDownloadStatusListener).toHaveBeenLastCalledWith(null);
+  });
+
+  it('re-admitted recovered ids settle after a service-worker restart (bead 6b9c)', () => {
+    startBridgeDownloadService(worker);
+    const listener = mocks.setDownloadStatusListener.mock.calls.at(-1)![0] as (
+      p: PendingDownload,
+      status: string,
+      userMessage?: string,
+      errorCode?: string,
+    ) => void;
+
+    // Without re-admission the recreated service drops the status (unknown
+    // id) and the page requester stalls until its watchdog declares failure
+    // for a file that actually landed on disk.
+    expect(() => listener(makePending('req-rec'), 'success')).not.toThrow();
+    // Simulate the restart reconcile re-admitting the id BEFORE its settle.
+    acceptRecoveredRequestId('req-rec');
+    listener(makePending('req-rec'), 'success');
+    expect(workerResponds).toEqual([
+      { requestId: 'req-rec', response: { status: 'saved' } },
+    ]);
   });
 });
 

@@ -89,6 +89,44 @@ describe('job persistence (bead 0h4d.1.1)', () => {
     expect(stored['req-1']).toBeUndefined();
   });
 
+  it('first write after boot seeds from the stored snapshot, not an empty map (bead xk4c)', async () => {
+    const mod = await loadPersistenceModule();
+    const boot = makePending({ requestId: 'req-old', currentDownloadId: 3 });
+    const { data } = installStorageMock({ cqd_pending_jobs_v1: { 'req-old': boot } });
+    const listener = mod.createStoragePersistence();
+
+    listener.onRegister?.(makePending({ requestId: 'req-new' }));
+    await flushMicro();
+    await flushMicro();
+
+    const stored = data.cqd_pending_jobs_v1 as Record<string, PendingDownload>;
+    // The pre-restart record must survive the first mirror write.
+    expect(stored['req-old']).toBeDefined();
+    expect(stored['req-new']).toBeDefined();
+  });
+
+  it('reconcile final write merges with registrations that landed during it (bead xk4c)', async () => {
+    const mod = await loadPersistenceModule();
+    const boot = makePending({ requestId: 'req-old', currentDownloadId: 5 });
+    const { data } = installStorageMock({ cqd_pending_jobs_v1: { 'req-old': boot } });
+    const listener = mod.createStoragePersistence();
+    const search = vi.fn((_query: unknown, cb: (items: Array<{ id: number; state?: string }>) => void) =>
+      cb([{ id: 5, state: 'in_progress' }]),
+    );
+
+    const reconciling = mod.reconcilePersistedJobs({ search });
+    // A live download registers while the reconcile sits in its awaits.
+    listener.onRegister?.(makePending({ requestId: 'req-live' }));
+    await reconciling;
+    await flushMicro();
+    await flushMicro();
+
+    const stored = data.cqd_pending_jobs_v1 as Record<string, PendingDownload>;
+    expect(stored['req-old']).toBeDefined();
+    // The stale final write must not erase the concurrent registration.
+    expect(stored['req-live']).toBeDefined();
+  });
+
   it('storage set failures never throw (best-effort mirror)', async () => {
     const mod = await loadPersistenceModule();
     const { calls } = installStorageMock();

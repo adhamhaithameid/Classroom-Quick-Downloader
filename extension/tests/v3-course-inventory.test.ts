@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { GoogleClassroomApiClient } from '../src/engines/v3/api/classroom-api-client';
+import { ClassroomApiUnavailableError, GoogleClassroomApiClient } from '../src/engines/v3/api/classroom-api-client';
 import {
   CourseInventoryService,
   INVENTORY_CACHE_TTL_MS,
@@ -109,25 +109,27 @@ describe('v3/api client fetchCourseDriveFiles', () => {
     expect(files.map((f) => f.id)).toEqual(['FILE_1', 'FILE_2']);
   });
 
-  it('honors the budget gate before every HTTP call', async () => {
+  it('honors the budget gate before every HTTP call (bead xg9p: throws, no fetch)', async () => {
     const fetchMock = vi.fn(async () => jsonResponse({ courseWork: [] }));
     vi.stubGlobal('fetch', fetchMock);
 
     const client = new GoogleClassroomApiClient(tokenProvider, { beforeCall: () => false });
-    const files = await client.fetchCourseDriveFiles('COURSE_1', null);
 
-    expect(files).toEqual([]);
+    await expect(client.fetchCourseDriveFiles('COURSE_1', null)).rejects.toBeInstanceOf(
+      ClassroomApiUnavailableError,
+    );
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it('returns nothing when the token provider denies', async () => {
+  it('throws when the token provider denies (bead xg9p: unread ≠ empty)', async () => {
     const fetchMock = vi.fn(async () => jsonResponse({}));
     vi.stubGlobal('fetch', fetchMock);
 
     const client = new GoogleClassroomApiClient({ getAccessToken: async () => null });
-    const files = await client.fetchCourseDriveFiles('COURSE_1', null);
 
-    expect(files).toEqual([]);
+    await expect(client.fetchCourseDriveFiles('COURSE_1', null)).rejects.toBeInstanceOf(
+      ClassroomApiUnavailableError,
+    );
     expect(fetchMock).not.toHaveBeenCalled();
   });
 });
@@ -182,5 +184,70 @@ describe('v3/api course-inventory service', () => {
     const service = new CourseInventoryService(client);
 
     await expect(service.getInventory('C1', null)).resolves.toBeNull();
+  });
+});
+
+describe('v3/api degraded reads are errors, not cacheable lies (bead xg9p)', () => {
+  it('throws ClassroomApiUnavailableError when the budget gate blocks before any page', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => jsonResponse({ courseWork: [] })));
+
+    const client = new GoogleClassroomApiClient(tokenProvider, { beforeCall: () => false });
+
+    await expect(client.fetchCourseDriveFiles('COURSE_1', null)).rejects.toBeInstanceOf(
+      ClassroomApiUnavailableError,
+    );
+  });
+
+  it('throws ClassroomApiUnavailableError on a non-401 HTTP error before any page succeeds', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => jsonResponse({ courseWork: [] }, false)));
+
+    const client = new GoogleClassroomApiClient(tokenProvider);
+
+    await expect(client.fetchCourseDriveFiles('COURSE_1', null)).rejects.toBeInstanceOf(
+      ClassroomApiUnavailableError,
+    );
+  });
+
+  it('throws when the token provider denies — an unread course is not an empty course', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => jsonResponse({})));
+
+    const client = new GoogleClassroomApiClient({ getAccessToken: async () => null });
+
+    await expect(client.fetchCourseDriveFiles('COURSE_1', null)).rejects.toBeInstanceOf(
+      ClassroomApiUnavailableError,
+    );
+  });
+
+  it('keeps a genuine empty inventory cacheable — no degradation, no throw', async () => {
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => jsonResponse({ courseWork: [], courseWorkMaterial: [] })));
+
+    const client = new GoogleClassroomApiClient(tokenProvider);
+    const service = new CourseInventoryService(client);
+    const first = await service.getInventory('COURSE_1', null);
+
+    expect(first?.files).toEqual([]);
+    const second = await service.getInventory('COURSE_1', null);
+    expect(second).toBe(first);
+  });
+
+  it('service does not cache a degraded read — a later call with budget refetches', async () => {
+    let allow = false;
+    const client = new GoogleClassroomApiClient(tokenProvider, { beforeCall: () => allow });
+    const service = new CourseInventoryService(client);
+
+    const degraded = await service.getInventory('COURSE_1', null);
+    expect(degraded).toBeNull();
+
+    allow = true;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        jsonResponse({
+          courseWork: [{ id: 'w1', materials: [{ driveFile: { driveFile: { id: 'FILE_1', title: 'A.pdf' } } }] }],
+        }),
+      ),
+    );
+    const recovered = await service.getInventory('COURSE_1', null);
+    expect(recovered?.files).toHaveLength(1);
   });
 });

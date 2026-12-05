@@ -189,6 +189,41 @@ describe('onEngineModeChange', () => {
     expect(cb).toHaveBeenCalledWith(false);
   });
 
+  it('resolves stored auto through the controller — legacy answer renders V1 (bead q8ur)', async () => {
+    vi.resetModules();
+    storedMode('auto');
+    vi.doMock('../src/v2/orchestrator/mode-controller', async (importOriginal) => ({
+      ...(await importOriginal<typeof import('../src/v2/orchestrator/mode-controller')>()),
+      resolveAutoMode: vi.fn(async () => 'legacy' as const),
+    }));
+    const { onEngineModeChange } = await import('../entrypoints/content/mode-gate');
+    const cb = vi.fn();
+    onEngineModeChange(cb);
+    await vi.waitFor(() => expect(cb).toHaveBeenCalled());
+    // Auto resolved to legacy → V1 renders → NOT suppressed. The old gate
+    // validated the raw 'auto' against isValidMode, fell back to v2, and
+    // killed every V1 stack with no rendering engine left.
+    expect(cb).toHaveBeenCalledWith(false);
+  });
+
+  it('refires resolved suppression when storage flips to auto (bead q8ur)', async () => {
+    vi.resetModules();
+    storedMode('v2');
+    vi.doMock('../src/v2/orchestrator/mode-controller', async (importOriginal) => ({
+      ...(await importOriginal<typeof import('../src/v2/orchestrator/mode-controller')>()),
+      resolveAutoMode: vi.fn(async () => 'legacy' as const),
+    }));
+    const { onEngineModeChange } = await import('../entrypoints/content/mode-gate');
+    const cb = vi.fn();
+    onEngineModeChange(cb);
+    await vi.waitFor(() => expect(cb).toHaveBeenCalledWith(true));
+
+    cb.mockClear();
+    onChangedListeners[0]!({ cqdV2Mode: { newValue: 'auto' } }, 'local');
+    await vi.waitFor(() => expect(cb).toHaveBeenCalled());
+    expect(cb).toHaveBeenCalledWith(false);
+  });
+
   it('refires on cqdV2Mode storage changes and ignores other keys/areas', async () => {
     vi.resetModules();
     storedMode('v2');
