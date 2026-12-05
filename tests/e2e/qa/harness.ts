@@ -35,6 +35,8 @@ export const CHROMIUM_EXTENSION_PATH = path.join(REPO_ROOT, "extension/.output/c
 export const FIREFOX_PROFILE_DIR = path.join(REPO_ROOT, "tests/e2e/.firefox-profile");
 /** Built unpacked Firefox MV2 extension — the path the debugging-protocol install reads. */
 export const FIREFOX_EXTENSION_DIR = path.join(REPO_ROOT, "extension", ".output", "firefox-mv2");
+/** Run-scoped download target for Firefox (#940): the QA proof polls this folder on disk. */
+export const FIREFOX_DOWNLOAD_DIR = path.join(REPO_ROOT, "tests/e2e/.firefox-downloads");
 export const ARTIFACTS_ROOT = path.join(REPO_ROOT, "qa-artifacts");
 
 // ---------------------------------------------------------------------------
@@ -85,9 +87,8 @@ export function skipWhenExtensionUnavailable(): void {
 }
 
 /**
- * Map a Playwright project name to the QA browser it drives. qa-firefox and
- * its signed sibling qa-firefox-signed drive Firefox; everything else is
- * Chromium.
+ * Map a Playwright project name to the QA browser it drives. qa-firefox
+ * drives Firefox; everything else is Chromium.
  */
 export function projectBrowser(projectName: string): QaBrowser {
   return projectName.startsWith("qa-firefox") ? "firefox" : "chromium";
@@ -186,6 +187,39 @@ export interface QaSession {
   close: () => Promise<void>;
 }
 
+/**
+ * Launch Firefox with the built UNPACKED firefox-mv2 dir installed through
+ * the remote-debugging protocol (playwright-webextext). This is the only
+ * install path the bundled Firefox honors: it sanitizes the profile at
+ * startup, so profile-seeded xpis never survive (w5r6, run 43708840367),
+ * while a temporary protocol install ignores signing entirely — no AMO
+ * signing is needed for QA coverage (bead 5mnc).
+ *
+ * Downloads are redirected into FIREFOX_DOWNLOAD_DIR before launch (#940):
+ * downloads.download() resolves relative filenames against the browser's
+ * download dir, whose default is the runner's real ~/Downloads.
+ */
+async function launchFirefoxContext(proxyUrl: string): Promise<BrowserContext> {
+  fs.rmSync(FIREFOX_DOWNLOAD_DIR, { recursive: true, force: true });
+  fs.mkdirSync(FIREFOX_DOWNLOAD_DIR, { recursive: true });
+  return withExtension(firefox, FIREFOX_EXTENSION_DIR).launchPersistentContext(FIREFOX_PROFILE_DIR, {
+    headless: true,
+    acceptDownloads: true,
+    ignoreHTTPSErrors: true,
+    proxy: { server: proxyUrl },
+    firefoxUserPrefs: {
+      "xpinstall.signatures.required": false,
+      "extensions.autoDisableScopes": 0,
+      "extensions.enabledScopes": 15,
+      // Classic trio that pins the download folder: folderList=2 selects the
+      // custom dir, useDownloadDir skips the save-as prompt.
+      "browser.download.folderList": 2,
+      "browser.download.dir": FIREFOX_DOWNLOAD_DIR,
+      "browser.download.useDownloadDir": true,
+    },
+  });
+}
+
 export async function launchQaContext(
   browser: QaBrowser,
   scenario: Scenario,
@@ -213,7 +247,6 @@ export async function launchQaContext(
   }
 
   const sim = await startSimulatorProxy(scenario);
-  const signedXpiPath = process.env.QA_SIGNED_XPI;
 
   /* A failed browser launch (e.g. the darwin sandbox denying the bundled
      Firefox build) must still yield a usable session: callers destructure
@@ -252,37 +285,7 @@ export async function launchQaContext(
             "--ignore-certificate-errors",
           ],
         })
-        : await (signedXpiPath
-          ? // Playwright's bundled Firefox sanitizes the profile at startup and
-            // never scans a pre-seeded extensions/ dir (w5r6 evidence: run
-            // 43708840367 — extensions dir empty, extensions.json lists only
-            // Mozilla built-ins). Install the built UNPACKED firefox-mv2 dir
-            // through Firefox's remote-debugging protocol instead: the lib
-            // reads <path>/manifest.json, so an .xpi file fails with ENOTDIR
-            // (run 43719261151), and a temporary protocol install ignores
-            // signing, which is exactly what the QA leg wants.
-            withExtension(firefox, FIREFOX_EXTENSION_DIR).launchPersistentContext(FIREFOX_PROFILE_DIR, {
-              headless: true,
-              acceptDownloads: true,
-              ignoreHTTPSErrors: true,
-              proxy: { server: sim.url },
-              firefoxUserPrefs: {
-                "xpinstall.signatures.required": false,
-                "extensions.autoDisableScopes": 0,
-                "extensions.enabledScopes": 15,
-              },
-            })
-          : firefox.launchPersistentContext(FIREFOX_PROFILE_DIR, {
-              headless: true,
-              acceptDownloads: true,
-              ignoreHTTPSErrors: true,
-              proxy: { server: sim.url },
-              firefoxUserPrefs: {
-                "xpinstall.signatures.required": false,
-                "extensions.autoDisableScopes": 0,
-                "extensions.enabledScopes": 15,
-              },
-            }));
+        : await launchFirefoxContext(sim.url);
   } catch (error) {
     EXTENSION_UNAVAILABLE_REASON =
       "ENVIRONMENT: browser launch failed (" +
@@ -306,16 +309,15 @@ export async function launchQaContext(
   // bundled Firefox sanitizes the profile at startup, so a pre-seeded xpi —
   // signed or not — is never scanned as an add-on (run 43708840367: empty
   // extensions dir, extensions.json with only Mozilla built-ins, zero
-  // background pages). Signed mode therefore installs through the remote
-  // debugging protocol at launch (see withExtension above). Unsigned mode has
-  // no valid install path in the bundled build: the probe below downgrades
-  // those journeys to evidence-backed skips. Chromium journeys must still
-  // fail hard (e.g. the .cqd-download-btn rename detection criterion), so its
-  // probe never skips.
+  // background pages). The remote-debugging protocol install in
+  // launchFirefoxContext is the only valid install path. The probe below
+  // downgrades journeys to evidence-backed skips when activation fails.
+  // Chromium journeys must still fail hard (e.g. the .cqd-download-btn rename
+  // detection criterion), so its probe never skips.
   //
-  // The probe is REAL in both Firefox modes now: the old signed-mode bypass
-  // ("the gate does not skip, so the extension loaded") hid w5r6 for weeks —
-  // in signed mode the gate never checked anything at all.
+  // The probe is REAL: the old signed-mode bypass ("the gate does not skip,
+  // so the extension loaded") hid w5r6 for weeks — the gate never checked
+  // anything at all.
   // w5r6 diagnosis tap: stream extension-relevant console output to stdout so
   // CI logs carry the extension's own view (background bootstrap, engine
   // scans, injection decisions) even when journeys fail. Off by default.
@@ -403,23 +405,28 @@ export async function launchQaContext(
   }
 
   let extensionAvailable = true;
-  const signedXpiMode = Boolean(signedXpiPath);
   if (browser === "firefox" && opts.skipIfExtensionUnavailable !== false) {
-    let pages = context.backgroundPages();
-    if (pages.length === 0) {
-      await context
-        .waitForEvent("backgroundpage", { timeout: 8_000 })
-        .catch(() => undefined);
-      pages = context.backgroundPages();
-    }
-    if (pages.length === 0) {
+    // Probe activation FUNCTIONALLY. The old probe waited for Playwright's
+    // "backgroundpage" event, which juggler fires unreliably for temporary
+    // protocol installs (PR #951: 10+ of 13 sessions never fired it within
+    // 30s while the same extension injected and qa-03/v3 journeys passed —
+    // Playwright's own helper even documents that Firefox MV2 background
+    // pages are not exposed). The content script marking the document is
+    // the activation the journeys actually depend on.
+    const probe = await context.newPage();
+    const activated = await probe
+      .goto(`https://classroom.google.com${scenario.initialPath}`, { waitUntil: "domcontentloaded" })
+      .then(() => probe.waitForSelector("html[data-cqd-bootstrap]", { timeout: 20_000 }))
+      .then(() => true)
+      .catch(() => false);
+    await probe.close().catch(() => undefined);
+    if (!activated) {
       extensionAvailable = false;
-      EXTENSION_UNAVAILABLE_REASON = signedXpiPath
-        ? "ENVIRONMENT: the signed xpi did not activate — no extension background page within 8s of launch (install failed; see the [qa-console:ff] profile dump above)"
-        : "ENVIRONMENT: Playwright's bundled Firefox sanitizes the profile at startup — the unsigned sideloaded xpi is never scanned (signing pref ignored); see RUNBOOK firefox section";
+      EXTENSION_UNAVAILABLE_REASON =
+        "ENVIRONMENT: the extension did not activate — no content-script bootstrap marker on a scenario page within 20s (protocol install failed; see the [qa-console:ff] profile dump above)";
     }
   }
-  if (verbose && browser === "firefox" && signedXpiMode) {
+  if (verbose && browser === "firefox") {
     // w5r6 round 5: probe from the BACKGROUND side — the page side proved
     // content scripts never execute; this reads the add-on's own view
     // (manifest, enabled state, tabs) and attempts a direct injection so
@@ -467,7 +474,7 @@ export async function launchQaContext(
   }
   if (verbose) {
     console.log(
-      `[qa-console] launch verdict: browser=${browser} signedXpi=${signedXpiMode} extensionAvailable=${extensionAvailable}`,
+      `[qa-console] launch verdict: browser=${browser} protocolInstall=${browser === "firefox"} extensionAvailable=${extensionAvailable}`,
     );
   }
 

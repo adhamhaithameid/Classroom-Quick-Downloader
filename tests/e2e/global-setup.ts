@@ -6,9 +6,8 @@
  *
  * Builds the extension so real browsers can load it:
  * - Chromium: extension/.output/chrome-mv3 loaded via --load-extension.
- * - Firefox:  extension/.output/firefox-mv2 zipped into a prepared profile
- *             (tests/e2e/.firefox-profile) with prefs that allow unsigned
- *             installation — Firefox has no --load-extension flag.
+ * - Firefox:  extension/.output/firefox-mv2 built here, installed at launch
+ *             through the remote-debugging protocol by the QA harness.
  *
  * Chromium rebuild policy (S10 parked, bead 0fe; widened in a6m): the
  * chrome-mv3 build is reused only when its content hash (extension/src +
@@ -22,7 +21,7 @@
  * @since v4.0.0
  */
 
-import { spawnSync, execFileSync } from "node:child_process";
+import { spawnSync } from "node:child_process";
 import path from "node:path";
 import fs from "node:fs";
 import { createHash } from "node:crypto";
@@ -32,7 +31,6 @@ const EXTENSION_DIR = path.join(REPO_ROOT, "extension");
 const OUTPUT_DIR = path.join(EXTENSION_DIR, ".output/chrome-mv3");
 const FIREFOX_OUTPUT_DIR = path.join(EXTENSION_DIR, ".output/firefox-mv2");
 const FIREFOX_PROFILE_DIR = path.join(REPO_ROOT, "tests/e2e/.firefox-profile");
-const FIREFOX_GECKO_ID = "classroom-quick-downloader@adhamhaitham.dev";
 const BUILD_STAMP_PATH = path.join(REPO_ROOT, "tests/e2e/.build-stamp");
 
 /** Sources whose content the Chrome build depends on (repo-relative dirs). */
@@ -156,43 +154,15 @@ function ensureChromeBuild(): void {
 }
 
 /**
- * Firefox has no --load-extension: the supported route is a prepared profile
- * with the extension present as an .xpi and prefs allowing unsigned install.
- * Signed mode (S11 T3): when QA_SIGNED_XPI points at an AMO-signed xpi, that
- * file is installed instead of the unsigned zip (no firefox build needed —
- * the signed xpi survives Playwright's bundled Firefox startup).
+ * Firefox has no --load-extension: the harness installs the built UNPACKED
+ * firefox-mv2 dir through the remote-debugging protocol at launch (see
+ * launchFirefoxContext in tests/e2e/qa/harness.ts — a temporary protocol
+ * install ignores signing, so no AMO-signed xpi is needed). A profile-seeded
+ * xpi is pointless: Playwright's bundled Firefox sanitizes the profile at
+ * startup and never scans it (w5r6, run 43708840367). This setup therefore
+ * only makes sure the Firefox build exists and writes the profile prefs.
  */
-/** Read browser_specific_settings.gecko.id out of an xpi (zip) manifest. */
-function readXpiAddonId(xpiPath: string): string | null {
-  try {
-    const raw = execFileSync("unzip", ["-p", xpiPath, "manifest.json"], {
-      stdio: ["pipe", "pipe", "pipe"],
-    });
-    const mf = JSON.parse(raw.toString());
-    return mf.browser_specific_settings?.gecko?.id ?? mf.applications?.gecko?.id ?? null;
-  } catch {
-    return null;
-  }
-}
-
 function ensureFirefoxProfile(): void {
-  const extensionsDir = path.join(FIREFOX_PROFILE_DIR, "extensions");
-  const signedXpi = process.env.QA_SIGNED_XPI;
-  if (signedXpi) {
-    if (!fs.existsSync(signedXpi)) {
-      throw new Error(`QA_SIGNED_XPI is set but the file does not exist: ${signedXpi}`);
-    }
-    fs.mkdirSync(extensionsDir, { recursive: true });
-    // Profile auto-install matches the FILENAME to the add-on's INTERNAL id.
-    // The signed xpi's id can differ from the listed FIREFOX_GECKO_ID (the
-    // QA signing companion uses its own guid), so read it from the package.
-    const xpiId = readXpiAddonId(signedXpi) ?? FIREFOX_GECKO_ID;
-    fs.copyFileSync(signedXpi, path.join(extensionsDir, `${xpiId}.xpi`));
-    writeFirefoxUserPrefs();
-    console.log(`✅ Firefox profile prepared with the AMO-SIGNED xpi (${xpiId}.xpi)\n`);
-    return;
-  }
-
   const outputDir = path.join(EXTENSION_DIR, ".output");
   const manifestPath = path.join(FIREFOX_OUTPUT_DIR, "manifest.json");
   const listFirefoxZips = () =>
@@ -207,23 +177,18 @@ function ensureFirefoxProfile(): void {
     firefoxZips = listFirefoxZips();
   }
 
-  // wxt zip names the artifact <name>-<version>-firefox.zip — glob for it.
-  const sourceZip = firefoxZips
-    .map((f) => path.join(outputDir, f))
-    .sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs)[0];
-  if (!sourceZip) {
-    throw new Error("Firefox zip not found in extension/.output — run pnpm -C extension run firefox first.");
+  // The harness consumes the UNPACKED dir (withExtension reads manifest.json).
+  if (!fs.existsSync(manifestPath)) {
+    throw new Error(`Firefox build not found at ${FIREFOX_OUTPUT_DIR} — run pnpm -C extension run firefox first.`);
   }
 
-  fs.mkdirSync(extensionsDir, { recursive: true });
-  fs.copyFileSync(sourceZip, path.join(extensionsDir, `${FIREFOX_GECKO_ID}.xpi`));
-
   writeFirefoxUserPrefs();
-  console.log("✅ Firefox profile prepared with the MV2 extension\n");
+  console.log("✅ Firefox build ready (protocol install happens at launch)\n");
 }
 
 /** user.js prefs: allow the unsigned MV2 build at startup, every start. */
 function writeFirefoxUserPrefs(): void {
+  fs.mkdirSync(FIREFOX_PROFILE_DIR, { recursive: true });
   const userJs = [
     'user_pref("xpinstall.signatures.required", false);',
     'user_pref("extensions.autoDisableScopes", 0);',
@@ -237,7 +202,7 @@ export default async function globalSetup(): Promise<void> {
   ensureChromeBuild();
 
   const projects = (process.env.PLAYWRIGHT_PROJECTS ?? "").split(",").filter(Boolean);
-  const firefoxProjects = ["qa-firefox", "qa-firefox-signed"];
+  const firefoxProjects = ["qa-firefox"];
   if (projects.length === 0 || projects.some((p) => firefoxProjects.includes(p))) {
     ensureFirefoxProfile();
   }

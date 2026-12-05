@@ -14,7 +14,7 @@ be automated for extensions.
 ```bash
 pnpm run test:e2e          # Chromium (Chrome engine via Chrome for Testing) — main suite
 pnpm run test:e2e:edge     # Edge stable — FULL main suite
-pnpm run test:e2e:firefox  # Firefox journeys (qa-firefox; extension legs need the AMO-signed xpi)
+pnpm run test:e2e:firefox  # Firefox journeys (qa-firefox; harness protocol-installs the build — no AMO signing)
 pnpm run test:e2e:zen      # Zen Browser via geckodriver/WebDriver harness
 pnpm run test:e2e:arc      # probe: re-check whether Arc has become automatable
 pnpm run test:e2e:chrome   # probe: re-check whether branded Chrome loads extensions again
@@ -41,8 +41,7 @@ on-device before anything reaches the remote. Skip one push with
 |---|---|---|---|
 | Chromium (bundled, channel `chromium` = Chrome for Testing) | `extension-chromium`, `qa-chromium` | Main suite (4 specs, 20 tests) + journeys | 20/20 in ~33s headless |
 | Microsoft Edge (`channel: 'msedge'`) | `extension-edge`, `qa-edge` | FULL main suite + journeys | 20/20 in ~59s; journeys 16 pass + 1 skip |
-| Firefox (Playwright bundled) | `qa-firefox` | Journeys; extension legs **skip by design** unsigned (see below) | green: sanity passes, skips carry `ENVIRONMENT:` reasons |
-| Firefox (AMO-signed, CI) | `qa-firefox-signed` | Journeys on the Mozilla-signed xpi | live in CI when `AMO_JWT_*` secrets exist |
+| Firefox (Playwright bundled) | `qa-firefox` | Journeys; the harness protocol-installs the unpacked firefox-mv2 build — no AMO signing (see below) | journeys run for real in CI (extension-e2e job); local darwin launches are sandbox-blocked |
 | Zen Browser | standalone WebDriver harness | Launch, unsigned-xpi install, **content-script injection** on a classroom fixture, screenshot evidence | 4/4 checks pass |
 | Google Chrome (branded) | — none, deliberately — | — | **impossible**: Chrome 137+ ignores `--load-extension` (probe-verified on Chrome 150) |
 | Arc | — none, deliberately — | — | **impossible**: Arc strips `--remote-debugging-port` / `--user-data-dir` |
@@ -132,12 +131,19 @@ Edge-specific facts baked into the code:
 
 `qa-firefox` uses Playwright's bundled Firefox, whose custom build **deletes
 unsigned sideloaded xpis at startup** (it ignores
-`xpinstall.signatures.required = false`). Journeys therefore skip with a
-recorded `ENVIRONMENT:` reason instead of faking a pass; `simulator-sanity`
-still runs. The full Firefox cycle runs on the **AMO-signed leg**
-(`qa-firefox-signed`, `QA_SIGNED_XPI=…`), which CI activates automatically now
-that the `AMO_JWT_ISSUER` / `AMO_JWT_SECRET` repo secrets exist — history and
-details in [EXTENSION_TESTING_RUNBOOK.md](EXTENSION_TESTING_RUNBOOK.md).
+`xpinstall.signatures.required = false`) — a profile-seeded xpi never
+activates. The harness therefore installs the built **unpacked** `firefox-mv2`
+dir through Firefox's remote-debugging protocol at launch
+(`launchFirefoxContext` in `tests/e2e/qa/harness.ts`). A temporary protocol
+install ignores signing, so no AMO-signed xpi is involved (bead 5mnc): the
+leg runs on every push in CI and needs no `[amo-qa]` marker. Journeys skip
+with a recorded `ENVIRONMENT:` reason when activation fails instead of faking
+a pass; `simulator-sanity` still runs. On darwin the bundled Firefox build is
+sandbox-blocked, so local runs degrade to that skip and CI owns the coverage.
+Downloads are redirected into `tests/e2e/.firefox-downloads/`, which the
+qa-06 `#940` check polls on disk to prove real filenames.
+
+History and details in [EXTENSION_TESTING_RUNBOOK.md](EXTENSION_TESTING_RUNBOOK.md).
 
 Note the asymmetry: **Zen accepts the unsigned zip locally** (unbranded fork
 honors the signing pref), so Zen actually exercises more extension surface
