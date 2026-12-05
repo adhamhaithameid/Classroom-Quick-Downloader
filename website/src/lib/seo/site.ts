@@ -59,7 +59,7 @@ export const SITE_PATH_LASTMOD: Record<string, string> = {
   '/': '2026-09-12',
   '/privacy': '2026-09-12',
   '/faq': '2026-06-07',
-  '/changelog': '2026-08-22',
+  '/changelog': '2026-11-01',
   '/site-map': '2026-03-22',
   '/gamification': '2026-10-09',
   '/brand': '2026-10-31',
@@ -74,9 +74,10 @@ export const SITE_PATH_LASTMOD: Record<string, string> = {
   '/install/edge': '2026-09-12',
   '/bulk-download-google-classroom-assignments': '2026-09-12',
   '/security': '2026-09-12',
-  '/compare/classroom-quick-downloader-vs-classroom-one-click-downloader': '2026-09-12',
-  '/compare/classroom-quick-downloader-vs-classmate': '2026-09-12',
-  '/compare/classroom-quick-downloader-vs-classfetch': '2026-09-12'
+  // Comparison tables added in the 2026-12-04 AEO/GEO pass.
+  '/compare/classroom-quick-downloader-vs-classroom-one-click-downloader': '2026-12-04',
+  '/compare/classroom-quick-downloader-vs-classmate': '2026-12-04',
+  '/compare/classroom-quick-downloader-vs-classfetch': '2026-12-04'
 };
 
 export function lastModForPath(path: string): string {

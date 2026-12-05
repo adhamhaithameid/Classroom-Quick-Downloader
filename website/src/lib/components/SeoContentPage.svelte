@@ -166,6 +166,9 @@
     ? {
         '@context': 'https://schema.org',
         '@type': 'FAQPage',
+        // Answer engines weight FAQ freshness by this date; it shares the
+        // curated lastmod source with the sitemap.
+        dateModified: updatedIso,
         mainEntity: config.faqs.map((faq) => ({
           '@type': 'Question',
           name: faq.question,
@@ -173,6 +176,22 @@
             '@type': 'Answer',
             text: faq.answer
           }
+        }))
+      }
+    : null;
+  // HowTo schema mirrors the page's step list for answer engines. Google
+  // retired HowTo rich results, but ChatGPT/Perplexity-style engines still
+  // parse the type for how-to extraction.
+  $: howToStructuredData = config.howto
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'HowTo',
+        name: config.howto.name,
+        dateModified: updatedIso,
+        step: config.howto.steps.map((text, index) => ({
+          '@type': 'HowToStep',
+          position: index + 1,
+          text
         }))
       }
     : null;
@@ -195,6 +214,7 @@
     techArticleStructuredData,
     breadcrumbStructuredData,
     ...faqStructuredData ? [faqStructuredData] : [],
+    ...howToStructuredData ? [howToStructuredData] : [],
     ...relatedStructuredData ? [relatedStructuredData] : []
   ];
 </script>
@@ -258,6 +278,33 @@
               <li>{#each parseInlineSegments(bullet) as segment, segmentIndex (segmentIndex)}{#if segment.kind === 'link'}<a href={resolveHref(segment.href)} target={segment.external ? '_blank' : undefined} rel={segment.external ? 'noopener noreferrer' : undefined}>{segment.label}</a>{:else}{segment.value}{/if}{/each}</li>
             {/each}
           </ul>
+        {/if}
+        {#if section.table}
+          <div class="seo-table-wrap">
+            <table>
+              {#if section.table.caption}<caption>{section.table.caption}</caption>{/if}
+              <thead>
+                <tr>
+                  {#each section.table.columns as column}
+                    <th scope="col">{column}</th>
+                  {/each}
+                </tr>
+              </thead>
+              <tbody>
+                {#each section.table.rows as row}
+                  <tr>
+                    {#each row as cell, cellIndex}
+                      {#if cellIndex === 0}
+                        <th scope="row">{cell}</th>
+                      {:else}
+                        <td>{cell}</td>
+                      {/if}
+                    {/each}
+                  </tr>
+                {/each}
+              </tbody>
+            </table>
+          </div>
         {/if}
         {#if section.links && section.links.length > 0}
           <ul class="seo-section-links">
@@ -446,6 +493,50 @@
 
   .seo-card a:hover {
     text-decoration: underline;
+  }
+
+  /* Comparison tables: real <table> markup is the most extractable format
+     for answer engines comparing products. */
+  .seo-table-wrap {
+    margin: 0.7rem 0 0;
+    overflow-x: auto;
+  }
+
+  .seo-table-wrap table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+
+  .seo-table-wrap caption {
+    text-align: left;
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+    padding-bottom: 0.4rem;
+  }
+
+  .seo-table-wrap th,
+  .seo-table-wrap td {
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    padding: 0.55rem 0.7rem;
+    text-align: left;
+    vertical-align: top;
+    line-height: 1.5;
+  }
+
+  .seo-table-wrap thead th {
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .seo-table-wrap tbody th {
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  .seo-table-wrap td {
+    color: var(--text-secondary);
   }
 
   .seo-related {

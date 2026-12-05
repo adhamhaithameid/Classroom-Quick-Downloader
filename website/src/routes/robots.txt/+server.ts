@@ -19,7 +19,12 @@ const AI_CRAWLERS = [
   'Applebot-Extended',
   'DuckAssistBot',
   'cohere-ai',
-  'Meta-ExternalAgent'
+  'Meta-ExternalAgent',
+  'meta-webindexer',
+  'Meta-ExternalFetcher',
+  'MistralAI-User',
+  'Amazonbot',
+  'YouBot'
 ] as const;
 
 // Deliberately no Disallow rules. Every non-public page (/uninstall, /404,
