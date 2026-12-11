@@ -27,6 +27,19 @@ export default defineConfig({
     startUrls: ['https://classroom.google.com'],
   },
   modules: ['@wxt-dev/module-react'],
+  // Production builds drop console.log/info/debug from the bundles. Rolldown
+  // treats these calls as pure, so tree shaking removes them. console.warn and
+  // console.error stay, because they report real problems.
+  vite: (env) => ({
+    build: {
+      rolldownOptions: {
+        treeshake: {
+          manualPureFunctions:
+            env.mode === 'production' ? ['console.log', 'console.info', 'console.debug'] : [],
+        },
+      },
+    },
+  }),
   manifest: {
     name: "Classroom Quick Downloader",
     short_name: "Classroom Quick Downloader",
@@ -100,5 +113,7 @@ export default defineConfig({
       }
     }
   },
-  publicDir: 'src',
+  // Static assets (icons, generated _locales) live in public/. Do not point
+  // publicDir at src/: WXT copies it verbatim, so every .ts source file ships.
+  publicDir: 'public',
 });

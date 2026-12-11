@@ -11,7 +11,8 @@ import bmcLogoSrc from '../../assets/bmc-logo.svg';
 import chromeSvg from '../../assets/Chrome.svg';
 import firefoxSvg from '../../assets/Firefox.svg';
 import edgeSvg from '../../assets/Edge.svg';
-import avatarSrc from '../../assets/me.jpg';
+// 64 px WebP (shown at 20 px, sharp up to 3x DPR). Was a 568 KB 3024 px JPEG.
+import avatarSrc from '../../assets/me.webp';
 import {
   fetchChangelogDetailed,
   getMatchingRule,
@@ -48,6 +49,7 @@ import {
   popupCoreReducer,
   type PopupEngineMode,
 } from '../../src/ui/popup/view-state';
+import { QUEUE_PORT_NAME, type QueueView } from '../../src/ui/popup/queue-port';
 
 // External Links
 const SURVEY_URL = 'https://forms.gle/wPU2b1Qxa7svHqJa6';
@@ -435,22 +437,65 @@ function App() {
   const [queuePaused, setQueuePausedFlag] = useState(false);
   useEffect(() => {
     const browserApi = (globalThis as any).chrome;
-    if (!browserApi?.runtime?.sendMessage) return;
+    if (!browserApi?.runtime) return;
     let alive = true;
-    const pull = () => {
-      browserApi.runtime.sendMessage({ type: 'CQD_QUEUE_SNAPSHOT' }, (res: any) => {
+    const apply = (res: QueueView | undefined) => {
+      if (alive && res?.ok) {
+        setQueueRows(res.rows ?? []);
+        setQueuePausedFlag(!!res.paused);
+      }
+    };
+    // Push, not poll: the background sends a view on connect and on every
+    // queue change, so the service worker can sleep when nothing happens.
+    // If the worker restarts, the port drops: reconnect a few times, then
+    // fall back to one snapshot.
+    const snapshotOnce = () => {
+      browserApi.runtime.sendMessage?.({ type: 'CQD_QUEUE_SNAPSHOT' }, (res: QueueView) => {
         void chrome.runtime.lastError;
-        if (alive && res?.ok) {
-          setQueueRows(res.rows ?? []);
-          setQueuePausedFlag(!!res.paused);
-        }
+        apply(res);
       });
     };
-    pull();
-    const timer = setInterval(pull, 600);
+    if (typeof browserApi.runtime.connect !== 'function') {
+      // Hosts without ports (tests, dev preview).
+      snapshotOnce();
+      return () => {
+        alive = false;
+      };
+    }
+    let port: chrome.runtime.Port | null = null;
+    let retries = 0;
+    let retryTimer: ReturnType<typeof setTimeout> | undefined;
+    const open = () => {
+      try {
+        port = browserApi.runtime.connect({ name: QUEUE_PORT_NAME });
+      } catch {
+        port = null;
+      }
+      if (!port) {
+        snapshotOnce();
+        return;
+      }
+      port.onMessage.addListener((res: QueueView) => {
+        retries = 0;
+        apply(res);
+      });
+      port.onDisconnect.addListener(() => {
+        void chrome.runtime.lastError;
+        port = null;
+        if (!alive) return;
+        if (retries >= 3) {
+          snapshotOnce();
+          return;
+        }
+        retries += 1;
+        retryTimer = setTimeout(open, 250 * retries);
+      });
+    };
+    open();
     return () => {
       alive = false;
-      clearInterval(timer);
+      clearTimeout(retryTimer);
+      port?.disconnect();
     };
   }, []);
 
@@ -1694,6 +1739,10 @@ function App() {
                         src={GITHUB_AVATAR_URL}
                         alt="Adham Haitham avatar"
                         className="cqd-designer-avatar"
+                        width={20}
+                        height={20}
+                        loading="lazy"
+                        decoding="async"
                       />
                       <span>
                         Designed &amp; built by{' '}
