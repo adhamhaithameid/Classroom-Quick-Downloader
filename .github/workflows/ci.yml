@@ -251,6 +251,11 @@ jobs:
       - name: Build Extension (${{ matrix.target }})
         run: pnpm -C extension exec wxt build -b ${{ matrix.target }}
 
+      - name: Bundle budget (${{ matrix.target }})
+        run: |
+          out=$(ls -d extension/.output/${{ matrix.target }}-mv* | head -n 1)
+          node extension/tools/check-bundle-budget.mjs "$out"
+
   # ──────────────────────────────────────────────
   # Website
   # ──────────────────────────────────────────────
