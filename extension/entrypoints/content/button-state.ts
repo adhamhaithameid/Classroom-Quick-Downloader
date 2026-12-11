@@ -72,7 +72,7 @@ export function setButtonState(
   if (!icon || !label || !errorDetail) return;
 
   const currentState = getButtonState(button);
-  const isMouseOver = (button.dataset as any).cqdMouseOver === 'true';
+  const isMouseOver = button.dataset.cqdMouseOver === 'true';
 
   if (!shouldAllowTransition(currentState, state, isMouseOver)) {
     return;

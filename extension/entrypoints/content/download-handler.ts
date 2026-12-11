@@ -186,7 +186,7 @@ export async function waitForSuccessReset(button: HTMLButtonElement): Promise<vo
   setButtonState(button, 'idle');
   setPillProgress(button, 0);
   try {
-    delete (button.dataset as any).cqdAllDone;
+    delete button.dataset.cqdAllDone;
   } catch { /* ignore */ }
 }
 
@@ -210,7 +210,7 @@ export async function handleSingleDownloadClick(
   pendingButtons.set(requestId, { button, requestId, fileMeta, startedAt });
 
   try {
-    (button.dataset as any).cqdRequestId = requestId;
+    button.dataset.cqdRequestId = requestId;
   } catch { /* ignore */ }
 
   setButtonState(button, 'loading');

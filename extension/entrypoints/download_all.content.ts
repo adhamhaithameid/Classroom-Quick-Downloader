@@ -446,7 +446,7 @@ function isPostCollapsed(postRoot: HTMLElement): boolean {
 }
 
 function getCanonicalFileKey(btn: HTMLButtonElement): string {
-  const ds = btn.dataset as any;
+  const ds = btn.dataset;
   const explicitFileKey = (ds.cqdFileKey || '').trim();
   if (explicitFileKey) return explicitFileKey;
   const url = ds.cqdUrl || '';
@@ -607,7 +607,7 @@ function updateGroupState(group: GroupState): void {
     for (const b of file.buttons) {
       if (!b.isConnected) continue;
       const cls = b.classList;
-      const ds = b.dataset as any;
+      const ds = b.dataset;
       const isLoading = cls.contains('cqd-loading') || cls.contains('cqd-trying');
       const isSuccess = cls.contains('cqd-success') || ds.cqdAllDone === 'true';
       const isError = cls.contains('cqd-error');
@@ -1381,7 +1381,7 @@ function handleCancelAllClick(group: GroupState): void {
     const primary = getPrimaryButton(file);
     if (!primary) continue;
 
-    const fileName = (primary.dataset as any).cqdName || 'unknown';
+    const fileName = primary.dataset.cqdName || 'unknown';
 
     // Mark file as cancelled
     file.inProgress = false;
@@ -1389,7 +1389,7 @@ function handleCancelAllClick(group: GroupState): void {
     cancelledCount++;
 
     // Check if requestId exists in dataset
-    const requestId = (primary.dataset as any).cqdRequestId;
+    const requestId = primary.dataset.cqdRequestId;
     
     if (requestId) {
       requestIdFoundCount++;
@@ -1460,7 +1460,7 @@ function getSingleButtonState(btn: HTMLButtonElement): ButtonState {
   if (cls.contains('cqd-trying')) return 'trying';
   if (cls.contains('cqd-success')) return 'success';
   if (cls.contains('cqd-error')) return 'error';
-  if ((btn.dataset as any).cqdAllDone === 'true') return 'success';
+  if (btn.dataset.cqdAllDone === 'true') return 'success';
   return 'idle';
 }
 

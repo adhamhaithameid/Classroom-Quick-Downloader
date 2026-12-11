@@ -139,6 +139,11 @@ jobs:
       - name: Run Extension Typecheck
         run: pnpm -C extension compile
 
+      # Share of typed (non-any) identifiers in runtime code, strict mode.
+      # The floor in extension/package.json only goes up.
+      - name: Enforce Extension Type Coverage Floor
+        run: pnpm -C extension typecoverage
+
       # Type-aware lint. Old findings sit in extension/eslint-suppressions.json
       # and may only shrink; an unused suppression also fails this step.
       - name: Run Extension Lint
@@ -337,6 +342,9 @@ jobs:
       - name: Run Simulator Typecheck
         run: pnpm -C simulator typecheck
 
+      - name: Enforce Simulator Type Coverage Floor
+        run: pnpm -C simulator typecoverage
+
       - name: Run Simulator Tests
         run: pnpm -C simulator test
 
@@ -378,6 +386,9 @@ jobs:
 
       - name: Run Static Analysis (Lint, Typecheck, Audit)
         run: pnpm -C cloudflare-worker run validate
+
+      - name: Enforce Cloudflare Worker Type Coverage Floor
+        run: pnpm -C cloudflare-worker typecoverage
 
   cloudflare-smoke:
     name: Cloudflare Worker — Smoke Test
