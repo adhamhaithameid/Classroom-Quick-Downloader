@@ -34,6 +34,20 @@ export default defineConfig({
 		environment: 'node',
 		include: ['src/**/*.test.ts'],
 		testTimeout: 60000,
-		hookTimeout: 60000
+		hookTimeout: 60000,
+		coverage: {
+			provider: 'v8',
+			reporter: ['text-summary', 'json', 'json-summary'],
+			include: ['src/**/*.{ts,svelte}'],
+			exclude: ['**/*.d.ts', '**/*.test.ts'],
+			// Measured floor on 2026-12-11 (lines 40.4, statements 38.7,
+			// functions 41.7, branches 29.5). Raise as tests land; never lower.
+			thresholds: {
+				lines: 40,
+				functions: 41,
+				branches: 29,
+				statements: 38
+			}
+		}
 	}
 });

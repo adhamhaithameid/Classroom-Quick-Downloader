@@ -65,11 +65,22 @@ function getCoverageConfig() {
     };
   }
 
+  // Default profile: every runtime file, so Codecov and the CRAP gate see
+  // the whole extension (it used to cover entrypoints/content only).
+  // Thresholds are the measured floor on 2026-12-11 (lines 82.6, statements
+  // 80.1, functions 83.9, branches 70.6). Raise them as tests land; never
+  // lower them.
   return {
     provider: "v8" as const,
-    reporter: ["text", "json", "html"],
-    include: ["entrypoints/content/**/*.ts"],
-    exclude: ["**/*.d.ts", "**/node_modules/**"],
+    reporter: ["text-summary", "json", "json-summary", "html"],
+    include: ["src/**/*.{ts,tsx}", "entrypoints/**/*.{ts,tsx}"],
+    exclude: runtimeCoverageExclude,
+    thresholds: {
+      lines: 82,
+      functions: 83,
+      branches: 70,
+      statements: 80,
+    },
   };
 }
 
