@@ -111,7 +111,7 @@ export function waitForResolveResult(
 
       if (runtimeListener) {
         try {
-          runtime!.onMessage.removeListener(runtimeListener);
+          runtime.onMessage.removeListener(runtimeListener);
         } catch {
           // Ignore runtime listener cleanup errors.
         }
@@ -144,7 +144,7 @@ export function waitForResolveResult(
     };
 
     try {
-      runtime!.onMessage.addListener(runtimeListener);
+      runtime.onMessage.addListener(runtimeListener);
     } catch {
       finish(null);
       return;

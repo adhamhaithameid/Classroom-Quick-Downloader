@@ -3738,7 +3738,7 @@ let isInitializing = false;
 
 // Initialize language asynchronously
 if (typeof chrome !== 'undefined') {
-  (async () => {
+  void (async () => {
     try {
       if (isInitializing) return;
       isInitializing = true;

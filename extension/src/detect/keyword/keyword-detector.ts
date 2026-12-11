@@ -116,7 +116,7 @@ export class KeywordDetector implements Detector {
 
     const debug: LayerTrace[] = [];
     for (let i = 0; i < commentResult.layers.length; i++) {
-      const l = commentResult.layers[i]!;
+      const l = commentResult.layers[i];
       debug.push({
         layerName: `comment-L${i}`,
         layerIndex: debug.length,
@@ -128,7 +128,7 @@ export class KeywordDetector implements Detector {
       });
     }
     for (let i = 0; i < editedResult.layers.length; i++) {
-      const l = editedResult.layers[i]!;
+      const l = editedResult.layers[i];
       debug.push({
         layerName: `edited-L${i + 1}`,
         layerIndex: debug.length,

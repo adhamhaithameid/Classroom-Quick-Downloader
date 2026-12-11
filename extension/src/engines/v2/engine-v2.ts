@@ -406,7 +406,7 @@ export class EngineV2 implements CQDEngine {
         }
         for (const node of mutation.removedNodes) {
           if (node.nodeType !== 1) continue;
-          if (!this.isRelevantNode(node as HTMLElement)) continue;
+          if (!this.isRelevantNode(node)) continue;
           hadRemovals = true;
           // The removed node is already detached (closest() can't reach
           // it), but the post card that HELD it is still connected and its

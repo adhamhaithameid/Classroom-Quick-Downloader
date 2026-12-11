@@ -37,7 +37,7 @@ export function getPageAuthUser(): string | null {
  * current page's authuser. Pure-rule wrapper — see core/acquire/download-url.
  */
 export function resolveDownloadUrl(originalUrl: string): string {
-  let authUser: string | null = null;
+  let authUser: string | null;
   try {
     authUser = getPageAuthUser();
   } catch {

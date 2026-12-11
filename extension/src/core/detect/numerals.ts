@@ -22,7 +22,7 @@ import { normalizeText } from './normalize';
 const DIGIT = /\p{Nd}/u;
 
 /** Invisible BiDi controls that Classroom sprinkles around RTL numerals. */
-const BIDI_CONTROLS = /[​-‏‪-‮⁦-⁩]/g;
+const BIDI_CONTROLS = /[\u200B-\u200F\u202A-\u202E\u2066-\u2069]/g;
 
 /** True if the character is a decimal digit in any script. */
 export function isDigit(char: string): boolean {

@@ -147,7 +147,7 @@ export function isApiConfigured(): boolean {
 
   let manifest: ManifestWithOauth2;
   try {
-    manifest = chrome.runtime.getManifest() as ManifestWithOauth2;
+    manifest = chrome.runtime.getManifest();
   } catch {
     return false;
   }

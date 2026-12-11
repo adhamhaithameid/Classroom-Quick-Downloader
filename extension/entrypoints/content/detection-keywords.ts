@@ -779,7 +779,7 @@ function keywordTableFor<T>(table: Record<string, T>, lang: string): T {
   for (const candidate of expandLanguageCandidates(lang)) {
     if (table[candidate]) return table[candidate];
   }
-  return table['en']!;
+  return table['en'];
 }
 
 export function getCommentKeywords(lang: string): CommentKeywords {

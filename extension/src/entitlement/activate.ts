@@ -241,7 +241,7 @@ export function createEntitlementController(
     } catch {
       return failure('network');
     }
-    let json: unknown = null;
+    let json: unknown;
     try {
       json = await res.json();
     } catch {

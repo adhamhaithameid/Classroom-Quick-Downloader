@@ -708,7 +708,7 @@ describe('WebAuthFlowTokenSource — review round 5', () => {
 
   it('finding 2: an INTERACTIVE launch that never settles keeps the gate shut past its 5 min window', async () => {
     let calls = 0;
-    let now = T0;
+    const now = T0;
     const deps = makeDeps({
       now: () => now,
       launchWebAuthFlow: vi.fn(async (details: { url: string; interactive: boolean }) => {
@@ -853,7 +853,7 @@ describe('WebAuthFlowTokenSource — review round 5', () => {
     });
 
     it('randomBytes throwing: null, and the silent failure starts the normal cooldown', async () => {
-      let now = T0;
+      const now = T0;
       let draws = 0;
       const deps = {
         ...makeDeps({ now: () => now }),

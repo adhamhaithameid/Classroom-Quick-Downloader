@@ -134,7 +134,7 @@ export const Analytics = {
   track(
     event: Omit<AnalyticsEvent, 'timestamp' | 'ext_version' | 'browser' | 'os' | 'language' | 'retryCount'>
   ): void {
-    enqueueOp(() => internalTrack(event));
+    void enqueueOp(() => internalTrack(event));
   },
 
   /**

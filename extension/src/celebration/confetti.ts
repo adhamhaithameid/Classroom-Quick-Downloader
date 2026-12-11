@@ -52,7 +52,7 @@ export async function fireConfettiBurst(): Promise<void> {
     canvas.style.zIndex = '2147483646';
     (document.body ?? document.documentElement).appendChild(canvas);
     const burst = confetti.create(canvas, { resize: true, useWorker: false });
-    burst({
+    void burst({
       particleCount: 80,
       spread: 75,
       startVelocity: 42,

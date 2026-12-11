@@ -76,13 +76,13 @@ export function createChromeDownloadsPort(): BrowserPort {
         });
       };
       try {
-        chrome.downloads.onChanged.addListener(wrapped as never);
+        chrome.downloads.onChanged.addListener(wrapped);
       } catch {
         // Channel unavailable (detached test env) — unsubscribe is a no-op.
       }
       return () => {
         try {
-          chrome.downloads.onChanged.removeListener(wrapped as never);
+          chrome.downloads.onChanged.removeListener(wrapped);
         } catch {
           // Already torn down.
         }

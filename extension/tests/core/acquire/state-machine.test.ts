@@ -182,7 +182,7 @@ describe('DRIVE_AUTH phase — authuser rotation is data', () => {
   });
 
   it('exhausting every candidate settles auth-exhausted', () => {
-    let state: AcquireMachineState = {
+    const state: AcquireMachineState = {
       phase: 'drive-auth',
       requestId: 'req-1',
       file,

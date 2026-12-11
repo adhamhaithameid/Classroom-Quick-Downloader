@@ -6,7 +6,7 @@ import {
 
 describe('v3/api/rate-limiter', () => {
   it('allows calls up to the budget, then denies silently', () => {
-    let now = 0;
+    const now = 0;
     const limiter = new ClassroomApiRateLimiter({ now: () => now, maxCalls: 3 });
 
     expect(limiter.acquire()).toBe(true);
@@ -34,7 +34,7 @@ describe('v3/api/rate-limiter', () => {
   });
 
   it('uses the documented default budget', () => {
-    let now = 0;
+    const now = 0;
     const limiter = new ClassroomApiRateLimiter({ now: () => now });
 
     let granted = 0;
@@ -44,7 +44,7 @@ describe('v3/api/rate-limiter', () => {
   });
 
   it('reset drops every spent call', () => {
-    let now = 0;
+    const now = 0;
     const limiter = new ClassroomApiRateLimiter({ now: () => now, maxCalls: 1 });
 
     expect(limiter.acquire()).toBe(true);

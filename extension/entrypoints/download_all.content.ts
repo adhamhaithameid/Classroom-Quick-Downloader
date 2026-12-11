@@ -1064,7 +1064,7 @@ function placeDownloadButtonForPostView(
   const threeDots = rawDots ? getDirectChild(searchRoot, rawDots) : null;
 
   if (threeDots && threeDots !== button) {
-    const dotsParent = threeDots.parentElement as HTMLElement | null;
+    const dotsParent = threeDots.parentElement;
     if (dotsParent) {
       let rightWrapper = dotsParent.querySelector<HTMLElement>(
         '[data-cqd-right-wrapper="1"]',

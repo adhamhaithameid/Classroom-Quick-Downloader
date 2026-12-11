@@ -125,6 +125,11 @@ jobs:
       - name: Run Extension Typecheck
         run: pnpm -C extension compile
 
+      # Type-aware lint. Old findings sit in extension/eslint-suppressions.json
+      # and may only shrink; an unused suppression also fails this step.
+      - name: Run Extension Lint
+        run: pnpm -C extension lint
+
       - name: Enforce Extension Coverage Gates
         run: pnpm -C extension test:coverage:all
 

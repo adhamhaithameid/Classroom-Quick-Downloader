@@ -21,6 +21,7 @@ import {
 import { repaintAllTabIcons, setIconDecorationPaths } from './icon-manager';
 import { CHANGELOG_SEEN_KEY, UPDATE_STATE_KEY, type UpdateState } from '../utils/update-state';
 import { CHANGELOG_URL } from '../utils/analytics/constants';
+import { ignoreRejection } from '../../src/shared/ignore-rejection';
 
 export const UPDATE_CHECK_ALARM = 'cqd-update-check';
 const ALARM_PERIOD_MINUTES = 720;
@@ -73,7 +74,7 @@ async function readState(): Promise<UpdateState | null> {
   return {
     ...raw,
     pendingVersion: typeof raw.pendingVersion === 'string' ? raw.pendingVersion : null,
-    pendingReason: (raw.pendingReason ?? null) as UpdateReason | null,
+    pendingReason: (raw.pendingReason ?? null),
   };
 }
 
@@ -175,8 +176,8 @@ export function createUpdateDotController(deps: UpdateDotDeps = {}): UpdateDotCo
 
 export function ensureUpdateCheckAlarm(): void {
   if (typeof chrome === 'undefined' || !chrome.alarms?.create) return;
-  chrome.alarms.create(UPDATE_CHECK_ALARM, {
+  ignoreRejection(chrome.alarms.create(UPDATE_CHECK_ALARM, {
     delayInMinutes: 1,
     periodInMinutes: ALARM_PERIOD_MINUTES,
-  });
+  }));
 }

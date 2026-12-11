@@ -80,7 +80,7 @@ export function generateEventId(nowMs?: number): string {
     ? nowMs
     : Date.now();
   const ts = safeNow.toString(36);
-  let rand = '';
+  let rand: string;
   try {
     const arr = new Uint8Array(8);
     crypto.getRandomValues(arr);

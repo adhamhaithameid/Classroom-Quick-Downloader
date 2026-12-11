@@ -96,9 +96,9 @@ export function sanitizeEntitlementPayload(raw: unknown): EntitlementPayload | n
   return {
     license_ref: p.license_ref,
     plan: p.plan,
-    expiresAt: p.expiresAt as number | null,
-    graceUntil: p.graceUntil as number | null,
-    issuedAt: p.issuedAt as number,
+    expiresAt: p.expiresAt,
+    graceUntil: p.graceUntil,
+    issuedAt: p.issuedAt,
   };
 }
 
