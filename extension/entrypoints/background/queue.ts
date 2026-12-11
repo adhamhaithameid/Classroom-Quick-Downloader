@@ -23,14 +23,33 @@ const starters = new Map<string, () => void>();
 
 type QueueListener = (snapshot: QueueSnapshot) => void;
 let listener: QueueListener | null = null;
+const subscribers = new Set<QueueListener>();
 
 /** Per-mutation snapshot feed (toolbar icon animation, bead 08fg.1). */
 export function setQueueListener(fn: QueueListener | null): void {
   listener = fn;
 }
 
+/**
+ * Extra per-mutation subscribers (the popup's queue port). Returns an
+ * unsubscribe function. A throwing subscriber never blocks the others.
+ */
+export function addQueueListener(fn: QueueListener): () => void {
+  subscribers.add(fn);
+  return () => {
+    subscribers.delete(fn);
+  };
+}
+
 function notifyListener(): void {
   listener?.(snapshot);
+  for (const fn of subscribers) {
+    try {
+      fn(snapshot);
+    } catch {
+      /* a closed popup port must not break the queue */
+    }
+  }
 }
 
 /** A new download request: queue it and pump (admits immediately if capacity allows). */
@@ -75,6 +94,7 @@ export function getQueueSnapshot(): QueueSnapshot {
 export function resetQueueForTests(): void {
   snapshot = createEmptyQueue();
   starters.clear();
+  subscribers.clear();
 }
 
 function pump(): void {
