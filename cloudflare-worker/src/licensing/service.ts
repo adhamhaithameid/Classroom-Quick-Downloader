@@ -299,19 +299,6 @@ export interface LicenseRecord {
   revoked_at: number | null;
 }
 
-type LicenseRow = {
-  id: string;
-  key_hash: string;
-  status: string;
-  provider: string;
-  provider_resource_id: string | null;
-  provider_subscription_id: string | null;
-  plan: string;
-  issued_at: number;
-  expires_at: number | null;
-  revoked_at: number | null;
-};
-
 function toRecord(row: Record<string, unknown>): LicenseRecord | null {
   if (typeof row.id !== "string" || typeof row.key_hash !== "string") return null;
   const status = row.status === "revoked" || row.status === "refunded" ? row.status : "active";

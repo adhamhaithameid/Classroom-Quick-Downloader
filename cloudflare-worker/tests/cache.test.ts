@@ -90,7 +90,7 @@ describe("cachedKvGet — quota shield", () => {
 describe("withEdgeCache — quota shield", () => {
   function installCaches(hitResponse?: Response) {
     const puts: Array<{ key: string; status: number }> = [];
-    (globalThis as any).caches = {
+    (globalThis as { caches?: unknown }).caches = {
       default: {
         match: vi.fn(async () => hitResponse ?? undefined),
         put: vi.fn(async (req: Request, res: Response) => {
@@ -102,7 +102,7 @@ describe("withEdgeCache — quota shield", () => {
   }
 
   afterEach(() => {
-    delete (globalThis as any).caches;
+    delete (globalThis as { caches?: unknown }).caches;
   });
 
   it("produces and caches on miss (200 only)", async () => {
@@ -142,7 +142,7 @@ describe("withEdgeCache — quota shield", () => {
   });
 
   it("works without the Cache API (caches undefined)", async () => {
-    delete (globalThis as any).caches;
+    delete (globalThis as { caches?: unknown }).caches;
     const produced = vi.fn(async () => new Response("{}", { status: 200 }));
     const res = await withEdgeCache(new Request("https://worker.test/config"), 120, produced);
     expect(res.status).toBe(200);

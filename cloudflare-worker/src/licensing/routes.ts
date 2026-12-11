@@ -264,7 +264,7 @@ function makePublicLicenseHandler(
 // ---------------------------------------------------------------------------
 
 function makeLicenseWebhookHandler(
-  deps: LicenseRouteDeps,
+  _deps: LicenseRouteDeps,
 ): (request: Request, env: WorkerEnv) => Promise<Response> {
   return async (request: Request, env: WorkerEnv): Promise<Response> => {
     if (request.method !== "POST") {

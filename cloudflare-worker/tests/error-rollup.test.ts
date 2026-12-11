@@ -9,8 +9,6 @@ import type { StoredEvent } from "../src/types";
 // them into a bounded errorRollup (pre-aggregated on write), and the
 // admin endpoint /admin/website/error-rollup serves the top rows.
 
-const STORAGE_KEY = "analytics_state";
-
 vi.mock("../src/event-archive", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../src/event-archive")>();
   return {
