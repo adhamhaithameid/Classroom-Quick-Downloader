@@ -1,13 +1,5 @@
 import { FAVICON_PNG_DATA_URI } from "../assets";
-
-function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#039;");
-}
+import { escapeHtml } from "../html-escape";
 
 export function renderWebsiteConsole(scriptNonce?: string): string {
   const scriptAttr = scriptNonce ? ` nonce="${escapeHtml(scriptNonce)}"` : "";

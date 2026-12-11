@@ -5,15 +5,7 @@
 
 import { FAVICON_PNG_DATA_URI } from "../assets";
 import { LOGIN_STYLES } from "./styles";
-
-function escapeHtml(unsafe: string): string {
-  return unsafe
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#039;");
-}
+import { escapeHtml } from "../html-escape";
 
 export function renderLoginPage(errorMessage?: string): string {
   const safeError = errorMessage ? escapeHtml(errorMessage) : "";

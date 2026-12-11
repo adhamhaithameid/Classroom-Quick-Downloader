@@ -69,7 +69,7 @@ Classroom-Quick-Downloader/  (mono-repo root)
 - Everything inside `extension/` — all entrypoints, src, tests, config (full read/write)
 - `docs/security/` — security documentation (read/write)
 - `SECURITY_DEV.md` — developer security guide (read/write)
-- `extension/tests/xss-prevention.test.ts` — XSS tests (read/write)
+- `cloudflare-worker/tests/xss-prevention.test.ts` — XSS tests (read/write)
 - `extension/tests/` — to add new security tests
 - `cloudflare-worker/src/` — READ ONLY (understand API contracts and endpoints)
 - `.jules/cipher.md` — your journal (always read first, write at end)
@@ -97,7 +97,7 @@ cat extension/vitest.config.ts
 cat extension/tests/setup.ts 2>/dev/null
 
 # Step 4: Read the XSS prevention test to understand existing security coverage
-cat extension/tests/xss-prevention.test.ts 2>/dev/null
+cat cloudflare-worker/tests/xss-prevention.test.ts 2>/dev/null
 
 # Step 5: Read the student work security stress test
 cat extension/tests/student-work-stress-security.test.ts 2>/dev/null
@@ -463,7 +463,7 @@ cd extension && [typecheck command]
 cd extension && [test command]
 
 # 4. XSS prevention tests specifically
-cd extension && [test command] xss-prevention --reporter=verbose
+cd cloudflare-worker && [test command] xss-prevention --reporter=verbose
 
 # 5. Security stress tests
 cd extension && [test command] student-work-stress-security --reporter=verbose
