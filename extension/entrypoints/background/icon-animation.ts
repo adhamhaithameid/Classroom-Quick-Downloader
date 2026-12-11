@@ -5,7 +5,7 @@
  * spinner frames while the queue is busy — count composited in-ring when a
  * CountRenderer is available, path frames + badge text as the fallback —
  * plus success/error flash overlays on drain and per-tab base icons
- * otherwise. Frames live in src/icon/fx/ (regenerate with
+ * otherwise. Frames live in public/icon/fx/ (regenerate with
  * tools/generate-icon-frames.mjs).
  */
 

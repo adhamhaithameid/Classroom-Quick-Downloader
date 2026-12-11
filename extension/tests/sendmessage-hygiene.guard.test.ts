@@ -79,7 +79,11 @@ describe('sendMessage hygiene guard (S5)', () => {
         const args = stripped.slice(open, i - 1);
         // A trailing arrow/function callback that consumes lastError is the
         // accepted pattern. Detect `lastError` inside the argument list.
-        if (!args.includes('lastError')) {
+        // A port has no callback: it consumes lastError in onDisconnect.
+        const consumesOnDisconnect =
+          match[1] === 'connect' &&
+          /onDisconnect\.addListener\([^]{0,400}?lastError/.test(stripped.slice(i, i + 1200));
+        if (!args.includes('lastError') && !consumesOnDisconnect) {
           offenders.push(`${rel}: ${match[0]}…${args.trim().slice(0, 60)}`);
         }
       }
