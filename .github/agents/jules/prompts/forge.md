@@ -95,7 +95,7 @@ Classroom-Quick-Downloader/  (mono-repo root)
 - `extension/tests/v2-*.test.ts` — Quill's domain (unit tests)
 - `extension/tests/student-work-*.test.ts` (except entrypoint/flag/scope files) — Quill's domain
 - `extension/tests/popup-*.test.ts` — Quill's domain (unit tests)
-- `extension/tests/xss-prevention.test.ts` — Quill's domain
+- `cloudflare-worker/tests/xss-prevention.test.ts` — Quill's domain
 - `extension/tests/scan_optimization.test.ts` — Quill's domain
 - Any source files in `extension/src/` or `extension/entrypoints/` — read only
 - `cloudflare-worker/` — not your domain
