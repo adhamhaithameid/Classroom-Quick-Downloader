@@ -4,6 +4,7 @@
  * Re-exports types and provides the Analytics singleton.
  */
 
+import { isUsageStatsAllowed } from '../../../src/privacy/usage-stats-consent';
 import type { AnalyticsEvent, RecordDownloadEventInput, AnalyticsConfig } from './types';
 import { DEFAULT_CONFIG, CONFIG_URL, CONFIG_REFRESH_MIN_INTERVAL_MS } from './constants';
 import { detectBrowser, detectOS, detectLanguage, getExtensionVersion, generateEventId } from './detection';
@@ -185,7 +186,7 @@ export function recordDownloadEvent(input: RecordDownloadEventInput): void {
  * per day; a failed fetch is not recorded, so the next wake retries.
  */
 export async function refreshRemoteAnalyticsConfig(): Promise<void> {
-  if (!CONFIG_URL) return;
+  if (!CONFIG_URL || !(await isUsageStatsAllowed())) return;
 
   const meta = await loadMeta();
   const sinceLastFetch = Date.now() - (meta.lastConfigFetchAt ?? 0);

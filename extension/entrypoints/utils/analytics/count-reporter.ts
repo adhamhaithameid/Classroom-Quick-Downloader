@@ -18,6 +18,7 @@
  * collapses to one change on the worker (its processed-report ring).
  */
 
+import { isUsageStatsAllowed } from '../../../src/privacy/usage-stats-consent';
 import { REMOTE_COUNTS_ENABLED, TRACK_URL } from './constants';
 import { detectBrowser } from './detection';
 
@@ -52,6 +53,9 @@ export async function sendCountReport(payload: DownloadCountPayload): Promise<Co
   }
   if (!TRACK_URL || !payload.installId || !Number.isFinite(payload.lifetimeCount)) {
     return { success: false, skipped: true, error: 'No URL or invalid payload' };
+  }
+  if (!(await isUsageStatsAllowed())) {
+    return { success: false, skipped: true };
   }
 
   const controller = new AbortController();
