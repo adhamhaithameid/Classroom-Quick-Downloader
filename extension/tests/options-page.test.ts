@@ -77,13 +77,14 @@ describe('options page (0h4d.1.8)', () => {
     render();
     await settle();
     const rows = [...container.querySelectorAll('.cqd-options-row')];
-    expect(rows).toHaveLength(6);
+    expect(rows).toHaveLength(7);
     const labels = [...container.querySelectorAll('.cqd-options-label')].map((l) => l.textContent);
     expect(labels).toContain('Enable Extension');
     expect(labels).toContain('Comment flags');
     expect(labels).toContain('Reduce motion');
+    expect(labels).toContain('Share anonymous usage stats');
     const switches = [...container.querySelectorAll('[role="switch"]')];
-    expect(switches).toHaveLength(6);
+    expect(switches).toHaveLength(7);
     // Every legacy key is on by default; reduce motion is opt-IN (false).
     const reduceMotion = container.querySelector('[aria-label="Reduce motion"]');
     expect(reduceMotion?.getAttribute('aria-checked')).toBe('false');
