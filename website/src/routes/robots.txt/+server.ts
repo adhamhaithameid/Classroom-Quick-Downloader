@@ -35,12 +35,8 @@ const AI_CRAWLERS = [
 // Crawl access + noindex is the combination that actually de-indexes a page.
 export function GET() {
   const siteUrl = SITE_URL.replace(/\/+$/, '');
-  let host = '';
-  try {
-    host = new URL(siteUrl).host;
-  } catch {
-    host = '';
-  }
+  // No `Host:` line: only Yandex ever read it, and Yandex dropped it in
+  // 2018. The canonical host comes from <link rel="canonical"> and the sitemap.
 
   const aiBlock = AI_CRAWLERS.map((agent) => `User-agent: ${agent}\nAllow: /`).join('\n\n');
 
@@ -50,7 +46,6 @@ Allow: /
 ${aiBlock}
 
 Sitemap: ${siteUrl}/sitemap.xml
-${host ? `Host: ${host}\n` : ''}
 `;
 
   return new Response(body, {
