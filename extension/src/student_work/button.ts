@@ -340,7 +340,9 @@ export function createStudentWorkButton(
     await handleSingleDownloadClick(button, requestScopedUrl, fileMeta);
   };
 
-  button.addEventListener('click', clickHandler);
+  button.addEventListener('click', (event) => {
+    void clickHandler(event);
+  });
   button.addEventListener('auxclick', (event) => {
     if (event.button === 1) {
       void clickHandler(event);

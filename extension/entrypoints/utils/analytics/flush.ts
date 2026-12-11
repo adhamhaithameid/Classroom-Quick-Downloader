@@ -96,8 +96,8 @@ export function getSafeUtcNowMs(meta: AnalyticsMeta): { nowMs: number; meta: Ana
     : 0;
   const rawNow = Date.now();
   const now = Number.isFinite(rawNow) ? rawNow + serverOffset : rawNow;
-  let updated = meta;
-  let changed = false;
+  let updated: AnalyticsMeta;
+  let changed: boolean;
   if (Number.isFinite(now)) {
     const perf = typeof performance !== 'undefined' && Number.isFinite(performance.now())
       ? performance.now()

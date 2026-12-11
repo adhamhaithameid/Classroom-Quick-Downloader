@@ -112,8 +112,8 @@ export class ApiDetector implements Detector {
    * next observe() will take.
    */
   async refresh(): Promise<void> {
-    let token: string | null = null;
-    let snapshot: ApiSnapshot | null = null;
+    let token: string | null;
+    let snapshot: ApiSnapshot | null;
     try {
       token = await this.deps.getToken();
     } catch {

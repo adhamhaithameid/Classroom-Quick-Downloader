@@ -191,7 +191,7 @@ writeCase('syn-es-nested-duplicate-id', {
   },
 });
 
-// eslint-disable-next-line no-console
+ 
 console.log(`synthetic cases written under ${ROOT} (skipped none; all regenerated)`);
 if (!existsSync(join(ROOT, 'manifest.json'))) {
   writeFileSync(join(ROOT, 'manifest.json'), JSON.stringify({ _readme: 'populated by tools/corpus/build-manifest.mjs' }, null, 2));

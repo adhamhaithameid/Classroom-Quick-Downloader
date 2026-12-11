@@ -80,6 +80,7 @@ import {
   CQD_STATS_CLAIM_CELEBRATION,
 } from '../../src/history/download-stats';
 import { reportDownloadCount } from '../utils/analytics/count-reporter';
+import { ignoreRejection } from '../../src/shared/ignore-rejection';
 import { runStartupEntitlementCheck } from './entitlement';
 import {
   STUDENT_WORK_RESOLVE_PUBLISH_TYPE,
@@ -233,7 +234,9 @@ export default defineBackground(() => {
   // scheduled updates; dismissal rides the changelog seen map.
   const updateDot = createUpdateDotController();
   ensureUpdateCheckAlarm();
-  chrome.alarms.onAlarm.addListener((alarm) => updateDot.onAlarm(alarm.name));
+  chrome.alarms.onAlarm.addListener((alarm) => {
+    void updateDot.onAlarm(alarm.name);
+  });
   chrome.runtime.onInstalled.addListener((details) => {
     void updateDot.onInstalled({ reason: details.reason, previousVersion: details.previousVersion });
   });
@@ -244,7 +247,7 @@ export default defineBackground(() => {
   }
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area === 'local' && changes.cqd_changelog_seen_v1) {
-      updateDot.onStorageChanged('cqd_changelog_seen_v1');
+      void updateDot.onStorageChanged('cqd_changelog_seen_v1');
     }
   });
   void updateDot.checkNow();
@@ -845,7 +848,9 @@ export default defineBackground(() => {
           const _ = chrome.runtime.lastError;
           chrome.downloads.erase({ id: downloadId }, () => { const _2 = chrome.runtime.lastError; });
         });
-      } catch {}
+      } catch {
+        // downloads API unavailable; nothing to cancel
+      }
     } else {
       // Cancelled before download ID assigned
     }
@@ -985,10 +990,10 @@ export default defineBackground(() => {
       if (!tab?.id) return;
       if (!isClassroomUrl(tab.url)) {
         try {
-          chrome.action.setBadgeText({ tabId: tab.id, text: '⤓' });
+          ignoreRejection(chrome.action.setBadgeText({ tabId: tab.id, text: '⤓' }));
           setTimeout(() => {
             try {
-              chrome.action.setBadgeText({ tabId: tab.id, text: '' });
+              ignoreRejection(chrome.action.setBadgeText({ tabId: tab.id, text: '' }));
             } catch {
               // tab gone — nothing to clear
             }

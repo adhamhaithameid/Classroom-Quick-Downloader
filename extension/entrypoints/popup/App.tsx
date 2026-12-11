@@ -1,6 +1,7 @@
 // filepath: entrypoints/popup/App.tsx
 
 import { useEffect, useId, useMemo, useReducer, useRef, useState, useCallback, type KeyboardEvent, type MouseEvent } from 'react';
+import { ignoreRejection } from '../../src/shared/ignore-rejection';
 // Stillwater foundation (tokens, reset, focus, motion collapse) — shared
 // with the options page; App.css keeps the popup's surface rules.
 import '../../src/ui/stillwater.css';
@@ -144,9 +145,9 @@ function hexToHsl(hex: string): { h: number; s: number; l: number } {
   const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
   if (!result) return { h: 0, s: 70, l: 50 };
   
-  let r = parseInt(result[1], 16) / 255;
-  let g = parseInt(result[2], 16) / 255;
-  let b = parseInt(result[3], 16) / 255;
+  const r = parseInt(result[1], 16) / 255;
+  const g = parseInt(result[2], 16) / 255;
+  const b = parseInt(result[3], 16) / 255;
   
   const max = Math.max(r, g, b), min = Math.min(r, g, b);
   let h = 0, s = 0;
@@ -252,7 +253,7 @@ function getDistinctColorForTypeAtPosition(
   
   // Deterministic candidate generation
   const baseIndex = hashString(typeId) % BASE_COLORS.length;
-  let baseColor = BASE_COLORS[baseIndex];
+  const baseColor = BASE_COLORS[baseIndex];
   let candidate = getTriadicColor(baseColor, position);
   
   // Use stored if available AND distinct enough from *others* in the current used list
@@ -578,7 +579,7 @@ function App() {
         // Wrapper for Firefox which doesn't return Promise for 'chrome' namespace
         const result = await new Promise<any>((resolve) => {
            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-           (browserApi.storage.local as any).get('local_stats', (res: any) => {
+           (browserApi.storage.local).get('local_stats', (res: any) => {
              // In Firefox/Chrome callback, result is the object
              if (browserApi.runtime.lastError) {
                resolve({});
@@ -643,7 +644,7 @@ function App() {
       }
     };
 
-    loadStats();
+    void loadStats();
 
     // 2. Listen for live updates (if user downloads while popup is open)
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -654,7 +655,7 @@ function App() {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         listener = (changes: any, area: string) => {
           if (area === 'local' && changes.local_stats) {
-            loadStats();
+            void loadStats();
           }
         };
         browserApi.storage.onChanged.addListener(listener);
@@ -715,6 +716,8 @@ function App() {
     return () => {
       cancelled = true;
     };
+    // Mount-only: the 'loading' check reads the first render's data on purpose.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // --- ESCAPE KEY TO CLOSE CHANGELOG ---
@@ -736,9 +739,21 @@ function App() {
   // --- SEEN STATE ---
   const [seen, setSeen] = useState(false);
   useEffect(() => {
-    if (version) {
-       isVersionSeen(version, changelogData).then(setSeen);
-    }
+    if (!version) return;
+    // A slower answer for an older version must not overwrite a newer one.
+    let stale = false;
+    isVersionSeen(version, changelogData).then(
+      (value) => {
+        if (!stale) setSeen(value);
+      },
+      () => undefined,
+    );
+    return () => {
+      stale = true;
+    };
+    // Keyed on the revision token on purpose: a new object with the same
+    // token must not re-run the storage read.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [version, changelogData?.revisionToken]);
 
   // --- GLOBAL SETTINGS LOGIC ---
@@ -900,9 +915,9 @@ function App() {
     if (!browserApi?.tabs) return;
 
     try {
-      browserApi.tabs.create({
+      ignoreRejection(browserApi.tabs.create({
         url: 'https://classroom.google.com/',
-      });
+      }));
     } catch {
       // ignore
     }
@@ -913,20 +928,29 @@ function App() {
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const browserApi = (globalThis as any).chrome as typeof chrome | undefined;
+    const openInWindow = () => {
+      try {
+        window.open(url, '_blank', 'noopener,noreferrer');
+      } catch {
+        // ignore
+      }
+    };
+
     if (browserApi?.tabs?.create) {
       try {
-        browserApi.tabs.create({ url });
+        // MV3 returns a Promise: a rejection skips the catch below, so the
+        // window.open fallback must also run when the Promise rejects.
+        const created: unknown = browserApi.tabs.create({ url });
+        if (created && typeof (created as PromiseLike<unknown>).then === 'function') {
+          (created as PromiseLike<unknown>).then(undefined, openInWindow);
+        }
         return;
       } catch {
         // fallback below
       }
     }
 
-    try {
-      window.open(url, '_blank', 'noopener,noreferrer');
-    } catch {
-      // ignore
-    }
+    openInWindow();
   }
 
   function handleChangelogWebsiteClick(event: MouseEvent<HTMLAnchorElement>): void {

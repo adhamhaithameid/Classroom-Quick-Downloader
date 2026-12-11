@@ -22,7 +22,7 @@ export function subscribeToGlobalState(
   onDisabled?: StateCallback
 ): () => void {
   if (typeof chrome === 'undefined' || !chrome.storage?.local) {
-    try { onEnabled(); } catch {}
+    try { onEnabled(); } catch { /* a throwing callback must not break the subscription */ }
     return () => {};
   }
 

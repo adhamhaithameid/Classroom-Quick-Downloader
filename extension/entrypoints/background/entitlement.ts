@@ -48,7 +48,7 @@ function storageGet(keys: string[]): Promise<Record<string, unknown>> {
     try {
       chrome.storage.local.get(keys, (res) => {
         void chrome.runtime?.lastError;
-        resolve((res ?? {}) as Record<string, unknown>);
+        resolve((res ?? {}));
       });
     } catch {
       resolve({});

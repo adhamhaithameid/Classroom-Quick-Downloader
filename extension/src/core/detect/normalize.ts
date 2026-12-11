@@ -17,6 +17,9 @@
 // ============================================================================
 
 /** Invisible directionality and zero-width characters that corrupt matching. */
+// Each code point is a separate member on purpose (ZWJ included), so the
+// joined-sequence warning does not apply.
+/* eslint-disable no-misleading-character-class */
 export const BIDI_CONTROL_CHARS: RegExp = new RegExp(
   '[' +
     '\u200B\u200C\u200D' + // Zero-width spaces/joiners
@@ -29,6 +32,7 @@ export const BIDI_CONTROL_CHARS: RegExp = new RegExp(
   ']',
   'gu'
 );
+/* eslint-enable no-misleading-character-class */
 
 /** Unicode space variants Classroom renders alongside the ASCII space. */
 export const WHITESPACE_VARIANTS: RegExp = /[\u00A0\u2000-\u200A\u202F\u205F\u3000]/gu;

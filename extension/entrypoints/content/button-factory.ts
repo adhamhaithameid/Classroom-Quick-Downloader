@@ -114,9 +114,11 @@ export function createDownloadButton(
     await handleSingleDownloadClick(button, url, fileMeta);
   };
 
-  button.addEventListener('click', clickHandler);
+  button.addEventListener('click', (e) => {
+    void clickHandler(e);
+  });
   button.addEventListener('auxclick', (e) => {
-    if (e.button === 1) clickHandler(e);
+    if (e.button === 1) void clickHandler(e);
   });
 
   return button;

@@ -96,7 +96,7 @@ describe('background update dot (08fg.3)', () => {
 
   it('force bypasses the staleness gate', async () => {
     const fetchImpl = vi.fn(async () => changelogResponse('1.9.4'));
-    let t = 1_000 * DAY_MS;
+    const t = 1_000 * DAY_MS;
     const c = createUpdateDotController({ fetchImpl, now: () => t });
     await c.checkNow();
     await c.checkNow(true);
@@ -104,7 +104,7 @@ describe('background update dot (08fg.3)', () => {
   });
 
   it('keeps the previous state when the fetch fails', async () => {
-    let t = 1_000 * DAY_MS;
+    const t = 1_000 * DAY_MS;
     const c = createUpdateDotController({
       fetchImpl: vi.fn(async () => changelogResponse('1.9.4')),
       now: () => t,
@@ -164,7 +164,7 @@ describe('background update dot (08fg.3)', () => {
   });
 
   it('keeps the live latest when a browser event fires without a version', async () => {
-    let t = 1_000 * DAY_MS;
+    const t = 1_000 * DAY_MS;
     const c = createUpdateDotController({
       fetchImpl: vi.fn(async () => changelogResponse('1.9.4')),
       now: () => t,

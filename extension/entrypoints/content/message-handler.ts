@@ -67,7 +67,7 @@ export function setupMessageListeners(): void {
 
         const { button, startedAt } = pending;
 
-        (async () => {
+        void (async () => {
           await ensureMinLoading(startedAt);
 
           const status = message.status as
