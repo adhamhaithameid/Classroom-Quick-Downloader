@@ -18,7 +18,6 @@ import {
   projectBrowser,
 } from "./harness";
 import { createScenario, streamPath, drive } from "../../simulator/scenario";
-import { installSimulator } from "../../simulator/server";
 
 const STREAM = streamPath();
 const RUNBOOK_REF = "RUNBOOK manual check 5";

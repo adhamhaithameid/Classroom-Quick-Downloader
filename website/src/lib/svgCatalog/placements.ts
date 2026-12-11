@@ -3,7 +3,9 @@
  * Supports a safe draft -> publish workflow and schema migration.
  */
 
-import { categories as svgCategories, doodleItems, threeDElements } from './index';
+import { categories as svgCategories } from './catalog';
+import { doodleItems } from './doodles';
+import { threeDElements } from './threeD';
 import defaultPlacementsSeed from './defaultPlacements.v2.json';
 import type { SvgItem } from './types';
 

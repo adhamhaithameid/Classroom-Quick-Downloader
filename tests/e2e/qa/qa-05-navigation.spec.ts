@@ -26,7 +26,6 @@ import {
   submissionsPath,
   drive,
 } from "../../simulator/scenario";
-import { installSimulator } from "../../simulator/server";
 
 const STREAM = streamPath();
 const CLASSWORK = classworkPath();

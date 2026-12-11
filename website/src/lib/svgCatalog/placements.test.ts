@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import defaultPlacementsSeed from './defaultPlacements.v2.json';
 import {
   clonePlacements,
@@ -266,5 +266,14 @@ describe('resolvePlacementSvg sink re-validation', () => {
     const hostile = '<g><script>alert(1)</script></g>';
     const resolved = resolvePlacementSvg({ sampleId: 'custom-2', customSvg: hostile });
     expect(resolved.svg).toBe('');
+  });
+});
+
+describe('svgCatalog module graph', () => {
+  it('loads when the index barrel is imported first', async () => {
+    vi.resetModules();
+    const barrel = await import('./index');
+    expect(barrel.categories.length).toBeGreaterThan(0);
+    expect(typeof barrel.resolvePlacementSvg).toBe('function');
   });
 });

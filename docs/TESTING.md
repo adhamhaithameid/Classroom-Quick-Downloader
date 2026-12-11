@@ -408,6 +408,20 @@ under the floor in each package's `typecoverage` script:
 
 Raise a floor when you remove `any`. Never lower it.
 
+### Architecture and dependency rules
+
+- `pnpm run quality:cycles` runs madge on every package and fails on an
+  import cycle. On 2026-12-11 the only cycle was in the website
+  (`svgCatalog/index.ts` and `placements.ts`); importing the barrel first
+  crashed. It is fixed, and `placements.test.ts` covers the load order.
+- `pnpm run quality:deps` runs knip (config: `knip.json`) and fails on
+  unused or unlisted dependencies and unresolved imports.
+- Layer rules inside the extension (no `src/` file imports `entrypoints/`)
+  live in `extension/tests/import-boundaries.guard.test.ts` (draft PR #962).
+- Unused files and exports are not gated yet. knip reports 59 files and
+  96 exports, but most are entry points it cannot see (WXT HTML pages,
+  CLI tools). Run `pnpm exec knip` to see the list.
+
 ### Website and worker coverage floors
 
 `website/vite.config.ts` and `cloudflare-worker/vitest.config.ts` also hold
