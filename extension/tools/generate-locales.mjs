@@ -34,15 +34,15 @@
  *     the `typescript` package (a direct devDependency) and import the result
  *     from a temp file. No regex parsing of the source — a real module load.
  *   - `extension/_locales/` is the repo contract location; the bundle copy is
- *     `extension/src/_locales/` — wxt.config.ts sets `publicDir: 'src'`, and
- *     WXT copies publicDir contents to the bundle root, so `src/_locales`
+ *     `extension/public/_locales/` — wxt.config.ts sets `publicDir: 'public'`, and
+ *     WXT copies publicDir contents to the bundle root, so `public/_locales`
  *     lands as `<output>/_locales` (chrome-mv3/firefox/edge). The generator
  *     regenerates BOTH trees so they can never drift apart.
  *   - The bundle copy is gated on the manifest declaring `default_locale`
  *     (read from wxt.config.ts): Chrome rejects an extension that ships
  *     `_locales` without `default_locale`. If the declaration is present the
- *     generator writes/prunes `src/_locales` too; if it is absent the
- *     generator REMOVES any stale `src/_locales` so the built extension can
+ *     generator writes/prunes `public/_locales` too; if it is absent the
+ *     generator REMOVES any stale `public/_locales` so the built extension can
  *     never end up unloadable. `locales:check` mirrors the same condition.
  *     Today `_locales` is also the CI drift-check contract for manifest-driven
  *     surfaces (popup/options/store metadata); content-script `t()` keeps
@@ -64,9 +64,9 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const EXTENSION_ROOT = path.resolve(__dirname, '..');
 const I18N_SOURCE = path.join(EXTENSION_ROOT, 'entrypoints', 'content', 'i18n.ts');
 const LOCALES_DIR = path.join(EXTENSION_ROOT, '_locales');
-// Bundle copy: wxt.config.ts sets `publicDir: 'src'`, and WXT copies publicDir
-// contents to the output root, so src/_locales becomes <output>/_locales.
-const BUNDLE_LOCALES_DIR = path.join(EXTENSION_ROOT, 'src', '_locales');
+// Bundle copy: wxt.config.ts sets `publicDir: 'public'`, and WXT copies publicDir
+// contents to the output root, so public/_locales becomes <output>/_locales.
+const BUNDLE_LOCALES_DIR = path.join(EXTENSION_ROOT, 'public', '_locales');
 const WXT_CONFIG_PATH = path.join(EXTENSION_ROOT, 'wxt.config.ts');
 
 /**
@@ -308,7 +308,7 @@ export function writeLocalesRoot(rootDir, files) {
 /**
  * Write all generated files and prune locale directories removed from
  * TRANSLATIONS. The repo contract root (`extension/_locales`) is always
- * written; the bundle root (`extension/src/_locales`) is written only while
+ * written; the bundle root (`extension/public/_locales`) is written only while
  * the manifest declares `default_locale` (Chrome requirement), and removed
  * otherwise so the build never ships `_locales` without it.
  */
@@ -318,7 +318,7 @@ export function writeToDisk(files) {
     written += writeLocalesRoot(BUNDLE_LOCALES_DIR, files);
   } else if (existsSync(BUNDLE_LOCALES_DIR)) {
     rmSync(BUNDLE_LOCALES_DIR, { recursive: true, force: true });
-    console.log('removed bundle locale copy: src/_locales (manifest does not declare default_locale)');
+    console.log('removed bundle locale copy: public/_locales (manifest does not declare default_locale)');
   }
   return written;
 }
@@ -345,7 +345,7 @@ async function main() {
 
   const written = writeToDisk(files);
   const bundleNote = manifestDeclaresDefaultLocale()
-    ? ' + src/_locales (bundle copy)'
+    ? ' + public/_locales (bundle copy)'
     : ' (bundle copy inactive: manifest lacks default_locale)';
   console.log(`Generated ${written} locale files (${locales} locales, ${messageCount} messages) from entrypoints/content/i18n.ts -> extension/_locales/${bundleNote}`);
 }

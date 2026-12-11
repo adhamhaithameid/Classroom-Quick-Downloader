@@ -33,7 +33,9 @@ import {
   getQueueSnapshot,
   setQueuePaused,
   setQueueListener,
+  addQueueListener,
 } from './queue';
+import { QUEUE_PORT_NAME, type QueueView } from '../../src/ui/popup/queue-port';
 import { createIconAnimationController } from './icon-animation';
 import { createUpdateDotController, ensureUpdateCheckAlarm } from './update-dot';
 import { createIconUpdaters, isClassroomUrl, setActionIcon, GRAY_ICON_PATHS } from './icon-manager';
@@ -869,24 +871,45 @@ export default defineBackground(() => {
   });
 
   // 6) Queue surface (0h4d.1.2): the popup's queue panel.
+  // The popup used to poll CQD_QUEUE_SNAPSHOT every 600 ms, which kept this
+  // worker awake. It now opens a QUEUE_PORT_NAME port: we push one view on
+  // connect and one per queue mutation, and stop when the popup closes.
+  const buildQueueView = (): QueueView => {
+    const snap = getQueueSnapshot();
+    const ids = [...snap.activeIds, ...snap.entries.map((e) => e.requestId)];
+    const rows = ids.map((requestId) => {
+      const p = getPendingByRequestId(requestId);
+      const fallbackName = p?.originalUrl ? p.originalUrl.split('/').pop() : undefined;
+      return {
+        requestId,
+        queued: snap.entries.some((e) => e.requestId === requestId),
+        filename: p?.fileMeta?.name || fallbackName || requestId,
+        ext: p?.fileMeta?.ext,
+      };
+    });
+    return { ok: true, paused: snap.paused, rows };
+  };
+  chrome.runtime.onConnect?.addListener((port) => {
+    if (port.name !== QUEUE_PORT_NAME) return;
+    if (port.sender?.id !== chrome.runtime.id) {
+      port.disconnect();
+      return;
+    }
+    const push = () => port.postMessage(buildQueueView());
+    push();
+    const unsubscribe = addQueueListener(push);
+    port.onDisconnect.addListener(() => {
+      unsubscribe();
+      void chrome.runtime.lastError;
+    });
+  });
+  // 6) Queue surface (0h4d.1.2): the popup's queue panel.
   chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (sender.id !== chrome.runtime.id) return false;
     if (!message) return false;
 
     if (message.type === 'CQD_QUEUE_SNAPSHOT') {
-      const snap = getQueueSnapshot();
-      const ids = [...snap.activeIds, ...snap.entries.map((e) => e.requestId)];
-      const rows = ids.map((requestId) => {
-        const p = getPendingByRequestId(requestId);
-        const fallbackName = p?.originalUrl ? p.originalUrl.split('/').pop() : undefined;
-        return {
-          requestId,
-          queued: snap.entries.some((e) => e.requestId === requestId),
-          filename: p?.fileMeta?.name || fallbackName || requestId,
-          ext: p?.fileMeta?.ext,
-        };
-      });
-      sendResponse({ ok: true, paused: snap.paused, rows });
+      sendResponse(buildQueueView());
       return false;
     }
 

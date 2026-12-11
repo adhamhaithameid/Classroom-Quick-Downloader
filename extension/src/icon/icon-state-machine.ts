@@ -30,7 +30,7 @@ export interface IconStateSnapshot extends IconRender {
   enabled: boolean;
 }
 
-/** Must match the generated frame assets in src/icon/fx/ (spin-{0..7}-*). */
+/** Must match the generated frame assets in public/icon/fx/ (spin-{0..7}-*). */
 export const SPIN_FRAME_COUNT = 8;
 export const DEFAULT_FRAME_MS = 100;
 export const DEFAULT_FLASH_MS = 1500;
