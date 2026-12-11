@@ -3,6 +3,7 @@
  * Analytics flush logic - sending batches to Cloudflare Worker.
  */
 
+import { isUsageStatsAllowed } from '../../../src/privacy/usage-stats-consent';
 import type { AnalyticsEvent, AnalyticsConfig, AnalyticsMeta, FlushResult } from './types';
 import { TRACK_URL, BACKOFF_STEPS_SECONDS, DEFAULT_CONFIG } from './constants';
 import {
@@ -571,8 +572,8 @@ export async function internalFlush(): Promise<void> {
     return;
   }
 
-  // Check if remote is enabled
-  if (!cfg.remoteEnabled) {
+  // Check if remote is enabled, and that the user allows usage stats
+  if (!cfg.remoteEnabled || !(await isUsageStatsAllowed())) {
     if (metaDirty) {
       await saveMeta(meta);
     }

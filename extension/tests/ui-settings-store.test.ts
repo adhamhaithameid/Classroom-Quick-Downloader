@@ -57,6 +57,7 @@ describe('settings store (0h4d.1.8)', () => {
       'extensionEnabled',
       'namingTemplate',
       'reducedMotionPreferred',
+      'usageStatsEnabled',
     ]);
     expect(DEFAULT_SETTINGS).toEqual({
       extensionEnabled: true,
@@ -67,6 +68,7 @@ describe('settings store (0h4d.1.8)', () => {
       reducedMotionPreferred: false,
       apiBetaConfirmed: false,
       copyrightReminderAcknowledged: false,
+      usageStatsEnabled: true,
       namingTemplate: '',
     });
   });
@@ -129,6 +131,7 @@ describe('settings store (0h4d.1.8)', () => {
       reducedMotionPreferred: true,
       apiBetaConfirmed: true,
       copyrightReminderAcknowledged: true,
+      usageStatsEnabled: false,
       namingTemplate: '{course}/{filename}',
       cqdSettingsSchemaVersion: 2,
     };
