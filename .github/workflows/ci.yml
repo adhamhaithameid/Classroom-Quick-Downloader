@@ -92,8 +92,22 @@ jobs:
             echo "Fixture manifest integrity test is not present on this branch yet; skipping."
           fi
 
-      - name: Run Extension Tests
-        run: pnpm -C extension test
+      # Runs every test once, with coverage. Fails when coverage of
+      # src/ + entrypoints/ drops under the floor in extension/vitest.config.ts.
+      - name: Run Extension Tests (with coverage floor)
+        run: pnpm -C extension test:coverage
+
+      - name: Unit Test Quality Tools
+        run: node --test tools/quality/crap.test.mjs
+
+      # CRAP = complexity^2 * (1 - coverage)^3 + complexity. Fails on a new
+      # function over 30 or a baseline hot spot that got worse.
+      - name: Enforce Extension CRAP Gate
+        run: >-
+          node tools/quality/crap.mjs
+          --coverage extension/coverage/coverage-final.json
+          --root extension
+          --baseline extension/quality/crap-baseline.json
 
       - name: Verify _locales Drift (generated from i18n.ts)
         run: |
@@ -290,6 +304,9 @@ jobs:
       - name: Run Website Heavy Test Matrix
         run: pnpm -C website test:strict
 
+      - name: Enforce Website Coverage Floor
+        run: pnpm -C website test:coverage
+
       - name: Build Website
         run: pnpm -C website build
 
@@ -350,6 +367,14 @@ jobs:
 
       - name: Run Cloudflare Worker Heavy Test Matrix
         run: pnpm -C cloudflare-worker test:strict
+
+      - name: Enforce Cloudflare Worker Coverage Floor and CRAP Gate
+        run: |
+          pnpm -C cloudflare-worker test:coverage
+          node tools/quality/crap.mjs \
+            --coverage cloudflare-worker/coverage/coverage-final.json \
+            --root cloudflare-worker \
+            --baseline cloudflare-worker/quality/crap-baseline.json
 
       - name: Run Static Analysis (Lint, Typecheck, Audit)
         run: pnpm -C cloudflare-worker run validate
