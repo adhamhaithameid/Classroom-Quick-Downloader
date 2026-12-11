@@ -11,7 +11,7 @@ categories:
       - 'bug'
   - title: '🧰 Maintenance'
     labels:
-      - 'chow'
+      - 'chore'
       - 'maintenance'
       - 'dependencies'
 change-template: '- $TITLE @$AUTHOR (#$NUMBER)'
