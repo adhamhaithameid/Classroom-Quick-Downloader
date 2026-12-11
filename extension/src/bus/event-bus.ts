@@ -71,12 +71,12 @@ export function createEventBus<TMap>(options: EventBusOptions<TMap> = {}): Event
   return {
     subscribe(topic, handler) {
       const set = subscribersOf(topic);
-      set.add(handler as TopicHandler<never>);
+      set.add(handler);
       let active = true;
       return () => {
         if (!active) return;
         active = false;
-        set.delete(handler as TopicHandler<never>);
+        set.delete(handler);
       };
     },
 

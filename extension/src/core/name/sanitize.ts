@@ -29,6 +29,8 @@ export function stripPathCharacters(rawName: string): string {
   // Trim first so padded forms like ' ..hidden' cannot survive the leading
   // dot/tilde strip as '..hidden'.
   let name = rawName.trim().replace(/[/\\:]/g, '');
+  // Stripping control characters is the point of this line.
+  // eslint-disable-next-line no-control-regex
   name = name.replace(/[\u0000-\u001f\u007f]/g, '');
   name = name.replace(/^[.~]+/, '');
   return name.trim();

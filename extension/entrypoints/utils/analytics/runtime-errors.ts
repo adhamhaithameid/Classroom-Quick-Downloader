@@ -130,7 +130,7 @@ export function installRuntimeErrorReporting(): void {
 
   scope.addEventListener('unhandledrejection', (event) => {
     if (event && 'reason' in event) {
-      report((event as PromiseRejectionEvent).reason, 'unhandled_rejection');
+      report((event).reason, 'unhandled_rejection');
     }
   });
 }

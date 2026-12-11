@@ -78,7 +78,7 @@ export const DEFAULT_SETTINGS: Settings = {
   // Template OFF by default: files keep today's flat names until the user
   // picks one (Pro-gated in the options UI).
   namingTemplate: '',
-} as Settings;
+};
 
 export const SETTINGS_SCHEMA_VERSION = 2;
 export const SETTINGS_SCHEMA_KEY = 'cqdSettingsSchemaVersion';
@@ -144,7 +144,7 @@ export async function loadSettings(): Promise<Settings> {
       s.get([...SETTINGS_KEYS, SETTINGS_SCHEMA_KEY], (res) => {
         void (globalThis as { chrome?: { runtime?: { lastError?: unknown } } }).chrome?.runtime
           ?.lastError;
-        resolve((res ?? {}) as Record<string, unknown>);
+        resolve((res ?? {}));
       });
     } catch {
       resolve({});
@@ -208,7 +208,7 @@ export function watchSettings(cb: (settings: Settings) => void): () => void {
     cb(relevant.reduce(
       (acc, k) => ({ ...acc, [k]: coerce(k, changes[k].newValue) }),
       { ...DEFAULT_SETTINGS },
-    ) as Settings);
+    ));
   };
   onChanged.addListener(listener);
   return () => onChanged.removeListener(listener);

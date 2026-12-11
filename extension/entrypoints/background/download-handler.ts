@@ -191,6 +191,9 @@ export function startDownloadWithTimeout(
           cleanup(pending, downloadId);
           return;
         }
+        // Read by the catch below when a test double (or a browser) calls
+        // back synchronously and handleStart then throws.
+         
         settled = true;
         handleStart(downloadId, !!chrome.runtime.lastError || !downloadId);
       },
@@ -198,7 +201,6 @@ export function startDownloadWithTimeout(
   } catch {
     clearTimeout(timer);
     if (!settled) {
-      settled = true;
       handleStart(undefined, true);
     }
   }

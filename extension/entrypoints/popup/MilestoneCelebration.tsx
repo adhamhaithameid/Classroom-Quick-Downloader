@@ -92,7 +92,7 @@ export function MilestoneCelebration() {
     return () => {
       unwatchSettings();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, []);
 
   useEffect(() => {

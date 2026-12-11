@@ -257,7 +257,7 @@ function storageGet(keys: string[]): Promise<Record<string, unknown>> {
       s.get(keys, (res) => {
         void (globalThis as { chrome?: { runtime?: { lastError?: unknown } } }).chrome?.runtime
           ?.lastError;
-        resolve((res ?? {}) as Record<string, unknown>);
+        resolve((res ?? {}));
       });
     } catch {
       resolve({});
