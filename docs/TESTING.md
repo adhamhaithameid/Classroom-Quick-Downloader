@@ -394,6 +394,20 @@ pnpm run quality:crap:extension -- --update
 
 The tool has its own tests: `pnpm run test:quality-tools`.
 
+### Type coverage floors
+
+`type-coverage --strict` counts identifiers whose type is `any`, including
+`as` casts to `any`. CI fails when the share of typed identifiers drops
+under the floor in each package's `typecoverage` script:
+
+| Package | Scope | Floor | Measured 2026-12-11 |
+| --- | --- | --- | --- |
+| extension | runtime code (tests excluded) | 98.1 % | 98.17 % |
+| cloudflare-worker | `src/` | 98.7 % | 98.77 % |
+| simulator | `src/` and `test/` | 98.4 % | 98.43 % |
+
+Raise a floor when you remove `any`. Never lower it.
+
 ### Website and worker coverage floors
 
 `website/vite.config.ts` and `cloudflare-worker/vitest.config.ts` also hold
