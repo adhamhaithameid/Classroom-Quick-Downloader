@@ -16,7 +16,7 @@ import {
 } from "./store-stats";
 import type { StoreHealthDoc } from "./store-stats";
 import { fetchStoreReviews, mergeStoreReviews } from "./store-reviews";
-import type { StoreReview, StoreReviewsSnapshot } from "./store-reviews";
+import type { StoreReviewsSnapshot } from "./store-reviews";
 import { readUptimeSummary, runUptimeSelfCheck, UPTIME_PING_PATH } from "./uptime";
 import {
   applyDismissals,
@@ -569,12 +569,6 @@ const PUBLIC_WEBSITE_DATA_PATHS = new Set<string>([
   // NEWSLETTER_CTA_DISABLED_ROLLBACK_END
 ]);
 
-const SNAPSHOT_FALLBACK_PATHS = new Set<string>([
-  "/api/public/website/overview",
-  "/api/public/website/map",
-  "/api/public/website/status",
-  "/api/public/website/changelog",
-]);
 const PUBLIC_DATA_CIRCUIT_TTL_MS = 60_000;
 let publicDataCircuitOpenUntilMs = 0;
 
@@ -1389,7 +1383,6 @@ async function handleVerifyDangerPassword(request: Request, env: WorkerEnv): Pro
   const clientIp = request.headers.get("CF-Connecting-IP") || "unknown";
   const userAgent = request.headers.get("User-Agent") || "";
   const dashboardSecret = getDashboardSecret(env);
-  const sessionBindingMode = sessionBindingModeFromEnv(env);
 
   const stub = getDownloadsStub(env);
 

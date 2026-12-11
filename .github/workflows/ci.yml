@@ -293,6 +293,36 @@ jobs:
       - name: Build Website
         run: pnpm -C website build
 
+  # The simulator imports extension modules directly, so an extension type
+  # change can break it. It had no CI job, and its typecheck had failed.
+  simulator-checks:
+    name: Simulator — Typecheck & Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6.0.10
+        with:
+          version: 12.15.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: "22"
+          cache: "pnpm"
+
+      - name: Install Dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run Simulator Typecheck
+        run: pnpm -C simulator typecheck
+
+      - name: Run Simulator Tests
+        run: pnpm -C simulator test
+
   # ──────────────────────────────────────────────
   # Cloudflare Worker
   # ──────────────────────────────────────────────
