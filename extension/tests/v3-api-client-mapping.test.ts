@@ -18,14 +18,17 @@
  *     circuits BEFORE any fetch,
  *   - pagination follows nextPageToken: submissions cap at 10 pages,
  *     courseWork/courseWorkMaterials lists at MAX_LIST_PAGES (20),
- *   - the budget gate stops collection and returns the partial result,
- *   - non-401 failures return partials; 401 throws ClassroomApiAuthError,
+ *   - the budget gate stops collection; collected files are kept as the
+ *     partial result, but a blocked read with nothing collected throws
+ *     ClassroomApiUnavailableError (bead xg9p — unread ≠ empty),
+ *   - non-401 failures degrade the same way; 401 throws ClassroomApiAuthError,
  *   - the single-submission context filters by id; the course-wide context
  *     returns every submission.
  */
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
 import {
   ClassroomApiAuthError,
+  ClassroomApiUnavailableError,
   GoogleClassroomApiClient,
 } from '../src/engines/v3/api/classroom-api-client';
 import type { ClassroomApiRouteContext } from '../src/engines/v3/api/types';
@@ -434,10 +437,11 @@ describe('GoogleClassroomApiClient — fetchCourseDriveFiles', () => {
     expect(out.map((a) => a.id)).toEqual(['ok1']);
   });
 
-  it('a null token short-circuits the course inventory too', async () => {
+  it('a null token short-circuits the course inventory too (bead xg9p: throws, no fetch)', async () => {
     const { client, calls } = makeClient(materialsResponder({}, {}), { token: null });
-    const out = await client.fetchCourseDriveFiles('course-1', null);
-    expect(out).toEqual([]);
+    await expect(client.fetchCourseDriveFiles('course-1', null)).rejects.toBeInstanceOf(
+      ClassroomApiUnavailableError,
+    );
     expect(calls).toHaveLength(0);
   });
 
@@ -448,9 +452,10 @@ describe('GoogleClassroomApiClient — fetchCourseDriveFiles', () => {
     );
   });
 
-  it('a non-401 failure on the first list yields the empty partial', async () => {
+  it('a non-401 failure with nothing collected throws ClassroomApiUnavailableError (bead xg9p)', async () => {
     const { client } = makeClient(() => ({ status: 403, body: {} }));
-    const out = await client.fetchCourseDriveFiles('course-1', null);
-    expect(out).toEqual([]);
+    await expect(client.fetchCourseDriveFiles('course-1', null)).rejects.toBeInstanceOf(
+      ClassroomApiUnavailableError,
+    );
   });
 });

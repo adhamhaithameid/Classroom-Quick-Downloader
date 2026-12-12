@@ -198,6 +198,18 @@ export function watchSettings(cb: (settings: Settings) => void): () => void {
     }
   ).chrome?.storage?.onChanged;
   if (!onChanged) return () => {};
+
+  // Bead 38te: the callback receives a FULL settings snapshot, with changed
+  // keys merged over the last-known-good read — never over DEFAULT_SETTINGS.
+  // The old reduce seeded defaults, so any one-key flip reported default
+  // values for every untouched key (download templates silently dropped,
+  // reduce-motion preferences reset). Before the boot read resolves the
+  // snapshot degrades to defaults-plus-changes for that one early event.
+  let lastKnown: Settings | null = null;
+  void loadSettings().then((settings) => {
+    if (!lastKnown) lastKnown = settings;
+  });
+
   const listener = (
     changes: Record<string, { newValue?: unknown }>,
     area: string,
@@ -205,10 +217,13 @@ export function watchSettings(cb: (settings: Settings) => void): () => void {
     if (area !== 'local') return;
     const relevant = SETTINGS_KEYS.filter((k) => k in changes);
     if (relevant.length === 0) return;
-    cb(relevant.reduce(
+    const changed = relevant.reduce(
       (acc, k) => ({ ...acc, [k]: coerce(k, changes[k].newValue) }),
-      { ...DEFAULT_SETTINGS },
-    ) as Settings);
+      {} as Partial<Settings>,
+    );
+    const full = { ...(lastKnown ?? DEFAULT_SETTINGS), ...changed } as Settings;
+    lastKnown = full;
+    cb(full);
   };
   onChanged.addListener(listener);
   return () => onChanged.removeListener(listener);

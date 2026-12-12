@@ -205,6 +205,31 @@ export function startDownloadWithTimeout(
 }
 
 /**
+ * Shared terminal settle for URL-validation failures (bead mwqs): every
+ * blocked download gets the same accounting — status, analytics, history,
+ * icon settle, cleanup — regardless of which flow rejected it.
+ */
+function settleBlockedInvalidUrl(
+  pending: PendingDownload,
+  respondOnce?: (payload: any) => void,
+): void {
+  sendStatusToTab(pending, 'error', 'Download blocked: invalid URL.', 'INVALID_URL');
+  respondOnce?.({ started: false, userMessage: 'Download blocked: invalid URL.' });
+  recordDownloadEvent({
+    ...eventContextFor(pending),
+    type: pending.fileMeta?.ext || 'unknown',
+    status: 'fail',
+    duration_ms: Date.now() - pending.startTime,
+    bypass_used: false,
+    retries: pending.retryCount ?? 0,
+    error_type: 'INVALID_URL',
+  });
+  void recordDownloadHistory(pending, 'failed', 'INVALID_URL');
+  getIconAnimationController()?.notifySettled('fail');
+  cleanup(pending);
+}
+
+/**
  * Start a single (non-Drive) download attempt.
  */
 export function startSingleAttempt(
@@ -215,11 +240,7 @@ export function startSingleAttempt(
   const validation = validateDownloadUrl(pending.baseUrl);
   if (!validation.valid) {
     console.error(`[CQD Security] Blocked download: ${validation.reason} — ${pending.baseUrl}`);
-    cleanup(pending);
-    sendStatusToTab(pending, 'error', 'Download blocked: invalid URL.', 'INVALID_URL');
-    void recordDownloadHistory(pending, 'failed', 'INVALID_URL');
-    getIconAnimationController()?.notifySettled('fail');
-    respondOnce?.({ started: false, userMessage: 'Download blocked: invalid URL.' });
+    settleBlockedInvalidUrl(pending, respondOnce);
     return;
   }
 
@@ -372,7 +393,7 @@ export function sanitizeDownloadName(
  * `respondOnce` is undefined for restarts (no response channel after a
  * worker restart — the tab is settled by the status funnel instead).
  */
-function startDriveFlow(pending: PendingDownload, respondOnce?: (payload: any) => void): void {
+export function startDriveFlow(pending: PendingDownload, respondOnce?: (payload: any) => void): void {
   const firstUrl =
     typeof pending.currentAuthUser === 'number'
       ? buildUrlWithAuthUser(pending.baseUrl, pending.currentAuthUser)
@@ -382,9 +403,7 @@ function startDriveFlow(pending: PendingDownload, respondOnce?: (payload: any) =
   const validation = validateDownloadUrl(firstUrl);
   if (!validation.valid) {
     console.error(`[CQD Security] Blocked initial Drive download: ${validation.reason} — ${firstUrl}`);
-    sendStatusToTab(pending, 'error', 'Download blocked: invalid URL.', 'INVALID_URL');
-    respondOnce?.({ started: false, userMessage: 'Download blocked: invalid URL.' });
-    cleanup(pending);
+    settleBlockedInvalidUrl(pending, respondOnce);
     return;
   }
 
@@ -557,3 +576,29 @@ export function handleDownloadRequest(
 
 // Re-export utilities needed by other modules
 export { getFilenameExt, buildUrlWithAuthUser };
+
+/**
+ * Terminal settle for pendings the TTL sweep reaps (bead fyc2 — no dead
+ * ends). Sends the tab an honest terminal, records the failure in analytics
+ * and history, and settles the toolbar icon. Cleanup itself stays with the
+ * sweep: this function only notifies and records.
+ */
+export function settleExpiredPending(pending: PendingDownload): void {
+  sendStatusToTab(
+    pending,
+    'error',
+    'Download expired before it could complete. Please retry.',
+    'EXPIRED',
+  );
+  recordDownloadEvent({
+    ...eventContextFor(pending),
+    type: pending.fileMeta?.ext || 'unknown',
+    status: 'fail',
+    duration_ms: Date.now() - pending.startTime,
+    bypass_used: false,
+    retries: pending.retryCount ?? 0,
+    error_type: 'EXPIRED',
+  });
+  void recordDownloadHistory(pending, 'failed', 'EXPIRED');
+  getIconAnimationController()?.notifySettled('fail');
+}

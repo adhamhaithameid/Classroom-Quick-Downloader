@@ -35,6 +35,18 @@ export class ClassroomApiAuthError extends Error {
   }
 }
 
+/**
+ * The course could not actually be read (budget spent, non-401 HTTP error,
+ * or token denial). Throwing — instead of returning [] — keeps inventory
+ * caches from holding a 5-minute "empty course" lie (bead xg9p).
+ */
+export class ClassroomApiUnavailableError extends Error {
+  constructor() {
+    super('[CQD Classroom] API course unreadable — rate limit or transient error');
+    this.name = 'ClassroomApiUnavailableError';
+  }
+}
+
 interface GoogleClassroomStudentSubmissionResponse {
   studentSubmissions?: GoogleClassroomSubmission[];
   nextPageToken?: string;
@@ -231,7 +243,8 @@ export class GoogleClassroomApiClient implements ClassroomApiClient {
     signal?: AbortSignal,
   ): Promise<ClassroomApiAttachment[]> {
     const token = await this.tokenProvider.getAccessToken(false);
-    if (!token) return [];
+    // An unread course is not an empty course (bead xg9p).
+    let degraded = !token;
 
     const byId = new Map<string, ClassroomApiAttachment>();
     const collect = (materials: GoogleClassroomMaterial[] | undefined) => {
@@ -255,7 +268,10 @@ export class GoogleClassroomApiClient implements ClassroomApiClient {
     ): Promise<void> => {
       let pageToken: string | null = null;
       for (let page = 0; page < MAX_LIST_PAGES; page += 1) {
-        if (!this.budgetAvailable()) return;
+        if (!this.budgetAvailable()) {
+          degraded = true;
+          return;
+        }
         const requestUrl = new URL(
           `${CLASSROOM_API_BASE_URL}/courses/${encodeURIComponent(courseId)}/${path}`,
         );
@@ -269,6 +285,8 @@ export class GoogleClassroomApiClient implements ClassroomApiClient {
         });
         if (!response.ok) {
           if (response.status === 401) throw new ClassroomApiAuthError();
+          // Non-401 with nothing collected is an unread course, not an empty one.
+          degraded = true;
           return;
         }
 
@@ -279,9 +297,15 @@ export class GoogleClassroomApiClient implements ClassroomApiClient {
       }
     };
 
-    await listAll('courseWork', 'courseWork');
-    await listAll('courseWorkMaterials', 'courseWorkMaterial');
+    if (token) {
+      await listAll('courseWork', 'courseWork');
+      await listAll('courseWorkMaterials', 'courseWorkMaterial');
+    }
 
+    // Empty AND degraded means the truth is unknown — let the caller decide
+    // (CourseInventoryService catches and returns null, uncached). A non-empty
+    // partial result is real data and still returns.
+    if (byId.size === 0 && degraded) throw new ClassroomApiUnavailableError();
     return Array.from(byId.values());
   }
 }

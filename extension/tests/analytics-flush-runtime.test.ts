@@ -1081,6 +1081,58 @@ describe('analytics flush runtime', () => {
     expect(state.stats.attempts).toBe(3);
   });
 
+  it('updateLocalStats skips telemetry events — runtime_error and engine_router_decision are not downloads (bead kwqo)', async () => {
+    const state: FlushTestState = {
+      cfg: {
+        configVersion: 2,
+        batchSize: 10,
+        maxDailyRequests: 50,
+        maxRetry: 2,
+        flushMode: 'next_day',
+        lowUsageFlushMinutes: 1440,
+        midUsageFlushMinutes: 1440,
+        highUsageFlushMinutes: 1440,
+        remoteEnabled: true,
+        cancelHoldDelayMs: 1000,
+        dailyFlushWindowStartUtc: 1,
+        dailyFlushWindowMinutes: 120,
+        maxEventsPerRequest: 5000,
+      },
+      meta: {
+        lastFlushAt: null,
+        nextRetryAt: null,
+        backoffIndex: 0,
+      },
+      queue: [],
+      stats: {
+        total: 0,
+        byType: {},
+        success: 0,
+        fail: 0,
+        cancelled: 0,
+        attempts: 0,
+        bySpeed: { fast: 0, medium: 0, slow: 0 },
+        bypassCount: 0,
+        failByErrorType: {},
+        byLanguage: {},
+        lastUpdated: Date.now(),
+      },
+      validQueue: true,
+    };
+    const { mod } = await loadFlushModule(state, true);
+    await mod.updateLocalStats(
+      makeEvent({ status: 'fail', file_type: 'runtime_error', error_type: 'SIG', duration_ms: 0 }),
+    );
+    await mod.updateLocalStats(makeEvent({ status: 'fail', file_type: 'engine_router_decision', duration_ms: 0 }));
+
+    expect(state.stats.total).toBe(0);
+    expect(state.stats.attempts).toBe(0);
+    expect(state.stats.fail).toBe(0);
+    expect(state.stats.byType?.runtime_error).toBeUndefined();
+    expect(state.stats.byType?.engine_router_decision).toBeUndefined();
+    expect(state.stats.failByErrorType?.SIG).toBeUndefined();
+  });
+
   it('updateLocalStats initializes nullable counters/maps when stats are partially populated', async () => {
     const state: FlushTestState = {
       cfg: {

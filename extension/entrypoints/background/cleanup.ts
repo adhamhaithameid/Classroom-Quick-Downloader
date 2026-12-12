@@ -35,13 +35,20 @@ export function cleanup(pending: PendingDownload, downloadId?: number): void {
 /**
  * Periodic cleanup of orphaned pending downloads to prevent memory leaks.
  * Entries older than PENDING_DOWNLOAD_TTL_MS are considered stale and removed.
+ *
+ * `onReap` (bead fyc2) receives every reaped entry so the caller can send a
+ * terminal status first — no dead ends: a reaped request must never just
+ * vanish on the tab.
  */
-export function cleanupOrphanedPendingDownloads(): void {
+export function cleanupOrphanedPendingDownloads(
+  onReap?: (pending: PendingDownload) => void,
+): void {
   const now = Date.now();
   const staleThreshold = now - PENDING_DOWNLOAD_TTL_MS;
 
   for (const [requestId, pending] of pendingByRequestId.entries()) {
     if (pending.startTime < staleThreshold) {
+      onReap?.(pending);
       cleanup(pending);
     }
   }

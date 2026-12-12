@@ -730,8 +730,9 @@ const QUOTA_VERY_SOFT_LIMIT = 30_000;
 const QUOTA_SOFT_LIMIT = 40_000;
 const QUOTA_VERY_NORMAL_LIMIT = 50_000;
 const QUOTA_NORMAL_LIMIT = 60_000;
-const QUOTA_HARD_NORMAL_LIMIT = 70_000;
-const QUOTA_HARD_LIMIT = 80_000;
+// 70k is the documented emergency rung AND the remote-analytics cutoff —
+// the two former rungs between 60k and it (70k "busy", 80k "very busy")
+// could never display: the 70k emergency branch overwrote both (bead a9f6).
 const QUOTA_VERY_HARD_LIMIT = 70_000;
 
 // Backpressure thresholds to prevent cascading failures
@@ -2121,16 +2122,6 @@ function computeQuotaDescriptor(
     modeLabel = "kinda busy";
     batchSizeSuggestion = 250;
   }
-  if (requestsToday >= QUOTA_HARD_NORMAL_LIMIT) {
-    quotaLevel = "QUOTA_HARD_NORMAL_LIMIT";
-    modeLabel = "busy";
-    batchSizeSuggestion = 300;
-  }
-  if (requestsToday >= QUOTA_HARD_LIMIT) {
-    quotaLevel = "QUOTA_HARD_LIMIT";
-    modeLabel = "very busy";
-    batchSizeSuggestion = 500;
-  }
   if (requestsToday >= QUOTA_VERY_HARD_LIMIT) {
     quotaLevel = "QUOTA_VERY_HARD_LIMIT";
     modeLabel = "emergency";
@@ -3240,8 +3231,11 @@ export class DownloadsDurable {
       ...core
     } = d;
     await this.state.storage.put(STORAGE_KEY, core);
-    await this.state.storage.put(STORAGE_KEY_BUFFER, buffer);
+    // Batches shard BEFORE the buffer shard (bead tp6o): a crash between the
+    // two puts then reloads the full buffer WITH the batch (replayable), not
+    // a trimmed buffer without its batch (permanent loss).
     await this.state.storage.put(STORAGE_KEY_BATCHES, pendingBatches);
+    await this.state.storage.put(STORAGE_KEY_BUFFER, buffer);
     await this.state.storage.put(STORAGE_KEY_IDS, processedIds);
     await this.state.storage.put(STORAGE_KEY_TELEMETRY, {
       websiteTelemetryQueue,
@@ -3685,8 +3679,11 @@ export class DownloadsDurable {
         ? new Date(this.d.lastFlushAt).toISOString().slice(0, 10)
         : null;
     const todayUtc = new Date(now).toISOString().slice(0, 10);
+    // Never-flushed DOs (fresh, restored, or post-reset) are due on any
+    // alarm — waiting for the next 00:15 re-arm delays their first flush
+    // by up to 24h (bead dtj9). The callers gate on non-empty queues.
     const dailyFlushDue =
-      currentHour === 0 || (lastFlushDay != null && lastFlushDay !== todayUtc);
+      currentHour === 0 || lastFlushDay == null || lastFlushDay !== todayUtc;
     if ((this.d.buffer.length > 0 || this.d.pendingBatches.length > 0) && dailyFlushDue) {
       logEvent("info", "alarm_daily_flush", {
         bufferedEvents: this.d.buffer.length,
@@ -4001,6 +3998,10 @@ export class DownloadsDurable {
           );
         }
 
+        // The batch is durable in D1 — only now are the ids recorded as seen
+        // (bead 0t1h). A batch that later dead-letters keeps its ids
+        // unrecorded, so a client re-send can restore the data.
+        this.appendWebsiteTelemetrySeenEventIDs(batch.events.map((event) => event.eventId));
         this.d.websiteTelemetryQueue.shift();
         this.d.websiteTelemetryLastBatchAckAt = Date.now();
         this.d.websiteTelemetryLastError = null;
@@ -4154,7 +4155,9 @@ export class DownloadsDurable {
       lastError: null,
     };
     this.d.websiteTelemetryQueue.push(queuedBatch);
-    this.appendWebsiteTelemetrySeenEventIDs(acceptedEvents.map((event) => event.eventId));
+    // Seen-ids are recorded when the batch durably commits (bead 0t1h) —
+    // recording at accept time burned the ids even when the batch
+    // dead-lettered, so client re-sends could never restore the data.
     this.d.websiteTelemetryLastBatchCreatedAt = now;
     this.d.websiteTelemetryLastBatchID = batchId;
     this.d.websiteTelemetryLastCorrelationID = correlationId;
@@ -4548,10 +4551,15 @@ export class DownloadsDurable {
     // =========================================================================
     // CLEANUP - Trim processedIds to prevent unbounded growth
     // =========================================================================
-    const MAX_PROCESSED_IDS_TRIM = 5000;
-    if (this.d.processedIds.length > MAX_PROCESSED_IDS_TRIM) {
+    // The dedupe ring must outlive the buffer's whole capacity (bead nwb4):
+    // a lost HTTP ack replays events that can still sit buffered, and the
+    // old fixed 5000-entry ring evicted their ids once 5000 newer events
+    // were accepted — the replay then passed dedupe and double-counted.
+    const maxBufferSizeForIds = this.d.configMaxBufferSize || 50_000;
+    const maxProcessedIds = maxBufferSizeForIds + 10_000;
+    if (this.d.processedIds.length > maxProcessedIds) {
       // Keep newest IDs (from end)
-      this.d.processedIds = this.d.processedIds.slice(-MAX_PROCESSED_IDS_TRIM);
+      this.d.processedIds = this.d.processedIds.slice(-maxProcessedIds);
     }
 
     if (invalidCount > 0) {
@@ -5225,12 +5233,18 @@ export class DownloadsDurable {
     // Worldwide map: fold the report's server-captured country into the
     // bounded per-country totals. Unknown/junk codes land in the ZZ rest
     // bucket; the collapse keeps the map at top-N named countries plus ZZ.
+    // Only the growth over the install's previous count enters the map —
+    // the lifetime figure itself would re-accumulate on every accepted
+    // report (bead p7nk).
     const countryKey = normalizeCountryCode(country) || DOWNLOAD_COUNTS_REST_COUNTRY;
-    this.d.downloadCountsByCountry[countryKey] =
-      (this.d.downloadCountsByCountry[countryKey] ?? 0) + lifetimeCount;
-    this.d.downloadCountsByCountry = collapseDownloadCountsByCountry(
-      this.d.downloadCountsByCountry,
-    );
+    const countryDelta = nextCount - (existing?.count ?? 0);
+    if (countryDelta > 0) {
+      this.d.downloadCountsByCountry[countryKey] =
+        (this.d.downloadCountsByCountry[countryKey] ?? 0) + countryDelta;
+      this.d.downloadCountsByCountry = collapseDownloadCountsByCountry(
+        this.d.downloadCountsByCountry,
+      );
+    }
 
     await this.persist();
     return json(
@@ -6495,6 +6509,19 @@ export class DownloadsDurable {
     return this.deadLetterHeadBatch(lastStatus, lastError);
   }
 
+  /**
+   * Drop buffered events whose seq is at or below `maxSeq` (bead tp6o).
+   * Compaction enqueues a batch WITHOUT removing its events from the
+   * buffer, so the batch's durable commit is the only point that may
+   * retire them — a crash before that replays the full buffer instead of
+   * losing the compacted head.
+   */
+  private trimBufferThroughSeq(maxSeq: number): void {
+    if (!this.d.buffer.length) return;
+    const kept = this.d.buffer.filter((ev) => (ev.seq || 0) > maxSeq);
+    if (kept.length !== this.d.buffer.length) this.d.buffer = kept;
+  }
+
   /** Unconditional head-batch dead-letter — for errors that classify as
    * guaranteed-to-fail-on-every-retry (payload size), where burning the
    * attempts ladder adds nothing. */
@@ -6507,6 +6534,10 @@ export class DownloadsDurable {
 
     this.d.pendingBatches.shift();
     this.d.pendingEvents = Math.max(0, this.d.pendingEvents - (head.weightedCount || 0));
+    // Compaction no longer trims the buffer up front (bead tp6o), so a
+    // dead-lettered batch's events must leave the buffer here — the drop is
+    // deliberate, recorded in the dead-letter entry above.
+    this.trimBufferThroughSeq(head.maxSeq);
     this.d.oracleDeadLetters.unshift({
       batchId: head.batch.batchId,
       eventCount: head.weightedCount || 0,
@@ -6998,8 +7029,11 @@ export class DownloadsDurable {
       summary.totals.totalDownloads += weight; // All events are download attempts
       
       if (ev.status === "success") summary.totals.totalSuccess += weight;
-      else if (ev.status === "cancelled") summary.totals.totalFail += weight;
-      else summary.totals.totalFail += weight;
+      else if (ev.status === "cancelled") {
+        // Keep the live counter's distinction (bead ipvj): cancellations are
+        // not failures — the durable record must not overstate totalFail.
+        summary.totals.totalCancelled = (summary.totals.totalCancelled ?? 0) + weight;
+      } else summary.totals.totalFail += weight;
 
       // Aggregations
       const browser = (ev.browser || "unknown").toLowerCase();
@@ -7119,6 +7153,9 @@ export class DownloadsDurable {
       
       if (ev.status === "success") {
         totals.totalSuccess += weight;
+      } else if (ev.status === "cancelled") {
+        // Keep the live counter's distinction (bead ipvj).
+        totals.totalCancelled = (totals.totalCancelled ?? 0) + weight;
       } else {
         totals.totalFail += weight;
       }
@@ -7217,7 +7254,28 @@ export class DownloadsDurable {
     }
   }
 
-  private async flushBufferToArchive(
+  /**
+   * Serialize archive flushes (bead y2qn). The DO input gate stays open
+   * across the D1 subrequest await, so two overlapping flushes used to
+   * slice the same buffer prefix and double-archive it under fresh batch
+   * ids while the losing trim dropped never-archived events (committedSeq
+   * then advanced past them, so clients would never resend). Calls now
+   * run one at a time, in order.
+   */
+  private archiveFlushChain: Promise<unknown> = Promise.resolve();
+
+  flushBufferToArchive(
+    _force: boolean,
+  ): Promise<{ ok: boolean; sent: number; error?: string }> {
+    const run = this.archiveFlushChain.then(() => this.doFlushBufferToArchive(_force));
+    this.archiveFlushChain = run.then(
+      () => undefined,
+      () => undefined,
+    );
+    return run;
+  }
+
+  private async doFlushBufferToArchive(
     _force: boolean,
   ): Promise<{ ok: boolean; sent: number; error?: string }> {
     const now = Date.now();
@@ -7387,6 +7445,9 @@ export class DownloadsDurable {
         this.d.pendingBatches.shift();
         this.d.pendingEvents = Math.max(0, this.d.pendingEvents - pendingMeta.weightedCount);
         this.d.committedSeq = Math.max(this.d.committedSeq, pendingMeta.maxSeq);
+        // The batch is durable in D1 — only now may its events leave the
+        // buffer (bead tp6o; compaction no longer pre-trims).
+        this.trimBufferThroughSeq(pendingMeta.maxSeq);
       } else {
         const maxSeq = eventsToFlush.reduce((m, ev) => Math.max(m, ev.seq || 0), this.d.committedSeq || 0);
         const weightedCount = this.sumWeightedEventCount(eventsToFlush);

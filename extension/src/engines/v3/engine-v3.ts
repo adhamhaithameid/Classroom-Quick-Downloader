@@ -237,7 +237,8 @@ export class EngineV3 implements CQDEngine {
   }
 
   private async refreshApiSnapshot(signal?: AbortSignal): Promise<void> {
-    if (!this.currentView || !isStudentWorkView(this.currentView)) {
+    const viewAtStart = this.currentView;
+    if (!viewAtStart || !isStudentWorkView(viewAtStart)) {
       this.latestApiSnapshot = null;
       this.apiDetector.reset();
       publishStudentWorkApiSnapshot(null);
@@ -253,7 +254,13 @@ export class EngineV3 implements CQDEngine {
     }
 
     try {
-      this.latestApiSnapshot = await this.apiDiscovery.discover(context, { signal });
+      const discovered = await this.apiDiscovery.discover(context, { signal });
+      // The route died while discovery was in flight (destroy() or SPA
+      // navigation): publishing would re-arm the dead route's snapshot the
+      // teardown just cleared (bead trgm). Abort and view change both land
+      // here — discover ignores the signal's success path.
+      if (signal?.aborted || this.currentView !== viewAtStart) return;
+      this.latestApiSnapshot = discovered;
       publishStudentWorkApiSnapshot(this.latestApiSnapshot);
       // The refresh contract: pre-resolve the detector cache AFTER the
       // snapshot exists. deps.getSnapshot returns the already-fetched

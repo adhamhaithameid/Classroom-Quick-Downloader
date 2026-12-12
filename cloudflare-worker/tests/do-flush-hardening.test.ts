@@ -154,6 +154,52 @@ beforeEach(() => {
   };
 });
 
+describe("y2qn: concurrent archive flushes serialize", () => {
+  it("archives buffered events exactly once when a second flush enters during the D1 await", async () => {
+    vi.setSystemTime(new Date("2026-10-24T05:00:00.000Z"));
+    // Hold the FIRST archiveBatch in-flight so the second flush overlaps it —
+    // the DO input gate stays open across the D1 subrequest await.
+    let releaseFirst!: () => void;
+    const gate = new Promise<void>((resolve) => (releaseFirst = resolve));
+    archiveBatchMock.mockImplementationOnce(async () => {
+      await gate;
+      return { ok: true };
+    });
+
+    const { obj, state } = makeDO({
+      buffer: [makeEvent(1), makeEvent(2), makeEvent(3), makeEvent(4)],
+      pendingBatches: [],
+      lastFlushAt: Date.parse("2026-10-23T12:00:00.000Z"),
+      retryState: { consecutiveFailures: 0 },
+      configMaxBufferSize: 50000,
+    });
+
+    const flush = (obj as unknown as {
+      loaded: Promise<void>;
+      flushBufferToArchive: (force: boolean) => Promise<unknown>;
+    });
+    await flush.loaded;
+    const first = flush.flushBufferToArchive.call(obj, true);
+    const second = flush.flushBufferToArchive.call(obj, true); // enters while the first awaits archiveBatch
+    releaseFirst();
+    const results = (await Promise.all([first, second])) as Array<{
+      ok: boolean;
+      sent: number;
+      error?: string;
+    }>;
+
+    // The events were archived exactly once — not double-archived under two
+    // batch ids, and the trim did not silently drop the tail.
+    expect(archiveBatchMock).toHaveBeenCalledTimes(1);
+    expect(state.storage.dump().buffer).toEqual([]);
+    expect(state.storage.dump().committedSeq).toBe(4);
+    // Exactly one flush moved events; the second drained honestly (sent 0).
+    const moved = results.filter((r) => r.ok && r.sent > 0);
+    expect(moved).toHaveLength(1);
+    expect(moved[0]?.sent).toBe(4);
+  });
+});
+
 describe("ldlz: daily alarm catch-up window", () => {
   it("flushes later in the day when the hour-0 alarm was missed", async () => {
     vi.setSystemTime(new Date("2026-10-24T05:00:00.000Z"));
@@ -169,6 +215,45 @@ describe("ldlz: daily alarm catch-up window", () => {
 
     expect(archiveBatchMock).toHaveBeenCalledTimes(1);
     expect(state.storage.dump().lastFlushAt).toBe(Date.now());
+  });
+
+  it("flushes a never-flushed DO's buffer on any alarm, not just hour 0 (bead dtj9)", async () => {
+    vi.setSystemTime(new Date("2026-10-24T05:00:00.000Z"));
+    // Fresh or restored DO: lastFlushAt never set, buffer holds events, and
+    // the alarm fires mid-day. The old condition (lastFlushDay != null)
+    // skipped the flush and waited up to 24h for the next 00:15 re-arm.
+    const { obj, state } = makeDO({
+      buffer: [makeEvent(1), makeEvent(2)],
+      pendingBatches: [],
+      retryState: { consecutiveFailures: 0 },
+      configMaxBufferSize: 50000,
+    });
+
+    await obj.alarm();
+
+    expect(archiveBatchMock).toHaveBeenCalledTimes(1);
+    expect(state.storage.dump().lastFlushAt).toBe(Date.now());
+  });
+
+  it("archives cancelled downloads as cancelled, not failures (bead ipvj)", async () => {
+    vi.setSystemTime(new Date("2026-10-24T05:00:00.000Z"));
+    const { obj } = makeDO({
+      buffer: [{ ...makeEvent(1), status: "cancelled" as const }],
+      pendingBatches: [],
+      lastFlushAt: Date.parse("2026-10-23T12:00:00.000Z"),
+      retryState: { consecutiveFailures: 0 },
+      configMaxBufferSize: 50000,
+    });
+
+    await obj.alarm();
+
+    const payload = JSON.parse(archiveBatchMock.mock.calls[0]![1].payload as string) as {
+      summary: { totals: Record<string, number> };
+    };
+    // The live DO counter separates cancelled from failed (4489); the
+    // durable archive record must keep that distinction.
+    expect(payload.summary.totals.totalCancelled).toBe(1);
+    expect(payload.summary.totals.totalFail).toBe(0);
   });
 
   it("does not re-flush on the same day after a successful flush", async () => {
@@ -198,6 +283,36 @@ describe("ldlz: daily alarm catch-up window", () => {
 
     await obj.alarm();
 
+    expect(archiveBatchMock).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("bead tp6o: compaction survives a crash between shard puts", () => {
+  it("reconciles the batch with the untrimmed buffer via seq trim at commit", async () => {
+    vi.setSystemTime(new Date("2026-10-24T05:00:00.000Z"));
+    // persist() writes the batches shard BEFORE the buffer shard, so a crash
+    // between the two puts reloads the NEW batch plus the OLD untrimmed
+    // buffer. The events are durable in the batch; the commit-time seq trim
+    // must retire the buffered copies without archiving them twice. (The
+    // pre-fix order — buffer first — reloaded a trimmed buffer with no
+    // batch, losing the compacted head permanently.)
+    const events = Array.from({ length: 5000 }, (_, i) => makeEvent(i + 1));
+    const batch = makePendingBatch("do-compact-1", 0, 5000);
+    const { obj } = makeDO({
+      buffer: events,
+      pendingBatches: [batch],
+      lastFlushAt: Date.parse("2026-10-23T12:00:00.000Z"),
+      retryState: { consecutiveFailures: 0 },
+      configMaxBufferSize: 6000,
+    });
+
+    await obj.alarm();
+    expect(archiveBatchMock).toHaveBeenCalledTimes(1);
+
+    // A second alarm (next day) must not re-archive the buffered copies the
+    // commit already retired — and must not lose them either.
+    vi.setSystemTime(new Date("2026-10-25T05:00:00.000Z"));
+    await obj.alarm();
     expect(archiveBatchMock).toHaveBeenCalledTimes(1);
   });
 });
