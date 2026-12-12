@@ -31,11 +31,11 @@ export type Theme = { name: 'keyword' | 'structural' } & Record<ThemeRole, strin
 /** V1 / keyword engine — the existing production palette. */
 export const KEYWORD_THEME: Theme = {
   name: 'keyword',
-  primary: '#1a73e8',   // blue   — matches src/v2/render/button-styles.ts
+  primary: '#1a73e8',   // blue   — compare overlay only (button-styles.ts now uses Halo green)
   secondary: '#f9ab00', // yellow — matches src/v2/render/flag-styles.ts edited
   tertiary: '#e8710a',  // orange
   error: '#d93025',     // red    — matches flag-styles.ts
-  success: '#137333',   // green  — matches button-styles.ts
+  success: '#137333',   // green  — compare overlay only
 };
 
 /** V2 / structural engine — deliberately shifted so overlap is legible. */

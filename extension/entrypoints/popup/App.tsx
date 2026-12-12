@@ -1277,7 +1277,7 @@ function App() {
                           cy="50"
                           r={radius}
                           fill="none"
-                          stroke="var(--cqd-surface)"
+                          stroke="var(--cqd-ring-track)"
                           strokeWidth="10"
                         />
                         {totalDownloads > 0 ? (
@@ -1307,14 +1307,14 @@ function App() {
                             cy="50"
                             r={radius}
                             fill="none"
-                            stroke="#e5e7eb"
+                            stroke="var(--cqd-ring-track)"
                             strokeWidth="10"
                             className="cqd-ring-segment"
                           />
                         )}
                       </svg>
                       <div className="cqd-analytics-circle-inner">
-                        <div className="cqd-analytics-main-number">
+                        <div key={totalDownloads} className="cqd-analytics-main-number">
                           {totalDownloads}
                         </div>
                       </div>

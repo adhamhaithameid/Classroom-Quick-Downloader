@@ -57,8 +57,8 @@ const CELEBRATION_SHEET = `
     max-width: 320px;
     padding: 10px 12px;
     background: #ffffff;
-    color: #202124;
-    border: 1px solid #dadce0;
+    color: #0f1419;
+    border: 1px solid #e3e6ea;
     border-radius: 12px;
     box-shadow: 0 4px 16px rgba(60, 64, 67, 0.25);
     font: 500 13px/1.4 'Google Sans', Roboto, Arial, sans-serif;
@@ -74,7 +74,7 @@ const CELEBRATION_SHEET = `
     width: 22px;
     height: 22px;
     border-radius: 50%;
-    background: #1a73e8;
+    background: #2e7d32;
     color: #ffffff;
     font-size: 13px;
   }
@@ -82,7 +82,7 @@ const CELEBRATION_SHEET = `
     flex: none;
     border: none;
     background: transparent;
-    color: #5f6368;
+    color: #5b6670;
     font-size: 16px;
     line-height: 1;
     padding: 4px;
@@ -91,8 +91,8 @@ const CELEBRATION_SHEET = `
     cursor: pointer;
   }
   .cqd-celebration-close:hover {
-    background: #f1f3f4;
-    color: #202124;
+    background: #f0f2f4;
+    color: #0f1419;
   }
   @keyframes cqd-celebration-in {
     from { opacity: 0; transform: translateY(8px); }

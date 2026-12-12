@@ -151,8 +151,8 @@ describe('terminal states keep their current visuals — the water is loading-on
     for (const { id, label } of SHEETS) {
       const section = waterSection(sheetCss(id));
       // The approved loading washes only: white (V1 solid pills) and the
-      // blue loading hue (v2 light pills) + the dark-theme light blue.
-      expect(section, label).toMatch(/rgba\(255,\s*255,\s*255|rgba\(26,\s*115,\s*232|rgba\(138,\s*180,\s*248/);
+      // Halo green loading hue (v2 light pills) + the dark-theme light green.
+      expect(section, label).toMatch(/rgba\(255,\s*255,\s*255|rgba\(46,\s*125,\s*50|rgba\(76,\s*194,\s*106/);
       expect(section, label).not.toMatch(/--cqd-color-success|--cqd-color-error|--cqd-color-cancel/);
     }
   });

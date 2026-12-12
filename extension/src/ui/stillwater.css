@@ -14,24 +14,46 @@
  * ========================================================================== */
 
 :root {
-  --cqd-blue: #005dd7;
-  --cqd-blue-hover: #004bb0;
-  --cqd-blue-soft: #e3edff;
-  --cqd-blue-soft-border: #c4d5ff;
+  /* Halo palette (design canvas, direction B). The Stillwater token names
+     stay so every surface rule keeps working: --cqd-blue now holds the
+     Halo accent, which is green. */
+  --cqd-blue: #2e7d32;
+  --cqd-blue-hover: #256628;
+  --cqd-blue-soft: #edf6ee;
+  --cqd-blue-soft-border: #b9dbbc;
+  --cqd-accent: var(--cqd-blue);
+  /* Channels for rgba() tints: accent, error and text. */
+  --cqd-accent-rgb: 46, 125, 50;
+  --cqd-red-rgb: 179, 38, 30;
+  --cqd-on-accent: #ffffff;
   --cqd-bg: #ffffff;
-  --cqd-shell-bg: #f3f4f6;
-  --cqd-surface: #f9fafb;
-  --cqd-border-subtle: #e5e7eb;
-  --cqd-text-main: #0f172a;
-  --cqd-text-muted: #6b7280;
+  --cqd-shell-bg: #f6f7f8;
+  --cqd-surface: #f0f2f4;
+  --cqd-border-subtle: #e3e6ea;
+  --cqd-border: #cfd4da;
+  --cqd-text-main: #0f1419;
+  --cqd-text-muted: #5b6670;
+  --cqd-text-2: var(--cqd-text-muted);
+  --cqd-ink-rgb: 15, 20, 25;
+  --cqd-header-glass: rgba(246, 247, 248, 0.86);
   --cqd-radius-xl: 14px;
   --cqd-shadow-soft: 0 2px 8px rgba(15, 23, 42, 0.05);
   --cqd-shadow-hover: 0 6px 16px rgba(15, 23, 42, 0.1);
   --cqd-transition-fast: 200ms cubic-bezier(0.22, 1, 0.36, 1);
-  --cqd-yellow-bg: #fefce8;
-  --cqd-yellow-border: #fde047;
-  --cqd-yellow-text: #854d0e;
-  --cqd-red: #ef4444;
+  --cqd-yellow-bg: #fff6e0;
+  --cqd-yellow-border: #f0c96a;
+  --cqd-yellow-text: #8a5a00;
+  --cqd-red: #b3261e;
+  --cqd-red-soft: #fdecea;
+  --cqd-red-border: #f3b4ae;
+  --cqd-red-text: #8c1d18;
+  --cqd-green-soft: #e6f2e7;
+  --cqd-green-text: #1b5e20;
+  /* Gold is for graphics only (3.6:1 on white): ring segments, sparks. */
+  --cqd-gold: #b07d00;
+  --cqd-ring-track: #e9ecef;
+  /* Off switch track: 3:1 against cards, as WCAG asks for controls. */
+  --cqd-switch-off: #8a939c;
 
   /* Stillwater type scale (prototypes/popup-direction-a.html §03):
      ONE stack, weights 400/500/600 only. 10px is reserved for the legal
@@ -44,9 +66,50 @@
   --cqd-fs-title: 15px;
   --cqd-fs-heading: 17px;
 
-  /* Stillwater motion: one soft ease, settles rather than snaps
-     (prototypes/popup-direction-a.html). */
+  /* Halo motion: settle for surfaces and rows, spring for the few parts
+     that confirm an action (tab pill, count, switch thumb, check). */
   --cqd-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --cqd-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --cqd-spring-duration: 450ms;
+
+  color-scheme: light dark;
+}
+
+/* Halo dark theme: follows the operating system setting. Same token names,
+   so no surface rule needs a dark copy. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --cqd-blue: #4cc26a;
+    --cqd-blue-hover: #5fd17c;
+    --cqd-accent-rgb: 76, 194, 106;
+    --cqd-red-rgb: 255, 138, 122;
+    --cqd-blue-soft: #16301f;
+    --cqd-blue-soft-border: #24502f;
+    --cqd-on-accent: #06210f;
+    --cqd-bg: #171a1e;
+    --cqd-shell-bg: #0e1113;
+    --cqd-surface: #1d2126;
+    --cqd-border-subtle: #2a2f35;
+    --cqd-border: #3a4047;
+    --cqd-text-main: #eef1f4;
+    --cqd-text-muted: #9aa3ad;
+    --cqd-ink-rgb: 238, 241, 244;
+    --cqd-header-glass: rgba(14, 17, 19, 0.82);
+    --cqd-shadow-soft: 0 2px 8px rgba(0, 0, 0, 0.35);
+    --cqd-shadow-hover: 0 6px 16px rgba(0, 0, 0, 0.45);
+    --cqd-yellow-bg: #2b2410;
+    --cqd-yellow-border: #5a4a1c;
+    --cqd-yellow-text: #ffcf5c;
+    --cqd-red: #ff8a7a;
+    --cqd-red-soft: #2e1614;
+    --cqd-red-border: #5c2a24;
+    --cqd-red-text: #ffb4a8;
+    --cqd-green-soft: #16301f;
+    --cqd-green-text: #7fdc95;
+    --cqd-gold: #ffc107;
+    --cqd-ring-track: #262b31;
+    --cqd-switch-off: #5f6872;
+  }
 }
 
 /* ===============================
