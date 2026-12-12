@@ -57,12 +57,12 @@ const V2_BUTTON_CSS = `
 
 /* --- CSS Custom Properties (light theme defaults) --- */
 :root {
-  --cqd-btn-bg: #f1f3f4;
-  --cqd-btn-bg-hover: #e8eaed;
-  --cqd-btn-text: #3c4043;
-  --cqd-btn-text-hover: #1a73e8;
+  --cqd-btn-bg: #f0f2f4;
+  --cqd-btn-bg-hover: #e6e9ec;
+  --cqd-btn-text: #2b3138;
+  --cqd-btn-text-hover: #256628;
   --cqd-btn-border: transparent;
-  --cqd-btn-border-hover: #dadce0;
+  --cqd-btn-border-hover: #cfd4da;
   --cqd-btn-radius: 18px;
   --cqd-btn-font-size: 12px;
   --cqd-btn-padding: 4px 12px;
@@ -70,14 +70,14 @@ const V2_BUTTON_CSS = `
   --cqd-btn-transition: all 0.2s ease-out;
 
   /* State colors */
-  --cqd-loading-bg: #e8f0fe;
-  --cqd-loading-text: #1a73e8;
-  --cqd-success-bg: #e6f4ea;
-  --cqd-success-text: #137333;
-  --cqd-error-bg: #fce8e6;
-  --cqd-error-text: #c5221f;
-  --cqd-cancel-bg: #fce8e6;
-  --cqd-cancel-text: #c5221f;
+  --cqd-loading-bg: #edf6ee;
+  --cqd-loading-text: #2e7d32;
+  --cqd-success-bg: #e6f2e7;
+  --cqd-success-text: #1b5e20;
+  --cqd-error-bg: #fdecea;
+  --cqd-error-text: #b3261e;
+  --cqd-cancel-bg: #fdecea;
+  --cqd-cancel-text: #b3261e;
 }
 
 /* --- Base button --- */
@@ -116,7 +116,7 @@ const V2_BUTTON_CSS = `
 }
 
 .cqd-download-btn:focus-visible {
-  outline: 2px solid #1a73e8;
+  outline: 2px solid #2e7d32;
   outline-offset: 2px;
 }
 
@@ -134,11 +134,11 @@ const V2_BUTTON_CSS = `
 
 /* Default download icon (using inline SVG data URL) */
 .cqd-download-icon {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%233c4043'%3E%3Cpath d='M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%232b3138'%3E%3Cpath d='M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z'/%3E%3C/svg%3E");
 }
 
 .cqd-download-btn:hover .cqd-download-icon {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%231a73e8'%3E%3Cpath d='M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23256628'%3E%3Cpath d='M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z'/%3E%3C/svg%3E");
 }
 
 /* --- Label --- */
@@ -155,7 +155,7 @@ const V2_BUTTON_CSS = `
 
 .cqd-download-btn.cqd-loading .cqd-download-icon {
   animation: cqd-v2-spin 1s linear infinite;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%231a73e8'%3E%3Cpath d='M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%232e7d32'%3E%3Cpath d='M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z'/%3E%3C/svg%3E");
 }
 
 /* Cancel on hover during loading — CSS ONLY, no JS on mouseenter! */
@@ -175,7 +175,7 @@ const V2_BUTTON_CSS = `
 
 .cqd-download-btn.cqd-loading:hover .cqd-download-icon {
   animation: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23c5221f'%3E%3Cpath d='M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23b3261e'%3E%3Cpath d='M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z'/%3E%3C/svg%3E");
 }
 
 /* --- Success state --- */
@@ -186,7 +186,7 @@ const V2_BUTTON_CSS = `
 }
 
 .cqd-download-btn.cqd-success .cqd-download-icon {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23137333'%3E%3Cpath d='M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%231b5e20'%3E%3Cpath d='M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z'/%3E%3C/svg%3E");
   animation: none;
 }
 
@@ -197,7 +197,7 @@ const V2_BUTTON_CSS = `
 }
 
 .cqd-download-btn.cqd-error .cqd-download-icon {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23c5221f'%3E%3Cpath d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23b3261e'%3E%3Cpath d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z'/%3E%3C/svg%3E");
   animation: none;
 }
 
@@ -248,7 +248,7 @@ const V2_BUTTON_CSS = `
   background-size: contain;
   background-repeat: no-repeat;
   background-position: center;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%233c4043'%3E%3Cpath d='M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%232b3138'%3E%3Cpath d='M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z'/%3E%3C/svg%3E");
   flex-shrink: 0;
 }
 
@@ -265,7 +265,7 @@ const V2_BUTTON_CSS = `
 }
 
 .cqd-download-all-btn.cqd-all-success .cqd-download-all-icon {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23137333'%3E%3Cpath d='M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%231b5e20'%3E%3Cpath d='M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z'/%3E%3C/svg%3E");
 }
 
 .cqd-download-all-btn.cqd-all-error {
@@ -274,7 +274,7 @@ const V2_BUTTON_CSS = `
 }
 
 .cqd-download-all-btn.cqd-all-error .cqd-download-all-icon {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23c5221f'%3E%3Cpath d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23b3261e'%3E%3Cpath d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z'/%3E%3C/svg%3E");
 }
 
 .cqd-download-all-btn.cqd-all-cancel,
@@ -285,7 +285,7 @@ const V2_BUTTON_CSS = `
 
 .cqd-download-all-btn.cqd-all-cancel .cqd-download-all-icon,
 .cqd-download-all-btn.cqd-all-cancelled .cqd-download-all-icon {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23c5221f'%3E%3Cpath d='M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23b3261e'%3E%3Cpath d='M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z'/%3E%3C/svg%3E");
 }
 
 .cqd-download-btn.cqd-loading {
@@ -361,7 +361,7 @@ const V2_BUTTON_CSS = `
   z-index: 0;
   height: var(--cqd-fill, 24%);
   border-radius: inherit;
-  background: linear-gradient(180deg, rgba(26, 115, 232, 0.16), rgba(26, 115, 232, 0.34));
+  background: linear-gradient(180deg, rgba(46, 125, 50, 0.16), rgba(46, 125, 50, 0.34));
   transition: height 260ms cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: none;
 }
@@ -374,7 +374,7 @@ const V2_BUTTON_CSS = `
   height: 8px;
   z-index: 1;
   bottom: calc(var(--cqd-fill, 24%) - 4px);
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 8' preserveAspectRatio='none'%3E%3Cpath d='M0 5Q3.75 0 7.5 5T15 5V8H0Z' fill='rgba(26,115,232,0.5)'/%3E%3C/svg%3E") repeat-x;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 8' preserveAspectRatio='none'%3E%3Cpath d='M0 5Q3.75 0 7.5 5T15 5V8H0Z' fill='rgba(46,125,50,0.5)'/%3E%3C/svg%3E") repeat-x;
   background-size: 25% 100%;
   animation: cqd-v2-wave-slide 2.2s linear infinite;
   pointer-events: none;
@@ -390,7 +390,7 @@ const V2_BUTTON_CSS = `
   z-index: 0;
   height: var(--cqd-progress, 0%);
   border-radius: inherit;
-  background: linear-gradient(180deg, rgba(26, 115, 232, 0.16), rgba(26, 115, 232, 0.34));
+  background: linear-gradient(180deg, rgba(46, 125, 50, 0.16), rgba(46, 125, 50, 0.34));
   transition: height 300ms cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: none;
 }
@@ -403,7 +403,7 @@ const V2_BUTTON_CSS = `
   height: 10px;
   z-index: 1;
   bottom: calc(var(--cqd-progress, 0%) - 5px);
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 10' preserveAspectRatio='none'%3E%3Cpath d='M0 6Q3.75 0 7.5 6T15 6V10H0Z' fill='rgba(26,115,232,0.5)'/%3E%3C/svg%3E") repeat-x;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 10' preserveAspectRatio='none'%3E%3Cpath d='M0 6Q3.75 0 7.5 6T15 6V10H0Z' fill='rgba(46,125,50,0.5)'/%3E%3C/svg%3E") repeat-x;
   background-size: 25% 100%;
   animation: cqd-v2-wave-slide 2.6s linear infinite;
   pointer-events: none;
@@ -420,15 +420,15 @@ const V2_BUTTON_CSS = `
 /* Dark theme: the same water in the dark loading hue */
 .cqd-download-btn.cqd-theme-dark.cqd-loading::before,
 .cqd-download-all-btn.cqd-theme-dark.cqd-all-busy::before {
-  background: linear-gradient(180deg, rgba(138, 180, 248, 0.2), rgba(138, 180, 248, 0.38));
+  background: linear-gradient(180deg, rgba(76, 194, 106, 0.2), rgba(76, 194, 106, 0.38));
 }
 
 .cqd-download-btn.cqd-theme-dark.cqd-loading::after {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 8' preserveAspectRatio='none'%3E%3Cpath d='M0 5Q3.75 0 7.5 5T15 5V8H0Z' fill='rgba(138,180,248,0.5)'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 8' preserveAspectRatio='none'%3E%3Cpath d='M0 5Q3.75 0 7.5 5T15 5V8H0Z' fill='rgba(76,194,106,0.5)'/%3E%3C/svg%3E");
 }
 
 .cqd-download-all-btn.cqd-theme-dark.cqd-all-busy::after {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 10' preserveAspectRatio='none'%3E%3Cpath d='M0 6Q3.75 0 7.5 6T15 6V10H0Z' fill='rgba(138,180,248,0.5)'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 10' preserveAspectRatio='none'%3E%3Cpath d='M0 6Q3.75 0 7.5 6T15 6V10H0Z' fill='rgba(76,194,106,0.5)'/%3E%3C/svg%3E");
 }
 
 /* --- Reduced-motion statics (both gates).
@@ -482,24 +482,24 @@ html.cqd-reduce-motion .cqd-download-all-btn.cqd-all-busy::after {
    ==================================================================== */
 
 .cqd-download-btn.cqd-theme-dark {
-  --cqd-btn-bg: #3c4043;
-  --cqd-btn-bg-hover: #4a4e51;
-  --cqd-btn-text: #e8eaed;
-  --cqd-btn-text-hover: #8ab4f8;
+  --cqd-btn-bg: #23282e;
+  --cqd-btn-bg-hover: #2c3238;
+  --cqd-btn-text: #eef1f4;
+  --cqd-btn-text-hover: #4cc26a;
   --cqd-btn-border: transparent;
-  --cqd-btn-border-hover: #5f6368;
-  --cqd-loading-bg: #303134;
-  --cqd-loading-text: #8ab4f8;
-  --cqd-success-bg: #2d3b2d;
-  --cqd-success-text: #81c995;
-  --cqd-error-bg: #3b2d2d;
-  --cqd-error-text: #f28b82;
-  --cqd-cancel-bg: #3b2d2d;
-  --cqd-cancel-text: #f28b82;
+  --cqd-btn-border-hover: #3a4047;
+  --cqd-loading-bg: #16301f;
+  --cqd-loading-text: #4cc26a;
+  --cqd-success-bg: #16301f;
+  --cqd-success-text: #7fdc95;
+  --cqd-error-bg: #2e1614;
+  --cqd-error-text: #ff8a7a;
+  --cqd-cancel-bg: #2e1614;
+  --cqd-cancel-text: #ff8a7a;
 }
 
 .cqd-download-btn.cqd-theme-dark .cqd-download-icon {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23e8eaed'%3E%3Cpath d='M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23eef1f4'%3E%3Cpath d='M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z'/%3E%3C/svg%3E");
 }
 
 .cqd-download-all-btn.cqd-theme-dark {
@@ -520,7 +520,7 @@ html.cqd-reduce-motion .cqd-download-all-btn.cqd-all-busy::after {
 }
 
 .cqd-download-btn.cqd-theme-dark:hover .cqd-download-icon {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%238ab4f8'%3E%3Cpath d='M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%234cc26a'%3E%3Cpath d='M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z'/%3E%3C/svg%3E");
 }
 
 .cqd-download-btn.cqd-theme-dark .cqd-v2-count {
