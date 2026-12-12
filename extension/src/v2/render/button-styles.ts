@@ -232,6 +232,11 @@ const V2_BUTTON_CSS = `
   overflow: hidden;
 }
 
+.cqd-download-all-btn:focus-visible {
+  outline: 2px solid #1a73e8;
+  outline-offset: 2px;
+}
+
 .cqd-download-all-btn:hover {
   background: var(--cqd-btn-bg-hover);
   color: var(--cqd-btn-text-hover);
@@ -555,6 +560,19 @@ html.cqd-reduce-motion .cqd-download-all-btn * {
   animation-duration: 0.01ms !important;
   animation-iteration-count: 1 !important;
   transition-duration: 0.01ms !important;
+}
+
+/* High contrast (Windows forced colors): the page drops our backgrounds,
+   so give the buttons a system-color border and focus ring to stay visible. */
+@media (forced-colors: active) {
+  .cqd-download-btn,
+  .cqd-download-all-btn {
+    border: 1px solid ButtonText;
+  }
+  .cqd-download-btn:focus-visible,
+  .cqd-download-all-btn:focus-visible {
+    outline: 2px solid Highlight;
+  }
 }
 `;
 
