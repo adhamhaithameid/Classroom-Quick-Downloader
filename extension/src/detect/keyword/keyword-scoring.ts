@@ -90,6 +90,9 @@ interface EditedLayerResult {
  * exclusion engine scores the same table with metadata.
  */
 
+/** Longest comment-count label in words ("5 commentaires sur le cours" is 5). */
+const MAX_COUNT_LABEL_TOKENS = 6;
+
 // ============================================================================
 // UTILITY FUNCTIONS
 // ============================================================================
@@ -135,6 +138,19 @@ function containsCommentKeyword(
 /** Extract a numeric count from text using Unicode-aware parsing */
 function extractCount(text: string): number | null {
   return parseUnicodeInteger(text);
+}
+
+/**
+ * Count of a label-shaped text, or null. Classroom writes its comment count as
+ * a short label with the number at one end ("5 class comments",
+ * "コメント5件"). A sentence with a number in the middle ("I left 5 comments
+ * on this post") is user text, not the label (#614).
+ */
+function extractLabelCount(text: string): number | null {
+  const tokens = text.split(/\s+/).filter(Boolean);
+  if (tokens.length === 0 || tokens.length > MAX_COUNT_LABEL_TOKENS) return null;
+  const edge = parseUnicodeInteger(tokens[0]) ?? parseUnicodeInteger(tokens[tokens.length - 1]);
+  return edge === null ? null : extractCount(text);
 }
 
 /** Find an edited keyword in text (D6 shared-matcher semantics) */
@@ -526,7 +542,7 @@ function commentLayer4_Nuclear(post: HTMLElement, keywords: CommentKeywords): Co
 
     const match = containsCommentKeyword(text, keywords);
     if (match) {
-      const count = extractCount(text);
+      const count = extractLabelCount(text);
       if (count !== null && count > 0 && walk.isVisible(node)) {
         if (!bestMatch || count > (bestMatch.count || 0)) {
           bestMatch = {
