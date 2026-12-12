@@ -56,3 +56,32 @@ describe('KeywordDetector and user content (#614)', () => {
     expect(obs.edited.present).toBe(true);
   });
 });
+
+describe('comment count labels in plain text (#614)', () => {
+  beforeEach(() => {
+    clearKeywordCache();
+    document.body.innerHTML = '';
+  });
+
+  it.each([
+    ['5 class comments', 5],
+    ['٥ تعليقات صفية', 5],
+    ['Two class comments', 2],
+  ])('still reads the count from the label "%s"', (label, count) => {
+    const post = createPost(`<div><span>${label}</span></div>`);
+    const lang = /[؀-ۿ]/.test(label) ? 'ar' : 'en';
+
+    const obs = new KeywordDetector().observe(post, { postId: 'lbl', viewKind: ViewKind.STREAM, lang });
+
+    expect(obs.comment.present).toBe(true);
+    expect(obs.comment.count).toBe(count);
+  });
+
+  it('ignores a long sentence that ends with a number', () => {
+    const post = createPost('<div>we talked about the comments in class number 5</div>');
+
+    const obs = new KeywordDetector().observe(post, { postId: 'long', viewKind: ViewKind.STREAM, lang: 'en' });
+
+    expect(obs.comment.present).toBe(false);
+  });
+});
