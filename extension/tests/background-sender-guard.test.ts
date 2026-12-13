@@ -5,11 +5,12 @@
  * let any content script on classroom.google.com read every past download
  * URL, clear the history, pause the queue or start a re-download.
  */
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   EXTENSION_PAGE_ONLY_MESSAGES,
   isExtensionPageSender,
 } from '../entrypoints/background/sender-guard';
+import { QUEUE_PORT_NAME } from '../src/ui/popup/queue-port';
 import { loadFlowHarness, POPUP_SENDER } from './helpers/background-flow';
 
 const BASE = 'chrome-extension://guard-test-id/';
@@ -101,5 +102,38 @@ describe('background listener refuses page-only messages from content scripts', 
       POPUP_SENDER,
     );
     expect(returns.some((r) => r === true)).toBe(true);
+  });
+});
+
+describe('queue port answers only extension pages', () => {
+  type ConnectListener = (port: unknown) => void;
+
+  async function connectFrom(sender: Record<string, unknown>) {
+    const listeners: ConnectListener[] = [];
+    (chrome.runtime as unknown as { onConnect: unknown }).onConnect = {
+      addListener: (fn: ConnectListener) => listeners.push(fn),
+    };
+    await loadFlowHarness();
+    const port = {
+      name: QUEUE_PORT_NAME,
+      sender: { id: chrome.runtime.id, ...sender },
+      postMessage: vi.fn(),
+      disconnect: vi.fn(),
+      onDisconnect: { addListener: vi.fn() },
+    };
+    for (const fn of listeners) fn(port);
+    return port;
+  }
+
+  it('a content script port is disconnected and gets no queue view', async () => {
+    const port = await connectFrom({ url: 'https://classroom.google.com/c/abc', tab: { id: 5 } });
+    expect(port.disconnect).toHaveBeenCalled();
+    expect(port.postMessage).not.toHaveBeenCalled();
+  });
+
+  it('the popup port still gets the queue view', async () => {
+    const port = await connectFrom(POPUP_SENDER);
+    expect(port.disconnect).not.toHaveBeenCalled();
+    expect(port.postMessage).toHaveBeenCalled();
   });
 });
