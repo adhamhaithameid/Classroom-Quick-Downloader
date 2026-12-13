@@ -192,6 +192,44 @@ describe('download-validator', () => {
   });
 
   // ========================================================================
+  // /file/d/ on other Google hosts (attacker-controlled content)
+  // ========================================================================
+
+  describe('/file/d/ outside Drive and Docs', () => {
+    it.each([
+      // Apps Script web app: serves any bytes the script author chooses.
+      'https://script.google.com/macros/s/X/exec?r=/file/d/abc',
+      'https://script.google.com/macros/s/X/exec?r=https://drive.google.com/file/d/abc',
+      // Google's redirector, with the Drive-looking part in the query.
+      'https://www.google.com/url?q=https://evil.example/a/file/d/abc',
+      // Google Sites: user-authored pages.
+      'https://sites.google.com/view/evil/file/d/abc',
+      // /file/d/ only in the query of a Drive host.
+      'https://drive.google.com/view?r=/a/file/d/abc',
+      'https://lh3.googleusercontent.com/d/file/d/abc',
+    ])('rejects %s', (url) => {
+      const result = validateDownloadUrl(url);
+      expect(result.valid).toBe(false);
+      expect(result.reason).toBe('UNEXPECTED_URL_SHAPE');
+    });
+
+    it.each([
+      'https://drive.google.com/a/school.edu/file/d/1abc/view',
+      'https://docs.google.com/a/school.edu/file/d/1abc/edit',
+    ])('still accepts the Workspace link %s', (url) => {
+      expect(validateDownloadUrl(url).valid).toBe(true);
+    });
+
+    it('rejects userinfo on the Workspace path shape', () => {
+      const result = validateDownloadUrl(
+        'https://attacker.example@drive.google.com/a/school.edu/file/d/1abc/view',
+      );
+      expect(result.valid).toBe(false);
+      expect(result.reason).toBe('UNEXPECTED_URL_SHAPE');
+    });
+  });
+
+  // ========================================================================
   // Batch filtering
   // ========================================================================
 

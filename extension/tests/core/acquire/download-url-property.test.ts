@@ -475,8 +475,12 @@ const arbValidatorPositive: fc.Arbitrary<string> = fc.oneof(
   fc
     .record({ a: chars('0123456789abcdef', 1, 4), b: chars('0123456789abcdef', 1, 4) })
     .map(({ a, b }) => `https://doc-${a}-${b}-docs.googleusercontent.com/docs/sec?id=z1`),
-  arbId.map((id) => `https://lh3.googleusercontent.com/d/file/d/${id}`),
+  // Workspace-style path: `/file/d/` deeper in the path, Drive and Docs hosts only.
   fc
-    .record({ sub: chars('abcdefghijklmnopqrstuvwxyz0123456789', 1, 6), id: arbId })
-    .map(({ sub, id }) => `https://${sub}.google.com/x/file/d/${id}`),
+    .record({
+      host: fc.constantFrom('drive.google.com', 'docs.google.com'),
+      sub: chars('abcdefghijklmnopqrstuvwxyz0123456789', 1, 6),
+      id: arbId,
+    })
+    .map(({ host, sub, id }) => `https://${host}/a/${sub}/file/d/${id}`),
 );
