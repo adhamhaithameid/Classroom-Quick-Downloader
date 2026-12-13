@@ -31,6 +31,7 @@ jobs:
         env:
           PUSH_BEFORE: ${{ github.event.before }}
           PR_BASE: ${{ github.event.pull_request.base.sha }}
+          GITHUB_REF: ${{ github.ref }}
         run: |
           blocked_name='[c]laude'
           pattern="(^co-authored-by:.*(${blocked_name}|anthropic\\.com)|noreply@anthropic\\.com)"
@@ -57,7 +58,17 @@ jobs:
             exit 0
           fi
 
-          matches="$(git log "$base..HEAD" --regexp-ignore-case --extended-regexp \
+          # Commits already merged into main were vetted when they entered
+          # main; scanning them again trips on history that predates the
+          # guard (for example, an old main commit with a blocked trailer
+          # that a branch picks up by merging main).
+          exclude=""
+          if [ "${GITHUB_REF:-}" != "refs/heads/main" ]; then
+            git fetch --quiet origin main 2>/dev/null || true
+            exclude="--not FETCH_HEAD"
+          fi
+
+          matches="$(git log "$base..HEAD" $exclude --regexp-ignore-case --extended-regexp \
             --grep="$pattern" \
             --format='%H %s')"
 
