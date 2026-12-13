@@ -80,7 +80,7 @@
   },
   "entrypoints/popup/App.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 16
+      "count": 15
     },
     "@typescript-eslint/no-unused-vars": {
       "count": 3
@@ -168,11 +168,6 @@
   },
   "src/student_work/channel.ts": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 2
-    }
-  },
-  "src/v2/compat/readiness-gate.ts": {
-    "@typescript-eslint/no-unused-vars": {
       "count": 2
     }
   },
@@ -296,16 +291,6 @@
       "count": 1
     }
   },
-  "tests/fakes/fake-browser-port.ts": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    }
-  },
-  "tests/fakes/fake-scheduler-port.ts": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    }
-  },
   "tests/i18n-translations.test.ts": {
     "@typescript-eslint/no-unused-vars": {
       "count": 1
@@ -371,11 +356,6 @@
       "count": 1
     }
   },
-  "tests/v2-launch-controller.test.ts": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 5
-    }
-  },
   "tests/v2-mode-controller.test.ts": {
     "@typescript-eslint/no-unused-vars": {
       "count": 1
@@ -389,16 +369,6 @@
   "tests/v2-placement-recipes.test.ts": {
     "@typescript-eslint/no-unused-vars": {
       "count": 1
-    }
-  },
-  "tests/v2-readiness-gate.test.ts": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 6
-    }
-  },
-  "tests/v2-shadow-diff-report.test.ts": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 3
     }
   },
   "tools/sign-extension.mjs": {

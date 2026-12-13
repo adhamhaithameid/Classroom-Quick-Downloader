@@ -205,7 +205,7 @@ function buildVariant(name: "on" | "off"): string {
   const dir = path.join(BUILD_ROOT, name);
   fs.rmSync(dir, { recursive: true, force: true });
   fs.mkdirSync(dir, { recursive: true });
-  for (const entry of ["src", "entrypoints", "_locales", "assets", "tools", "package.json", "tsconfig.json", "wxt.config.ts"]) {
+  for (const entry of ["src", "public", "entrypoints", "_locales", "assets", "tools", "package.json", "tsconfig.json", "wxt.config.ts"]) {
     const from = path.join(EXTENSION_DIR, entry);
     if (fs.existsSync(from)) fs.cpSync(from, path.join(dir, entry), { recursive: true, force: true });
   }
