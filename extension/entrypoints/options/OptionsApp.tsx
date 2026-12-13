@@ -22,6 +22,12 @@ import {
   type BooleanSettingsKey,
   type SettingsKey,
 } from '../../src/ui/settings/store';
+import {
+  isFirefoxBuild,
+  readFirefoxConsent,
+  setFirefoxConsent,
+  type FirefoxConsentState,
+} from '../../src/privacy/usage-stats-consent';
 
 interface Row {
   key: BooleanSettingsKey;
@@ -62,7 +68,14 @@ const ROWS: Row[] = [
     label: 'Reduce motion',
     description: 'Minimize animations across the extension.',
   },
+  {
+    key: 'usageStatsEnabled',
+    label: 'Share anonymous usage stats',
+    description: 'Send anonymous download counts and error reports. This helps us find and fix bugs.',
+  },
 ];
+
+const FIREFOX_TOO_OLD = 'Needs Firefox 140 or newer. Usage stats stay off.';
 
 export function OptionsApp() {
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
@@ -85,8 +98,42 @@ export function OptionsApp() {
     };
   }, []);
 
+  // Firefox: the browser's own data-collection consent also gates usage
+  // stats, so the switch shows both. Older Firefox cannot consent: off.
+  const firefox = isFirefoxBuild();
+  const [ffConsent, setFfConsent] = useState<FirefoxConsentState>('denied');
+  useEffect(() => {
+    if (!firefox) return;
+    let alive = true;
+    void readFirefoxConsent().then((state) => {
+      if (alive) setFfConsent(state);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [firefox]);
+
+  const isOn = (key: BooleanSettingsKey): boolean =>
+    key === 'usageStatsEnabled' && firefox
+      ? settings.usageStatsEnabled && ffConsent === 'granted'
+      : settings[key];
+
+  const toggleUsageStatsOnFirefox = async (): Promise<void> => {
+    const next = !isOn('usageStatsEnabled');
+    // Called from the click: Firefox needs the user gesture to ask.
+    const state = await setFirefoxConsent(next);
+    setFfConsent(state);
+    const saved = next && state === 'granted';
+    setSettings((prev) => ({ ...prev, usageStatsEnabled: saved }));
+    void saveSetting('usageStatsEnabled', saved);
+  };
+
   const toggle = (key: SettingsKey): void => {
     if (loading) return;
+    if (key === 'usageStatsEnabled' && firefox) {
+      void toggleUsageStatsOnFirefox();
+      return;
+    }
     setSettings((prev) => ({ ...prev, [key]: !prev[key] })); // optimistic
     void saveSetting(key, !settings[key]);
   };
@@ -104,15 +151,22 @@ export function OptionsApp() {
               <span className={`cqd-options-label ${row.primary ? 'cqd-options-label-primary' : ''}`}>
                 {row.label}
               </span>
-              <span className="cqd-options-description">{row.description}</span>
+              <span className="cqd-options-description">
+                {row.key === 'usageStatsEnabled' && firefox && ffConsent === 'unsupported'
+                  ? FIREFOX_TOO_OLD
+                  : row.description}
+              </span>
             </div>
             <button
               type="button"
               role="switch"
-              aria-checked={settings[row.key]}
+              aria-checked={isOn(row.key)}
               aria-label={row.label}
-              disabled={loading}
-              className={`cqd-options-toggle ${settings[row.key] ? 'on' : 'off'}`}
+              disabled={
+                loading ||
+                (row.key === 'usageStatsEnabled' && firefox && ffConsent === 'unsupported')
+              }
+              className={`cqd-options-toggle ${isOn(row.key) ? 'on' : 'off'}`}
               onClick={() => toggle(row.key)}
             >
               <span className="cqd-options-knob" />
@@ -141,7 +195,7 @@ export function OptionsApp() {
         </p>
       </section>
       <p className="cqd-options-note">
-        Everything here stays on your machine. Quick controls live in the toolbar popup.
+        Your settings stay on this device. Quick controls live in the toolbar popup.
       </p>
       <button
         type="button"

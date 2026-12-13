@@ -189,7 +189,7 @@ We take every privacy concern seriously and will respond promptly.
 | **Can you see my files?** | No. We only see the file *type* (e.g., "pdf"), never the contents. |
 | **Do you know who I am?** | No. There is no user ID, login, or tracking mechanism. |
 | **Where is my data stored?** | On secure servers operated by Cloudflare and Oracle Cloud. |
-| **Can I opt out?** | Analytics is minimal and anonymous, but you can disable the extension if preferred. |
+| **Can I opt out?** | Yes. Turn off **Share anonymous usage stats** in the extension's Options page. On Firefox 140 and newer, the browser also asks you at install, and nothing is sent unless you allow it. |
 | **Are cancellation metrics always 100% exact?** | Almost. Very fast "near-cancel" actions right after clicking download can be undercounted; this is a known, documented limitation. |
 
 ---
