@@ -208,7 +208,7 @@ export class CorrectionQueue {
 
       // Process the correction
       const startTime = performance.now();
-      let success = false;
+      let success: boolean;
 
       try {
         success = this.handler(item);

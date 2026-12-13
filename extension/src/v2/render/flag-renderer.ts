@@ -336,7 +336,7 @@ function ensurePostAnchored(post: HTMLElement): void {
   if (anchoredPosts.has(post)) return;
   const view = post.ownerDocument?.defaultView ?? (typeof window === 'undefined' ? null : window);
   if (!view) return;
-  let position = 'static';
+  let position: string;
   try {
     position = view.getComputedStyle(post).position || 'static';
   } catch {
