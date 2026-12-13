@@ -4,6 +4,7 @@
  */
 
 import type { QuotaDescriptor } from "../types";
+import { escapeHtml } from "../html-escape";
 
 export function formatTs(ts: number | null): string {
   if (!ts) return "—";
@@ -44,15 +45,6 @@ export function topKey(data?: Record<string, number>): string {
 }
 
 /** Escape HTML-sensitive characters; keys/values reach server-rendered markup. */
-function escapeHtml(value: string): string {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
-}
-
 export function renderTableRows(data: Record<string, number>): string {
   const keys = Object.keys(data).sort((a, b) => data[b] - data[a]);
   if (keys.length === 0) return "<tr><td colspan='2'>—</td></tr>";
