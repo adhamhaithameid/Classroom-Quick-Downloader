@@ -638,3 +638,44 @@ describe('flag renderer style work (engines perf)', () => {
     spy.mockRestore();
   });
 });
+
+// ============================================================================
+// TEST SUITE: accessibility of injected badges and buttons
+// ============================================================================
+
+describe('injected UI accessibility', () => {
+  it.each([
+    ['comment', { finalVerdict: 'comment', commentScore: 80, commentCount: 3 }],
+    ['edited', { finalVerdict: 'edited', editedScore: 80 }],
+    ['both', { finalVerdict: 'both', commentScore: 80, editedScore: 80, commentCount: 3 }],
+  ] as const)('%s badge exposes its label to screen readers (role="img")', (_kind, overrides) => {
+    const post = createPost();
+    renderFlagBadge(makeDecision(overrides as Partial<FlagDecision>), post);
+    const badge = post.querySelector('[data-cqd-v2-flag="badge"]') as HTMLElement;
+    // aria-label on a plain div with no role is ignored by screen readers.
+    expect(badge.getAttribute('role')).toBe('img');
+    expect(badge.getAttribute('aria-label')).toBeTruthy();
+  });
+
+  it('uses the singular for one comment', () => {
+    const post = createPost();
+    renderFlagBadge(makeDecision({ finalVerdict: 'comment', commentScore: 80, commentCount: 1 }), post);
+    const badge = post.querySelector('[data-cqd-v2-flag="badge"]') as HTMLElement;
+    expect(badge.getAttribute('aria-label')).toBe('1 comment');
+  });
+
+  it('Download All button shows a keyboard focus ring', async () => {
+    const { injectV2Styles } = await import('../src/v2/render/button-styles');
+    injectV2Styles();
+    const css = Array.from(document.querySelectorAll('style')).map((s) => s.textContent).join('\n');
+    expect(css).toMatch(/\.cqd-download-all-btn:focus-visible\s*\{[^}]*outline:\s*2px/);
+  });
+
+  it('buttons and badges stay visible in forced-colors (high contrast) mode', async () => {
+    const { injectV2Styles } = await import('../src/v2/render/button-styles');
+    injectV2Styles();
+    injectFlagStyles();
+    const css = Array.from(document.querySelectorAll('style')).map((s) => s.textContent).join('\n');
+    expect(css.match(/@media \(forced-colors: active\)/g)?.length ?? 0).toBeGreaterThanOrEqual(2);
+  });
+});
