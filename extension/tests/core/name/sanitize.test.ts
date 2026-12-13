@@ -287,6 +287,21 @@ describe('core/name sanitize — path hardening (S1)', () => {
     expect(sanitizeFileName('bad\u007fname.pdf')).toBe('badname.pdf');
   });
 
+  it('strips bidi embedding, override and isolate controls', () => {
+    // U+202E would display "Notes\u202Efdp.exe" as "Notesexe.pdf".
+    expect(sanitizeFileName('Notes\u202Efdp.exe')).toBe('Notesfdp.exe');
+    expect(sanitizeFileName('a\u202Ab\u202Bc\u202Cd\u202De.pdf')).toBe('abcde.pdf');
+    expect(sanitizeFileName('x\u2066y\u2067z\u2068w\u2069.pdf')).toBe('xyzw.pdf');
+  });
+
+  it('keeps direction marks and joiners that cannot reorder text', () => {
+    // ZWNJ is part of correct Persian spelling; LRM/RLM/ALM only mark direction.
+    expect(sanitizeFileName('\u0645\u06cc\u200c\u062e\u0648\u0627\u0647\u0645.pdf'))
+      .toBe('\u0645\u06cc\u200c\u062e\u0648\u0627\u0647\u0645.pdf');
+    expect(sanitizeFileName('\u0623\u062d\u200f\u0645\u062f\u200e\u061c.pdf'))
+      .toBe('\u0623\u062d\u200f\u0645\u062f\u200e\u061c.pdf');
+  });
+
   it('keeps legitimate names byte-identical', () => {
     expect(sanitizeFileName('Homework.pdf')).toBe('Homework.pdf');
     expect(sanitizeFileName('notes...draft.pdf')).toBe('notes...draft.pdf');

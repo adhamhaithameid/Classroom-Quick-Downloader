@@ -1039,6 +1039,21 @@ describe('background download handler — start-callback timeout (S2)', () => {
       expect(out).not.toBe(meta);
       expect(out?.name).toBe('report.pdf');
     });
+
+    it('drops an extension that is not a bare alphanumeric extension', async () => {
+      const ctx = await loadDownloadHandler();
+      for (const ext of ['pdf/../../x', '.pdf', 'p df', 'pdf\u202e', 'averyveryverylongext']) {
+        const out = ctx.mod.sanitizeDownloadName({ ext, name: 'report' });
+        expect(out?.ext, ext).toBeUndefined();
+        expect(out?.name).toBe('report');
+      }
+    });
+
+    it('keeps a bare extension untouched', async () => {
+      const ctx = await loadDownloadHandler();
+      const meta = { ext: 'PDF', name: 'report' };
+      expect(ctx.mod.sanitizeDownloadName(meta)).toBe(meta);
+    });
   });
 
   describe('respondOnce closure contract (review 2026-11-03)', () => {
