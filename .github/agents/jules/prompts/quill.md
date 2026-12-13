@@ -124,7 +124,7 @@ grep -rn "expect.*toBeTruthy\|expect.*toBeDefined\|expect.*not\.toBeNull" \
   extension/tests/ --include="*.test.ts" | grep -v "node_modules" | head -20
 
 # Step 9: Read specific test files to identify gaps
-cat extension/tests/xss-prevention.test.ts
+cat cloudflare-worker/tests/xss-prevention.test.ts
 cat extension/tests/background-auth-utils.test.ts
 cat extension/tests/content-button-state.test.ts
 cat extension/tests/v2-flag-scoring.test.ts 2>/dev/null
@@ -233,7 +233,7 @@ Work through these categories to find the highest-value gap.
 Security behaviours must always be tested. A test that verifies XSS prevention, URL validation, or message sender validation is the last line of defence if a security fix is accidentally reverted.
 
 ```bash
-cat extension/tests/xss-prevention.test.ts
+cat cloudflare-worker/tests/xss-prevention.test.ts
 cat extension/tests/student-work-stress-security.test.ts 2>/dev/null
 
 # Check URL validation tests
