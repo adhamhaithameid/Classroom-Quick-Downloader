@@ -320,9 +320,13 @@ pnpm -C extension test:coverage
 ```
 
 - **Provider:** V8
-- **Includes:** `entrypoints/content/**/*.ts`
-- **Thresholds:** None (informational only)
-- **Reporters:** `text`, `json`, `html`
+- **Includes:** `src/**/*.{ts,tsx}` and `entrypoints/**/*.{ts,tsx}` (all runtime code)
+- **Thresholds:** a floor at the measured level (lines 82, functions 83,
+  branches 70, statements 80). CI runs this profile as the main test step.
+  Raise the floor when tests land. Never lower it.
+- **Reporters:** `text-summary`, `json`, `json-summary`, `html`
+- **CRAP gate:** CI feeds `coverage/coverage-final.json` to
+  `tools/quality/crap.mjs` (see "CRAP gate" below).
 
 #### 2. Critical Profile (`COVERAGE_PROFILE=critical`)
 
@@ -362,6 +366,39 @@ pnpm -C extension test:coverage:all
 ```
 
 This runs `test:coverage:critical` followed by `test:coverage:runtime` sequentially. Both must pass for CI to succeed.
+
+### CRAP gate
+
+CRAP (Change Risk Anti-Patterns) marks functions that are both complex and
+weakly tested:
+
+```
+CRAP = complexity^2 * (1 - coverage)^3 + complexity
+```
+
+`tools/quality/crap.mjs` reads a vitest `coverage-final.json`, computes the
+cyclomatic complexity of each function with the TypeScript parser, and
+compares the result with a baseline file:
+
+- `extension/quality/crap-baseline.json` (61 hot spots on 2026-12-11)
+- `cloudflare-worker/quality/crap-baseline.json` (45 hot spots on 2026-12-11)
+
+The gate fails when a function that is not in the baseline goes over 30, or
+when a baseline function gets more than 5% worse. To shrink the baseline
+after you fix hot spots, or after you rename or move one:
+
+```bash
+pnpm -C extension test:coverage
+pnpm run quality:crap:extension -- --update
+```
+
+The tool has its own tests: `pnpm run test:quality-tools`.
+
+### Website and worker coverage floors
+
+`website/vite.config.ts` and `cloudflare-worker/vitest.config.ts` also hold
+coverage floors at the level measured on 2026-12-11. CI runs
+`pnpm -C website test:coverage` and `pnpm -C cloudflare-worker test:coverage`.
 
 ---
 
