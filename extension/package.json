@@ -47,7 +47,8 @@
     "test:qa:firefox": "playwright test --config ../playwright.config.ts --project=qa-firefox",
     "test:qa:live": "QA_LIVE_CLASSROOM=1 playwright test --config ../playwright.config.ts --project=qa-chromium tests/e2e/qa/qa-07-live-canary.spec.ts",
     "test:qa:report": "node ../tests/e2e/qa/report-generator.mjs",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "typecoverage": "type-coverage --strict --ignore-files \"tests/**\" --at-least 98.1"
   },
   "dependencies": {
     "canvas-confetti": "^1.9.4",
@@ -73,6 +74,7 @@
     "globals": "^17.15.0",
     "happy-dom": "^21.0.4",
     "jsdom": "^30.1.3",
+    "type-coverage": "^2.31.2",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.72.0",
     "vitest": "^4.1.12",

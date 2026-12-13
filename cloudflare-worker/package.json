@@ -22,7 +22,8 @@
     "test:fuzz": "vitest run tests/fuzz.test.ts",
     "test:reliability": "vitest run tests/reliability.test.ts tests/index-auth-config.test.ts",
     "test:strict": "pnpm run test:smoke && pnpm run test:functional && pnpm run test:integration && pnpm run test:regression && pnpm run test:load && pnpm run test:stress && pnpm run test:security && pnpm run test:ui && pnpm run test:fuzz && pnpm run test:reliability && pnpm run test",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "typecoverage": "type-coverage --strict --at-least 98.7"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261023.1",
@@ -32,6 +33,7 @@
     "@vitest/coverage-v8": "^4.1.12",
     "eslint": "^10.13.0",
     "globals": "^17.13.0",
+    "type-coverage": "^2.31.2",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.72.0",
     "vitest": "^4.1.12",
