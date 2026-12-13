@@ -148,7 +148,7 @@ describe("Worker edge /config serving", () => {
       ([key]) => key === ANALYTICS_CONFIG_KV_KEY,
     );
     expect(configCall).toBeTruthy();
-    const [key, value, opts] = configCall!;
+    const [, value, opts] = configCall!;
     const payload = JSON.parse(value as string) as Record<string, unknown>;
     expect("serverTimeUtc" in payload).toBe(false);
     expect("committedSeq" in payload).toBe(false);

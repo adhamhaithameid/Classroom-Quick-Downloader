@@ -37,14 +37,11 @@ class MockLiveSocket {
   }
 }
 
-let pairCounter = 0;
-
 class MockWebSocketPair {
   0: MockLiveSocket;
   1: MockLiveSocket;
 
   constructor() {
-    pairCounter += 1;
     this[0] = new MockLiveSocket();
     this[1] = new MockLiveSocket();
   }
