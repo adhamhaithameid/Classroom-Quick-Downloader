@@ -45,7 +45,7 @@ describe("escapeHtml (production)", () => {
     // Small deterministic generator: no flaky runs, no extra dependency.
     let seed = 0x2f6b;
     const next = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff);
-    const alphabet = `<>&"'/=abc \u0000 é😀`;
+    const alphabet = `<>&"'/=abc \u0000\u2028é😀`;
     for (let run = 0; run < 2000; run += 1) {
       let s = "";
       const len = next() % 40;
