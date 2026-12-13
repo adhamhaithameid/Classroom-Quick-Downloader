@@ -17,6 +17,11 @@
 import { vi } from 'vitest';
 import type { PendingDownload } from '../../entrypoints/background/types';
 
+/** URL base the harness's chrome.runtime.getURL answers with. */
+export const EXTENSION_PAGE_BASE = 'chrome-extension://cqd-test-id/';
+/** A sender as the popup appears to the background (no tab, extension URL). */
+export const POPUP_SENDER = { url: `${EXTENSION_PAGE_BASE}popup.html` };
+
 export const DRIVE_BASE =
   'https://drive.usercontent.google.com/download?id=FILE123&export=download&confirm=t';
 export const ORIGINAL_URL = 'https://drive.google.com/file/d/FILE123/view';
@@ -272,6 +277,11 @@ export async function loadFlowHarness(options: FlowHarnessOptions = {}) {
   const runtimeWithEvents = chrome.runtime as any;
   runtimeWithEvents.onInstalled = { addListener: vi.fn() };
   runtimeWithEvents.onUpdateAvailable = { addListener: vi.fn() };
+
+  // Extension pages (popup, options) send from chrome-extension://<id>/… —
+  // sender-guard compares against this base.
+  (chrome.runtime as unknown as { getURL?: (path?: string) => string }).getURL = (path = '') =>
+    `${EXTENSION_PAGE_BASE}${path}`;
 
   const mod = await import('../../entrypoints/background/index');
   (mod.default as unknown as () => void)();

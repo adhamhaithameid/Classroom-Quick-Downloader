@@ -67,6 +67,7 @@ async function boot(opts: { storage?: Record<string, unknown>; search?: (q: any)
   const changed: Listener[] = [];
   const naming: Listener[] = [];
   c.runtime.id = EXT_ID;
+  c.runtime.getURL = (path = '') => `chrome-extension://${EXT_ID}/${path}`;
   c.runtime.lastError = undefined;
   c.runtime.onMessage.addListener = vi.fn((l: Listener) => msg.push(l));
   c.runtime.onInstalled = { addListener: vi.fn() };
@@ -259,7 +260,10 @@ describe('AUDIT REPRO — download lifecycle defects (pass = defect present)', (
 
   it('D8-fixed: re-download from history keeps the browser-suggested name', async () => {
     const h = await boot();
-    h.send({ type: 'CQD_HISTORY_REDOWNLOAD', url: DRIVE_URL }, { id: EXT_ID });
+    h.send(
+      { type: 'CQD_HISTORY_REDOWNLOAD', url: DRIVE_URL },
+      { id: EXT_ID, url: `chrome-extension://${EXT_ID}/popup.html` },
+    );
     expect(h.downloadCalls).toHaveLength(1);
     // The browser already knows the name (server header / URL stem).
     const suggest = h.name({ id: 1000, url: h.downloadCalls[0].url, filename: 'Lecture 5.pdf', mime: 'application/pdf' });
