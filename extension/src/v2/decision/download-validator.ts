@@ -73,9 +73,30 @@ const ALLOWED_URL_PATTERNS: RegExp[] = [
   /^https:\/\/classroom\.google\.com\/(?:u\/\d+\/)?drive\//,
   // Docs googleusercontent (direct download)
   /^https:\/\/doc-[0-9a-z]+-[0-9a-z]+-docs\.googleusercontent\.com\//,
-  // Generic /file/d/ pattern
-  /^https:\/\/[a-z0-9.-]+\.google(?:usercontent)?\.com\/.*\/file\/d\//,
 ];
+
+/**
+ * Hosts where a `/file/d/` segment deeper in the PATH is still a Drive file
+ * (e.g. Workspace links like `drive.google.com/a/school.edu/file/d/ID`, or
+ * `docs.google.com/a/school.edu/file/d/ID`).
+ *
+ * This rule is checked on the parsed hostname and pathname only. It used to
+ * be one regex over the raw string (`[a-z0-9.-]+\.google\.com\/.*\/file\/d\/`),
+ * which matched `/file/d/` inside the QUERY of ANY Google host. That let a
+ * posted link like `https://script.google.com/macros/s/X/exec?r=/file/d/x`
+ * (an attacker-run Apps Script that serves any bytes) pass as a Drive file.
+ */
+const FILE_D_PATH_HOSTS = new Set(['drive.google.com', 'docs.google.com']);
+
+function matchesFileDPath(parsed: URL): boolean {
+  // Same path rule as before (`/<segment…>/file/d/`), and the same refusal of
+  // userinfo (`https://x@drive.google.com/…`) that the raw-string patterns
+  // above give by requiring `https://<host>/` at the start.
+  return !parsed.username
+    && !parsed.password
+    && FILE_D_PATH_HOSTS.has(parsed.hostname.toLowerCase())
+    && /^\/.*\/file\/d\//.test(parsed.pathname);
+}
 
 // ============================================================================
 // VALIDATION RESULT
@@ -142,7 +163,9 @@ export function validateDownloadUrl(rawUrl: string): ValidationResult {
   // 5. URL shape must match at least one expected pattern
   // This is intentionally opinionated. A false negative here is annoying, but a
   // false positive here means the extension tries to download the wrong thing.
-  const shapeMatch = ALLOWED_URL_PATTERNS.some((pattern) => pattern.test(trimmed));
+  const shapeMatch =
+    ALLOWED_URL_PATTERNS.some((pattern) => pattern.test(trimmed))
+    || matchesFileDPath(parsed);
   if (!shapeMatch) {
     return {
       valid: false,

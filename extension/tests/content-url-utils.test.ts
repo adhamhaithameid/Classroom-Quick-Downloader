@@ -41,6 +41,18 @@ describe('content url utils', () => {
     nonDrive.href = 'https://example.com';
     expect(extractDriveUrlFromAnchor(nonDrive)).toBeNull();
 
+    // A Drive URL inside the query of another Google host is not a Drive
+    // file: it must not get a download button.
+    for (const href of [
+      'https://script.google.com/macros/s/X/exec?r=https://drive.google.com/file/d/abc',
+      'https://www.google.com/url?q=https://drive.google.com/file/d/abc/view',
+      'https://sites.google.com/view/file/d/abcdef',
+    ]) {
+      const wrapped = document.createElement('a');
+      wrapped.href = href;
+      expect(extractDriveUrlFromAnchor(wrapped)).toBeNull();
+    }
+
     const container = document.createElement('div');
     container.append(anchor);
     expect(findDriveUrl(container)).toContain('drive.google.com/file/d/abc');

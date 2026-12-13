@@ -43,12 +43,17 @@ export const ATTACHMENT_CONTAINER_SELECTOR = [
 /** Patterns to identify Drive URLs. The last entry is scoped to Google hosts:
  *  a bare /file/d/ match made ANY external link look like a Drive file, and
  *  the download validator then rejected it — a button that can only produce
- *  a dead end. External links never get download buttons. */
+ *  a dead end. External links never get download buttons.
+ *
+ *  Every pattern is anchored with `^` and the last one is limited to the
+ *  Drive and Docs hosts. Unanchored, a link such as
+ *  `https://script.google.com/…/exec?r=https://drive.google.com/file/d/x`
+ *  matched because the Drive URL sat in its query string. */
 export const DRIVE_URL_PATTERNS: RegExp[] = [
-  /https:\/\/drive\.google\.com\/(?:u\/\d+\/)?(?:file\/d\/|open\?|uc\?)/,
-  /https:\/\/classroom\.google\.com\/drive\//,
-  /https:\/\/docs\.google\.com\/(?:u\/\d+\/)?(?:document|presentation|drawings|spreadsheets)\/d\//,
-  /https:\/\/[a-z0-9.-]+\.google(?:usercontent)?\.com\/[^/]*\/file\/d\/[A-Za-z0-9_-]+/,
+  /^https:\/\/drive\.google\.com\/(?:u\/\d+\/)?(?:file\/d\/|open\?|uc\?)/,
+  /^https:\/\/classroom\.google\.com\/drive\//,
+  /^https:\/\/docs\.google\.com\/(?:u\/\d+\/)?(?:document|presentation|drawings|spreadsheets)\/d\//,
+  /^https:\/\/(?:drive|docs)\.google\.com\/[^/]*\/file\/d\/[A-Za-z0-9_-]+/,
 ];
 
 // --- DOM ATTRIBUTES ---
