@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { renderDashboard } from "../src/dashboard/main";
+import { renderDashboard, renderLoginPage } from "../src/dashboard/main";
 import type { StatsResponse } from "../src/types";
 
 function makeStats(overrides: Partial<StatsResponse> = {}): StatsResponse {
@@ -185,6 +185,15 @@ describe("Dashboard country label tooltips", () => {
     );
     expect(html).toContain('data-tooltip="Egypt"');
     expect(html).toContain(">EG<");
+  });
+});
+
+describe("Dashboard login rendering", () => {
+  it("escapes injected login error content in the full dashboard template", () => {
+    const html = renderLoginPage(`<img src=x onerror=alert("xss")>`);
+    expect(html).toContain("&lt;img src=x onerror=alert(&quot;xss&quot;)&gt;");
+    expect(html).not.toContain(`<img src=x onerror=alert("xss")>`);
+    expect(html).toContain("</form>");
   });
 });
 

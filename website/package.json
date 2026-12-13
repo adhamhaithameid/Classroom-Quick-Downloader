@@ -58,7 +58,6 @@
 		"vitest": "^4.1.12"
 	},
 	"imports": {
-		"#lib": "./src/lib/index.js",
 		"#lib/*": "./src/lib/*"
 	}
 }
