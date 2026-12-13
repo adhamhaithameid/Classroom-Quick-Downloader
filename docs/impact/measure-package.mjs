@@ -1,20 +1,25 @@
 // Impact report helper: package and per-page JS metrics for one WXT build.
 // usage: node docs/impact/measure-package.mjs <wxt output dir>  -> JSON metrics
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { gzipSync } from 'node:zlib';
-import { execSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 const out = path.resolve(process.argv[2]);
 const walk = (d) => readdirSync(d).flatMap((e) => { const f = path.join(d, e); return statSync(f).isDirectory() ? walk(f) : [f]; });
 const files = walk(out).map((f) => ({ rel: path.relative(out, f), bytes: statSync(f).size, f }));
 const gz = (f) => gzipSync(readFileSync(f), { level: 9 }).length;
 const man = JSON.parse(readFileSync(path.join(out, 'manifest.json'), 'utf8'));
-const cls = (man.content_scripts || []).filter((c) => (c.matches || []).some((m) => m.includes('classroom.google.com')));
+// Match pattern form: <scheme>://<host>/<path>. Compare the host part exactly.
+const patternHost = (m) => (m.split('://')[1] ?? '').split('/')[0];
+const cls = (man.content_scripts || []).filter((c) =>
+  (c.matches || []).some((m) => patternHost(m) === 'classroom.google.com'),
+);
 const pageJs = [...new Set(cls.flatMap((c) => c.js || []))];
 const pageCss = [...new Set(cls.flatMap((c) => c.css || []))];
 const sum = (arr, k) => arr.reduce((n, x) => n + k(x), 0);
 const zipPath = `/tmp/pkg-${process.pid}.zip`;
-execSync(`cd "${out}" && rm -f ${zipPath} && zip -qr -9 ${zipPath} .`);
+rmSync(zipPath, { force: true });
+execFileSync('zip', ['-qr', '-9', zipPath, '.'], { cwd: out });
 const largest = files.reduce((a, b) => (b.bytes > a.bytes ? b : a));
 console.log(JSON.stringify({
   totalBytes: sum(files, (x) => x.bytes),
