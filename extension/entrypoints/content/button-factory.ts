@@ -32,9 +32,9 @@ export function createDownloadButton(
   button.setAttribute('title', t('titleQuick'));
 
   try {
-    if (url) (button.dataset as any).cqdUrl = url;
-    if (fileMeta?.name) (button.dataset as any).cqdName = fileMeta.name;
-    if (fileMeta?.ext) (button.dataset as any).cqdExt = fileMeta.ext;
+    if (url) button.dataset.cqdUrl = url;
+    if (fileMeta?.name) button.dataset.cqdName = fileMeta.name;
+    if (fileMeta?.ext) button.dataset.cqdExt = fileMeta.ext;
   } catch { /* ignore */ }
 
   // Create button internals
@@ -57,7 +57,7 @@ export function createDownloadButton(
 
   // Mouse enter: show cancel if active
   button.addEventListener('mouseenter', () => {
-    (button.dataset as any).cqdMouseOver = 'true';
+    button.dataset.cqdMouseOver = 'true';
     const s = getButtonState(button);
     if (s === 'loading' || s === 'trying') {
       button.classList.add('cqd-cancel');
@@ -73,7 +73,7 @@ export function createDownloadButton(
 
   // Mouse leave: revert to active state
   button.addEventListener('mouseleave', () => {
-    (button.dataset as any).cqdMouseOver = 'false';
+    button.dataset.cqdMouseOver = 'false';
     const wasCancel = button.classList.contains('cqd-cancel');
     const isUnderlyingLoading = button.classList.contains('cqd-loading');
     const isUnderlyingTrying = button.classList.contains('cqd-trying');
@@ -106,7 +106,7 @@ export function createDownloadButton(
 
     const currentState = getButtonState(button);
     if (currentState === 'cancel') {
-      delete (button.dataset as any).cqdMouseOver;
+      delete button.dataset.cqdMouseOver;
       await handleCancelClick(button);
       return;
     }

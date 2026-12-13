@@ -101,7 +101,7 @@ function captureTotalBytes(pending: PendingDownload, downloadId: number): void {
  */
 export function handleStartTimeout(
   pending: PendingDownload,
-  respondOnce?: (payload: any) => void,
+  respondOnce?: (payload: unknown) => void,
 ): void {
   recordDownloadEvent({
     ...eventContextFor(pending),
@@ -211,7 +211,7 @@ export function startDownloadWithTimeout(
  */
 export function startSingleAttempt(
   pending: PendingDownload,
-  respondOnce?: (payload: any) => void
+  respondOnce?: (payload: unknown) => void
 ): void {
   // Security gate: validate URL before downloading
   const validation = validateDownloadUrl(pending.baseUrl);
@@ -374,7 +374,7 @@ export function sanitizeDownloadName(
  * `respondOnce` is undefined for restarts (no response channel after a
  * worker restart — the tab is settled by the status funnel instead).
  */
-function startDriveFlow(pending: PendingDownload, respondOnce?: (payload: any) => void): void {
+function startDriveFlow(pending: PendingDownload, respondOnce?: (payload: unknown) => void): void {
   const firstUrl =
     typeof pending.currentAuthUser === 'number'
       ? buildUrlWithAuthUser(pending.baseUrl, pending.currentAuthUser)
@@ -522,7 +522,7 @@ export function handleDownloadRequest(
   registerPending(pending);
 
   let responseSent = false;
-  const respondOnce = (payload: any) => {
+  const respondOnce = (payload: unknown) => {
     if (responseSent) return;
     responseSent = true;
     sendResponse?.(payload);

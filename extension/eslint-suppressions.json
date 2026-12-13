@@ -6,7 +6,7 @@
   },
   "entrypoints/background/download-handler.ts": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 6
+      "count": 2
     }
   },
   "entrypoints/background/index.ts": {
@@ -23,16 +23,8 @@
     }
   },
   "entrypoints/content/button-factory.ts": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 6
-    },
     "@typescript-eslint/no-unused-vars": {
       "count": 3
-    }
-  },
-  "entrypoints/content/button-state.ts": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 1
     }
   },
   "entrypoints/content/detection-keywords.ts": {
@@ -42,12 +34,12 @@
   },
   "entrypoints/content/download-handler.ts": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 3
+      "count": 1
     }
   },
   "entrypoints/content/message-handler.ts": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 4
+      "count": 3
     },
     "@typescript-eslint/no-unused-vars": {
       "count": 1
@@ -69,9 +61,6 @@
     }
   },
   "entrypoints/download_all.content.ts": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 5
-    },
     "@typescript-eslint/no-unused-vars": {
       "count": 8
     }
