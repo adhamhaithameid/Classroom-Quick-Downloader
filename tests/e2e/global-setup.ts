@@ -34,7 +34,7 @@ const FIREFOX_PROFILE_DIR = path.join(REPO_ROOT, "tests/e2e/.firefox-profile");
 const BUILD_STAMP_PATH = path.join(REPO_ROOT, "tests/e2e/.build-stamp");
 
 /** Sources whose content the Chrome build depends on (repo-relative dirs). */
-const FINGERPRINT_DIRS = ["src", "entrypoints"];
+const FINGERPRINT_DIRS = ["src", "public", "entrypoints"];
 
 /**
  * Single files whose content the Chrome build depends on (relative to

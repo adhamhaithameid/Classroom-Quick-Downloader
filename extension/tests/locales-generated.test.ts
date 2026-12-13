@@ -198,13 +198,13 @@ describe('bundle copy gate (bead 770: chrome requires default_locale with _local
   it('bundle copy is active now that the manifest declares default_locale', () => {
     // Bead 770 landed (2026-09-18): wxt.config.ts declares
     // default_locale: 'en' and the generator ships _locales into the bundle
-    // root (src/, the publicDir). The coupling stays enforced from both
+    // root (public/, the publicDir). The coupling stays enforced from both
     // directions: the detector below must agree with the real manifest, and
     // the bundle copy must exist so Chrome never sees one without the other.
     expect(manifestDeclaresDefaultLocale()).toBe(true);
-    expect(existsSync(path.join(EXTENSION_ROOT, 'src', '_locales'))).toBe(true);
+    expect(existsSync(path.join(EXTENSION_ROOT, 'public', '_locales'))).toBe(true);
     expect(
-      existsSync(path.join(EXTENSION_ROOT, 'src', '_locales', 'en', 'messages.json')),
+      existsSync(path.join(EXTENSION_ROOT, 'public', '_locales', 'en', 'messages.json')),
     ).toBe(true);
   });
 });
