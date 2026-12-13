@@ -9,7 +9,7 @@
  *
  * A port is an interface owned by the consumer side. Real adapters live in
  * `src/adapters/`, test fakes in `tests/fakes/`; both must satisfy these
- * shapes (see tests/contracts/ports-conformance.test.ts). No port method may
+ * shapes. No port method may
  * leak a global type that core would then need: where a DOM type is
  * unavoidable (Node, MutationRecord) it is used structurally, and core code
  * still may not import globals itself.
