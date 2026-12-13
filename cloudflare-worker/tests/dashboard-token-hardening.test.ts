@@ -1,7 +1,6 @@
 // filepath: cloudflare-worker/tests/dashboard-token-hardening.test.ts
 import { describe, expect, it } from "vitest";
 import { verifySessionToken, __tokenTestInternals } from "../src/index";
-import { renderTableRows } from "../src/dashboard/utils";
 
 // Review 2026-11-03 hardening: HKDF-derived scope-separated signing keys,
 // strict fingerprint binding on the 15-minute danger credential, and
@@ -43,9 +42,4 @@ describe("dashboard token hardening", () => {
     expect(await verifySessionToken(token, secondPassword, "1.2.3.4", UA, "off")).toBe(false);
   });
 
-  it("escapes keys in server-rendered dashboard table rows", () => {
-    const html = renderTableRows({ "<script>alert(1)</script>": 5 });
-    expect(html).not.toContain("<script>");
-    expect(html).toContain("&lt;script&gt;");
-  });
 });

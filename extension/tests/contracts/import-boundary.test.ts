@@ -30,17 +30,11 @@ const FORBIDDEN = [
  * detection, `exclusion-engine` reasons over matched page text. Both are
  * keyword-layer code that has not physically moved yet — relocating them under
  * `detect/keyword/` is a later, purely mechanical pass.
- *
- * `detection/index.ts` is a dead barrel (zero importers, left over from commit
- * 407a8484) that re-exports the V1 content scripts. The V1 path is keyword-
- * based by design and is explicitly untouched by this seam; it is stripped at
- * PRD Phase 4. Listed here so the boundary rule stays about the V2 path.
  */
 const KEYWORD_LAYER = [
   'detect/keyword',
   'v2/decision/keyword-loader.ts',
   'v2/decision/exclusion-engine.ts',
-  'detection/index.ts',
 ];
 
 function inKeywordLayer(rel: string): boolean {
