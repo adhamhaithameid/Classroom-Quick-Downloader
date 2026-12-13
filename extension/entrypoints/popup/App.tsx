@@ -86,8 +86,10 @@ function detectBrowser(): BrowserDetection {
   if (ua.includes('edg/') || ua.includes('edga/') || ua.includes('edgios/')) {
     return { browser: 'edge', isCertain: true };
   }
+  // Brave sends a plain Chrome user agent; only navigator.brave tells them apart.
+  const isBrave = typeof (navigator as Navigator & { brave?: unknown }).brave === 'object';
   // Chrome detection - only certain if explicitly Chrome
-  if (ua.includes('chrome') && !ua.includes('opr') && !ua.includes('opera') && !ua.includes('brave')) {
+  if (ua.includes('chrome') && !ua.includes('opr') && !ua.includes('opera') && !isBrave) {
     return { browser: 'chrome', isCertain: true };
   }
   // Default to Chrome for other Chromium browsers - not certain
