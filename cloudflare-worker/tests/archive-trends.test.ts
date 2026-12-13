@@ -63,4 +63,29 @@ describe('archive trends', () => {
     expect(trends.daily.every((day) => day.downloads === 0)).toBe(true);
     expect(trends.weekOverWeekPercent).toBeNull();
   });
+
+  it('ignores payloads without bucket arrays, broken buckets, and non-string payloads', () => {
+    const now = Date.parse('2026-09-21T12:00:00Z');
+    const day = new Date(now - 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    const rows = [
+      // JSON, but no timeBuckets array.
+      { created_at_utc: Date.parse(`${day}T09:00:00Z`), payload: JSON.stringify({ batchId: 'x' }) },
+      // Buckets with an unparsable start and a non-positive download count.
+      {
+        created_at_utc: Date.parse(`${day}T10:00:00Z`),
+        payload: JSON.stringify({
+          timeBuckets: [
+            { bucketStart: 'not-a-date', totals: { totalDownloads: 5 } },
+            { bucketStart: `${day}T10:00:00Z`, totals: { totalDownloads: 0 } },
+            { bucketStart: `${day}T11:00:00Z`, totals: { totalDownloads: 3 } },
+          ],
+        }),
+      },
+      // Payload that is not a string at all.
+      { created_at_utc: Date.parse(`${day}T12:00:00Z`), payload: null },
+    ];
+    const trends = computeTrends(rows, { now, windowDays: 28 });
+    expect(trends.daily[trends.daily.length - 2].downloads).toBe(3);
+    expect(trends.daily.every((day) => typeof day.downloads === 'number')).toBe(true);
+  });
 });

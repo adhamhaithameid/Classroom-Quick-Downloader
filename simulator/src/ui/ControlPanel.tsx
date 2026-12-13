@@ -26,6 +26,7 @@ const SETTING_LABELS: Record<BooleanSettingsKey, string> = {
   editedFlagEnabled: 'Edited flags',
   combinedFlagEnabled: 'Combined flags',
   reducedMotionPreferred: 'Reduce motion',
+  usageStatsEnabled: 'Share anonymous usage stats',
   apiBetaConfirmed: 'API beta confirmed',
   copyrightReminderAcknowledged: 'Copyright reminder acknowledged',
 };

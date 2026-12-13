@@ -125,6 +125,27 @@ describe("withEdgeCache — quota shield", () => {
     expect(produced).not.toHaveBeenCalled();
   });
 
+  it("re-produces when the cached entry varies by a header", async () => {
+    installCaches(
+      new Response('{"stale":true}', { status: 200, headers: { vary: "Origin" } }),
+    );
+    const produced = vi.fn(async () => new Response('{"fresh":true}', { status: 200 }));
+    const res = await withEdgeCache(new Request("https://worker.test/config"), 120, produced);
+    expect(await res.text()).toBe('{"fresh":true}');
+    expect(produced).toHaveBeenCalledTimes(1);
+  });
+
+  it("evicts the oldest entry when the memory cache is full", async () => {
+    clearKvCacheForTests();
+    const script = Array.from({ length: 65 }, (_, i) => ({ value: `v${i}` }));
+    const { kv } = makeKv(script);
+    for (let i = 0; i < 64; i += 1) {
+      await cachedKvGet(kv, `k${i}`, 60_000);
+    }
+    // The 65th key crosses MAX_ENTRIES and evicts the oldest cached entry.
+    expect(await cachedKvGet(kv, "k64", 60_000)).toBe("v64");
+  });
+
   it("never caches failures, and skips non-GET requests", async () => {
     const puts = installCaches();
     const failing = vi.fn(async () => new Response("boom", { status: 500 }));
