@@ -33,6 +33,9 @@ overrides:
   # code imports cookie directly, so the kit-2-era 0.7.2 pin lifts with it.
   "cookie": "^2.0.1"
   "flatted": ">=3.4.2"
+  # 2026-12-12: css-what GHSA-9j36-46c5-8qff (moderate, via wxt > linkedom >
+  # css-select). Build-time only; 8.1.0 is the patched minor.
+  "css-what": "^8.1.0"
   "uuid": ">=14.0.0"
   "postcss": ">=8.5.23"
   "fast-uri": ">=4.2.3"
