@@ -7,7 +7,7 @@
  * language-free and does not belong in src/detect/shared/.
  */
 import { describe, it, expect } from 'vitest';
-import { hasDigit, digitValue, extractDigitCount } from '../../src/detect/shared/numerals';
+import { hasDigit, digitValue, extractDigitCount } from '../../src/core/detect/numerals';
 
 describe('digitValue', () => {
   it('reads ASCII digits', () => {
