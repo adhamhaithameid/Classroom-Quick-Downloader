@@ -31,7 +31,8 @@
 		"test:system": "pnpm run test:integration && pnpm run test:component && pnpm run test:acceptance",
 		"test:strict": "pnpm run test:smoke && pnpm run test:functional && pnpm run test:integration && pnpm run test:regression && pnpm run test:load && pnpm run test:stress && pnpm run test:security && pnpm run test:ui && pnpm run test:routes && pnpm run test:fuzz && pnpm run test:reliability && pnpm run test:unit && pnpm run test:acceptance && pnpm run test:system",
 		"test:massive": "pnpm run check && pnpm run test:strict && pnpm run test",
-		"test:watch": "vitest"
+		"test:watch": "vitest",
+		"test:coverage": "vitest run --coverage"
 	},
 	"dependencies": {
 		"@fontsource-variable/plus-jakarta-sans": "^5.3.0",
@@ -51,6 +52,7 @@
 		"@types/d3-geo": "^3.1.1",
 		"@types/d3-scale": "^4.0.9",
 		"@types/topojson-client": "^3.1.5",
+		"@vitest/coverage-v8": "^4.1.12",
 		"svelte": "^5.57.2",
 		"svelte-check": "^4.7.7",
 		"typescript": "^6.0.3",
