@@ -253,6 +253,18 @@ html.cqd-reduce-motion .cqd-overlay-container {
   animation-iteration-count: 1 !important;
   transition-duration: 0.01ms !important;
 }
+
+/* High contrast (Windows forced colors): keep the badges and the edited
+   frame visible with system colors once our backgrounds are dropped. */
+@media (forced-colors: active) {
+  .cqd-flag,
+  .cqd-both-badge {
+    border: 1px solid CanvasText;
+  }
+  .cqd-overlay-container {
+    outline: 2px solid CanvasText;
+  }
+}
 `;
 
 // ============================================================================
