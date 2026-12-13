@@ -38,7 +38,7 @@ function makeFakePort(): FakePort {
     postMessage: vi.fn(),
     disconnect: vi.fn(),
     emitMessage: (msg) => onMessageListeners.forEach((fn) => fn(msg)),
-    emitDisconnect: () => onDisconnectListeners.forEach((fn) => fn()),
+    emitDisconnect: () => onDisconnectListeners.forEach((fn) => fn(undefined)),
   };
 }
 
