@@ -205,6 +205,44 @@ export function detectDarkMode(): boolean {
 // ============================================================================
 
 /**
+ * Placed buttons by file id, read once per batch. renderBatch passes it so
+ * each duplicate check is a map lookup, not a subtree query: a post-level
+ * target's parent is the whole stream, and one query per post made a full
+ * scan quadratic in the number of posts.
+ */
+type PlacedIndex = Map<string, Element[]>;
+
+const INDEX_MIN_DECISIONS = 8;
+
+function indexPlacedButtons(): PlacedIndex {
+  const index: PlacedIndex = new Map();
+  const attr = getFileIdAttr();
+  for (const el of document.querySelectorAll(`[${attr}]`)) {
+    const id = el.getAttribute(attr)!;
+    const list = index.get(id);
+    if (list) list.push(el);
+    else index.set(id, [el]);
+  }
+  return index;
+}
+
+/** True when a button for `fileId` already sits inside `scope` (not on it). */
+function hasPlacedButton(scope: Element, fileId: string, index?: PlacedIndex): boolean {
+  // The index holds only attached buttons, so a detached scope queries itself.
+  if (!index || !scope.isConnected) {
+    return scope.querySelector(`[${getFileIdAttr()}="${safeCssEscape(fileId)}"]`) !== null;
+  }
+  return index.get(fileId)?.some((el) => el !== scope && scope.contains(el)) ?? false;
+}
+
+function recordPlaced(index: PlacedIndex | undefined, fileId: string, btn: Element): void {
+  if (!index) return;
+  const list = index.get(fileId);
+  if (list) list.push(btn);
+  else index.set(fileId, [btn]);
+}
+
+/**
  * Render a single download button for a file.
  *
  * Creates a button from the template, sets the file-specific data attributes,
@@ -219,6 +257,7 @@ export function renderButton(
   decision: PlacementDecision,
   file: ScannedFile,
   isDark: boolean = false,
+  placed?: PlacedIndex,
 ): HTMLButtonElement | null {
   // Ensure styles are injected
   injectV2Styles();
@@ -227,10 +266,7 @@ export function renderButton(
   // target's PARENT because buttons may land as siblings of the anchor
   // (header 'before', anchor 'after'), where a query on the target misses them.
   const dedupeScope = decision.targetElement.parentElement ?? decision.targetElement;
-  const existingBtn = dedupeScope.querySelector(
-    `[${getFileIdAttr()}="${safeCssEscape(file.canonicalId)}"]`,
-  );
-  if (existingBtn) return null;
+  if (hasPlacedButton(dedupeScope, file.canonicalId, placed)) return null;
 
   // Clone the template
   const btn = getButtonTemplate().cloneNode(true) as HTMLButtonElement;
@@ -263,6 +299,7 @@ export function renderButton(
       ? 'after'
       : decision.insertionPoint;
   insertAtPosition(btn, decision.targetElement, point);
+  recordPlaced(placed, file.canonicalId, btn);
 
   return btn;
 }
@@ -296,6 +333,9 @@ export function renderBatch(
 
   // Detect dark mode once for the whole batch
   const isDark = detectDarkMode();
+  // Building the index reads the whole page once, which only pays off when
+  // the batch would otherwise run many subtree queries.
+  const placed = decisions.length >= INDEX_MIN_DECISIONS ? indexPlacedButtons() : undefined;
 
   const rendered: HTMLButtonElement[] = [];
 
@@ -306,12 +346,12 @@ export function renderBatch(
     if (isDownloadAll) {
       const postId = decision.fileId.replace('download-all:', '');
       const postFiles = postFilesById?.get(postId) ?? Array.from(files.values());
-      const btn = renderDownloadAllButton(decision, postFiles, isDark);
+      const btn = renderDownloadAllButton(decision, postFiles, isDark, placed);
       if (btn) rendered.push(btn);
     } else {
       const file = files.get(decision.fileId);
       if (file) {
-        const btn = renderButton(decision, file, isDark);
+        const btn = renderButton(decision, file, isDark, placed);
         if (btn) rendered.push(btn);
       }
     }
@@ -332,6 +372,7 @@ export function renderDownloadAllButton(
   decision: PlacementDecision,
   files: ScannedFile[],
   isDark: boolean = false,
+  placed?: PlacedIndex,
 ): HTMLButtonElement | null {
   // Ensure styles are injected
   injectV2Styles();
@@ -339,10 +380,7 @@ export function renderDownloadAllButton(
   // Idempotent check (parent scope — the button may be a header SIBLING when
   // the recipe inserts 'before', so a query on the target alone misses it).
   const dedupeScope = decision.targetElement.parentElement ?? decision.targetElement;
-  const existingBtn = dedupeScope.querySelector(
-    `[${getFileIdAttr()}="${safeCssEscape(decision.fileId)}"]`,
-  );
-  if (existingBtn) return null;
+  if (hasPlacedButton(dedupeScope, decision.fileId, placed)) return null;
 
   // Clone the Download All template
   const btn = getDownloadAllTemplate().cloneNode(true) as HTMLButtonElement;
@@ -378,6 +416,7 @@ export function renderDownloadAllButton(
 
   // Insert at the position specified by the decision
   insertAtPosition(btn, decision.targetElement, decision.insertionPoint);
+  recordPlaced(placed, decision.fileId, btn);
 
   return btn;
 }

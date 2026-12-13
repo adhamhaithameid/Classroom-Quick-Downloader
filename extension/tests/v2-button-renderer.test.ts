@@ -269,6 +269,75 @@ describe('Button Renderer: renderBatch', () => {
     expect(rendered).toHaveLength(5);
   });
 
+  it('does not duplicate a button already inside the scope across batches', () => {
+    const post = document.createElement('div');
+    const target = document.createElement('div');
+    post.appendChild(target);
+    document.body.appendChild(post);
+    const file = mockFile('batchDedupe20charspa');
+    const files = new Map([[file.canonicalId, file]]);
+    const decisions = [mockDecision(file.canonicalId, target)];
+
+    expect(renderBatch(decisions, files)).toHaveLength(1);
+    expect(renderBatch(decisions, files)).toHaveLength(0);
+    expect(document.querySelectorAll(`[${getFileIdAttr()}="${file.canonicalId}"]`)).toHaveLength(1);
+  });
+
+  it('does not duplicate when one batch holds the same decision twice', () => {
+    const post = document.createElement('div');
+    const target = document.createElement('div');
+    post.appendChild(target);
+    document.body.appendChild(post);
+    const file = mockFile('batchTwice20charspad');
+    const files = new Map([[file.canonicalId, file]]);
+    const d = mockDecision(file.canonicalId, target);
+
+    expect(renderBatch([d, d], files)).toHaveLength(1);
+  });
+
+  it('places a button when the same file id sits only outside the scope', () => {
+    // Two posts share one attachment: each post gets its own button.
+    const file = mockFile('sharedFile20charspad');
+    const files = new Map([[file.canonicalId, file]]);
+    const targets = [0, 1].map(() => {
+      const post = document.createElement('div');
+      const target = document.createElement('div');
+      post.appendChild(target);
+      document.body.appendChild(post);
+      return target;
+    });
+
+    const rendered = renderBatch(targets.map((t) => mockDecision(file.canonicalId, t)), files);
+    expect(rendered).toHaveLength(2);
+    expect(rendered[0].parentElement).not.toBe(rendered[1].parentElement);
+  });
+
+  it('dedupes a Download All button in the same scope', () => {
+    const post = document.createElement('div');
+    const target = document.createElement('div');
+    post.appendChild(target);
+    document.body.appendChild(post);
+    const file = mockFile('dlAllDedupe20charspa');
+    const files = new Map([[file.canonicalId, file]]);
+    const decisions = [mockDecision('download-all:post-x', target, 'before')];
+
+    expect(renderBatch(decisions, files)).toHaveLength(1);
+    expect(renderBatch(decisions, files)).toHaveLength(0);
+  });
+
+  it('still dedupes when the target is detached from the document', () => {
+    const post = document.createElement('div');
+    const target = document.createElement('div');
+    post.appendChild(target);
+    const file = mockFile('detached20charspaddi');
+    const files = new Map([[file.canonicalId, file]]);
+    const decisions = [mockDecision(file.canonicalId, target)];
+
+    expect(renderBatch(decisions, files)).toHaveLength(1);
+    expect(renderBatch(decisions, files)).toHaveLength(0);
+    expect(post.querySelectorAll('.cqd-download-btn')).toHaveLength(1);
+  });
+
   it('returns empty array for empty decisions', () => {
     const rendered = renderBatch([], new Map());
     expect(rendered).toHaveLength(0);
