@@ -897,7 +897,9 @@ export default defineBackground(() => {
   };
   chrome.runtime.onConnect?.addListener((port) => {
     if (port.name !== QUEUE_PORT_NAME) return;
-    if (port.sender?.id !== chrome.runtime.id) {
+    // Same guard as CQD_QUEUE_SNAPSHOT: a content script shares sender.id,
+    // so only the extension's own pages may stream active filenames.
+    if (!isExtensionPageSender(port.sender)) {
       port.disconnect();
       return;
     }
