@@ -28,7 +28,7 @@ export function isExtensionPageSender(
   sender: chrome.runtime.MessageSender | undefined,
 ): boolean {
   if (!sender || sender.id !== chrome.runtime.id) return false;
-  let base = '';
+  let base: string;
   try {
     base = chrome.runtime.getURL?.('') ?? '';
   } catch {
