@@ -351,6 +351,9 @@ export function startNextDriveAttempt(pending: PendingDownload): void {
   );
 }
 
+/** A bare file extension, as the content side's fileNameExtension yields. */
+const SAFE_EXT_RE = /^[A-Za-z0-9]{1,10}$/;
+
 /**
  * S1 boundary (audit docs/SECURITY_AUDIT_EXTENSION_2026-09-24.md): page-
  * controlled fileMeta.name is path-hardened at the single chokepoint every
@@ -360,10 +363,17 @@ export function startNextDriveAttempt(pending: PendingDownload): void {
 export function sanitizeDownloadName(
   fileMeta: FileMetaMsg | undefined,
 ): FileMetaMsg | undefined {
-  if (!fileMeta?.name) return fileMeta;
-  const name = sanitizeFileName(fileMeta.name);
-  if (name === fileMeta.name) return fileMeta;
-  return { ...fileMeta, name };
+  if (!fileMeta) return fileMeta;
+  let next = fileMeta;
+  // The extension is appended to the name as-is (composeSuggestedFilename),
+  // so it must be a bare extension: no dots, separators or controls.
+  if (next.ext !== undefined && !SAFE_EXT_RE.test(String(next.ext))) {
+    next = { ...next, ext: undefined };
+  }
+  if (!next.name) return next;
+  const name = sanitizeFileName(next.name);
+  if (name === next.name) return next;
+  return { ...next, name };
 }
 
 /**

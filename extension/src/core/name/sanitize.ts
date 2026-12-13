@@ -30,6 +30,12 @@ export function stripPathCharacters(rawName: string): string {
   // dot/tilde strip as '..hidden'.
   let name = rawName.trim().replace(/[/\\:]/g, '');
   name = name.replace(/[\u0000-\u001f\u007f]/g, '');
+  // Bidi embedding, override and isolate controls (U+202A–U+202E,
+  // U+2066–U+2069). An override such as U+202E makes "Notes\u202Efdp.exe"
+  // display as "Notesexe.pdf", hiding the real extension. Plain direction
+  // marks (LRM/RLM/ALM) and joiners (ZWJ/ZWNJ, needed in Persian and emoji)
+  // cannot reorder text this way and are kept.
+  name = name.replace(/[\u202a-\u202e\u2066-\u2069]/g, '');
   name = name.replace(/^[.~]+/, '');
   return name.trim();
 }
