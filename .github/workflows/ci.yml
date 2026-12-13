@@ -44,7 +44,7 @@ jobs:
             base="$PUSH_BEFORE"
           elif [ -n "$PR_BASE" ] && git cat-file -e "$PR_BASE^{commit}" 2>/dev/null; then
             git fetch --quiet origin main 2>/dev/null || true
-            mb="$(git merge-base HEAD refs/remotes/origin/main 2>/dev/null || true)"
+            mb="$(git merge-base HEAD FETCH_HEAD 2>/dev/null || true)"
             if [ -n "$mb" ]; then
               base="$mb"
             else
