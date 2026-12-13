@@ -61,6 +61,7 @@ import { loadStats } from '../utils/analytics/storage';
 import { createWorkerRuntimeBridge } from '../../src/adapters/bridge/runtime-bridge';
 import { startBridgeDownloadService } from './bridge-download-service';
 import { handleApiTokenRequest } from './api-token';
+import { EXTENSION_PAGE_ONLY_MESSAGES, isExtensionPageSender } from './sender-guard';
 import { UNINSTALL_SITE_URL } from '../utils/analytics/constants';
 import { t } from '../content/i18n';
 import { canRetry, delayForMs, DEFAULT_RETRY_POLICY } from '../../src/retry/backoff';
@@ -877,6 +878,13 @@ export default defineBackground(() => {
   chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (sender.id !== chrome.runtime.id) return false;
     if (!message) return false;
+    // History and queue control are popup/options/diagnostics surfaces: a
+    // content script (same sender.id, but a classroom.google.com URL) may not
+    // read every past download URL, clear history, pause the queue or start
+    // a re-download.
+    if (EXTENSION_PAGE_ONLY_MESSAGES.has(message.type) && !isExtensionPageSender(sender)) {
+      return false;
+    }
 
     if (message.type === 'CQD_QUEUE_SNAPSHOT') {
       const snap = getQueueSnapshot();

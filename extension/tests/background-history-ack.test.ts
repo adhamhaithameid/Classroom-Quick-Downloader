@@ -8,18 +8,18 @@
  * the real built extension (bead wupn).
  */
 import { describe, expect, it } from 'vitest';
-import { loadFlowHarness } from './helpers/background-flow';
+import { loadFlowHarness, POPUP_SENDER } from './helpers/background-flow';
 
 describe('background history acks keep the response channel open (cr9w)', () => {
   it('CQD_HISTORY_GET: some listener returns true for the async ack', async () => {
     const harness = await loadFlowHarness();
-    const returns = harness.dispatchMessageReturns({ type: 'CQD_HISTORY_GET', query: '' });
+    const returns = harness.dispatchMessageReturns({ type: 'CQD_HISTORY_GET', query: '' }, POPUP_SENDER);
     expect(returns.some((r) => r === true)).toBe(true);
   });
 
   it('CQD_HISTORY_CLEAR: some listener returns true for the async ack', async () => {
     const harness = await loadFlowHarness();
-    const returns = harness.dispatchMessageReturns({ type: 'CQD_HISTORY_CLEAR' });
+    const returns = harness.dispatchMessageReturns({ type: 'CQD_HISTORY_CLEAR' }, POPUP_SENDER);
     expect(returns.some((r) => r === true)).toBe(true);
   });
 
