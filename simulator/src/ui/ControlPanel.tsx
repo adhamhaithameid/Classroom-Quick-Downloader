@@ -1,5 +1,9 @@
 import { useState } from 'react';
-import { saveSetting, SETTINGS_KEYS, type SettingsKey } from '../../../extension/src/ui/settings/store';
+import {
+  BOOLEAN_SETTINGS_KEYS,
+  saveSetting,
+  type BooleanSettingsKey,
+} from '../../../extension/src/ui/settings/store';
 import { createEmptyStats, saveDownloadStats } from '../../../extension/src/history/download-stats';
 import { fixture, installFixtureChrome, notifyFixtureChanged } from '../fixtures/fixture-chrome';
 import {
@@ -13,7 +17,9 @@ import { POPUP_STATES } from '../fixtures/states';
 import { popupHash } from '../hash';
 import { useFixtureVersion } from '../hooks/useFixtureVersion';
 
-const SETTING_LABELS: Record<SettingsKey, string> = {
+// Only the on/off settings get a checkbox. namingTemplate is a string: a
+// checkbox would write true/false into it and break file naming.
+const SETTING_LABELS: Record<BooleanSettingsKey, string> = {
   extensionEnabled: 'Enable Extension',
   downloadAllEnabled: 'Download All button',
   commentsFlagEnabled: 'Comment flags',
@@ -24,7 +30,7 @@ const SETTING_LABELS: Record<SettingsKey, string> = {
   copyrightReminderAcknowledged: 'Copyright reminder acknowledged',
 };
 
-function boolSetting(key: SettingsKey): boolean {
+function boolSetting(key: BooleanSettingsKey): boolean {
   const value = fixture().storage[key];
   return typeof value === 'boolean' ? value : false;
 }
@@ -47,7 +53,7 @@ export function ControlPanel({
 
   const current = fixture();
 
-  async function writeSetting(key: SettingsKey, value: boolean) {
+  async function writeSetting(key: BooleanSettingsKey, value: boolean) {
     await saveSetting(key, value);
     bump();
   }
@@ -147,7 +153,7 @@ export function ControlPanel({
 
       <fieldset className="sim-group">
         <legend>Settings (live)</legend>
-        {SETTINGS_KEYS.map((key) => (
+        {BOOLEAN_SETTINGS_KEYS.map((key) => (
           <label key={key} className="sim-check">
             <input
               type="checkbox"
