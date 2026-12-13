@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { escapeHtml } from "../src/html-escape";
-import { renderLoginPage } from "../src/dashboard/login";
+import { renderLoginPage } from "../src/dashboard/main";
 import { renderWebsiteConsole } from "../src/dashboard/websiteConsole";
 
 const ATTACKS = [
