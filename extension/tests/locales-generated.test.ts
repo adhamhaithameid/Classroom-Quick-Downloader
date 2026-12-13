@@ -155,7 +155,7 @@ describe('_locales tree consistency with TRANSLATIONS', () => {
 
 describe('generator source loader (typescript transpile path)', () => {
   it('loads TRANSLATIONS from i18n.ts matching the module graph import', async () => {
-    const loaded = await loadTranslationsFromSource();
+    const loaded = loadTranslationsFromSource();
     expect(Object.keys(loaded).length).toBe(Object.keys(TRANSLATIONS).length);
     expect(JSON.stringify(loaded)).toBe(JSON.stringify(TRANSLATIONS));
   });

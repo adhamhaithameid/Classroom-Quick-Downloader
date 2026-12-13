@@ -4,6 +4,7 @@
  */
 
 import { Analytics } from '../utils/analytics';
+import { ignoreRejection } from '../../src/shared/ignore-rejection';
 import { IS_FIREFOX, recentDownloads } from './state';
 
 let analyticsAlarmInitialized = false;
@@ -30,14 +31,14 @@ export function ensureAnalyticsAlarm(): void {
   analyticsAlarmInitialized = true;
 
   try {
-    chrome.alarms.create('CQD_ANALYTICS_FLUSH', { periodInMinutes: 60 });
+    ignoreRejection(chrome.alarms.create('CQD_ANALYTICS_FLUSH', { periodInMinutes: 60 }));
 
     // Installed bases may still carry the retired daily changelog alarm.
     void chrome.alarms.clear('CQD_CHANGELOG_DAILY');
 
     chrome.alarms.onAlarm.addListener((alarm) => {
       if (alarm.name === 'CQD_ANALYTICS_FLUSH') {
-        Analytics.flush();
+        void Analytics.flush();
       }
     });
   } catch {
@@ -57,7 +58,7 @@ export function checkAndCloseFileTab(tabId: number, url?: string): void {
 
   if (completionTime && Date.now() - completionTime < 10000) {
     try {
-      chrome.tabs.remove(tabId);
+      ignoreRejection(chrome.tabs.remove(tabId));
       recentDownloads.delete(filename);
     } catch {
       // Tab may already be closed

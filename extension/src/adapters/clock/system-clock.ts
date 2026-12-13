@@ -10,7 +10,7 @@ export function createSystemClock(): ClockPort {
     now: () => Date.now(),
 
     setTimeout(callback, ms) {
-      return globalThis.setTimeout(callback, ms) as TimerHandle;
+      return globalThis.setTimeout(callback, ms);
     },
 
     clearTimeout(handle) {
