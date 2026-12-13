@@ -93,8 +93,12 @@ export default defineConfig({
         // guid (AMO_ADDON_ID / docs/EXTENSION_TESTING_RUNBOOK.md): AMO
         // rejects uploads whose manifest id differs from the target add-on.
         id: process.env.FIREFOX_GECKO_ID ?? "classroom-quick-downloader@adhamhaitham.dev",
+        // Usage stats are anonymous technical data. Firefox 140+ asks the
+        // user at install (and in about:addons); the extension sends nothing
+        // unless it is granted (src/privacy/usage-stats-consent.ts).
         data_collection_permissions: {
-          required: ["none"]
+          required: ["none"],
+          optional: ["technicalAndInteraction"],
         },
         strict_min_version: "109.0"
       }
