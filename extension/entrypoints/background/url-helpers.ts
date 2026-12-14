@@ -4,6 +4,9 @@
  */
 
 import { buildDriveDownloadUrl } from '../../src/shared/drive-endpoint';
+import { buildDocsExportUrlFrom } from '../../src/core/acquire/download-url';
+
+const DOCS_FILE_PATH = /^\/(?:u\/\d+\/)?(document|presentation|drawings|spreadsheets)\/d\/([^/]+)/;
 
 /**
  * Normalize a download URL and detect if it's a Drive URL.
@@ -18,6 +21,16 @@ import { buildDriveDownloadUrl } from '../../src/shared/drive-endpoint';
 export function normalizeUrl(rawUrl: string): { baseUrl: string; isDrive: boolean } {
   try {
     const url = new URL(rawUrl);
+    // Plan R6: a native Docs file goes to its export endpoint, and counts as
+    // a Drive download so an HTML sign-in page is caught, not saved.
+    if (url.hostname === 'docs.google.com') {
+      const docs = url.pathname.match(DOCS_FILE_PATH);
+      if (docs) {
+        if (/\/export(?:\/|$)/.test(url.pathname)) return { baseUrl: rawUrl, isDrive: true };
+        const exportUrl = buildDocsExportUrlFrom(docs[1], docs[2]);
+        if (exportUrl) return { baseUrl: exportUrl, isDrive: true };
+      }
+    }
     const isDrive = url.hostname.includes('drive');
     if (!isDrive) return { baseUrl: rawUrl, isDrive: false };
 

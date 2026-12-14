@@ -60,11 +60,11 @@ describe('classroom link fuzz matrix', () => {
 
     expect(
       toDownloadUrl('https://docs.google.com/document/d/DOC123/edit?usp=sharing')
-    ).toBe('https://drive.usercontent.google.com/download?id=DOC123&export=download&confirm=t');
+    ).toBe('https://docs.google.com/document/d/DOC123/export?format=docx');
 
     expect(
       toDownloadUrl('https://docs.google.com/u/1/presentation/d/SLIDE123/edit?usp=sharing')
-    ).toBe('https://drive.usercontent.google.com/download?id=SLIDE123&export=download&confirm=t');
+    ).toBe('https://docs.google.com/presentation/d/SLIDE123/export?format=pptx');
 
     expect(
       toDownloadUrl('https://classroom.google.com/u/1/drive?resourceId=FILE999')
