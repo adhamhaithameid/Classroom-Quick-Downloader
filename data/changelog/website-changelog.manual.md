@@ -1,3 +1,6 @@
+## v1.9.12
+### Summary
+A refreshed look for the popup, options page, and the buttons inside Classroom.
 ## v1.9.11
 ### Summary
 On Firefox we now ask before sending anonymous usage stats, and you can turn them off completely.

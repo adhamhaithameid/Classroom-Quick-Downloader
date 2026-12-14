@@ -9,6 +9,14 @@ It focuses on meaningful product, reliability, security, and architecture change
 - Planned next engine milestone: post-1.6 acquisition strategy wiring (API download tier behind the consent gate)
 - Pre-`1.0.0` bootstrap work is intentionally omitted from the user-facing release ledger
 
+## [1.9.12] - 2026-12-14
+
+### Summary
+The halo design language now covers the popup, options page and in-page buttons.
+
+### Changed
+- Refreshed halo design for the popup, options page and in-page buttons.
+
 ## [1.9.11] - 2026-12-14
 
 ### Summary
