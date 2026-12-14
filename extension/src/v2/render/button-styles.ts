@@ -282,6 +282,17 @@ const V2_BUTTON_CSS = `
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23b3261e'%3E%3Cpath d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z'/%3E%3C/svg%3E");
 }
 
+/* U1: some files failed. Keeps cqd-all-success for the qa-02 contract but
+   shows the error look, because the button now offers "Retry failed". */
+.cqd-download-all-btn.cqd-all-success.cqd-all-partial {
+  background: var(--cqd-error-bg);
+  color: var(--cqd-error-text);
+}
+
+.cqd-download-all-btn.cqd-all-success.cqd-all-partial .cqd-download-all-icon {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23b3261e'%3E%3Cpath d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z'/%3E%3C/svg%3E");
+}
+
 .cqd-download-all-btn.cqd-all-cancel,
 .cqd-download-all-btn.cqd-all-cancelled {
   background: var(--cqd-cancel-bg);

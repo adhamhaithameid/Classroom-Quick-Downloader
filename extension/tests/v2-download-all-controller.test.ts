@@ -213,6 +213,50 @@ describe('v2 Download All group machine (z57 S3)', () => {
     expect(g2.querySelector('.cqd-download-all-sub')?.textContent).toBe('1 ok, 1 failed');
   });
 
+  it('U1: failed files stay on the button and a click retries only them', () => {
+    const { group } = makePost(3, 'post-retry');
+    handleDownloadAllClickV2('post-retry', group);
+    vi.advanceTimersByTime(PER_FILE_STAGGER_MS * 4);
+    const [a, b, c] = requestedPayloads();
+    bus.publish('download:settled', { requestId: a.requestId, outcome: { status: 'saved' } });
+    bus.publish('download:settled', { requestId: b.requestId, outcome: { status: 'failed', detail: '403' } });
+    bus.publish('download:settled', { requestId: c.requestId, outcome: { status: 'saved' } });
+
+    expect(group.classList.contains('cqd-all-partial')).toBe(true);
+    expect(group.querySelector('.cqd-download-all-main')?.textContent).toBe('Retry failed');
+    expect(group.getAttribute('aria-label')).toBe('Retry 1 failed downloads');
+
+    // No auto-reset: the failure is still there long after the old 3 s window.
+    vi.advanceTimersByTime(GROUP_FEEDBACK_MS * 10);
+    expect(group.querySelector('.cqd-download-all-sub')?.textContent).toBe('2 ok, 1 failed');
+
+    // The click retries only the failed file.
+    const before = requested.length;
+    expect(handleDownloadAllClickV2('post-retry', group)).toBe(true);
+    vi.advanceTimersByTime(PER_FILE_STAGGER_MS * 4);
+    expect(requested.length).toBe(before + 1);
+    const retried = requested[requested.length - 1];
+    expect(retried.file.fileId).toBe(b.file.fileId);
+    expect(group.classList.contains('cqd-all-partial')).toBe(false);
+
+    bus.publish('download:settled', { requestId: retried.requestId, outcome: { status: 'saved' } });
+    expect(group.querySelector('.cqd-download-all-sub')?.textContent).toBe('3 / 3');
+    vi.advanceTimersByTime(GROUP_FEEDBACK_MS + 10);
+    expect(group.querySelector('.cqd-download-all-sub')?.textContent).toBe('3 files');
+    expect(group.getAttribute('aria-label')).toBe('Download all 3 files');
+  });
+
+  it('U1: an all-failed group offers the retry too', () => {
+    const { group } = makePost(2, 'post-allfail');
+    handleDownloadAllClickV2('post-allfail', group);
+    vi.advanceTimersByTime(PER_FILE_STAGGER_MS * 3);
+    for (const p of requestedPayloads().slice(-2)) {
+      bus.publish('download:settled', { requestId: p.requestId, outcome: { status: 'failed' } });
+    }
+    expect(group.classList.contains('cqd-all-error')).toBe(true);
+    expect(group.querySelector('.cqd-download-all-main')?.textContent).toBe('Retry failed');
+  });
+
   it('click during a busy run cancels: CQD_CANCEL_DOWNLOAD per in-flight file + cqd-all-cancelled', () => {
     const { group, files } = makePost(2);
     handleDownloadAllClickV2('post-1', group);
