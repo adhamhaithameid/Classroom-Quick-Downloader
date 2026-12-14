@@ -33,8 +33,6 @@
     "entrypoints/download_all.content.ts::updateGroupState#1": 2216.1,
     "entrypoints/edited_frame.content.ts::createEditedOverlay#1": 90,
     "entrypoints/popup/App.tsx::App#1": 50,
-    "entrypoints/popup/App.tsx::App>(anonymous)#34": 49.8,
-    "entrypoints/popup/App.tsx::App>(anonymous)#36": 56,
     "entrypoints/student_work_by_status.content.ts::deriveAttachmentNameFromAnchor#1": 30.2,
     "entrypoints/utils/analytics/flush.ts::internalFlush#1": 36,
     "src/core/acquire/state-machine.ts::nextAcquireState#1": 41,
@@ -61,6 +59,8 @@
     "src/v2/compat/shadow-compare.ts::runComparison#1": 600,
     "src/v2/debug/debug-panel.ts::refresh#1": 43,
     "src/v2/orchestrator/orchestrator.ts::getSummary#1": 42,
-    "src/v2/orchestrator/orchestrator.ts::startShadowComparison>(anonymous)#1": 42
+    "src/v2/orchestrator/orchestrator.ts::startShadowComparison>(anonymous)#1": 42,
+    "entrypoints/popup/App.tsx::App>(anonymous)#35": 49.8,
+    "entrypoints/popup/App.tsx::App>(anonymous)#37": 56
   }
 }
