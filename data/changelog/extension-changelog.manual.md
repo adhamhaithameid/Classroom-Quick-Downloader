@@ -1,3 +1,6 @@
+## v1.9.17
+### Summary
+Comment badges no longer show wrong numbers.
 ## v1.9.16
 ### Summary
 Internal cleanup; no behavior change.

@@ -9,6 +9,14 @@ It focuses on meaningful product, reliability, security, and architecture change
 - Planned next engine milestone: post-1.6 acquisition strategy wiring (API download tier behind the consent gate)
 - Pre-`1.0.0` bootstrap work is intentionally omitted from the user-facing release ledger
 
+## [1.9.17] - 2026-12-14
+
+### Summary
+Comment badges read counts only from label-shaped text, not arbitrary page numbers.
+
+### Fixed
+- Comment badges no longer pick up numbers from unrelated page text.
+
 ## [1.9.16] - 2026-12-14
 
 ### Summary
