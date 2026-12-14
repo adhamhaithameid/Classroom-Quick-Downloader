@@ -9,6 +9,14 @@ It focuses on meaningful product, reliability, security, and architecture change
 - Planned next engine milestone: post-1.6 acquisition strategy wiring (API download tier behind the consent gate)
 - Pre-`1.0.0` bootstrap work is intentionally omitted from the user-facing release ledger
 
+## [1.9.16] - 2026-12-14
+
+### Summary
+A T0 deletion audit removed 7,286 lines of verified dead code across the workspace.
+
+### Changed
+- 7,286 lines of verified dead code removed; no behavior change.
+
 ## [1.9.15] - 2026-12-14
 
 ### Summary
