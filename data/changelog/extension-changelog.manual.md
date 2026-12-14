@@ -1,3 +1,6 @@
+## v1.9.20
+### Summary
+Downloads are far more reliable: automatic retries and resume, Office-file exports for Docs, Sheets and Slides, clean file names on every system, and a retry button when a group download fails.
 ## v1.9.19
 ### Summary
 Fixes for several broken behaviors (batch 1).

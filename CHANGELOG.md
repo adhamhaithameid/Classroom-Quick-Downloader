@@ -9,6 +9,22 @@ It focuses on meaningful product, reliability, security, and architecture change
 - Planned next engine milestone: post-1.6 acquisition strategy wiring (API download tier behind the consent gate)
 - Pre-`1.0.0` bootstrap work is intentionally omitted from the user-facing release ledger
 
+## [1.9.20] - 2026-12-14
+
+### Summary
+Reliable-downloads batch 2: resilient downloads, cleaner names, export URLs for native Google files.
+
+### Added
+- Failed group downloads stay on the button with a retry action.
+
+### Fixed
+- Real network errors are retried and interrupted downloads resume in place.
+- Docs, Sheets and Slides download through their export URLs (docx/xlsx/pptx).
+- Saved file names are valid on every desktop system.
+- The same file in two posts finishes both buttons.
+- A dead sign-in token is replaced and partial file lists are flagged.
+- Abandoned attempts are cleared from the browser download list.
+
 ## [1.9.19] - 2026-12-14
 
 ### Summary
