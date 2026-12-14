@@ -14,7 +14,7 @@
  * at the caller and never blocks rendering.
  */
 
-import type { ClassroomApiAttachment, ClassroomApiClient } from './types';
+import type { ClassroomApiAttachmentList, ClassroomApiClient } from './types';
 
 export interface CourseInventoryFile {
   driveId: string;
@@ -26,6 +26,8 @@ export interface CourseInventory {
   fetchedAt: number;
   courseId: string;
   files: CourseInventoryFile[];
+  /** R9: the API stopped before the whole course was listed. */
+  partial: boolean;
 }
 
 /** csaa.5: classwork lists cached longer than the 120s submissions snapshot. */
@@ -55,7 +57,7 @@ export class CourseInventoryService {
     if (cached && this.now() - cached.fetchedAt <= this.ttlMs) return cached;
     this.cache.delete(courseId);
 
-    let attachments: ClassroomApiAttachment[];
+    let attachments: ClassroomApiAttachmentList;
     try {
       attachments = await this.client.fetchCourseDriveFiles(courseId, authUser, signal);
     } catch {
@@ -66,6 +68,7 @@ export class CourseInventoryService {
     const inventory: CourseInventory = {
       fetchedAt: this.now(),
       courseId,
+      partial: attachments.partial === true,
       files: attachments.map((attachment) => ({
         driveId: attachment.id,
         title: attachment.title,
@@ -73,8 +76,9 @@ export class CourseInventoryService {
       })),
     };
     // An empty inventory is cached too — repeated clicks must not hammer
-    // the API when the course genuinely has no Drive files.
-    this.cache.set(courseId, inventory);
+    // the API when the course genuinely has no Drive files. R9: a partial
+    // list is never cached, so the next click asks the API again.
+    if (!inventory.partial) this.cache.set(courseId, inventory);
     return inventory;
   }
 

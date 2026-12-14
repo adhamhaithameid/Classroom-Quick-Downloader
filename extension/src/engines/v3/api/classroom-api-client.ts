@@ -1,6 +1,7 @@
 import { buildDriveDownloadUrl } from '../../../student_work/url-classifier';
 import type {
   ClassroomApiAttachment,
+  ClassroomApiAttachmentList,
   ClassroomApiClient,
   ClassroomApiRouteContext,
   ClassroomApiStudentSubmission,
@@ -165,12 +166,45 @@ export class GoogleClassroomApiClient implements ClassroomApiClient {
     return !this.beforeCall || this.beforeCall();
   }
 
+  /**
+   * R9: one authorized GET. A 401 means the cached token is dead: drop it
+   * from the browser's cache and try once more with a fresh token. A second
+   * 401 throws ClassroomApiAuthError.
+   */
+  private async authorizedGet(
+    url: string,
+    auth: { token: string },
+    signal?: AbortSignal,
+  ): Promise<Response> {
+    const send = (): Promise<Response> => fetch(url, {
+      method: 'GET',
+      headers: { Authorization: `Bearer ${auth.token}` },
+      signal,
+    });
+    const first = await send();
+    if (first.status !== 401) return first;
+
+    await this.tokenProvider.invalidateToken?.(auth.token).catch(() => undefined);
+    const fresh = this.tokenProvider.invalidateToken
+      ? await this.tokenProvider.getAccessToken(false)
+      : null;
+    if (!fresh || fresh === auth.token) throw new ClassroomApiAuthError();
+    auth.token = fresh;
+    const second = await send();
+    if (second.status === 401) {
+      await this.tokenProvider.invalidateToken?.(fresh).catch(() => undefined);
+      throw new ClassroomApiAuthError();
+    }
+    return second;
+  }
+
   async fetchStudentSubmissions(
     context: ClassroomApiRouteContext,
     signal?: AbortSignal,
   ): Promise<ClassroomApiStudentSubmission[]> {
     const token = await this.tokenProvider.getAccessToken(false);
     if (!token) return [];
+    const auth = { token };
 
     const submissions: ClassroomApiStudentSubmission[] = [];
     let pageToken: string | null = null;
@@ -188,17 +222,8 @@ export class GoogleClassroomApiClient implements ClassroomApiClient {
       }
       if (pageToken) requestUrl.searchParams.set('pageToken', pageToken);
 
-      const response = await fetch(requestUrl.toString(), {
-        method: 'GET',
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-        signal,
-      });
-      if (!response.ok) {
-        if (response.status === 401) throw new ClassroomApiAuthError();
-        return submissions;
-      }
+      const response = await this.authorizedGet(requestUrl.toString(), auth, signal);
+      if (!response.ok) return submissions;
 
       const payload = await response.json() as GoogleClassroomStudentSubmissionResponse;
       const batch = (payload.studentSubmissions || [])
@@ -229,9 +254,11 @@ export class GoogleClassroomApiClient implements ClassroomApiClient {
     courseId: string,
     authUser: string | null,
     signal?: AbortSignal,
-  ): Promise<ClassroomApiAttachment[]> {
+  ): Promise<ClassroomApiAttachmentList> {
     const token = await this.tokenProvider.getAccessToken(false);
     if (!token) return [];
+    const auth = { token };
+    let partial = false;
 
     const byId = new Map<string, ClassroomApiAttachment>();
     const collect = (materials: GoogleClassroomMaterial[] | undefined) => {
@@ -255,20 +282,19 @@ export class GoogleClassroomApiClient implements ClassroomApiClient {
     ): Promise<void> => {
       let pageToken: string | null = null;
       for (let page = 0; page < MAX_LIST_PAGES; page += 1) {
-        if (!this.budgetAvailable()) return;
+        if (!this.budgetAvailable()) {
+          partial = true;
+          return;
+        }
         const requestUrl = new URL(
           `${CLASSROOM_API_BASE_URL}/courses/${encodeURIComponent(courseId)}/${path}`,
         );
         requestUrl.searchParams.set('pageSize', String(LIST_PAGE_SIZE));
         if (pageToken) requestUrl.searchParams.set('pageToken', pageToken);
 
-        const response = await fetch(requestUrl.toString(), {
-          method: 'GET',
-          headers: { Authorization: `Bearer ${token}` },
-          signal,
-        });
+        const response = await this.authorizedGet(requestUrl.toString(), auth, signal);
         if (!response.ok) {
-          if (response.status === 401) throw new ClassroomApiAuthError();
+          partial = true;
           return;
         }
 
@@ -277,11 +303,15 @@ export class GoogleClassroomApiClient implements ClassroomApiClient {
         if (!payload.nextPageToken) return;
         pageToken = payload.nextPageToken;
       }
+      // The safety cap stopped the paging with pages still left.
+      partial = true;
     };
 
     await listAll('courseWork', 'courseWork');
     await listAll('courseWorkMaterials', 'courseWorkMaterial');
 
-    return Array.from(byId.values());
+    const files: ClassroomApiAttachmentList = Array.from(byId.values());
+    if (partial) files.partial = true;
+    return files;
   }
 }
