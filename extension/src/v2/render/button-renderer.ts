@@ -599,6 +599,15 @@ function insertAtPosition(
   target: HTMLElement,
   position: PlacementDecision['insertionPoint'],
 ): void {
+  // Plan U7: a button inside a link is invalid HTML; screen readers read it
+  // as part of the link and a click can follow the link. When the slot is
+  // inside a link, place the button right after that link instead.
+  const host = position === 'append' || position === 'prepend' ? target : target.parentElement;
+  const link = host?.closest('a');
+  if (link && link.parentElement) {
+    link.parentElement.insertBefore(element, link.nextSibling);
+    return;
+  }
   switch (position) {
     case 'append':
       target.appendChild(element);

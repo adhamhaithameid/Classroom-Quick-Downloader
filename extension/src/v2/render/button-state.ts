@@ -70,6 +70,12 @@ export function setButtonStateV2(
   button.classList.remove(...STATE_CLASSES);
   button.classList.add(`cqd-${state}`);
   button.disabled = state === 'cancelled';
+  // U7: a working button says so to assistive tech; any other state clears it.
+  if (state === 'loading' || state === 'trying' || state === 'cancel') {
+    button.setAttribute('aria-busy', 'true');
+  } else {
+    button.removeAttribute('aria-busy');
+  }
 
   switch (state) {
     case 'idle':

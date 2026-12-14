@@ -513,6 +513,7 @@ function updateRunUI(run: GroupRun): void {
     // The water leaves with the busy gate; terminal visuals are unchanged
     // (Stillwater D3: the fill is the LOADING state only).
     btn.classList.remove('cqd-all-busy');
+    btn.removeAttribute('aria-busy');
     btn.style.setProperty('--cqd-progress', '0%');
 
     if (run.cancelPending) {
@@ -556,6 +557,8 @@ function updateRunUI(run: GroupRun): void {
   // the fill level (files done ÷ files total, the effects.html A3 math).
   btn.classList.remove('cqd-all-success', 'cqd-all-error', 'cqd-all-partial');
   btn.classList.add('cqd-all-busy');
+  // U7: tell assistive tech the control is working on something.
+  btn.setAttribute('aria-busy', 'true');
   restoreGroupAriaLabel(btn);
   btn.style.setProperty(
     '--cqd-progress',
@@ -661,6 +664,7 @@ export function resetGroupButtonVisual(button: HTMLButtonElement): void {
     'cqd-all-busy',
   );
   button.style.setProperty('--cqd-progress', '0%');
+  button.removeAttribute('aria-busy');
   restoreGroupAriaLabel(button);
   const main = button.querySelector<HTMLElement>('.cqd-download-all-main');
   const sub = button.querySelector<HTMLElement>('.cqd-download-all-sub');

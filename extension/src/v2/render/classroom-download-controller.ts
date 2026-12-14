@@ -355,13 +355,13 @@ function ensureStyle(): void {
   display: inline-flex; align-items: center; gap: 6px;
   margin-left: 12px; padding: 8px 16px;
   border: none; border-radius: 999px; cursor: pointer;
-  background: #16a34a; color: #fff;
+  background: #15803d; color: #fff; /* U7: 5.0:1 with white text */
   font: 600 13px/1.2 'Google Sans', Roboto, Arial, sans-serif;
   box-shadow: 0 1px 3px rgba(13, 12, 34, 0.25);
   transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
 }
 .cqd-classroom-dl:hover {
-  background: #15803d; transform: translateY(-1px);
+  background: #166534; transform: translateY(-1px);
   box-shadow: 0 4px 10px rgba(13, 12, 34, 0.28);
 }
 .cqd-classroom-dl:focus-visible { outline: 2px solid #0d0c22; outline-offset: 2px; }
