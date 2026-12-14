@@ -9,6 +9,15 @@ It focuses on meaningful product, reliability, security, and architecture change
 - Planned next engine milestone: post-1.6 acquisition strategy wiring (API download tier behind the consent gate)
 - Pre-`1.0.0` bootstrap work is intentionally omitted from the user-facing release ledger
 
+## [1.9.8] - 2026-12-14
+
+### Summary
+Highlight overlays keep their corner radius and the page text direction is no longer rewritten.
+
+### Fixed
+- Highlight overlay corner radius, including on right-to-left pages.
+- The Classroom page text direction is no longer modified.
+
 ## [1.9.7] - 2026-12-14
 
 ### Summary

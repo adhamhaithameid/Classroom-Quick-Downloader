@@ -1,3 +1,6 @@
+## v1.9.8
+### Summary
+Highlight overlays look right on right-to-left pages, and the page layout is left alone.
 ## v1.9.7
 ### Summary
 Internal quality work; no behavior change.
