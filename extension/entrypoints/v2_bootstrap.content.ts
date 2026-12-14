@@ -128,9 +128,15 @@ export default defineContentScript({
       // 3b. Bridge relay (S6/G2): page bus download topics cross the
       //     BridgePort to the background worker. Inert until something
       //     publishes download:requested — zero behavior change today.
+      //     Plan R5: after an extension update, a click in this old tab
+      //     settles at once and shows a notice with a Reload button.
       const { createPageRuntimeBridge } = await import('../src/adapters/bridge/runtime-bridge');
       const { wireBridgeRelay } = await import('../src/v2/orchestrator/bridge-relay');
-      wireBridgeRelay(orchestrator.getBus(), createPageRuntimeBridge());
+      const { showContextLostNotice } = await import('../src/v2/render/context-lost-notice');
+      wireBridgeRelay(
+        orchestrator.getBus(),
+        createPageRuntimeBridge({ onContextLost: () => showContextLostNotice() }),
+      );
 
       // 3c. Download path (z57 S1): the page-side caller for the bridge —
       //     delegated button clicks publish download:requested on the page
