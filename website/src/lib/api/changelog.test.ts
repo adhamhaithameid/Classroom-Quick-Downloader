@@ -38,7 +38,7 @@ describe('fetchChangelog (manual source)', () => {
   it('uses summary + Added/Changed/Fixed composition for changes', async () => {
     const data = await fetchChangelog();
     const first = data.entries.find(
-      (entry) => entry.added.length > 0 && entry.changed.length > 0 && entry.fixed.length > 0,
+      (entry) => (entry.added?.length ?? 0) > 0 && (entry.changed?.length ?? 0) > 0 && (entry.fixed?.length ?? 0) > 0,
     );
     expect(first).toBeTruthy();
 
