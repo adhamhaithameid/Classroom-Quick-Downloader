@@ -47,7 +47,9 @@ const MATRIX: Array<{ slug: string; name: string; sanitized: string; mode: 'stri
   { slug: 'home-tilde', name: '~/evil.sh', sanitized: 'evil.sh', mode: 'strict' },
   { slug: 'leading-dots', name: '..hidden', sanitized: 'hidden', mode: 'strict' },
   { slug: 'control-chars', name: 'bad\u0001name.pdf', sanitized: 'badname.pdf', mode: 'strict' },
-  { slug: 'sink-hostile', name: 'a"b|c<d>e?.pdf', sanitized: 'a"b|c<d>e?.pdf', mode: 'fallback-ok' },
+  // Plan R7: the extension now drops characters that Windows and Chrome's
+  // sink reject, so the cleaned name reaches the disk instead of a fallback.
+  { slug: 'sink-hostile', name: 'a"b|c<d>e?.pdf', sanitized: 'abcde.pdf', mode: 'strict' },
   { slug: 'subfolder', name: 'Subfolder/ok.pdf', sanitized: 'Subfolderok.pdf', mode: 'strict' },
   { slug: 'legit', name: 'Homework.pdf', sanitized: 'Homework.pdf', mode: 'strict' },
 ];
