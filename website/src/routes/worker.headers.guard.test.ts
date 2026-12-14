@@ -125,3 +125,33 @@ describe('Cloudflare worker security headers', () => {
     expect(csp).toContain(expectedSource('third();'));
   });
 });
+
+// Guard: /overview and /landing2 are duplicates of the home page. They must
+// leave with a permanent redirect to `/` instead of serving a noindex page
+// with a cross-URL canonical, so Search Console stops listing them as
+// "Excluded by noindex tag" and the home page keeps all the signals.
+describe('Cloudflare worker duplicate home redirects', () => {
+  const ORIGIN = 'https://classroom-quick-downloader.adhamhaithameid.is-a.dev';
+  const env = {
+    ASSETS: {
+      fetch: async () => new Response('<html></html>', { headers: { 'content-type': 'text/html' } })
+    }
+  };
+
+  for (const path of ['/overview', '/overview/', '/landing2', '/landing2/']) {
+    it(`redirects ${path} to / with a 301`, async () => {
+      const { default: worker } = await loadWorkerModule();
+      const response = await worker.fetch(new Request(`${ORIGIN}${path}?ref=x`), env);
+      expect(response.status).toBe(301);
+      expect(response.headers.get('location')).toBe(`${ORIGIN}/?ref=x`);
+    });
+  }
+
+  it('does not redirect the editor or the home page', async () => {
+    const { default: worker } = await loadWorkerModule();
+    for (const path of ['/', '/overview-editor']) {
+      const response = await worker.fetch(new Request(`${ORIGIN}${path}`), env);
+      expect(response.status).toBe(200);
+    }
+  });
+});
