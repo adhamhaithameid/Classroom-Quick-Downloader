@@ -1,3 +1,6 @@
+## v1.9.5
+### Summary
+Several behind-the-scenes download bugs fixed.
 ## v1.9.4
 ### Summary
 Brave is detected correctly again.

@@ -9,6 +9,14 @@ It focuses on meaningful product, reliability, security, and architecture change
 - Planned next engine milestone: post-1.6 acquisition strategy wiring (API download tier behind the consent gate)
 - Pre-`1.0.0` bootstrap work is intentionally omitted from the user-facing release ledger
 
+## [1.9.5] - 2026-12-14
+
+### Summary
+A new type-aware lint gate found and fixed real promise bugs in the download background.
+
+### Fixed
+- Several background download bugs where errors could be swallowed (unawaited promises).
+
 ## [1.9.4] - 2026-12-14
 
 ### Summary
