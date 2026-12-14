@@ -1,3 +1,6 @@
+## v1.9.18
+### Summary
+A much smaller download and a lighter background — better battery life.
 ## v1.9.17
 ### Summary
 Comment badges no longer show wrong numbers.

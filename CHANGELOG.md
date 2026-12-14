@@ -9,6 +9,15 @@ It focuses on meaningful product, reliability, security, and architecture change
 - Planned next engine milestone: post-1.6 acquisition strategy wiring (API download tier behind the consent gate)
 - Pre-`1.0.0` bootstrap work is intentionally omitted from the user-facing release ledger
 
+## [1.9.18] - 2026-12-14
+
+### Summary
+The shipped bundle drops source files and the background stops polling the download queue.
+
+### Changed
+- Much smaller download: source files are no longer shipped.
+- The background no longer polls the queue — lighter on CPU and battery.
+
 ## [1.9.17] - 2026-12-14
 
 ### Summary
