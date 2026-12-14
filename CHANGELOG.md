@@ -9,6 +9,14 @@ It focuses on meaningful product, reliability, security, and architecture change
 - Planned next engine milestone: post-1.6 acquisition strategy wiring (API download tier behind the consent gate)
 - Pre-`1.0.0` bootstrap work is intentionally omitted from the user-facing release ledger
 
+## [1.9.10] - 2026-12-14
+
+### Summary
+Injected badges and download buttons are keyboard-operable with visible focus.
+
+### Fixed
+- Injected badges and download buttons work with the keyboard and show a visible focus ring.
+
 ## [1.9.9] - 2026-12-14
 
 ### Summary

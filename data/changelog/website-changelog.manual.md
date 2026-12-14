@@ -1,3 +1,6 @@
+## v1.9.10
+### Summary
+Badges and download buttons now work with the keyboard alone.
 ## v1.9.9
 ### Summary
 Buttons appear faster on busy class pages.
