@@ -1,3 +1,6 @@
+## v1.9.9
+### Summary
+Buttons appear faster on busy class pages.
 ## v1.9.8
 ### Summary
 Highlight overlays look right on right-to-left pages, and the page layout is left alone.
