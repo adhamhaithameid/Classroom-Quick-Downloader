@@ -77,7 +77,16 @@ const arbNoise: fc.Arbitrary<string> = fc.oneof(
 interface DriveShape {
   url: string;
   id: string;
+  /** Plan R6: set for native Docs shapes, which map to their export endpoint. */
+  docsKind?: string;
 }
+
+const EXPORT_FORMAT: Record<string, string> = {
+  document: 'docx',
+  spreadsheets: 'xlsx',
+  presentation: 'pptx',
+  drawings: 'png',
+};
 
 const arbFrag = fc.constantFrom('', '#frag');
 
@@ -110,6 +119,7 @@ const arbDriveShape: fc.Arbitrary<DriveShape> = fc.oneof(
     .map(({ u, kind, id, tail, frag }) => ({
       url: `https://docs.google.com/${u}${kind}/d/${id}${tail}${frag}`,
       id,
+      docsKind: kind,
     })),
   fc
     .record({
@@ -155,9 +165,16 @@ describe('core/acquire download-url — mapping properties', () => {
       fc.property(
         arbDriveShape,
         fc.option(fc.constantFrom('0', '1', '3', '9'), { nil: null }),
-        ({ url, id }, authUser) => {
+        ({ url, id, docsKind }, authUser) => {
           const result = toDownloadUrlFrom(url, authUser);
           const parsed = new URL(result);
+          if (docsKind) {
+            expect(parsed.hostname).toBe('docs.google.com');
+            expect(parsed.pathname).toBe(`/${docsKind}/d/${id}/export`);
+            expect(parsed.searchParams.get('format')).toBe(EXPORT_FORMAT[docsKind]);
+            expect(parsed.searchParams.get('authuser')).toBe(authUser);
+            return;
+          }
           expect(parsed.hostname).toBe('drive.usercontent.google.com');
           expect(parsed.pathname).toBe('/download');
           expect(parsed.searchParams.get('export')).toBe('download');
@@ -180,10 +197,14 @@ describe('core/acquire download-url — mapping properties', () => {
 
   it('U1: extractDriveFileId returns the exact id for every recognized shape', () => {
     fc.assert(
-      fc.property(arbDriveShape, ({ url, id }) => {
+      fc.property(arbDriveShape, ({ url, id, docsKind }) => {
         expect(extractDriveFileId(url)).toBe(id);
         expect(id).toMatch(/^[A-Za-z0-9]+$/);
-        expect(toDownloadUrlFrom(url, null)).toBe(buildDriveDownloadUrlFrom(id));
+        expect(toDownloadUrlFrom(url, null)).toBe(
+          docsKind
+            ? `https://docs.google.com/${docsKind}/d/${id}/export?format=${EXPORT_FORMAT[docsKind]}`
+            : buildDriveDownloadUrlFrom(id),
+        );
       }),
     );
   });

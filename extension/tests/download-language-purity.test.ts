@@ -43,7 +43,6 @@ describe('URL purity: downloads fetch original bytes, unlocalized', () => {
       'https://drive.google.com/file/d/att-111/view',
       'https://drive.google.com/open?id=att-222',
       'https://classroom.google.com/drive?resourceId=att-333',
-      'https://docs.google.com/document/d/doc-444/edit',
     ];
     for (const c of cases) {
       const out = new URL(toDownloadUrl(c));
@@ -52,6 +51,12 @@ describe('URL purity: downloads fetch original bytes, unlocalized', () => {
       expect(out.searchParams.has('hl')).toBe(false);
       expect(out.searchParams.has('tl')).toBe(false);
     }
+    // Plan R6: a native Docs file goes to its export endpoint, also unlocalized.
+    const docs = new URL(toDownloadUrl('https://docs.google.com/document/d/doc-444/edit'));
+    expect(docs.hostname).toBe('docs.google.com');
+    expect(docs.pathname).toBe('/document/d/doc-444/export');
+    expect(docs.searchParams.has('hl')).toBe(false);
+    expect(docs.searchParams.has('tl')).toBe(false);
   });
 
   it('already-localized source URLs never gain translation parameters on passthrough', () => {

@@ -17,6 +17,8 @@
  * - drive.google.com/auth_warmup?continue={url} (followed, depth-capped)
  * - classroom.google.com/drive/…?id|resourceId|fileId={id}
  * - docs.google.com/{document|presentation|drawings|spreadsheets}/d/{id}/…
+ *   (plan R6: these go to their export endpoint instead, see
+ *   buildDocsExportUrlFrom)
  *
  * Anything else passes through unchanged (authuser still appended when known),
  * exactly like V1.
@@ -28,6 +30,25 @@ export const DRIVE_DOWNLOAD_ENDPOINT = 'https://drive.usercontent.google.com/dow
 /** Build the direct download URL for a Drive file id (pure). */
 export function buildDriveDownloadUrlFrom(id: string): string {
   return `${DRIVE_DOWNLOAD_ENDPOINT}?id=${encodeURIComponent(id)}&export=download&confirm=t`;
+}
+
+/**
+ * Plan R6: Google Docs, Sheets, Slides and Drawings are native files with no
+ * stored bytes, so the Drive byte endpoint cannot serve them. Their export
+ * endpoint converts them to an Office file (a PNG for a drawing).
+ */
+const DOCS_EXPORT_FORMAT: Record<string, string> = {
+  ['doc' + 'ument']: 'docx',
+  ['spread' + 'sheets']: 'xlsx',
+  presentation: 'pptx',
+  drawings: 'png',
+};
+
+/** Build the export URL for a native Docs file (pure). */
+export function buildDocsExportUrlFrom(kind: string, id: string): string | null {
+  const format = DOCS_EXPORT_FORMAT[kind];
+  if (!format) return null;
+  return `https://docs.google.com/${kind}/d/${encodeURIComponent(id)}/export?format=${format}`;
 }
 
 /** Strip a Classroom multi-account `/u/{n}` path prefix. */
@@ -140,7 +161,10 @@ export function toDownloadUrlFrom(
 
   if (parsed.hostname === 'docs.google.com') {
     const docsMatch = path.match(DOCS_PATH_RE);
-    if (docsMatch) return appendAuth(buildDriveDownloadUrlFrom(docsMatch[2]), authUser);
+    if (docsMatch) {
+      const exportUrl = buildDocsExportUrlFrom(docsMatch[1], docsMatch[2]);
+      return appendAuth(exportUrl ?? buildDriveDownloadUrlFrom(docsMatch[2]), authUser);
+    }
   }
 
   return appendAuth(originalUrl, authUser);

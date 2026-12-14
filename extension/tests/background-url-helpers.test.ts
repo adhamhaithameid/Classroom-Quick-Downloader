@@ -36,6 +36,23 @@ describe('background url helpers', () => {
     expect(result.baseUrl).not.toContain('authuser=');
   });
 
+  it('plan R6: sends native Docs files to their export endpoint and treats them as Drive', () => {
+    expect(normalizeUrl('https://docs.google.com/document/d/DOC1/edit?usp=sharing')).toEqual({
+      baseUrl: 'https://docs.google.com/document/d/DOC1/export?format=docx',
+      isDrive: true,
+    });
+    expect(normalizeUrl('https://docs.google.com/u/2/spreadsheets/d/SH1/edit#gid=0')).toEqual({
+      baseUrl: 'https://docs.google.com/spreadsheets/d/SH1/export?format=xlsx',
+      isDrive: true,
+    });
+    const exported = 'https://docs.google.com/presentation/d/P1/export?format=pptx&authuser=1';
+    expect(normalizeUrl(exported)).toEqual({ baseUrl: exported, isDrive: true });
+    expect(normalizeUrl('https://docs.google.com/forms/d/F1/viewform')).toEqual({
+      baseUrl: 'https://docs.google.com/forms/d/F1/viewform',
+      isDrive: false,
+    });
+  });
+
   it('returns non-drive URLs untouched', () => {
     const input = 'https://classroom.google.com/u/0/h';
     const result = normalizeUrl(input);
