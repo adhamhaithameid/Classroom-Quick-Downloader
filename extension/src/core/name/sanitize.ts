@@ -42,16 +42,57 @@ export function stripPathCharacters(rawName: string): string {
   return name.trim();
 }
 
+/** Plan R7: a cap that leaves room for the browser's " (1)" suffix and the folder path. */
+export const MAX_FILE_NAME_LENGTH = 180;
+
+/**
+ * Plan R7: make a name that every desktop file system accepts. The browser
+ * rejects a suggested name with characters Windows forbids, and fails a
+ * download whose name is too long, so a teacher's title like
+ * "Week 3: What is <light>?" or a 300-character title used to fail.
+ *
+ * - removes  < > " | ? *  (Windows) — ':' '/' '\' are already gone
+ * - drops trailing dots and spaces (Windows drops them, so names collide)
+ * - shortens long names, keeping the extension and whole characters
+ *
+ * It only removes characters, never adds or reorders them (the core/name
+ * property suite pins that). Reserved device names such as CON are left to
+ * the browser's own namer, which renames them per platform.
+ */
+export function toPortableFileName(rawName: string): string {
+  let name = rawName.replace(/[<>"|?*]/g, '').trim();
+  name = name.replace(/[. ]+$/, '');
+  if (!name) return '';
+
+  const dot = name.lastIndexOf('.');
+  const hasExt = dot > 0 && dot < name.length - 1 && name.length - dot <= 11;
+  let base = hasExt ? name.slice(0, dot) : name;
+  const ext = hasExt ? name.slice(dot) : '';
+
+  const room = MAX_FILE_NAME_LENGTH - ext.length;
+  if (base.length > room) {
+    // Array.from splits by code point, so a cut never halves an emoji.
+    base = Array.from(base).slice(0, room).join('');
+    while (base.length > room) base = Array.from(base).slice(0, -1).join('');
+    base = base.replace(/[. ]+$/, '');
+  }
+  return `${base}${ext}`;
+}
+
 /**
  * Clean an attachment name: path-harden, strip trailing type labels, collapse
- * a doubled filename ("file.txtfile.txt") and repeated extensions (".pdf.pdf").
+ * a doubled filename ("file.txtfile.txt") and repeated extensions (".pdf.pdf"),
+ * then make it portable (plan R7).
  */
 export function sanitizeFileName(rawName: string, lang?: string): string {
   if (!rawName) return '';
   let name = stripPathCharacters(rawName);
   if (!name) return '';
   name = stripTrailingTypeLabel(name, lang);
+  return toPortableFileName(collapseRepeats(name));
+}
 
+function collapseRepeats(name: string): string {
   // Detect duplicated text (e.g., "file.txtfile.txt")
   if (name.length > 0 && name.length % 2 === 0) {
     const mid = name.length / 2;

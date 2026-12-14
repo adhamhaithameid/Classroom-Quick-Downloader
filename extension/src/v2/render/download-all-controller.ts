@@ -74,6 +74,8 @@ interface GroupRun {
   cancelPending: boolean;
   resetTimer: ReturnType<typeof setTimeout> | null;
   hoverListeners: Array<() => void>;
+  /** Files with no page button (API-only); tracked for the in-flight guard. */
+  apiFileIds: Set<string>;
 }
 
 const runs = new Map<string, GroupRun>();
@@ -193,6 +195,11 @@ export function handleDownloadAllClickV2(postId: string, groupButton: HTMLButton
   if (run && !isRunSettled(run)) {
     cancelRun(run);
     return false;
+  }
+  // U1: a finished run with failed files waits on the button. The next
+  // click downloads only the files that failed, not the whole post again.
+  if (run && !run.cancelPending && failedFiles(run).length > 0) {
+    return retryFailedFiles(postId, run);
   }
   if (run) {
     // Previous run finished and reset — restart clean.
@@ -355,13 +362,22 @@ function startRun(postId: string, groupButton: HTMLButtonElement): boolean {
     cancelPending: false,
     resetTimer: null,
     hoverListeners: [],
+    apiFileIds,
   };
   runs.set(postId, run);
   decorateGroupButton(run);
 
-  // Staggered starts — the first file enters the pipeline on the click
-  // itself; each subsequent file follows PER_FILE_STAGGER_MS later (V1's
-  // cancel-window rhythm: the group stays busy right after the click).
+  launchFiles(postId, run, files);
+  updateRunUI(run);
+  return true;
+}
+
+/**
+ * Staggered starts — the first file enters the pipeline on the click
+ * itself; each subsequent file follows PER_FILE_STAGGER_MS later (V1's
+ * cancel-window rhythm: the group stays busy right after the click).
+ */
+function launchFiles(postId: string, run: GroupRun, files: GroupFile[]): void {
   const startFile = (file: GroupFile): void => {
     if (run.cancelPending || runs.get(postId) !== run) return;
     if (getButtonStateV2(file.button) !== 'idle') {
@@ -380,7 +396,7 @@ function startRun(postId: string, groupButton: HTMLButtonElement): boolean {
     if (requestId) {
       file.requestId = requestId;
       file.state = 'loading';
-      if (apiFileIds.has(file.fileId)) apiInFlight.set(requestId, file.fileId);
+      if (run.apiFileIds.has(file.fileId)) apiInFlight.set(requestId, file.fileId);
     } else {
       file.state = stateOfButton(file.button);
     }
@@ -394,7 +410,28 @@ function startRun(postId: string, groupButton: HTMLButtonElement): boolean {
     }
     setTimeout(() => startFile(file), index * PER_FILE_STAGGER_MS);
   });
+}
 
+/** Files of a finished run that failed (a file the user cancelled is not retried). */
+function failedFiles(run: GroupRun): GroupFile[] {
+  return run.files.filter((f) => f.state === 'error');
+}
+
+/** U1: run only the failed files again, keeping the files already saved. */
+function retryFailedFiles(postId: string, run: GroupRun): boolean {
+  if (!run.groupButton.isConnected) return false;
+  const retry = failedFiles(run);
+  if (run.resetTimer) {
+    clearTimeout(run.resetTimer);
+    run.resetTimer = null;
+  }
+  run.groupButton.classList.remove('cqd-all-success', 'cqd-all-error', 'cqd-all-partial');
+  for (const file of retry) {
+    if (getButtonStateV2(file.button) === 'error') setButtonStateV2(file.button, 'idle');
+    file.state = 'pending';
+    file.requestId = null;
+  }
+  launchFiles(postId, run, retry);
   updateRunUI(run);
   return true;
 }
@@ -487,29 +524,38 @@ function updateRunUI(run: GroupRun): void {
     }
 
     btn.classList.remove('cqd-all-cancel');
+    // U1: failed files stay on the button until the user acts. The click
+    // then retries only those files (handleDownloadAllClickV2).
+    const retryable = failedFiles(run).length > 0;
     if (failed === 0) {
       btn.classList.add('cqd-all-success');
       if (main) main.textContent = 'Downloaded';
       if (sub) sub.textContent = `${done} / ${total}`;
     } else if (done === 0) {
       btn.classList.add('cqd-all-error');
-      if (main) main.textContent = 'Error';
+      if (main) main.textContent = retryable ? 'Retry failed' : 'Error';
       if (sub) sub.textContent = `${failed} failed`;
     } else {
-      // Partial failure is a SUCCESS state by design (V1 + qa-02 fixture).
-      btn.classList.add('cqd-all-success');
-      if (main) main.textContent = 'Downloaded';
+      // Partial failure keeps the success class (V1 + qa-02 fixture), with
+      // cqd-all-partial so it no longer looks like everything worked.
+      btn.classList.add('cqd-all-success', 'cqd-all-partial');
+      if (main) main.textContent = retryable ? 'Retry failed' : 'Downloaded';
       if (sub) sub.textContent = `${done} ok, ${failed} failed`;
     }
-    scheduleRunReset(run, GROUP_FEEDBACK_MS);
+    if (retryable) {
+      btn.setAttribute('aria-label', `Retry ${failedFiles(run).length} failed downloads`);
+    } else {
+      scheduleRunReset(run, GROUP_FEEDBACK_MS);
+    }
     return;
   }
 
   // Busy: progress sub-text, cancel affordance on hover, and the water
   // feed — .cqd-all-busy gates the sheet's tank layers; --cqd-progress is
   // the fill level (files done ÷ files total, the effects.html A3 math).
-  btn.classList.remove('cqd-all-success', 'cqd-all-error');
+  btn.classList.remove('cqd-all-success', 'cqd-all-error', 'cqd-all-partial');
   btn.classList.add('cqd-all-busy');
+  restoreGroupAriaLabel(btn);
   btn.style.setProperty(
     '--cqd-progress',
     total > 0 ? `${Math.round((done / total) * 100)}%` : '0%',
@@ -608,11 +654,13 @@ export function resetGroupButtonVisual(button: HTMLButtonElement): void {
   button.classList.remove(
     'cqd-all-success',
     'cqd-all-error',
+    'cqd-all-partial',
     'cqd-all-cancel',
     'cqd-all-cancelled',
     'cqd-all-busy',
   );
   button.style.setProperty('--cqd-progress', '0%');
+  restoreGroupAriaLabel(button);
   const main = button.querySelector<HTMLElement>('.cqd-download-all-main');
   const sub = button.querySelector<HTMLElement>('.cqd-download-all-sub');
   const count = button.getAttribute('data-cqd-group-count');
@@ -623,6 +671,14 @@ export function resetGroupButtonVisual(button: HTMLButtonElement): void {
 // ============================================================================
 // HELPERS
 // ============================================================================
+
+/** Undo the U1 "Retry failed" label once the button leaves that state. */
+function restoreGroupAriaLabel(button: HTMLButtonElement): void {
+  if (!button.getAttribute('aria-label')?.startsWith('Retry ')) return;
+  const count = button.getAttribute('data-cqd-group-count');
+  if (count) button.setAttribute('aria-label', `Download all ${count} files`);
+  else button.removeAttribute('aria-label');
+}
 
 function stateOfButton(button: HTMLButtonElement): GroupFileState {
   const s = getButtonStateV2(button);

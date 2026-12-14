@@ -5,6 +5,7 @@
 
 import { DRIVE_URL_PATTERNS, DRIVE_ANCHOR_SELECTOR } from './state';
 import { buildDriveDownloadUrl } from '../../src/shared/drive-endpoint';
+import { buildDocsExportUrlFrom } from '../../src/core/acquire/download-url';
 
 const DOWNLOADABLE_DOCS_PATH = /^\/(document|presentation|drawings|spreadsheets)\/d\/[^/]+/;
 
@@ -124,7 +125,9 @@ export function toDownloadUrl(originalUrl: string, depth = 0): string {
     if (parsed.hostname === 'docs.google.com') {
       const docsMatch = normalizedPath.match(/^\/(document|presentation|drawings|spreadsheets)\/d\/([^/]+)/);
       if (docsMatch) {
-        return appendAuth(buildDriveDownloadUrl(docsMatch[2]));
+        // Plan R6: native Docs files download through their export endpoint.
+        const exportUrl = buildDocsExportUrlFrom(docsMatch[1], docsMatch[2]);
+        return appendAuth(exportUrl ?? buildDriveDownloadUrl(docsMatch[2]));
       }
     }
 

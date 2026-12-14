@@ -61,18 +61,18 @@ describe('core download-url mapping', () => {
     ).toBe(buildDriveDownloadUrlFrom('RES'));
   });
 
-  it('converts docs/sheets/slides/drawings viewer URLs (z57 S2 parity with V1)', () => {
+  it('converts docs/sheets/slides/drawings viewer URLs to their export endpoint (plan R6)', () => {
     expect(toDownloadUrlFrom('https://docs.google.com/document/d/DOCID/edit', null)).toBe(
-      buildDriveDownloadUrlFrom('DOCID'),
+      'https://docs.google.com/document/d/DOCID/export?format=docx',
     );
     expect(toDownloadUrlFrom('https://docs.google.com/spreadsheets/d/SHID/edit#gid=0', null)).toBe(
-      buildDriveDownloadUrlFrom('SHID'),
+      'https://docs.google.com/spreadsheets/d/SHID/export?format=xlsx',
     );
     expect(toDownloadUrlFrom('https://docs.google.com/presentation/d/PRES/edit', null)).toBe(
-      buildDriveDownloadUrlFrom('PRES'),
+      'https://docs.google.com/presentation/d/PRES/export?format=pptx',
     );
-    expect(toDownloadUrlFrom('https://docs.google.com/drawings/d/DRAW/edit', null)).toBe(
-      buildDriveDownloadUrlFrom('DRAW'),
+    expect(toDownloadUrlFrom('https://docs.google.com/drawings/d/DRAW/edit', '2')).toBe(
+      'https://docs.google.com/drawings/d/DRAW/export?format=png&authuser=2',
     );
   });
 

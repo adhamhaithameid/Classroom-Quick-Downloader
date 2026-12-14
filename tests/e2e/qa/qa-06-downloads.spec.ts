@@ -110,8 +110,9 @@ test.describe("qa-06 downloads", () => {
         check.assert(`download ${i + 1} (${c.filename}) reached state=complete`, true);
 
         // The bytes the browser downloaded are the simulator's deterministic
-        // payload, named by the served Content-Disposition.
-        const served = servedDownloads().find((d) => d.url.includes(`id=${c.id}`));
+        // payload, named by the served Content-Disposition. The id appears as
+        // `id=` on Drive byte URLs and as `/d/{id}/` on the Docs export URLs.
+        const served = servedDownloads().find((d) => d.url.includes(c.id));
         check.assert(`download ${i + 1} was served with Content-Disposition filename`, !!served && served.filename === c.filename, JSON.stringify(served ?? {}));
 
         // The button reflects the completed download.
@@ -187,10 +188,19 @@ test.describe("qa-06 downloads", () => {
 
       // The default-account attempt 403s (simulator 403 for non-authuser=1);
       // the sweep retries under authuser=1, which serves the bytes.
-      // Attempt ids: 4 = authuser=0 (403), 5 = authuser=1 (bytes).
+      // Attempt ids are not stable across buttons — the manager clears
+      // finished and abandoned attempts — so the completed id is read from
+      // the probe log instead of assumed.
       await expect
-        .poll(async () => (await readProbe()).downloads.join("\n"), { timeout: 60_000 })
-        .toContain("onChanged id=5 state=complete");
+        .poll(async () => {
+          const log = (await readProbe()).downloads.join("\n");
+          const marker = log.lastIndexOf("authuser=1");
+          if (marker === -1) return "waiting-for-retry";
+          const m = log.slice(marker).match(/callback id=(\d+)/);
+          if (!m) return "waiting-for-callback";
+          return log.includes(`onChanged id=${m[1]} state=complete`) ? "complete" : "in-flight";
+        }, { timeout: 60_000 })
+        .toBe("complete");
       check.assert("auth-locked download reached state=complete after account cycling", true);
 
       const probeLog = (await readProbe()).downloads.join("\n");

@@ -28,6 +28,8 @@ const CLASSROOM_HOST = 'classroom.google.com';
 interface ApiTokenRequestMessage {
   type?: unknown;
   interactive?: unknown;
+  /** R9: a token the Classroom API rejected, to drop from Chrome's cache. */
+  invalidate?: unknown;
 }
 
 function isClassroomPageSender(sender: unknown): sender is { url: string } {
@@ -54,6 +56,26 @@ export function handleApiTokenRequest(
   const request = message as ApiTokenRequestMessage | null | undefined;
   if (!request || request.type !== API_TOKEN_MESSAGE_TYPE) return false;
   if (!isClassroomPageSender(sender)) return false;
+
+  // R9: a dead token is removed from Chrome's cache so the next request gets
+  // a fresh one. Removing a token by value grants nothing, so the same sender
+  // check is enough.
+  if (typeof request.invalidate === 'string' && request.invalidate.length > 0) {
+    const remove = chrome.identity?.removeCachedAuthToken;
+    if (!remove) {
+      sendResponse({ ok: false });
+      return true;
+    }
+    try {
+      remove({ token: request.invalidate }, () => {
+        void chrome.runtime.lastError;
+        sendResponse({ ok: true });
+      });
+    } catch {
+      sendResponse({ ok: false });
+    }
+    return true;
+  }
 
   // Strict boolean true only — anything else stays non-interactive, matching
   // the provider's default (token acquisition never prompts; the one

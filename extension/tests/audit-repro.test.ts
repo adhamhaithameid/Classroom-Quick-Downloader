@@ -135,6 +135,31 @@ describe('AUDIT REPRO — download lifecycle defects (pass = defect present)', (
     expect(((h.store.cqd_history_v1 as unknown[] | undefined) ?? []).length).toBeGreaterThan(0);
   });
 
+  it('plan R4: a resumable interrupt continues in place instead of starting over', async () => {
+    const h = await boot({ search: () => [{ id: 1000, state: 'interrupted', canResume: true }] });
+    const resume = vi.fn((_id: number, cb?: () => void) => cb?.());
+    (chrome as any).downloads.resume = resume;
+    h.request('r-resume');
+    expect(h.downloadCalls).toHaveLength(1);
+
+    h.change({ id: 1000, state: { current: 'interrupted' }, error: { current: 'NETWORK_DISCONNECTED' } });
+    await vi.advanceTimersByTimeAsync(10_000);
+
+    expect(resume).toHaveBeenCalledWith(1000, expect.any(Function));
+    expect(h.downloadCalls).toHaveLength(1);
+    h.change({ id: 1000, state: { current: 'complete' } });
+    expect(h.statuses('r-resume').at(-1)).toMatchObject({ status: 'success' });
+  });
+
+  it('plan R4: the browsers\' NETWORK_TIMEOUT name is retried, not failed at once', async () => {
+    const h = await boot();
+    h.request('r-timeout');
+    h.change({ id: 1000, state: { current: 'interrupted' }, error: { current: 'NETWORK_TIMEOUT' } });
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(h.downloadCalls.length).toBe(2);
+    expect(h.statuses('r-timeout').map((m) => m.status)).not.toContain('error');
+  });
+
   it('D2-fixed: a healthy long download with progress deltas is never cancelled at 150 s', async () => {
     let received = 0;
     const h = await boot({
@@ -255,7 +280,71 @@ describe('AUDIT REPRO — download lifecycle defects (pass = defect present)', (
     const second = h.send({ type: 'CQD_DOWNLOAD', url: DRIVE_URL, requestId: 'r7b', fileMeta: { name: 'lecture.pdf', ext: 'pdf' } });
 
     expect(h.downloadCalls).toHaveLength(1); // no second browser download
-    expect(second[0]).toMatchObject({ started: false });
+    // R8: the second button joins the first transfer instead of failing.
+    expect(second[0]).toMatchObject({ started: true, joined: true });
+  });
+
+  it('R10: each account the sweep tries is erased from the download list', async () => {
+    const h = await boot();
+    h.request('r10');
+    const c = chrome as any;
+    // Two accounts answer with an HTML page instead of the file.
+    h.name({ id: 1000, url: h.downloadCalls[0].url, filename: 'x.html', mime: 'text/html' });
+    expect(h.downloadCalls.length).toBeGreaterThanOrEqual(2);
+    h.name({ id: 1001, url: h.downloadCalls[1].url, filename: 'x.html', mime: 'text/html' });
+
+    const erased = c.downloads.erase.mock.calls.map((call: any[]) => call[0]);
+    expect(erased).toEqual(expect.arrayContaining([{ id: 1000 }, { id: 1001 }]));
+  });
+
+  it('R8: a file linked in two posts settles both buttons with one transfer', async () => {
+    const h = await boot();
+    h.request('r8a');
+    h.name({ id: 1000, url: h.downloadCalls[0].url, filename: 'lecture.pdf', mime: 'application/pdf' });
+    h.send(
+      { type: 'CQD_DOWNLOAD', url: DRIVE_URL, requestId: 'r8b', fileMeta: { name: 'lecture.pdf', ext: 'pdf' } },
+      { id: EXT_ID, tab: { id: 9 } },
+    );
+    expect(h.downloadCalls).toHaveLength(1);
+
+    h.change({ id: 1000, state: { current: 'complete' } });
+
+    expect(h.statuses('r8a').map((m) => m.status)).toContain('success');
+    const followed = h.statuses('r8b');
+    expect(followed.map((m) => m.status)).toContain('success');
+    expect(followed.every((m) => m.tabId === 9)).toBe(true);
+
+    // Once settled, the same file can be fetched again as a fresh transfer.
+    h.request('r8c');
+    expect(h.downloadCalls).toHaveLength(2);
+  });
+
+  it('R8: a resend of the same request does not follow itself', async () => {
+    const h = await boot();
+    h.request('r8d');
+    const again = h.send({ type: 'CQD_DOWNLOAD', url: DRIVE_URL, requestId: 'r8d', fileMeta: { name: 'lecture.pdf', ext: 'pdf' } });
+    expect(again[0]).toMatchObject({ started: true, joined: true });
+    expect(h.downloadCalls).toHaveLength(1);
+  });
+
+  it('R8: a cancelled transfer is not joined; the next click starts fresh', async () => {
+    const h = await boot();
+    h.request('r8e');
+    h.send({ type: 'CQD_CANCEL_DOWNLOAD', requestId: 'r8e' });
+    h.request('r8f');
+    expect(h.downloadCalls).toHaveLength(2);
+  });
+
+  it('R8: an entry already cancelled or finished is never joined, even before cleanup', async () => {
+    const h = await boot();
+    const { pendingByRequestId } = await import('../entrypoints/background/state');
+    h.request('r8g');
+    pendingByRequestId.get('r8g')!.isCancelled = true; // cancel seen, cleanup not yet run
+    h.request('r8h');
+    expect(h.downloadCalls).toHaveLength(2);
+    pendingByRequestId.get('r8h')!.finalized = true; // success sent, cleanup not yet run
+    h.request('r8i');
+    expect(h.downloadCalls).toHaveLength(3);
   });
 
   it('D8-fixed: re-download from history keeps the browser-suggested name', async () => {

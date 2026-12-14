@@ -154,8 +154,8 @@ test.describe("qa-01 buttons", () => {
       const docsBtn = page.locator('[data-attachment-id="btn-docs-1"] button');
       const docsUrl = await docsBtn.getAttribute("data-cqd-url");
       check.assert(
-        "docs button converts to a Drive download URL (#546 family behavior)",
-        !!docsUrl && docsUrl.includes("drive.usercontent.google.com/download") && docsUrl.includes("btn-docs-1"),
+        "docs button converts to the Docs export URL (#546 family behavior, plan R6)",
+        !!docsUrl && docsUrl.includes("docs.google.com/document/d/btn-docs-1/export"),
         docsUrl ?? "missing",
       );
 

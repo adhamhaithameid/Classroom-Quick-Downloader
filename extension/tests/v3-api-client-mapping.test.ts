@@ -451,6 +451,8 @@ describe('GoogleClassroomApiClient — fetchCourseDriveFiles', () => {
   it('a non-401 failure on the first list yields the empty partial', async () => {
     const { client } = makeClient(() => ({ status: 403, body: {} }));
     const out = await client.fetchCourseDriveFiles('course-1', null);
-    expect(out).toEqual([]);
+    expect([...out]).toEqual([]);
+    // R9: the caller can tell the list stopped early.
+    expect(out.partial).toBe(true);
   });
 });

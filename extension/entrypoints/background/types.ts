@@ -87,4 +87,10 @@ export type PendingDownload = {
   finalized?: boolean;
   /** Whether user cancelled this download */
   isCancelled?: boolean;
+  /**
+   * R8: other buttons that asked for the same Drive file while this one was in
+   * flight. They get this request's statuses under their own request id, so
+   * the same file linked in two posts settles both buttons with one transfer.
+   */
+  followers?: Array<{ requestId: string; tabId?: number }>;
 };

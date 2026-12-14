@@ -44,6 +44,44 @@ export const FAILURE_COPY: Record<string, FailureCopy> = {
     title: 'Your browser blocked this file type for security reasons.',
     action: 'Download it from Drive directly.',
   },
+  // Plan R4: the browsers' real interrupt names (chrome.downloads and
+  // Firefox share them). STORAGE_FULL above is kept for older callers.
+  FILE_NO_SPACE: {
+    title: 'Your disk is full.',
+    action: 'Free up some space and try again.',
+  },
+  FILE_ACCESS_DENIED: {
+    title: 'The browser could not write to your downloads folder.',
+    action: 'Check the folder in your browser settings and try again.',
+  },
+  FILE_NAME_TOO_LONG: {
+    title: 'The file name is too long for your system.',
+    action: 'Try again; the name will be shortened.',
+  },
+  FILE_TOO_LARGE: {
+    title: 'The file is too large for your downloads folder.',
+    action: 'Pick a folder on a drive with more room and try again.',
+  },
+  FILE_SECURITY_CHECK_FAILED: {
+    title: 'Your browser could not finish its security check on the file.',
+    action: 'Try again in a moment.',
+  },
+  FILE_TOO_SHORT: {
+    title: 'The download arrived incomplete.',
+    action: 'Try again.',
+  },
+  SERVER_CERT_PROBLEM: {
+    title: 'The connection to the file server was not secure.',
+    action: 'Check your network and try again.',
+  },
+  SERVER_UNAUTHORIZED: {
+    title: 'The file server asked you to sign in.',
+    action: 'Sign in to Google in this browser and try again.',
+  },
+  NETWORK_INVALID_REQUEST: {
+    title: 'The file link was not accepted by the server.',
+    action: 'Open it in Drive and download it from there.',
+  },
 
   // ── chrome.downloads transient classes (shown when retries are exhausted) ─
   NETWORK_FAILED: {
@@ -57,6 +95,34 @@ export const FAILURE_COPY: Record<string, FailureCopy> = {
   NETWORK_TIMED_OUT: {
     title: 'The connection timed out during the download.',
     action: 'Check your connection and try again.',
+  },
+  NETWORK_TIMEOUT: {
+    title: 'The connection timed out during the download.',
+    action: 'Check your connection and try again.',
+  },
+  NETWORK_DISCONNECTED: {
+    title: 'Your device went offline during the download.',
+    action: 'Reconnect and try again.',
+  },
+  NETWORK_SERVER_DOWN: {
+    title: 'The file server stopped answering.',
+    action: 'Try again in a moment.',
+  },
+  SERVER_UNREACHABLE: {
+    title: 'The file server could not be reached.',
+    action: 'Check your connection and try again.',
+  },
+  SERVER_CONTENT_LENGTH_MISMATCH: {
+    title: 'The server sent a different amount of data than it announced.',
+    action: 'Try again.',
+  },
+  FILE_TRANSIENT_ERROR: {
+    title: 'Your system had a short problem saving the file.',
+    action: 'Try again.',
+  },
+  USER_SHUTDOWN: {
+    title: 'The browser closed during the download.',
+    action: 'Try again.',
   },
 
   // ── flow-level classes ───────────────────────────────────────────────────
@@ -89,6 +155,26 @@ export const FAILURE_COPY: Record<string, FailureCopy> = {
     action: 'Sign in to Classroom and try again.',
   },
 };
+
+/**
+ * Plan R4: interrupt classes that a retry can fix. NETWORK_TIMEOUT is the
+ * name the browsers use; NETWORK_TIMED_OUT stays for older records.
+ */
+export const TRANSIENT_INTERRUPTS: ReadonlySet<string> = new Set([
+  'NETWORK_FAILED',
+  'NETWORK_TIMEOUT',
+  'NETWORK_TIMED_OUT',
+  'NETWORK_DISCONNECTED',
+  'NETWORK_SERVER_DOWN',
+  'SERVER_FAILED',
+  'SERVER_UNREACHABLE',
+  'SERVER_CONTENT_LENGTH_MISMATCH',
+  'FILE_TRANSIENT_ERROR',
+]);
+
+export function isTransientInterrupt(errorCode?: string): boolean {
+  return !!errorCode && TRANSIENT_INTERRUPTS.has(errorCode);
+}
 
 /** Resolve copy for an errorCode; undefined for unknown codes (callers fall back). */
 export function failureCopyFor(errorCode?: string): FailureCopy | undefined {

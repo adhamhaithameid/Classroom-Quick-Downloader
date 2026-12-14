@@ -32,7 +32,19 @@ export interface ClassroomApiTokenProvider {
   getAccessToken(
     interactive?: boolean,
   ): Promise<string | null>;
+  /**
+   * R9: drop a token the API rejected (HTTP 401) from the browser's cache, so
+   * the next getAccessToken returns a fresh one instead of the dead one.
+   */
+  invalidateToken?(token: string): Promise<void>;
 }
+
+/**
+ * R9: a course file list. `partial` is set when the API stopped answering
+ * before the list was complete (budget, quota, server error), so callers can
+ * say so and avoid caching it as the whole course.
+ */
+export type ClassroomApiAttachmentList = ClassroomApiAttachment[] & { partial?: boolean };
 
 export interface ClassroomApiClient {
   fetchStudentSubmissions(
@@ -49,5 +61,5 @@ export interface ClassroomApiClient {
     courseId: string,
     authUser: string | null,
     signal?: AbortSignal,
-  ): Promise<ClassroomApiAttachment[]>;
+  ): Promise<ClassroomApiAttachmentList>;
 }

@@ -52,7 +52,7 @@ describe('v2 docs anchor discovery (z57 S2)', () => {
     document.body.innerHTML = '';
   });
 
-  it('discovers a Docs document anchor and converts its URL to the Drive download endpoint', () => {
+  it('discovers a Docs document anchor and converts its URL to the export endpoint (plan R6)', () => {
     const files = discover(`
       <div data-attachment-id="d1">
         <a aria-label="Attachment: Syllabus.docx" href="https://docs.google.com/document/d/DOCID123/edit">Syllabus.docx</a>
@@ -60,8 +60,7 @@ describe('v2 docs anchor discovery (z57 S2)', () => {
 
     expect(files).toHaveLength(1);
     expect(files[0].name).toBe('Syllabus.docx');
-    expect(files[0].downloadUrl).toContain('drive.usercontent.google.com/download');
-    expect(files[0].downloadUrl).toContain('id=DOCID123');
+    expect(files[0].downloadUrl).toContain('docs.google.com/document/d/DOCID123/export?format=docx');
   });
 
   it('discovers a Sheets spreadsheet anchor (the qa-01/qa-06 xlsx shape)', () => {
@@ -71,7 +70,7 @@ describe('v2 docs anchor discovery (z57 S2)', () => {
       </div>`);
 
     expect(files).toHaveLength(1);
-    expect(files[0].downloadUrl).toContain('id=SHID123');
+    expect(files[0].downloadUrl).toContain('/spreadsheets/d/SHID123/export?format=xlsx');
     expect(files[0].ext).toBe('xlsx');
   });
 
@@ -86,8 +85,8 @@ describe('v2 docs anchor discovery (z57 S2)', () => {
 
     expect(files).toHaveLength(2);
     const urls = files.map((f) => f.downloadUrl).sort();
-    expect(urls[0]).toContain('id=DRAWID');
-    expect(urls[1]).toContain('id=PRESID');
+    expect(urls[0]).toContain('/drawings/d/DRAWID/export?format=png');
+    expect(urls[1]).toContain('/presentation/d/PRESID/export?format=pptx');
   });
 
   it('anchor candidates mirror V1 DRIVE_ANCHOR_SELECTOR shapes exactly (no /u/N viewer links — V1 parity)', () => {

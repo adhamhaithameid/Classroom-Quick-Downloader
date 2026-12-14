@@ -26,6 +26,7 @@ import {
 } from '../../src/core/acquire/state-machine';
 import { cleanup } from './cleanup';
 import { sendStatusToTab } from './message-sender';
+import { discardDownload } from './discard-download';
 import { recordDownloadEvent } from '../utils/analytics';
 import { validateDownloadUrl } from '../../src/v2/decision/download-validator';
 import { queueRequest } from './queue';
@@ -54,9 +55,7 @@ function claimOrCancelStray(pending: PendingDownload, downloadId: number): boole
   if (bindDownloadId(pending, downloadId)) return true;
   if (isRegistered(pending.requestId)) return false; // id bound elsewhere; not ours to kill
   cancelledByUs.add(downloadId);
-  try {
-    chrome.downloads.cancel(downloadId, () => { void chrome.runtime.lastError; });
-  } catch { /* already gone */ }
+  discardDownload(downloadId);
   return false;
 }
 
@@ -169,9 +168,7 @@ export function startDownloadWithTimeout(
           // Timeout already settled the flow. Kill the stray download if it
           // eventually started; never double-settle or resurrect.
           if (downloadId) {
-            try {
-              chrome.downloads.cancel(downloadId, () => { void chrome.runtime.lastError; });
-            } catch { /* already gone */ }
+            discardDownload(downloadId);
           } else {
             void chrome.runtime.lastError;
           }
@@ -182,9 +179,7 @@ export function startDownloadWithTimeout(
         // the race path's cleanup — no handleStart, no double-settle.
         if (pending.isCancelled) {
           if (downloadId) {
-            try {
-              chrome.downloads.cancel(downloadId, () => { void chrome.runtime.lastError; });
-            } catch { /* already gone */ }
+            discardDownload(downloadId);
           } else {
             void chrome.runtime.lastError;
           }
@@ -495,17 +490,21 @@ export function handleDownloadRequest(
   const { baseUrl, isDrive } = normalizeUrl(rawUrl);
   const initialAuthUser = isDrive ? extractAuthUserFromUrl(rawUrl) : undefined;
 
-  // D7: one in-flight transfer per Drive file. A second request for the same
-  // Drive file (matched by file id, so authuser variants count too) gets an
-  // honest refusal instead of a second parallel byte-stream of the same
-  // bytes. Non-Drive same-URL concurrency stays supported by design
-  // (pendingByUrl buckets; see background-download-handler tests). The guard
-  // clears the moment the first request settles (cleanup unregisters it).
+  // D7: one in-flight transfer per Drive file (matched by file id, so
+  // authuser variants count too). R8: the second request joins the first one
+  // as a follower instead of being refused, so the same file attached to two
+  // posts settles both buttons with the first transfer's outcome. Non-Drive
+  // same-URL concurrency stays supported by design (pendingByUrl buckets).
+  // The guard clears the moment the first request settles.
   const requestedFileId = isDrive ? extractDriveFileId(baseUrl) : undefined;
   if (requestedFileId) {
     for (const active of pendingByRequestId.values()) {
+      if (active.isCancelled || active.finalized) continue;
       if (extractDriveFileId(active.baseUrl) === requestedFileId) {
-        sendResponse?.({ started: false, userMessage: 'That file is already downloading.' });
+        if (active.requestId !== requestId) {
+          (active.followers ??= []).push({ requestId, tabId: sender.tab?.id });
+        }
+        sendResponse?.({ started: true, joined: true });
         return true;
       }
     }
