@@ -202,8 +202,8 @@ function ensureStyle(): void {
 }
 .cqd-ip-reminder-cancel { background: rgba(15, 23, 42, 0.06); color: #6b7280; }
 .cqd-ip-reminder-cancel:hover { background: rgba(15, 23, 42, 0.1); color: #0f172a; }
-.cqd-ip-reminder-go { background: #16a34a; color: #ffffff; }
-.cqd-ip-reminder-go:hover:enabled { background: #15803d; }
+.cqd-ip-reminder-go { background: #15803d; color: #ffffff; }
+.cqd-ip-reminder-go:hover:enabled { background: #166534; }
 .cqd-ip-reminder-go:disabled { opacity: 0.4; cursor: not-allowed; }
 .cqd-ip-reminder-dialog:focus-visible { outline: 2px solid #16a34a; outline-offset: 2px; }
 `;

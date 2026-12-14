@@ -157,6 +157,7 @@ describe('v2 Download All group machine (z57 S3)', () => {
 
     // Busy: the tank level starts at zero and the busy class is on.
     expect(group.classList.contains('cqd-all-busy')).toBe(true);
+    expect(group.getAttribute('aria-busy')).toBe('true');
     expect(group.style.getPropertyValue('--cqd-progress')).toBe('0%');
 
     // One of two saved → fill rises to 50%.
@@ -174,6 +175,7 @@ describe('v2 Download All group machine (z57 S3)', () => {
       outcome: { status: 'saved' },
     });
     expect(group.classList.contains('cqd-all-busy')).toBe(false);
+    expect(group.hasAttribute('aria-busy')).toBe(false);
     expect(group.style.getPropertyValue('--cqd-progress')).toBe('0%');
 
     // Post-feedback reset restores the idle button with the level still at 0.
