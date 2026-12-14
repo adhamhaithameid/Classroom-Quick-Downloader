@@ -9,6 +9,14 @@ It focuses on meaningful product, reliability, security, and architecture change
 - Planned next engine milestone: post-1.6 acquisition strategy wiring (API download tier behind the consent gate)
 - Pre-`1.0.0` bootstrap work is intentionally omitted from the user-facing release ledger
 
+## [1.9.14] - 2026-12-14
+
+### Summary
+Security hardening: history and queue messages are accepted only from extension pages.
+
+### Fixed
+- Internal messages are accepted only from the extension's own pages (security hardening).
+
 ## [1.9.13] - 2026-12-14
 
 ### Summary
