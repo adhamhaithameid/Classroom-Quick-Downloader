@@ -1,6 +1,6 @@
 {
-  "extension": "1.9.14",
+  "extension": "1.9.15",
   "cloudflareWorker": "3.0.0",
   "oracleBackend": "6.0.0",
-  "websiteLabel": "v1.9.14"
+  "websiteLabel": "v1.9.15"
 }

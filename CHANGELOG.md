@@ -9,6 +9,15 @@ It focuses on meaningful product, reliability, security, and architecture change
 - Planned next engine milestone: post-1.6 acquisition strategy wiring (API download tier behind the consent gate)
 - Pre-`1.0.0` bootstrap work is intentionally omitted from the user-facing release ledger
 
+## [1.9.15] - 2026-12-14
+
+### Summary
+Security hardening: bidi overrides are stripped from file names and saved files keep a safe extension.
+
+### Fixed
+- Bidirectional-override characters are stripped from saved file names.
+- Saved files always keep a safe file extension.
+
 ## [1.9.14] - 2026-12-14
 
 ### Summary
