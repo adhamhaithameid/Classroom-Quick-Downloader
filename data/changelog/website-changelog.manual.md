@@ -1,3 +1,6 @@
+## v1.9.4
+### Summary
+Brave is detected correctly again.
 ## v1.8.7
 ### Summary
 The site catches up with months of shipped work: a warmer look, real social proof, and live numbers — with the privacy copy now stating exactly what is true.

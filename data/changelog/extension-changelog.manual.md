@@ -1,3 +1,6 @@
+## v1.9.4
+### Summary
+Brave is detected correctly again.
 ## v1.9.2
 ### Summary
 A fixes release: downloaded files always keep their file extension, turned-off highlights stay off, and the extension checks in with our servers far less often.
