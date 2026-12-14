@@ -9,6 +9,18 @@ It focuses on meaningful product, reliability, security, and architecture change
 - Planned next engine milestone: post-1.6 acquisition strategy wiring (API download tier behind the consent gate)
 - Pre-`1.0.0` bootstrap work is intentionally omitted from the user-facing release ledger
 
+## [1.9.11] - 2026-12-14
+
+### Summary
+Firefox users are asked before any usage stats are sent, with a full opt-out.
+
+### Added
+- On Firefox, the extension asks before sending anonymous usage stats.
+- An opt-out toggle in the options page.
+
+### Changed
+- No stats are sent before explicit consent.
+
 ## [1.9.10] - 2026-12-14
 
 ### Summary

@@ -1,3 +1,6 @@
+## v1.9.11
+### Summary
+On Firefox we now ask before sending anonymous usage stats, and you can turn them off completely.
 ## v1.9.10
 ### Summary
 Badges and download buttons now work with the keyboard alone.
