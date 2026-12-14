@@ -1,3 +1,6 @@
+## v1.9.6
+### Summary
+Snappier detection on long Classroom pages.
 ## v1.9.5
 ### Summary
 Several behind-the-scenes download bugs fixed.

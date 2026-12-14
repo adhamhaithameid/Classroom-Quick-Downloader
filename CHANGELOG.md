@@ -9,6 +9,14 @@ It focuses on meaningful product, reliability, security, and architecture change
 - Planned next engine milestone: post-1.6 acquisition strategy wiring (API download tier behind the consent gate)
 - Pre-`1.0.0` bootstrap work is intentionally omitted from the user-facing release ledger
 
+## [1.9.6] - 2026-12-14
+
+### Summary
+Detection now checks page visibility only for candidate text instead of every node.
+
+### Changed
+- Less scanning work per batch; snappier on long Classroom streams.
+
 ## [1.9.5] - 2026-12-14
 
 ### Summary
