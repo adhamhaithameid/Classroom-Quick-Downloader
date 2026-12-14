@@ -30,7 +30,7 @@ export function showContextLostNotice(deps: ContextLostNoticeDeps = {}): HTMLEle
   notice.setAttribute('aria-live', 'polite');
   notice.style.cssText = [
     'position:fixed',
-    'right:16px',
+    'inset-inline-end:16px', // U9: bottom corner on the reading side's end
     'bottom:16px',
     'z-index:2147483646',
     'max-width:360px',
