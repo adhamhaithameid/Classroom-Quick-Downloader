@@ -2,7 +2,7 @@
 
 Every commit message in this repository passes two gates: the husky `commit-msg`
 hook (commitlint `config-conventional`) and a trailer filter that blocks
-Claude/Anthropic co-author lines. The 2026-10-03 sessions retro found 20+
+AI-assistant co-author trailers. The 2026-10-03 sessions retro found 20+
 `husky - commit-msg script failed` rejections across the last 44 interactive
 sessions — nearly all were avoidable format mistakes. This page is the
 one-screen contract so commits land on the first try.
@@ -11,9 +11,9 @@ one-screen contract so commits land on the first try.
 
 `.husky/commit-msg` does two things, in order:
 
-1. **Blocks disallowed co-author trailers.** Any line matching
-   `Co-authored-by: …claude…` or `…@anthropic.com` rejects the commit. Do not
-   add AI co-author trailers.
+1. **Blocks disallowed co-author trailers.** Any co-author trailer naming an
+   AI assistant or an assistant service domain (for example `@anthropic.com`
+   or `@mistral.ai`) rejects the commit. Do not add AI co-author trailers.
 2. **Runs commitlint** (`npx --no -- commitlint --edit`) with
    `commitlint.config.js` → `@commitlint/config-conventional`.
 
