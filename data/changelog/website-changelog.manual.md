@@ -1,3 +1,6 @@
+## v1.9.13
+### Summary
+Security hardening around file download links.
 ## v1.9.12
 ### Summary
 A refreshed look for the popup, options page, and the buttons inside Classroom.
