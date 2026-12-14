@@ -135,4 +135,38 @@ describe('orphaned pending downloads with an assigned browser download id', () =
     expect(() => cleanup(pending)).not.toThrow();
     expect(pendingByRequestId.has('req-no-id')).toBe(false);
   });
+
+  it('plan R3: measures silence from the last activity, not from the start', () => {
+    const old = Date.now() - PENDING_DOWNLOAD_TTL_MS - 60_000;
+    const busy = makePending({ requestId: 'busy', startTime: old, lastActivityAt: Date.now() - 1000 });
+    const quiet = makePending({ requestId: 'quiet', startTime: old, lastActivityAt: old });
+    pendingByRequestId.set(busy.requestId, busy);
+    pendingByRequestId.set(quiet.requestId, quiet);
+
+    cleanupOrphanedPendingDownloads();
+
+    expect(pendingByRequestId.has('busy')).toBe(true);
+    expect(pendingByRequestId.has('quiet')).toBe(false);
+  });
+
+  it('plan R3: never sweeps a request that is still waiting in the queue', () => {
+    const old = Date.now() - PENDING_DOWNLOAD_TTL_MS - 60_000;
+    const waiting = makePending({ requestId: 'waiting', startTime: old });
+    pendingByRequestId.set(waiting.requestId, waiting);
+
+    cleanupOrphanedPendingDownloads({ isWaiting: (id) => id === 'waiting' });
+
+    expect(pendingByRequestId.has('waiting')).toBe(true);
+  });
+
+  it('plan R3: hands an expired request to onExpired so the page hears about it', () => {
+    const old = Date.now() - PENDING_DOWNLOAD_TTL_MS - 60_000;
+    const stale = makePending({ requestId: 'stale-hook', startTime: old });
+    pendingByRequestId.set(stale.requestId, stale);
+    const onExpired = vi.fn();
+
+    cleanupOrphanedPendingDownloads({ onExpired });
+
+    expect(onExpired).toHaveBeenCalledWith(stale);
+  });
 });

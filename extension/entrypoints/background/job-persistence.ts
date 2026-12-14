@@ -21,6 +21,7 @@ import {
   bindDownloadId,
   registerPending,
   PENDING_DOWNLOAD_TTL_MS,
+  QUEUED_REQUEST_MAX_AGE_MS,
 } from './state';
 
 const PENDING_JOBS_KEY = 'cqd_pending_jobs_v1';
@@ -148,7 +149,13 @@ export async function reconcilePersistedJobs(deps: ReconcileDeps = {}): Promise<
       dropped += 1;
       continue;
     }
-    if (now() - pending.startTime > PENDING_DOWNLOAD_TTL_MS) {
+    // Plan R3: a queued request is judged by how long it has waited, an
+    // admitted one by how long it has been silent, never both by arrival.
+    const neverStarted = pending.currentDownloadId == null;
+    const age = neverStarted
+      ? now() - pending.startTime
+      : now() - (pending.lastActivityAt ?? pending.startTime);
+    if (age > (neverStarted ? QUEUED_REQUEST_MAX_AGE_MS : PENDING_DOWNLOAD_TTL_MS)) {
       delete jobs[requestId];
       dropped += 1;
       continue;

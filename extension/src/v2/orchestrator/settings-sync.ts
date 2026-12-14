@@ -52,7 +52,7 @@ export async function installSettingsSync(
   storage: SettingsStorage,
   handlers: SettingsSyncHandlers,
 ): Promise<() => void> {
-  let saved: Record<string, unknown> = {};
+  let saved: Record<string, unknown>;
   try {
     saved = (await storage.local.get([ENABLED_KEY, ...FLAG_KEYS])) ?? {};
   } catch {

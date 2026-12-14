@@ -123,6 +123,7 @@ export function makeFlowState(options: FlowHarnessOptions = {}) {
     rearmDeadline: vi.fn(),
     getPendingByRequestId: (id: string) => pendingByRequestId.get(id),
     getPendingByDownloadId: (id: number) => pendingByDownloadId.get(id),
+    hasBoundDownloads: () => pendingByDownloadId.size > 0,
     getUnclaimedPendingByUrl: (url: string) => {
       const bucket = pendingByUrl.get(url);
       if (!bucket || bucket.size === 0) return undefined;
