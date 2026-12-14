@@ -241,10 +241,22 @@ export type RouteChangeCallback = (
  * The 500ms debounce ensures we don't fire multiple times for the same
  * navigation (Google sometimes does pushState → replaceState in sequence).
  */
+/** Origin + path, without query or hash. Falls back to the raw string. */
+function routeKeyOf(url: string): string {
+  try {
+    const parsed = new URL(url);
+    return `${parsed.origin}${parsed.pathname.replace(/\/+$/, '')}`;
+  } catch {
+    return url;
+  }
+}
+
 export class RouteWatcher {
   private callback: RouteChangeCallback;
   private currentViewKind: ViewKind | null = null;
   private lastUrl: string = '';
+  /** Plan P1: origin + path of the last route reported (query and hash ignored). */
+  private lastRouteKey: string | null = null;
   private debounceTimer: number | null = null;
   /** Unsubscribe handle for the title subscription on the shared page DomPort (S10). */
   private unsubscribeTitle: (() => void) | null = null;
@@ -288,6 +300,16 @@ export class RouteWatcher {
 
     // 2. Listen for popstate (browser back/forward)
     window.addEventListener('popstate', () => this.onPossibleUrlChange(), { signal });
+
+    // Plan P1: the pushState patch above runs in the content script's
+    // isolated world, so it never sees Classroom's own pushState calls. The
+    // Navigation API is a DOM object shared by both worlds, so its event does
+    // fire for the page's navigations (Chromium; Firefox falls back to the
+    // title/DOM signal below).
+    const nav = (globalThis as { navigation?: EventTarget }).navigation;
+    if (nav && typeof nav.addEventListener === 'function') {
+      nav.addEventListener('currententrychange', () => this.onPossibleUrlChange(), { signal });
+    }
 
     // 3. MutationObserver on <title> as a fallback
     // When the title changes, the page has likely navigated.
@@ -371,11 +393,14 @@ export class RouteWatcher {
     this.lastUrl = currentUrl;
     const previousViewKind = this.currentViewKind;
     const newViewKind = classifyRoute(currentUrl);
+    const routeKey = routeKeyOf(currentUrl);
 
-    // Only fire callback if the ViewKind actually changed
-    // (We don't care about query param changes within the same view)
-    if (newViewKind !== previousViewKind) {
+    // Fire when the view kind changes OR the path changes (plan P1: course A
+    // to course B is the same view kind but a different page, and must be
+    // scanned again). A query or hash change within one page does not fire.
+    if (newViewKind !== previousViewKind || routeKey !== this.lastRouteKey) {
       this.currentViewKind = newViewKind;
+      this.lastRouteKey = routeKey;
       this.callback(newViewKind, previousViewKind, currentUrl);
     }
   }
