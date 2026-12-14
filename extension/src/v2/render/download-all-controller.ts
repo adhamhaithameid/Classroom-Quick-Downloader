@@ -37,6 +37,7 @@ import {
   setDownloadAllHandler,
   type DownloadRuntime,
 } from './download-controller';
+import { downloadAllLabel, filesLabel, uiText } from './ui-text';
 
 // ============================================================================
 // TIMINGS — V1 parity (entrypoints/content/state.ts + download-all/state.ts)
@@ -517,7 +518,7 @@ function updateRunUI(run: GroupRun): void {
     if (run.cancelPending) {
       btn.classList.remove('cqd-all-success', 'cqd-all-error', 'cqd-all-cancel');
       btn.classList.add('cqd-all-cancelled');
-      if (main) main.textContent = 'Cancelled';
+      if (main) main.textContent = uiText.cancelled();
       if (sub) sub.textContent = '';
       if (!run.resetTimer) scheduleRunReset(run, GROUP_CANCELLED_RESET_MS);
       return;
@@ -529,17 +530,17 @@ function updateRunUI(run: GroupRun): void {
     const retryable = failedFiles(run).length > 0;
     if (failed === 0) {
       btn.classList.add('cqd-all-success');
-      if (main) main.textContent = 'Downloaded';
+      if (main) main.textContent = uiText.downloaded();
       if (sub) sub.textContent = `${done} / ${total}`;
     } else if (done === 0) {
       btn.classList.add('cqd-all-error');
-      if (main) main.textContent = retryable ? 'Retry failed' : 'Error';
+      if (main) main.textContent = retryable ? 'Retry failed' : uiText.error();
       if (sub) sub.textContent = `${failed} failed`;
     } else {
       // Partial failure keeps the success class (V1 + qa-02 fixture), with
       // cqd-all-partial so it no longer looks like everything worked.
       btn.classList.add('cqd-all-success', 'cqd-all-partial');
-      if (main) main.textContent = retryable ? 'Retry failed' : 'Downloaded';
+      if (main) main.textContent = retryable ? 'Retry failed' : uiText.downloaded();
       if (sub) sub.textContent = `${done} ok, ${failed} failed`;
     }
     if (retryable) {
@@ -560,7 +561,7 @@ function updateRunUI(run: GroupRun): void {
     '--cqd-progress',
     total > 0 ? `${Math.round((done / total) * 100)}%` : '0%',
   );
-  if (main) main.textContent = 'Downloading…';
+  if (main) main.textContent = uiText.downloading();
   if (sub) {
     sub.textContent =
       failed > 0 ? `${done} → ${total} (${failed} failed)` : `${done} → ${total}`;
@@ -579,7 +580,7 @@ function decorateGroupButton(run: GroupRun): void {
     btn.classList.add('cqd-all-cancel');
     const main = btn.querySelector<HTMLElement>('.cqd-download-all-main');
     const sub = btn.querySelector<HTMLElement>('.cqd-download-all-sub');
-    if (main) main.textContent = 'Cancel All';
+    if (main) main.textContent = uiText.cancelAll();
     if (sub) sub.textContent = '';
   };
   const leave = () => {
@@ -664,8 +665,8 @@ export function resetGroupButtonVisual(button: HTMLButtonElement): void {
   const main = button.querySelector<HTMLElement>('.cqd-download-all-main');
   const sub = button.querySelector<HTMLElement>('.cqd-download-all-sub');
   const count = button.getAttribute('data-cqd-group-count');
-  if (main) main.textContent = 'Download all';
-  if (sub) sub.textContent = count ? `${count} ${count === '1' ? 'file' : 'files'}` : '';
+  if (main) main.textContent = uiText.downloadAll();
+  if (sub) sub.textContent = count ? filesLabel(Number(count)) : '';
 }
 
 // ============================================================================
@@ -676,7 +677,7 @@ export function resetGroupButtonVisual(button: HTMLButtonElement): void {
 function restoreGroupAriaLabel(button: HTMLButtonElement): void {
   if (!button.getAttribute('aria-label')?.startsWith('Retry ')) return;
   const count = button.getAttribute('data-cqd-group-count');
-  if (count) button.setAttribute('aria-label', `Download all ${count} files`);
+  if (count) button.setAttribute('aria-label', downloadAllLabel(Number(count)));
   else button.removeAttribute('aria-label');
 }
 

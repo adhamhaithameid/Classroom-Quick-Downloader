@@ -514,7 +514,7 @@ describe('computePlacement: Download All post-root fallback insertion (z57)', ()
 // item is folded). The hideWhenCollapsed gate must keep SINGLE-file buttons
 // hidden while still emitting the group decision.
 // ===========================================================================
-describe('File Placement: collapsed classwork keeps Download All (bug 2.1)', () => {
+describe('File Placement: collapsed classwork keeps Download all (bug 2.1)', () => {
   beforeEach(() => {
     document.body.innerHTML = '';
   });
