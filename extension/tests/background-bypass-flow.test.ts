@@ -94,6 +94,7 @@ function makeFlowState(options: FlowOptions = {}) {
     isRegistered: (requestId: string) => pendingByRequestId.has(requestId),
     getPendingByRequestId: (id: string) => pendingByRequestId.get(id),
     getPendingByDownloadId: (id: number) => pendingByDownloadId.get(id),
+    hasBoundDownloads: () => pendingByDownloadId.size > 0,
     getPendingByBypassTabId: (tabId: number) => pendingByBypassTabId.get(tabId),
     getUnclaimedPendingByUrl: (url: string) => {
       const bucket = pendingByUrl.get(url);

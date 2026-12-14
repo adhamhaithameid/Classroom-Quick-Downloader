@@ -32,16 +32,40 @@ export function cleanup(pending: PendingDownload, downloadId?: number): void {
   }
 }
 
+/** Hooks the sweep needs from the worker (injected by index.ts and tests). */
+export type OrphanSweepOptions = {
+  /**
+   * True while the request still waits in the download queue. Waiting behind
+   * a large batch is normal, so the sweep never touches a queued request.
+   */
+  isWaiting?: (requestId: string) => boolean;
+  /**
+   * Settles an expired request: cancel its transfer and tell the page. Without
+   * it the sweep only drops the bookkeeping (the old behaviour).
+   */
+  onExpired?: (pending: PendingDownload) => void;
+};
+
 /**
  * Periodic cleanup of orphaned pending downloads to prevent memory leaks.
- * Entries older than PENDING_DOWNLOAD_TTL_MS are considered stale and removed.
+ *
+ * Plan R3: the sweep measures silence, not age. A request is an orphan only
+ * when it is out of the queue and nothing happened to it (bind, browser
+ * delta, growing bytes) for PENDING_DOWNLOAD_TTL_MS. Before, the sweep used
+ * the arrival time, so in a large class every item still queued after
+ * 10 minutes vanished with no status, and its page button stayed loading.
  */
-export function cleanupOrphanedPendingDownloads(): void {
+export function cleanupOrphanedPendingDownloads(options: OrphanSweepOptions = {}): void {
   const now = Date.now();
   const staleThreshold = now - PENDING_DOWNLOAD_TTL_MS;
 
-  for (const [requestId, pending] of pendingByRequestId.entries()) {
-    if (pending.startTime < staleThreshold) {
+  for (const pending of Array.from(pendingByRequestId.values())) {
+    if (options.isWaiting?.(pending.requestId)) continue;
+    const lastActivity = pending.lastActivityAt ?? pending.startTime;
+    if (lastActivity >= staleThreshold) continue;
+    if (options.onExpired) {
+      options.onExpired(pending);
+    } else {
       cleanup(pending);
     }
   }

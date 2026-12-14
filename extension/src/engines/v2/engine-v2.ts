@@ -139,6 +139,19 @@ function toScannedFile(file: FileNode): ScannedFile {
   };
 }
 
+/** Plan P2: what counts as "content has rendered" on each view. */
+const POST_READY_SELECTOR = '[data-stream-item-id]';
+const DETAILS_READY_SELECTOR =
+  '[data-stream-item-id], a[href*="drive.google.com"], a[href*="docs.google.com"]';
+
+export function readySelectorFor(view: ViewKind | null): string {
+  return view === 'assignment_details' ||
+    view === 'material_details' ||
+    view === 'announcement_detail'
+    ? DETAILS_READY_SELECTOR
+    : POST_READY_SELECTOR;
+}
+
 // ============================================================================
 // V2 ENGINE CLASS
 // ============================================================================
@@ -160,6 +173,8 @@ export class EngineV2 implements CQDEngine {
   /** v3-base: posts that ever carried API-only files (marker-free label match). */
   private postsWithApiFiles: Set<string> = new Set();
   private elementToPostId: WeakMap<HTMLElement, string> = new WeakMap();
+  /** Plan P4: counter for ids of post elements without data-stream-item-id. */
+  private fallbackSeq = 0;
 
   // -- Scorers (created fresh on each init to reset failure counts) --
   private postScorer: SelectorScorer | null = null;
@@ -849,9 +864,13 @@ export class EngineV2 implements CQDEngine {
    * its seen-set; fullScan uses it for removal cleanup).
    */
   private ingestPost(postEl: HTMLElement): string {
+    // Plan P4: an element without data-stream-item-id keeps the id it got
+    // on its first scan. A fresh random id on every scan made a new PostNode
+    // each time, so postMap grew and the element's buttons re-rendered.
     const postId =
       postEl.getAttribute('data-stream-item-id') ||
-      `v2-fallback-${Math.random().toString(36).slice(2)}`;
+      this.elementToPostId.get(postEl) ||
+      `v2-fallback-${++this.fallbackSeq}`;
 
     // Get or create the PostNode
     let post = this.postMap.get(postId);
@@ -1785,9 +1804,13 @@ export class EngineV2 implements CQDEngine {
    * three exit paths (ready, timeout, abort) owns its unsubscribe.
    */
   private waitForContentReady(signal: AbortSignal): Promise<void> {
+    // Plan P2: details pages render no data-stream-item-id wrapper (see the
+    // DETAILS-VIEW SYNTHESIS step), so waiting for one always cost the full
+    // 5 s timeout there. A file anchor is the ready signal on those views.
+    const readySelector = readySelectorFor(this.currentView);
     return new Promise<void>((resolve) => {
       // Check if content is already ready
-      if (document.querySelector('[data-stream-item-id]')) {
+      if (document.querySelector(readySelector)) {
         resolve();
         return;
       }
@@ -1796,7 +1819,7 @@ export class EngineV2 implements CQDEngine {
       const unsubscribe = getPageDomPort().observe(
         { childList: true, subtree: true },
         () => {
-          if (document.querySelector('[data-stream-item-id]')) {
+          if (document.querySelector(readySelector)) {
             unsubscribe();
             clearTimeout(timeout);
             resolve();

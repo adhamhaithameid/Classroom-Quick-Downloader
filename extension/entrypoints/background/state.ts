@@ -47,6 +47,7 @@ function scheduleDeadline(pending: PendingDownload): void {
  * every activity heartbeat, so the deadline measures silence, not duration.
  */
 export function rearmDeadline(pending: PendingDownload): void {
+  pending.lastActivityAt = Date.now();
   clearDeadline(pending.requestId);
   scheduleDeadline(pending);
 }
@@ -198,6 +199,11 @@ export function getPendingByDownloadId(downloadId: number): PendingDownload | un
   return pendingByDownloadId.get(downloadId);
 }
 
+/** True while at least one tracked request has a live browser download. */
+export function hasBoundDownloads(): boolean {
+  return pendingByDownloadId.size > 0;
+}
+
 /**
  * Look up an unclaimed pending download by URL — an entry with no browser
  * download id yet. Returns undefined when every entry is already claimed:
@@ -252,6 +258,14 @@ export const CLASSROOM_URL_PATTERN = /^https:\/\/classroom\.google\.com\//;
 
 /** TTL for orphaned pending downloads (10 minutes) */
 export const PENDING_DOWNLOAD_TTL_MS = 10 * 60 * 1000;
+
+/**
+ * A request that never started may wait in the queue behind a large batch.
+ * After a worker restart, such a request is re-queued only if it arrived
+ * within this window, so a stale click from hours ago does not start a
+ * surprise download.
+ */
+export const QUEUED_REQUEST_MAX_AGE_MS = 2 * 60 * 60 * 1000;
 
 /** Interval for cleanup checks (5 minutes) */
 export const CLEANUP_INTERVAL_MS = 5 * 60 * 1000;
