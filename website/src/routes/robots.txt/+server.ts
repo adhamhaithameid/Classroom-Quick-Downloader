@@ -28,7 +28,7 @@ const AI_CRAWLERS = [
 ] as const;
 
 // Deliberately no Disallow rules. Every non-public page (/uninstall, /404,
-// /overview-editor, /landing2, /emails2) already serves
+// /overview-editor, /emails2) already serves
 // `<meta name="robots" content="noindex, nofollow">`. Disallowing those paths
 // here would stop crawlers from fetching the page at all, so they would never
 // read the noindex and the URL could still surface bare in search results.

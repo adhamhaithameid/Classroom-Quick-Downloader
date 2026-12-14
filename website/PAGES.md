@@ -23,7 +23,7 @@ washes in `app.css`. The floating entity layer lives only on `/`, `/overview`, a
 | # | Route | Purpose | In sitemap.xml | Built snapshot |
 |---|-------|---------|:---:|:---:|
 | 1 | `/` | Home — renders the full product overview page (canonical home) | ✅ | prerendered |
-| 2 | `/overview` | Product overview / feature tour (same component as `/`, noindex, canonical → `/`) | — | prerendered |
+| 2 | `/overview` | Duplicate of `/` (same component). The worker answers it with a 301 to `/` | — | prerendered (not served) |
 | 3 | `/overview-editor` | Internal editor for overview decorative placements (floats/doodles/3D) | — | prerendered |
 | 4 | `/changelog` | Release changelog | ✅ | prerendered |
 | 5 | `/faq` | FAQ | ✅ | prerendered |
@@ -35,7 +35,7 @@ washes in `app.css`. The floating entity layer lives only on `/`, `/overview`, a
 | 11 | `/site-map` | HTML sitemap (human-readable) | ✅ | prerendered |
 | 12 | `/uninstall` | Uninstall guide | — (`noindex`) | prerendered |
 | 13 | `/404` | Custom not-found page (doubles as the adapter-static SPA fallback `404.html`) | — | hydration shell |
-| 14 | `/landing2` | Legacy landing → redirects to `/overview` | — (`noindex`) | prerendered |
+| 14 | `/landing2` | Legacy landing. The worker answers it with a 301 to `/` | — | prerendered (not served) |
 | 15 | `/install/chrome` | Install guide — Chrome | ✅ | prerendered |
 | 16 | `/install/edge` | Install guide — Edge | ✅ | prerendered |
 | 17 | `/install/firefox` | Install guide — Firefox | ✅ | prerendered |
