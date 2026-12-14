@@ -353,7 +353,7 @@ function ensureStyle(): void {
   style.textContent = `
 .cqd-classroom-dl {
   display: inline-flex; align-items: center; gap: 6px;
-  margin-left: 12px; padding: 8px 16px;
+  margin-inline-start: 12px; padding: 8px 16px; /* U9: mirrors in RTL */
   border: none; border-radius: 999px; cursor: pointer;
   background: #15803d; color: #fff; /* U7: 5.0:1 with white text */
   font: 600 13px/1.2 'Google Sans', Roboto, Arial, sans-serif;
