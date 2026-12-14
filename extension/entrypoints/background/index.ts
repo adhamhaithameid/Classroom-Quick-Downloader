@@ -49,6 +49,7 @@ import { cleanup, cleanupOrphanedPendingDownloads } from './cleanup';
 import { createProgressPoller, isTruncatedDownload } from './progress-poll';
 import { ensureAnalyticsAlarm, checkAndCloseFileTab } from './analytics-alarm';
 import { sendStatusToTab } from './message-sender';
+import { discardDownload } from './discard-download';
 import {
   handleDownloadRequest,
   handleStartTimeout,
@@ -363,13 +364,7 @@ export default defineBackground(() => {
    */
   function expirePending(pending: PendingDownloadLike): void {
     if (pending.currentDownloadId != null) {
-      try {
-        chrome.downloads.cancel(pending.currentDownloadId, () => {
-          const _ = chrome.runtime.lastError;
-        });
-      } catch {
-        // Already gone.
-      }
+      discardDownload(pending.currentDownloadId);
     }
     sendStatusToTab(pending, 'error', 'This download timed out. Try again.', 'TIMEOUT');
     cleanup(pending);
@@ -522,8 +517,8 @@ export default defineBackground(() => {
 
       if (looksLikeHtml && !userWantedHtml) {
         cancelledByUs.add(item.id);
-        chrome.downloads.cancel(item.id, () => {
-          const _ = chrome.runtime.lastError;
+        // R10: each account the sweep tries leaves no "Canceled" row behind.
+        discardDownload(item.id, () => {
           unbindDownloadId(item.id);
           if (pending.isDrive) {
             // An HTML response instead of the file is a forbidden/interstitial

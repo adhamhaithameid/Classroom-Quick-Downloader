@@ -26,6 +26,7 @@ import {
 } from '../../src/core/acquire/state-machine';
 import { cleanup } from './cleanup';
 import { sendStatusToTab } from './message-sender';
+import { discardDownload } from './discard-download';
 import { recordDownloadEvent } from '../utils/analytics';
 import { validateDownloadUrl } from '../../src/v2/decision/download-validator';
 import { queueRequest } from './queue';
@@ -54,9 +55,7 @@ function claimOrCancelStray(pending: PendingDownload, downloadId: number): boole
   if (bindDownloadId(pending, downloadId)) return true;
   if (isRegistered(pending.requestId)) return false; // id bound elsewhere; not ours to kill
   cancelledByUs.add(downloadId);
-  try {
-    chrome.downloads.cancel(downloadId, () => { void chrome.runtime.lastError; });
-  } catch { /* already gone */ }
+  discardDownload(downloadId);
   return false;
 }
 
@@ -169,9 +168,7 @@ export function startDownloadWithTimeout(
           // Timeout already settled the flow. Kill the stray download if it
           // eventually started; never double-settle or resurrect.
           if (downloadId) {
-            try {
-              chrome.downloads.cancel(downloadId, () => { void chrome.runtime.lastError; });
-            } catch { /* already gone */ }
+            discardDownload(downloadId);
           } else {
             void chrome.runtime.lastError;
           }
@@ -182,9 +179,7 @@ export function startDownloadWithTimeout(
         // the race path's cleanup — no handleStart, no double-settle.
         if (pending.isCancelled) {
           if (downloadId) {
-            try {
-              chrome.downloads.cancel(downloadId, () => { void chrome.runtime.lastError; });
-            } catch { /* already gone */ }
+            discardDownload(downloadId);
           } else {
             void chrome.runtime.lastError;
           }
