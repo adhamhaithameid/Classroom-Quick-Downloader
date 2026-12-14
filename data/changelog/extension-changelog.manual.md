@@ -1,3 +1,6 @@
+## v1.9.19
+### Summary
+Fixes for several broken behaviors (batch 1).
 ## v1.9.18
 ### Summary
 A much smaller download and a lighter background — better battery life.

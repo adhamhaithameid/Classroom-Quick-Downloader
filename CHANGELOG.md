@@ -9,6 +9,14 @@ It focuses on meaningful product, reliability, security, and architecture change
 - Planned next engine milestone: post-1.6 acquisition strategy wiring (API download tier behind the consent gate)
 - Pre-`1.0.0` bootstrap work is intentionally omitted from the user-facing release ledger
 
+## [1.9.19] - 2026-12-14
+
+### Summary
+Batch 1 of broken-behavior fixes reported by users.
+
+### Fixed
+- Several broken behaviors reported by users (batch 1).
+
 ## [1.9.18] - 2026-12-14
 
 ### Summary
