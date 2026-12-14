@@ -46,12 +46,26 @@ export function sendStatusToTab(
     // A broken observer must never break the status funnel.
   }
 
-  if (pending.tabId == null) return;
+  postStatus(pending.tabId, pending.requestId, status, userMessage, errorCode, progress);
+  // R8: buttons that joined this transfer settle with it, under their own id.
+  for (const follower of pending.followers ?? []) {
+    postStatus(follower.tabId, follower.requestId, status, userMessage, errorCode, progress);
+  }
+}
 
+function postStatus(
+  tabId: number | undefined,
+  requestId: string,
+  status: DownloadStatus,
+  userMessage?: string,
+  errorCode?: string,
+  progress?: { received: number; total: number },
+): void {
+  if (tabId == null) return;
   try {
-    chrome.tabs.sendMessage(pending.tabId, {
+    chrome.tabs.sendMessage(tabId, {
       type: 'CQD_DOWNLOAD_STATUS',
-      requestId: pending.requestId,
+      requestId,
       status,
       errorCode,
       userMessage,

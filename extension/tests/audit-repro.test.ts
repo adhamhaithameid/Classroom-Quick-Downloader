@@ -280,7 +280,30 @@ describe('AUDIT REPRO — download lifecycle defects (pass = defect present)', (
     const second = h.send({ type: 'CQD_DOWNLOAD', url: DRIVE_URL, requestId: 'r7b', fileMeta: { name: 'lecture.pdf', ext: 'pdf' } });
 
     expect(h.downloadCalls).toHaveLength(1); // no second browser download
-    expect(second[0]).toMatchObject({ started: false });
+    // R8: the second button joins the first transfer instead of failing.
+    expect(second[0]).toMatchObject({ started: true, joined: true });
+  });
+
+  it('R8: a file linked in two posts settles both buttons with one transfer', async () => {
+    const h = await boot();
+    h.request('r8a');
+    h.name({ id: 1000, url: h.downloadCalls[0].url, filename: 'lecture.pdf', mime: 'application/pdf' });
+    h.send(
+      { type: 'CQD_DOWNLOAD', url: DRIVE_URL, requestId: 'r8b', fileMeta: { name: 'lecture.pdf', ext: 'pdf' } },
+      { id: EXT_ID, tab: { id: 9 } },
+    );
+    expect(h.downloadCalls).toHaveLength(1);
+
+    h.change({ id: 1000, state: { current: 'complete' } });
+
+    expect(h.statuses('r8a').map((m) => m.status)).toContain('success');
+    const followed = h.statuses('r8b');
+    expect(followed.map((m) => m.status)).toContain('success');
+    expect(followed.every((m) => m.tabId === 9)).toBe(true);
+
+    // Once settled, the same file can be fetched again as a fresh transfer.
+    h.request('r8c');
+    expect(h.downloadCalls).toHaveLength(2);
   });
 
   it('D8-fixed: re-download from history keeps the browser-suggested name', async () => {
