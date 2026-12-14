@@ -168,7 +168,9 @@ export async function startSimulatorProxy(scenario: Scenario): Promise<Simulator
   const servedDownloads: ServedDownload[] = [];
   const resolve = (url: string) => {
     const response = resolveSimulatedResponse(url, { appDocument, files });
-    if (url.includes("export=download")) {
+    // Drive files download via export=download; native Docs, Sheets and
+    // Slides download via their /export?format= endpoint (plan R6).
+    if (url.includes("export=download") || /docs\.google\.com\/[a-z]+\/d\/[^/]+\/export\?/.test(url)) {
       const disposition = response.headers?.["content-disposition"] ?? "";
       servedDownloads.push({
         url,

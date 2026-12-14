@@ -319,6 +319,34 @@ describe('AUDIT REPRO — download lifecycle defects (pass = defect present)', (
     expect(h.downloadCalls).toHaveLength(2);
   });
 
+  it('R8: a resend of the same request does not follow itself', async () => {
+    const h = await boot();
+    h.request('r8d');
+    const again = h.send({ type: 'CQD_DOWNLOAD', url: DRIVE_URL, requestId: 'r8d', fileMeta: { name: 'lecture.pdf', ext: 'pdf' } });
+    expect(again[0]).toMatchObject({ started: true, joined: true });
+    expect(h.downloadCalls).toHaveLength(1);
+  });
+
+  it('R8: a cancelled transfer is not joined; the next click starts fresh', async () => {
+    const h = await boot();
+    h.request('r8e');
+    h.send({ type: 'CQD_CANCEL_DOWNLOAD', requestId: 'r8e' });
+    h.request('r8f');
+    expect(h.downloadCalls).toHaveLength(2);
+  });
+
+  it('R8: an entry already cancelled or finished is never joined, even before cleanup', async () => {
+    const h = await boot();
+    const { pendingByRequestId } = await import('../entrypoints/background/state');
+    h.request('r8g');
+    pendingByRequestId.get('r8g')!.isCancelled = true; // cancel seen, cleanup not yet run
+    h.request('r8h');
+    expect(h.downloadCalls).toHaveLength(2);
+    pendingByRequestId.get('r8h')!.finalized = true; // success sent, cleanup not yet run
+    h.request('r8i');
+    expect(h.downloadCalls).toHaveLength(3);
+  });
+
   it('D8-fixed: re-download from history keeps the browser-suggested name', async () => {
     const h = await boot();
     h.send(
