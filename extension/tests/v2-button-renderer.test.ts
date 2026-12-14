@@ -459,7 +459,7 @@ describe('Button Renderer: Download All', () => {
     expect(btn!.querySelector('.cqd-download-all-sub')?.textContent).toBe('2 files');
     expect(btn!.dataset.cqdGroupCount).toBe('2');
     expect(btn!.getAttribute('aria-label')).toBe('Download all 2 files');
-    expect(btn!.title).toBe('Download All (2 files)');
+    expect(btn!.title).toBe('Download all (2 files)');
   });
 
   it('Download All button is idempotent', () => {
@@ -715,7 +715,7 @@ describe('Button Renderer: syncDownloadAllCount', () => {
     expect(btn.dataset.cqdGroupCount).toBe('2');
     expect(btn.querySelector('.cqd-download-all-sub')?.textContent).toBe('2 files');
     expect(btn.getAttribute('aria-label')).toBe('Download all 2 files');
-    expect(btn.title).toBe('Download All (2 files)');
+    expect(btn.title).toBe('Download all (2 files)');
   });
 
   it('uses the singular label for a count of 1', () => {
@@ -729,8 +729,8 @@ describe('Button Renderer: syncDownloadAllCount', () => {
 
     expect(btn.dataset.cqdGroupCount).toBe('1');
     expect(btn.querySelector('.cqd-download-all-sub')?.textContent).toBe('1 file');
-    expect(btn.getAttribute('aria-label')).toBe('Download all 1 files');
-    expect(btn.title).toBe('Download All (1 files)');
+    expect(btn.getAttribute('aria-label')).toBe('Download all 1 file');
+    expect(btn.title).toBe('Download all (1 file)');
   });
 
   it('removes the group button when the count drops below the threshold (V1 refresh parity)', () => {
@@ -789,7 +789,7 @@ describe('Button Renderer: syncDownloadAllCount', () => {
     expect(btn.dataset.cqdGroupCount).toBe('3');
     expect(btn.querySelector('.cqd-download-all-sub')?.textContent).toBe('3 files');
     expect(btn.getAttribute('aria-label')).toBe('Download all 3 files');
-    expect(btn.title).toBe('Download All (3 files)');
+    expect(btn.title).toBe('Download all (3 files)');
   });
 
   it('defers the visual rewrite while a run is busy but still records the count', () => {
@@ -806,6 +806,6 @@ describe('Button Renderer: syncDownloadAllCount', () => {
     expect(btn.querySelector('.cqd-download-all-sub')?.textContent).toBe('1 → 3');
     // aria/title are not run-owned — kept truthful immediately
     expect(btn.getAttribute('aria-label')).toBe('Download all 2 files');
-    expect(btn.title).toBe('Download All (2 files)');
+    expect(btn.title).toBe('Download all (2 files)');
   });
 });

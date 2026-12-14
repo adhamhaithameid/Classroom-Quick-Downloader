@@ -61,6 +61,18 @@ export default defineContentScript({
         import('../src/v2/orchestrator/orchestrator'),
       ]);
 
+      // Plan P3: in-page buttons and badges speak the page's language.
+      // Best effort: a failed lookup keeps the English words.
+      try {
+        const [{ setUiTranslator }, { t }] = await Promise.all([
+          import('../src/v2/render/ui-text'),
+          import('./content/i18n'),
+        ]);
+        setUiTranslator((key) => t(key));
+      } catch {
+        // English stays in place.
+      }
+
       // 1. Register engine instances
       const engineV2 = new EngineV2();
       engineRegistry.register(new EngineV1());

@@ -16,6 +16,8 @@
  * icon; no inline background-image juggling.
  */
 
+import { uiText } from './ui-text';
+
 export type V2ButtonState =
   | 'idle'
   | 'loading'
@@ -71,27 +73,27 @@ export function setButtonStateV2(
 
   switch (state) {
     case 'idle':
-      if (label) label.textContent = 'Download';
+      if (label) label.textContent = uiText.download();
       if (errorDetail) errorDetail.textContent = '';
       break;
     case 'loading':
     case 'trying':
-      if (label) label.textContent = state === 'trying' ? 'Retrying…' : 'Downloading…';
+      if (label) label.textContent = state === 'trying' ? uiText.trying() : uiText.downloading();
       if (errorDetail) errorDetail.textContent = '';
       break;
     case 'success':
-      if (label) label.textContent = 'Downloaded';
+      if (label) label.textContent = uiText.downloaded();
       if (errorDetail) errorDetail.textContent = '';
       break;
     case 'error':
-      if (label) label.textContent = options?.message || 'Error';
+      if (label) label.textContent = options?.message || uiText.error();
       if (errorDetail) errorDetail.textContent = options?.message || '';
       break;
     case 'cancel':
-      if (label) label.textContent = 'Cancel';
+      if (label) label.textContent = uiText.cancel();
       break;
     case 'cancelled':
-      if (label) label.textContent = 'Cancelled';
+      if (label) label.textContent = uiText.cancelled();
       if (errorDetail) errorDetail.textContent = '';
       break;
   }

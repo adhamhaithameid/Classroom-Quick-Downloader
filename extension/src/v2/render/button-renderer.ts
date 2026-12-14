@@ -35,6 +35,7 @@ import type { ScannedFile } from '../model/dom-scanner';
 import { getFileIdAttr, getInjectedAttr } from '../decision/file-placement';
 import { injectV2Styles } from './button-styles';
 import { resolveDownloadUrl } from '../decision/download-url';
+import { downloadAllLabel, filesLabel, uiText } from './ui-text';
 
 /**
  * The user-facing markup contract (z57 S1): v2 buttons carry the SAME class
@@ -94,7 +95,7 @@ function getButtonTemplate(): HTMLButtonElement {
 
   const label = document.createElement('span');
   label.className = 'cqd-label';
-  label.textContent = 'Download';
+  label.textContent = uiText.download();
 
   const errorDetail = document.createElement('span');
   errorDetail.className = 'cqd-error-detail';
@@ -138,7 +139,7 @@ function getDownloadAllTemplate(): HTMLButtonElement {
 
   const main = document.createElement('span');
   main.className = 'cqd-download-all-main';
-  main.textContent = 'Download all';
+  main.textContent = uiText.downloadAll();
 
   const sub = document.createElement('span');
   sub.className = 'cqd-download-all-sub';
@@ -273,8 +274,8 @@ export function renderButton(
 
   // Set file-specific attributes
   btn.setAttribute(getFileIdAttr(), file.canonicalId);
-  btn.setAttribute('aria-label', `Download ${file.name || 'file'}`);
-  btn.title = file.name || 'Download';
+  btn.setAttribute('aria-label', `${uiText.download()} ${file.name || ''}`.trim());
+  btn.title = file.name || uiText.download();
 
   // Store file metadata on the button for the click handler. The URL is the
   // CONVERTED direct-download URL (qa-01 pins data-cqd-url on docs buttons as
@@ -391,8 +392,8 @@ export function renderDownloadAllButton(
   // for decisions that predate attachmentCount.
   const count = decision.attachmentCount ?? files.length;
   btn.setAttribute(getFileIdAttr(), decision.fileId);
-  btn.setAttribute('aria-label', `Download all ${count} files`);
-  btn.title = `Download All (${count} files)`;
+  btn.setAttribute('aria-label', downloadAllLabel(count));
+  btn.title = `${uiText.downloadAll()} (${filesLabel(count)})`;
 
   // Add extra class from recipe if specified
   for (const code of decision.reasonCodes) {
@@ -403,7 +404,7 @@ export function renderDownloadAllButton(
   // Seed the group sub-text with the file count (V1 parity: "N files")
   const subEl = btn.querySelector('.cqd-download-all-sub');
   if (subEl) {
-    subEl.textContent = `${count} ${count === 1 ? 'file' : 'files'}`;
+    subEl.textContent = filesLabel(count);
   }
   // The group machine's reset restores the idle sub-text from this count —
   // and the hotkey reads it as the decision's eligibility record.
@@ -481,10 +482,10 @@ export function syncDownloadAllCount(
 
   if (!deferVisuals) {
     const subEl = btn.querySelector<HTMLElement>('.cqd-download-all-sub');
-    if (subEl) subEl.textContent = `${count} ${count === 1 ? 'file' : 'files'}`;
+    if (subEl) subEl.textContent = filesLabel(count);
   }
-  btn.setAttribute('aria-label', `Download all ${count} files`);
-  btn.title = `Download All (${count} files)`;
+  btn.setAttribute('aria-label', downloadAllLabel(count));
+  btn.title = `${uiText.downloadAll()} (${filesLabel(count)})`;
 }
 
 /**
