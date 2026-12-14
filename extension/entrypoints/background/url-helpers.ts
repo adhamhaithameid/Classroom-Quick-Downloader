@@ -27,8 +27,8 @@ export function normalizeUrl(rawUrl: string): { baseUrl: string; isDrive: boolea
       const docs = url.pathname.match(DOCS_FILE_PATH);
       if (docs) {
         if (/\/export(?:\/|$)/.test(url.pathname)) return { baseUrl: rawUrl, isDrive: true };
-        const exportUrl = buildDocsExportUrlFrom(docs[1], docs[2]);
-        if (exportUrl) return { baseUrl: exportUrl, isDrive: true };
+        // DOCS_FILE_PATH only matches kinds that have an export format.
+        return { baseUrl: buildDocsExportUrlFrom(docs[1], docs[2]) as string, isDrive: true };
       }
     }
     const isDrive = url.hostname.includes('drive');
