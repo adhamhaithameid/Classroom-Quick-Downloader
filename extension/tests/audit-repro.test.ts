@@ -135,6 +135,31 @@ describe('AUDIT REPRO — download lifecycle defects (pass = defect present)', (
     expect(((h.store.cqd_history_v1 as unknown[] | undefined) ?? []).length).toBeGreaterThan(0);
   });
 
+  it('plan R4: a resumable interrupt continues in place instead of starting over', async () => {
+    const h = await boot({ search: () => [{ id: 1000, state: 'interrupted', canResume: true }] });
+    const resume = vi.fn((_id: number, cb?: () => void) => cb?.());
+    (chrome as any).downloads.resume = resume;
+    h.request('r-resume');
+    expect(h.downloadCalls).toHaveLength(1);
+
+    h.change({ id: 1000, state: { current: 'interrupted' }, error: { current: 'NETWORK_DISCONNECTED' } });
+    await vi.advanceTimersByTimeAsync(10_000);
+
+    expect(resume).toHaveBeenCalledWith(1000, expect.any(Function));
+    expect(h.downloadCalls).toHaveLength(1);
+    h.change({ id: 1000, state: { current: 'complete' } });
+    expect(h.statuses('r-resume').at(-1)).toMatchObject({ status: 'success' });
+  });
+
+  it('plan R4: the browsers\' NETWORK_TIMEOUT name is retried, not failed at once', async () => {
+    const h = await boot();
+    h.request('r-timeout');
+    h.change({ id: 1000, state: { current: 'interrupted' }, error: { current: 'NETWORK_TIMEOUT' } });
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(h.downloadCalls.length).toBe(2);
+    expect(h.statuses('r-timeout').map((m) => m.status)).not.toContain('error');
+  });
+
   it('D2-fixed: a healthy long download with progress deltas is never cancelled at 150 s', async () => {
     let received = 0;
     const h = await boot({

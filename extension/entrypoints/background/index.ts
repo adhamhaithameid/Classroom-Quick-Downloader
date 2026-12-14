@@ -69,7 +69,7 @@ import { EXTENSION_PAGE_ONLY_MESSAGES, isExtensionPageSender } from './sender-gu
 import { UNINSTALL_SITE_URL } from '../utils/analytics/constants';
 import { t } from '../content/i18n';
 import { canRetry, delayForMs, DEFAULT_RETRY_POLICY } from '../../src/retry/backoff';
-import { composeFailureMessage } from '../../src/core/acquire/failure-copy';
+import { composeFailureMessage, isTransientInterrupt } from '../../src/core/acquire/failure-copy';
 import {
   recordDownloadHistory,
   getHistory as getHistoryEntries,
@@ -696,6 +696,36 @@ export default defineBackground(() => {
   });
   progressPoller.start();
 
+  /**
+   * Plan R4: continue an interrupted download in place when the browser says
+   * it can (keeps the bytes already received); otherwise start it again.
+   * The download id stays bound while we ask, so its next deltas still find
+   * this request.
+   */
+  function resumeOrRestart(pending: PendingDownloadLike, downloadId: number): void {
+    const restart = (): void => {
+      unbindDownloadId(downloadId);
+      if (!isRegistered(pending.requestId) || pending.finalized) return;
+      retrySameAttempt(pending);
+    };
+    try {
+      chrome.downloads.search({ id: downloadId }, (items) => {
+        const _ = chrome.runtime.lastError;
+        const item = items?.[0] as { canResume?: boolean; state?: string } | undefined;
+        if (!item?.canResume || item.state !== 'interrupted' || typeof chrome.downloads.resume !== 'function') {
+          restart();
+          return;
+        }
+        chrome.downloads.resume(downloadId, () => {
+          if (chrome.runtime.lastError) restart();
+          else rearmDeadline(pending);
+        });
+      });
+    } catch {
+      restart();
+    }
+  }
+
   chrome.downloads.onChanged.addListener((delta) => {
     const pending = getPendingByDownloadId(delta.id);
     if (!pending) return;
@@ -810,16 +840,21 @@ export default defineBackground(() => {
       // No-dead-ends taxonomy: transient server/network failures get ONE
       // in-place retry (same URL, same account) before the honest terminal;
       // permanent failures fail fast with a message that names the cause.
-      const TRANSIENT = new Set(['NETWORK_FAILED', 'SERVER_FAILED', 'NETWORK_TIMED_OUT']);
       // 0h4d.1.3: transient interrupts back off exponentially (bounded by the
       // policy); the delay is jittered so simultaneous failures spread out.
-      if (TRANSIENT.has(errorType) && canRetry(DEFAULT_RETRY_POLICY, pending.retryCount ?? 0)) {
+      // Plan R4: the browsers' real class names count (NETWORK_TIMEOUT,
+      // NETWORK_DISCONNECTED, ...), and a download the browser can resume
+      // continues from its received bytes instead of starting over.
+      if (isTransientInterrupt(errorType) && canRetry(DEFAULT_RETRY_POLICY, pending.retryCount ?? 0)) {
         pending.retryCount = (pending.retryCount ?? 0) + 1;
         const delay = delayForMs(pending.retryCount, DEFAULT_RETRY_POLICY);
-        unbindDownloadId(delta.id);
+        const interruptedId = delta.id;
         setTimeout(() => {
-          if (!isRegistered(pending.requestId) || pending.finalized) return;
-          retrySameAttempt(pending);
+          if (!isRegistered(pending.requestId) || pending.finalized) {
+            unbindDownloadId(interruptedId);
+            return;
+          }
+          resumeOrRestart(pending, interruptedId);
         }, delay);
         sendStatusToTab(pending, 'trying', 'Retrying…', 'TRANSIENT_RETRY');
         return;
