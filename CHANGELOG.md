@@ -9,6 +9,14 @@ It focuses on meaningful product, reliability, security, and architecture change
 - Planned next engine milestone: post-1.6 acquisition strategy wiring (API download tier behind the consent gate)
 - Pre-`1.0.0` bootstrap work is intentionally omitted from the user-facing release ledger
 
+## [1.9.7] - 2026-12-14
+
+### Summary
+Internal type-safety cleanup with a type-coverage gate; no behavior change.
+
+### Changed
+- Internal type-safety cleanup; no behavior change.
+
 ## [1.9.6] - 2026-12-14
 
 ### Summary

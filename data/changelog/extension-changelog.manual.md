@@ -1,3 +1,6 @@
+## v1.9.7
+### Summary
+Internal quality work; no behavior change.
 ## v1.9.6
 ### Summary
 Snappier detection on long Classroom pages.
