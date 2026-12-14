@@ -46,6 +46,7 @@ function makeStateModule(options: {
     unbindDownloadId: (downloadId: number) => { pendingByDownloadId.delete(downloadId); },
     getPendingByRequestId: (id: string) => pendingByRequestId.get(id),
     getPendingByDownloadId: (id: number) => pendingByDownloadId.get(id),
+    hasBoundDownloads: () => pendingByDownloadId.size > 0,
     getPendingByBypassTabId: (id: number) => pendingByBypassTabId.get(id),
     getUnclaimedPendingByUrl: (url: string) => {
       const bucket = pendingByUrl.get(url);

@@ -34,8 +34,14 @@ export type DownloadStatus =
 export type PendingDownload = {
   /** Unique ID for this download request */
   requestId: string;
-  /** Timestamp when download was initiated */
+  /** Timestamp when download was initiated (request arrival, queue wait included) */
   startTime: number;
+  /**
+   * Last sign of transfer activity: bind, a browser delta, or growing bytes
+   * seen by the progress poll (plan R2/R3). The orphan sweep measures
+   * silence from here, never total lifetime.
+   */
+  lastActivityAt?: number;
 
   /** Original URL from content script */
   originalUrl: string;

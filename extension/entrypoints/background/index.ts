@@ -21,6 +21,7 @@ import {
   setRegistryListener,
   isRegistered,
   rearmDeadline,
+  hasBoundDownloads,
   cancelledByUs,
   recentDownloads,
   CLEANUP_INTERVAL_MS,
@@ -45,6 +46,7 @@ import { composeSuggestedFilename, getFilenameExt, buildUrlWithAuthUser } from '
 import { sanitizeFileName } from '../../src/core/name/sanitize';
 import { applyNamingTemplate, getNamingTemplateSync, startNameTemplateWatcher } from './name-template';
 import { cleanup, cleanupOrphanedPendingDownloads } from './cleanup';
+import { createProgressPoller, isTruncatedDownload } from './progress-poll';
 import { ensureAnalyticsAlarm, checkAndCloseFileTab } from './analytics-alarm';
 import { sendStatusToTab } from './message-sender';
 import {
@@ -198,8 +200,16 @@ export default defineBackground(() => {
   });
 
   // Memory leak prevention: periodic cleanup
-  setInterval(cleanupOrphanedPendingDownloads, CLEANUP_INTERVAL_MS);
-  setTimeout(cleanupOrphanedPendingDownloads, 60 * 1000);
+  // Plan R3: queued requests are never swept, and an expired request
+  // settles with a TIMEOUT status, so its page button never stays loading.
+  const sweepOrphans = (): void =>
+    cleanupOrphanedPendingDownloads({
+      isWaiting: (requestId) =>
+        getQueueSnapshot().entries.some((entry) => entry.requestId === requestId),
+      onExpired: (pending) => expirePending(pending),
+    });
+  setInterval(sweepOrphans, CLEANUP_INTERVAL_MS);
+  setTimeout(sweepOrphans, 60 * 1000);
 
   // MV3 restarts wipe the in-memory registry; mirror it into storage and
   // reconcile persisted job records on every worker boot (bead 0h4d.1.1).
@@ -351,7 +361,7 @@ export default defineBackground(() => {
    * button in "trying" until the silent TTL reap. The registry fires this
    * hook after PENDING_DEADLINE_MS.
    */
-  setPendingExpiredHook((pending) => {
+  function expirePending(pending: PendingDownloadLike): void {
     if (pending.currentDownloadId != null) {
       try {
         chrome.downloads.cancel(pending.currentDownloadId, () => {
@@ -363,7 +373,8 @@ export default defineBackground(() => {
     }
     sendStatusToTab(pending, 'error', 'This download timed out. Try again.', 'TIMEOUT');
     cleanup(pending);
-  });
+  }
+  setPendingExpiredHook(expirePending);
 
   /**
    * A forbidden-family failure (403/HTML response) for a Drive pending:
@@ -658,6 +669,33 @@ export default defineBackground(() => {
 
   // 3) onChanged: settle + analytics
   const progressThrottle = new WeakMap<PendingDownloadLike, { at: number; pct: number }>();
+  /** 0h4d.1.2: throttled byte-level progress relay (the pill renders it). */
+  function relayProgress(pending: PendingDownloadLike, received: number): void {
+    const total = pending.totalBytes ?? 0;
+    if (total <= 0) return;
+    const prev = progressThrottle.get(pending);
+    const pct = received / total;
+    const now = Date.now();
+    if (!prev || (now - prev.at >= 500 && Math.abs(pct - prev.pct) >= 0.02) || pct >= 1) {
+      progressThrottle.set(pending, { at: now, pct });
+      sendStatusToTab(pending, 'progress', undefined, undefined, { received, total });
+    }
+  }
+
+  // Plan R2: Chrome's onChanged does not report byte counts, so a large file
+  // on a slow link looked silent and hit the stall deadline mid-transfer.
+  // Poll the byte counters of tracked downloads while any are in flight.
+  const progressPoller = createProgressPoller({
+    search: (query, callback) => chrome.downloads.search(query, callback),
+    findPending: (downloadId) => getPendingByDownloadId(downloadId),
+    hasBound: () => hasBoundDownloads(),
+    onActivity: (pending, received) => {
+      rearmDeadline(pending);
+      relayProgress(pending, received);
+    },
+  });
+  progressPoller.start();
+
   chrome.downloads.onChanged.addListener((delta) => {
     const pending = getPendingByDownloadId(delta.id);
     if (!pending) return;
@@ -670,19 +708,7 @@ export default defineBackground(() => {
     // installed DownloadDelta type — cast to the documented runtime shape.
     const received = (delta as { bytesReceived?: { current?: number } }).bytesReceived?.current;
     if (typeof received === 'number') {
-      const total = pending.totalBytes ?? 0;
-      if (total > 0) {
-        const prev = progressThrottle.get(pending);
-        const pct = received / total;
-        const now = Date.now();
-        if (!prev || (now - prev.at >= 500 && Math.abs(pct - prev.pct) >= 0.02) || pct >= 1) {
-          progressThrottle.set(pending, { at: now, pct });
-          sendStatusToTab(pending, 'progress', undefined, undefined, {
-            received,
-            total,
-          });
-        }
-      }
+      relayProgress(pending, received);
       return;
     }
 
@@ -723,9 +749,7 @@ export default defineBackground(() => {
           // 0h4d.1.5: never report a truncated file as success. A known
           // declared size with a short byte count erases the partial and
           // retries within the policy; unknown size (0) skips honestly.
-          const declared = item?.totalBytes ?? 0;
-          const received = item?.bytesReceived ?? 0;
-          if (!pending.finalized && declared > 0 && received !== declared) {
+          if (!pending.finalized && isTruncatedDownload(item)) {
             cancelledByUs.add(delta.id);
             chrome.downloads.cancel(delta.id, () => {
               const _e3 = chrome.runtime.lastError;

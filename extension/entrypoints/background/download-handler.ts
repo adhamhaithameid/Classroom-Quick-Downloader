@@ -462,9 +462,13 @@ function startDriveFlow(pending: PendingDownload, respondOnce?: (payload: unknow
  */
 export function restartPending(pending: PendingDownload): void {
   registerPending(pending);
-  const start = pending.isDrive
-    ? () => startDriveFlow(pending)
-    : () => startSingleAttempt(pending);
+  const start = (): void => {
+    // Admission is activity: the orphan sweep measures silence from here,
+    // not from the (possibly long) queue wait (plan R3).
+    pending.lastActivityAt = Date.now();
+    if (pending.isDrive) startDriveFlow(pending);
+    else startSingleAttempt(pending);
+  };
   queueRequest(pending.requestId, start, () => {
     sendStatusToTab(pending, 'trying', 'Waiting in queue…', 'QUEUED');
   });
@@ -547,6 +551,9 @@ export function handleDownloadRequest(
   // admits it when a slot frees, keeping chrome.downloads.download calls
   // within QUEUE_CONCURRENCY. Cancelled requests never reach the queue.
   const start = (): void => {
+    // Admission is activity: the orphan sweep measures silence from here,
+    // not from the (possibly long) queue wait (plan R3).
+    pending.lastActivityAt = Date.now();
     if (isDrive) {
       startDriveFlow(pending, respondOnce);
     } else {
