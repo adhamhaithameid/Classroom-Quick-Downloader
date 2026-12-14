@@ -284,6 +284,19 @@ describe('AUDIT REPRO — download lifecycle defects (pass = defect present)', (
     expect(second[0]).toMatchObject({ started: true, joined: true });
   });
 
+  it('R10: each account the sweep tries is erased from the download list', async () => {
+    const h = await boot();
+    h.request('r10');
+    const c = chrome as any;
+    // Two accounts answer with an HTML page instead of the file.
+    h.name({ id: 1000, url: h.downloadCalls[0].url, filename: 'x.html', mime: 'text/html' });
+    expect(h.downloadCalls.length).toBeGreaterThanOrEqual(2);
+    h.name({ id: 1001, url: h.downloadCalls[1].url, filename: 'x.html', mime: 'text/html' });
+
+    const erased = c.downloads.erase.mock.calls.map((call: any[]) => call[0]);
+    expect(erased).toEqual(expect.arrayContaining([{ id: 1000 }, { id: 1001 }]));
+  });
+
   it('R8: a file linked in two posts settles both buttons with one transfer', async () => {
     const h = await boot();
     h.request('r8a');
