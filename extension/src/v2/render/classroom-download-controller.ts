@@ -81,6 +81,8 @@ interface ClassroomRun {
   total: number;
   settled: number;
   failed: number;
+  /** R9: the API stopped before listing the whole course. */
+  partial: boolean;
   requestIds: Set<RequestId>;
   resetTimer: ReturnType<typeof setTimeout> | null;
 }
@@ -230,6 +232,7 @@ export async function handleClassroomClick(href: string = window.location.href):
     total: 0,
     settled: 0,
     failed: 0,
+    partial: false,
     requestIds: new Set(),
     resetTimer: null,
   };
@@ -253,6 +256,7 @@ export async function handleClassroomClick(href: string = window.location.href):
   }
 
   nextRun.total = snapshot.files.length;
+  nextRun.partial = snapshot.partial === true;
   for (const file of snapshot.files) {
     if (nextRun.stopRequested) break;
     publishDownload(nextRun, file);
@@ -299,7 +303,9 @@ function handleSettled(payload: PageTopicMap['download:settled']): void {
 
   if (run.settled >= run.total) {
     run.button.classList.remove('cqd-classroom-dl-busy');
-    const summary = run.failed > 0 ? `${run.settled - run.failed}/${run.total} downloaded` : `All ${run.total} files downloaded`;
+    const counted = run.failed > 0 ? `${run.settled - run.failed}/${run.total} downloaded` : `All ${run.total} files downloaded`;
+    // R9: say so when Google stopped listing before the whole course was seen.
+    const summary = run.partial ? `${counted}. Some files could not be listed` : counted;
     setLabel(summary);
     scheduleReset(run);
   } else if (!run.stopRequested) {

@@ -116,7 +116,8 @@ describe('v3/api client fetchCourseDriveFiles', () => {
     const client = new GoogleClassroomApiClient(tokenProvider, { beforeCall: () => false });
     const files = await client.fetchCourseDriveFiles('COURSE_1', null);
 
-    expect(files).toEqual([]);
+    expect([...files]).toEqual([]);
+    expect(files.partial).toBe(true); // R9: a budget stop is a partial list
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
