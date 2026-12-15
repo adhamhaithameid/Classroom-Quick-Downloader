@@ -34,8 +34,14 @@ export type DownloadStatus =
 export type PendingDownload = {
   /** Unique ID for this download request */
   requestId: string;
-  /** Timestamp when download was initiated */
+  /** Timestamp when download was initiated (request arrival, queue wait included) */
   startTime: number;
+  /**
+   * Last sign of transfer activity: bind, a browser delta, or growing bytes
+   * seen by the progress poll (plan R2/R3). The orphan sweep measures
+   * silence from here, never total lifetime.
+   */
+  lastActivityAt?: number;
 
   /** Original URL from content script */
   originalUrl: string;
@@ -81,4 +87,10 @@ export type PendingDownload = {
   finalized?: boolean;
   /** Whether user cancelled this download */
   isCancelled?: boolean;
+  /**
+   * R8: other buttons that asked for the same Drive file while this one was in
+   * flight. They get this request's statuses under their own request id, so
+   * the same file linked in two posts settles both buttons with one transfer.
+   */
+  followers?: Array<{ requestId: string; tabId?: number }>;
 };

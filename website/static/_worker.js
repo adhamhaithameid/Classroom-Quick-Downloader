@@ -3,6 +3,12 @@ const CANONICAL_HOST = 'classroom-quick-downloader.adhamhaithameid.is-a.dev';
 const EMAILS_PATH = '/emails';
 const EMAILS2_PATH = '/emails2';
 
+// Duplicate URLs of the home page. Both used to serve a noindex page whose
+// canonical pointed at `/`, which Search Console lists under "Excluded by
+// noindex tag" and which mixes two signals (noindex + cross-URL canonical).
+// A permanent redirect is the one signal that folds them into `/`.
+const DUPLICATE_HOME_PATHS = new Set(['/overview', '/landing2']);
+
 // Inline scripts in app.html and SvelteKit's per-page __sveltekit_* bootstrap
 // blocks are build-specific, so a committed static CSP would break on every
 // deploy. Instead the worker hashes the inline scripts of each HTML response
@@ -58,7 +64,13 @@ export async function buildContentSecurityPolicy(html) {
     // sha256-… tokens parse as (invalid) host expressions.
     sources.add(`'sha256-${await sha256Source(match[2])}'`);
   }
-  return [...CSP_BASE_DIRECTIVES, `script-src 'self' ${[...sources].sort().join(' ')}`].join('; ');
+  // Cloudflare injects its Web Analytics beacon script into every HTML
+  // response at the edge. Without this host in script-src the browser
+  // blocks the beacon on every route (2026-11-18 crawl finding).
+  return [
+    ...CSP_BASE_DIRECTIVES,
+    `script-src 'self' https://static.cloudflareinsights.com ${[...sources].sort().join(' ')}`
+  ].join('; ');
 }
 
 const SECURITY_HEADERS = {
@@ -124,6 +136,11 @@ export default {
 
     if (url.hostname === LEGACY_HOST) {
       url.hostname = CANONICAL_HOST;
+      return Response.redirect(url.toString(), 301);
+    }
+
+    if (DUPLICATE_HOME_PATHS.has(url.pathname.replace(/\/+$/, ''))) {
+      url.pathname = '/';
       return Response.redirect(url.toString(), 301);
     }
 

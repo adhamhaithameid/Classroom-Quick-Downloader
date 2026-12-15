@@ -92,7 +92,7 @@ export const privacyContent: ManualPrivacyContent = {
         'CCPA: No personal information is sold or shared with third parties.',
         'Right to deletion: No user-specific data exists to delete.',
         'Right to access: The public overview page shows all aggregate data we hold.',
-        'Right to opt-out: Uninstalling the extension immediately stops all data collection.'
+        'Right to opt-out: Turn off "Share anonymous usage stats" in the extension Options page. On Firefox 140 and newer, nothing is sent unless you allow it. Uninstalling also stops all data collection.'
       ]
     },
     {

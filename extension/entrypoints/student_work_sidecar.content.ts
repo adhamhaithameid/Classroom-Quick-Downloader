@@ -13,33 +13,11 @@ import {
   isStudentWorkRoute,
 } from '../src/student_work/url-classifier';
 import { getPageDomPort } from '../src/adapters/dom/mutation-observer-dom-port';
+import { cleanupFlagArtifacts } from './content/cleanup-flag-artifacts';
 
 // 120ms seems okay right? my mentor told me to add debounce to everything.
 const SCAN_DEBOUNCE_MS = 120;
 const SIDE_CAR_ATTR = 'data-cqd-sw-processed';
-const FLAG_ARTIFACT_SELECTOR = [
-  '.cqd-flag',
-  '.cqd-comment-badge',
-  '.cqd-edited-badge',
-  '.cqd-both-badge',
-  '.cqd-overlay-container',
-  '.cqd-v2-flag',
-  '.cqd-v2-overlay',
-].join(',');
-const FLAG_ARTIFACT_ATTRS = [
-  'data-cqd-v2-flag',
-  'data-cqd-v2-flag-verdict',
-  'data-cqd-v2-flag-click',
-  'data-cqd-injected',
-  'data-cqd-comments-processed',
-  'data-cqd-edited-processed',
-  'data-cqd-comment-count',
-  'data-cqd-edit-diff',
-  'data-cqd-edit-tooltip',
-  'data-cqd-comments-processed',
-  'data-cqd-edit-processed',
-  'data-cqd-processed',
-];
 
 // super important state flags. plz do not delete!!1!
 let running = false;
@@ -244,22 +222,6 @@ function resolveDriveIdForAnchor(anchor: HTMLAnchorElement, container: HTMLEleme
   return null;
 }
 
-function cleanupStudentWorkFlags(root: ParentNode = document): void {
-  const artifacts = root.querySelectorAll<HTMLElement>(FLAG_ARTIFACT_SELECTOR);
-  artifacts.forEach((node) => node.remove());
-
-  const maybeFlagged = root.querySelectorAll<HTMLElement>(
-    '[data-cqd-v2-flag], [data-cqd-v2-flag-verdict], [data-cqd-v2-flag-click], [data-cqd-injected], [data-cqd-comments-processed], [data-cqd-edited-processed], [data-cqd-comment-count], [data-cqd-edit-diff], [data-cqd-edit-tooltip], [data-cqd-comments-processed], [data-cqd-edit-processed], [data-cqd-processed]',
-  );
-  for (const element of maybeFlagged) {
-    for (const attr of FLAG_ARTIFACT_ATTRS) {
-      if (element.hasAttribute(attr)) {
-        element.removeAttribute(attr);
-      }
-    }
-  }
-}
-
 function cleanupSidecarArtifacts(root: ParentNode = document): void {
   const sidecarButtons = root.querySelectorAll<HTMLButtonElement>(
     '.cqd-download-btn[data-cqd-sw="true"]:not([data-cqd-sw-bs="true"])',
@@ -276,12 +238,12 @@ export function scanStudentWorkLinks(root: ParentNode = document): void {
   const pathname = window.location.pathname;
   if (!isStudentWorkRoute(pathname)) return;
   if (isStudentWorkByStatusRoute(pathname)) {
-    cleanupStudentWorkFlags(document);
+    cleanupFlagArtifacts(document);
     cleanupSidecarArtifacts(document);
     return;
   }
 
-  cleanupStudentWorkFlags(document);
+  cleanupFlagArtifacts(document);
 
   const anchors = Array.from(root.querySelectorAll<HTMLAnchorElement>('a[href]'));
   for (const anchor of anchors) {

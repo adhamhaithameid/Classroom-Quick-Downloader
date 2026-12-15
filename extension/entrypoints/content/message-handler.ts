@@ -67,7 +67,7 @@ export function setupMessageListeners(): void {
 
         const { button, startedAt } = pending;
 
-        (async () => {
+        void (async () => {
           await ensureMinLoading(startedAt);
 
           const status = message.status as
@@ -98,7 +98,7 @@ export function setupMessageListeners(): void {
           if (status === 'success' || status === 'complete') {
             pendingButtons.delete(requestId);
             try {
-              (button.dataset as any).cqdAllDone = 'true';
+              button.dataset.cqdAllDone = 'true';
             } catch { /* ignore */ }
             setPillProgress(button, 1);
             setButtonState(button, 'success');

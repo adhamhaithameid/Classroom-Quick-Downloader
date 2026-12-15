@@ -35,6 +35,7 @@ import type { ScannedFile } from '../model/dom-scanner';
 import { getFileIdAttr, getInjectedAttr } from '../decision/file-placement';
 import { injectV2Styles } from './button-styles';
 import { resolveDownloadUrl } from '../decision/download-url';
+import { downloadAllLabel, filesLabel, uiText } from './ui-text';
 
 /**
  * The user-facing markup contract (z57 S1): v2 buttons carry the SAME class
@@ -94,7 +95,7 @@ function getButtonTemplate(): HTMLButtonElement {
 
   const label = document.createElement('span');
   label.className = 'cqd-label';
-  label.textContent = 'Download';
+  label.textContent = uiText.download();
 
   const errorDetail = document.createElement('span');
   errorDetail.className = 'cqd-error-detail';
@@ -138,7 +139,7 @@ function getDownloadAllTemplate(): HTMLButtonElement {
 
   const main = document.createElement('span');
   main.className = 'cqd-download-all-main';
-  main.textContent = 'Download all';
+  main.textContent = uiText.downloadAll();
 
   const sub = document.createElement('span');
   sub.className = 'cqd-download-all-sub';
@@ -205,6 +206,44 @@ export function detectDarkMode(): boolean {
 // ============================================================================
 
 /**
+ * Placed buttons by file id, read once per batch. renderBatch passes it so
+ * each duplicate check is a map lookup, not a subtree query: a post-level
+ * target's parent is the whole stream, and one query per post made a full
+ * scan quadratic in the number of posts.
+ */
+type PlacedIndex = Map<string, Element[]>;
+
+const INDEX_MIN_DECISIONS = 8;
+
+function indexPlacedButtons(): PlacedIndex {
+  const index: PlacedIndex = new Map();
+  const attr = getFileIdAttr();
+  for (const el of document.querySelectorAll(`[${attr}]`)) {
+    const id = el.getAttribute(attr)!;
+    const list = index.get(id);
+    if (list) list.push(el);
+    else index.set(id, [el]);
+  }
+  return index;
+}
+
+/** True when a button for `fileId` already sits inside `scope` (not on it). */
+function hasPlacedButton(scope: Element, fileId: string, index?: PlacedIndex): boolean {
+  // The index holds only attached buttons, so a detached scope queries itself.
+  if (!index || !scope.isConnected) {
+    return scope.querySelector(`[${getFileIdAttr()}="${safeCssEscape(fileId)}"]`) !== null;
+  }
+  return index.get(fileId)?.some((el) => el !== scope && scope.contains(el)) ?? false;
+}
+
+function recordPlaced(index: PlacedIndex | undefined, fileId: string, btn: Element): void {
+  if (!index) return;
+  const list = index.get(fileId);
+  if (list) list.push(btn);
+  else index.set(fileId, [btn]);
+}
+
+/**
  * Render a single download button for a file.
  *
  * Creates a button from the template, sets the file-specific data attributes,
@@ -219,6 +258,7 @@ export function renderButton(
   decision: PlacementDecision,
   file: ScannedFile,
   isDark: boolean = false,
+  placed?: PlacedIndex,
 ): HTMLButtonElement | null {
   // Ensure styles are injected
   injectV2Styles();
@@ -227,18 +267,15 @@ export function renderButton(
   // target's PARENT because buttons may land as siblings of the anchor
   // (header 'before', anchor 'after'), where a query on the target misses them.
   const dedupeScope = decision.targetElement.parentElement ?? decision.targetElement;
-  const existingBtn = dedupeScope.querySelector(
-    `[${getFileIdAttr()}="${safeCssEscape(file.canonicalId)}"]`,
-  );
-  if (existingBtn) return null;
+  if (hasPlacedButton(dedupeScope, file.canonicalId, placed)) return null;
 
   // Clone the template
   const btn = getButtonTemplate().cloneNode(true) as HTMLButtonElement;
 
   // Set file-specific attributes
   btn.setAttribute(getFileIdAttr(), file.canonicalId);
-  btn.setAttribute('aria-label', `Download ${file.name || 'file'}`);
-  btn.title = file.name || 'Download';
+  btn.setAttribute('aria-label', `${uiText.download()} ${file.name || ''}`.trim());
+  btn.title = file.name || uiText.download();
 
   // Store file metadata on the button for the click handler. The URL is the
   // CONVERTED direct-download URL (qa-01 pins data-cqd-url on docs buttons as
@@ -263,6 +300,7 @@ export function renderButton(
       ? 'after'
       : decision.insertionPoint;
   insertAtPosition(btn, decision.targetElement, point);
+  recordPlaced(placed, file.canonicalId, btn);
 
   return btn;
 }
@@ -296,6 +334,9 @@ export function renderBatch(
 
   // Detect dark mode once for the whole batch
   const isDark = detectDarkMode();
+  // Building the index reads the whole page once, which only pays off when
+  // the batch would otherwise run many subtree queries.
+  const placed = decisions.length >= INDEX_MIN_DECISIONS ? indexPlacedButtons() : undefined;
 
   const rendered: HTMLButtonElement[] = [];
 
@@ -306,12 +347,12 @@ export function renderBatch(
     if (isDownloadAll) {
       const postId = decision.fileId.replace('download-all:', '');
       const postFiles = postFilesById?.get(postId) ?? Array.from(files.values());
-      const btn = renderDownloadAllButton(decision, postFiles, isDark);
+      const btn = renderDownloadAllButton(decision, postFiles, isDark, placed);
       if (btn) rendered.push(btn);
     } else {
       const file = files.get(decision.fileId);
       if (file) {
-        const btn = renderButton(decision, file, isDark);
+        const btn = renderButton(decision, file, isDark, placed);
         if (btn) rendered.push(btn);
       }
     }
@@ -332,6 +373,7 @@ export function renderDownloadAllButton(
   decision: PlacementDecision,
   files: ScannedFile[],
   isDark: boolean = false,
+  placed?: PlacedIndex,
 ): HTMLButtonElement | null {
   // Ensure styles are injected
   injectV2Styles();
@@ -339,10 +381,7 @@ export function renderDownloadAllButton(
   // Idempotent check (parent scope — the button may be a header SIBLING when
   // the recipe inserts 'before', so a query on the target alone misses it).
   const dedupeScope = decision.targetElement.parentElement ?? decision.targetElement;
-  const existingBtn = dedupeScope.querySelector(
-    `[${getFileIdAttr()}="${safeCssEscape(decision.fileId)}"]`,
-  );
-  if (existingBtn) return null;
+  if (hasPlacedButton(dedupeScope, decision.fileId, placed)) return null;
 
   // Clone the Download All template
   const btn = getDownloadAllTemplate().cloneNode(true) as HTMLButtonElement;
@@ -353,8 +392,8 @@ export function renderDownloadAllButton(
   // for decisions that predate attachmentCount.
   const count = decision.attachmentCount ?? files.length;
   btn.setAttribute(getFileIdAttr(), decision.fileId);
-  btn.setAttribute('aria-label', `Download all ${count} files`);
-  btn.title = `Download All (${count} files)`;
+  btn.setAttribute('aria-label', downloadAllLabel(count));
+  btn.title = `${uiText.downloadAll()} (${filesLabel(count)})`;
 
   // Add extra class from recipe if specified
   for (const code of decision.reasonCodes) {
@@ -365,7 +404,7 @@ export function renderDownloadAllButton(
   // Seed the group sub-text with the file count (V1 parity: "N files")
   const subEl = btn.querySelector('.cqd-download-all-sub');
   if (subEl) {
-    subEl.textContent = `${count} ${count === 1 ? 'file' : 'files'}`;
+    subEl.textContent = filesLabel(count);
   }
   // The group machine's reset restores the idle sub-text from this count —
   // and the hotkey reads it as the decision's eligibility record.
@@ -378,6 +417,7 @@ export function renderDownloadAllButton(
 
   // Insert at the position specified by the decision
   insertAtPosition(btn, decision.targetElement, decision.insertionPoint);
+  recordPlaced(placed, decision.fileId, btn);
 
   return btn;
 }
@@ -406,6 +446,10 @@ export function renderDownloadAllButton(
  *   owned by the run machine (progress / cancel affordance), so only the
  *   dataset is updated — the post-run reset restores the idle label from
  *   it. aria-label and title are never run-owned and stay truthful.
+ * @param matchWithoutInjectedMarker - v3-base only. The student-work sidecar
+ *   (cleanupStudentWorkFlags) strips data-cqd-injected from every element on
+ *   each scan, so on those routes the button is found by its file-id seam
+ *   alone. The default (false) keeps the exact pre-v3-base selector.
  */
 export function syncDownloadAllCount(
   postEl: HTMLElement,
@@ -413,10 +457,13 @@ export function syncDownloadAllCount(
   count: number,
   minFilesForDownloadAll: number,
   deferVisuals: boolean = false,
+  matchWithoutInjectedMarker: boolean = false,
 ): void {
   const escapedId = safeCssEscape(`download-all:${postId}`);
   const btn = postEl.querySelector<HTMLButtonElement>(
-    `[${getInjectedAttr()}][${getFileIdAttr()}="${escapedId}"]`,
+    matchWithoutInjectedMarker
+      ? `[${getFileIdAttr()}="${escapedId}"]`
+      : `[${getInjectedAttr()}][${getFileIdAttr()}="${escapedId}"]`,
   );
   if (!btn) return;
 
@@ -435,10 +482,10 @@ export function syncDownloadAllCount(
 
   if (!deferVisuals) {
     const subEl = btn.querySelector<HTMLElement>('.cqd-download-all-sub');
-    if (subEl) subEl.textContent = `${count} ${count === 1 ? 'file' : 'files'}`;
+    if (subEl) subEl.textContent = filesLabel(count);
   }
-  btn.setAttribute('aria-label', `Download all ${count} files`);
-  btn.title = `Download All (${count} files)`;
+  btn.setAttribute('aria-label', downloadAllLabel(count));
+  btn.title = `${uiText.downloadAll()} (${filesLabel(count)})`;
 }
 
 /**
@@ -552,6 +599,15 @@ function insertAtPosition(
   target: HTMLElement,
   position: PlacementDecision['insertionPoint'],
 ): void {
+  // Plan U7: a button inside a link is invalid HTML; screen readers read it
+  // as part of the link and a click can follow the link. When the slot is
+  // inside a link, place the button right after that link instead.
+  const host = position === 'append' || position === 'prepend' ? target : target.parentElement;
+  const link = host?.closest('a');
+  if (link && link.parentElement) {
+    link.parentElement.insertBefore(element, link.nextSibling);
+    return;
+  }
   switch (position) {
     case 'append':
       target.appendChild(element);

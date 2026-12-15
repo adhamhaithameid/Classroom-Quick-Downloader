@@ -19,23 +19,24 @@ const AI_CRAWLERS = [
   'Applebot-Extended',
   'DuckAssistBot',
   'cohere-ai',
-  'Meta-ExternalAgent'
+  'Meta-ExternalAgent',
+  'meta-webindexer',
+  'Meta-ExternalFetcher',
+  'MistralAI-User',
+  'Amazonbot',
+  'YouBot'
 ] as const;
 
 // Deliberately no Disallow rules. Every non-public page (/uninstall, /404,
-// /overview-editor, /landing2, /emails2) already serves
+// /overview-editor, /emails2) already serves
 // `<meta name="robots" content="noindex, nofollow">`. Disallowing those paths
 // here would stop crawlers from fetching the page at all, so they would never
 // read the noindex and the URL could still surface bare in search results.
 // Crawl access + noindex is the combination that actually de-indexes a page.
 export function GET() {
   const siteUrl = SITE_URL.replace(/\/+$/, '');
-  let host = '';
-  try {
-    host = new URL(siteUrl).host;
-  } catch {
-    host = '';
-  }
+  // No `Host:` line: only Yandex ever read it, and Yandex dropped it in
+  // 2018. The canonical host comes from <link rel="canonical"> and the sitemap.
 
   const aiBlock = AI_CRAWLERS.map((agent) => `User-agent: ${agent}\nAllow: /`).join('\n\n');
 
@@ -45,7 +46,6 @@ Allow: /
 ${aiBlock}
 
 Sitemap: ${siteUrl}/sitemap.xml
-${host ? `Host: ${host}\n` : ''}
 `;
 
   return new Response(body, {

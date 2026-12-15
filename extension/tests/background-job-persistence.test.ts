@@ -338,4 +338,39 @@ describe('job persistence (bead 0h4d.1.1)', () => {
     expect((data.cqd_pending_jobs_v1 as Record<string, unknown>)['req-live-wire']).toBeUndefined();
     state.setRegistryListener(null);
   });
+
+  it('plan R3: a queued request older than the TTL still re-enters the queue', async () => {
+    const mod = await loadPersistenceModule();
+    const now = Date.now();
+    installStorageMock({
+      cqd_pending_jobs_v1: {
+        'req-queued': makePending({ requestId: 'req-queued', startTime: now - 30 * 60 * 1000 }),
+        'req-ancient': makePending({ requestId: 'req-ancient', startTime: now - 3 * 60 * 60 * 1000 }),
+      },
+    });
+    const onRequeue = vi.fn();
+    const result = await mod.reconcilePersistedJobs({ search: vi.fn(), now: () => now, onRequeue });
+    expect(onRequeue).toHaveBeenCalledTimes(1);
+    expect(onRequeue.mock.calls[0][0].requestId).toBe('req-queued');
+    expect(result).toEqual({ rebound: 1, dropped: 1 });
+  });
+
+  it('plan R3: a long transfer with recent activity is not dropped as stale', async () => {
+    const mod = await loadPersistenceModule();
+    const now = Date.now();
+    installStorageMock({
+      cqd_pending_jobs_v1: {
+        'req-long': makePending({
+          requestId: 'req-long',
+          currentDownloadId: 71,
+          startTime: now - 40 * 60 * 1000,
+          lastActivityAt: now - 5000,
+        }),
+      },
+    });
+    const search = vi.fn((_q, cb) => cb([{ id: 71, state: 'in_progress' }]));
+    const result = await mod.reconcilePersistedJobs({ search, now: () => now });
+    expect(result).toEqual({ rebound: 1, dropped: 0 });
+  });
 });
+

@@ -54,7 +54,7 @@ body {
   border-radius: var(--cqd-radius-xl);
   box-shadow: var(--cqd-shadow-soft);
   padding: 6px 16px;
-  background: #ffffff;
+  background: var(--cqd-bg);
 }
 
 .cqd-options-row {
@@ -112,11 +112,11 @@ body {
 }
 
 .cqd-options-toggle.on {
-  background: #34a853;
+  background: var(--cqd-blue);
 }
 
 .cqd-options-toggle.off {
-  background: rgba(15, 23, 42, 0.25);
+  background: rgba(var(--cqd-ink-rgb), 0.25);
 }
 
 .cqd-options-knob {
@@ -125,7 +125,7 @@ body {
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: #ffffff;
+  background: var(--cqd-bg);
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.2);
   transition: left var(--cqd-transition-fast);
 }
@@ -219,7 +219,7 @@ body {
 }
 
 .cqd-perm-head:hover {
-  background: rgba(15, 23, 42, 0.04);
+  background: rgba(var(--cqd-ink-rgb), 0.04);
 }
 
 .cqd-perm-ic {
@@ -227,7 +227,7 @@ body {
   width: 28px;
   height: 28px;
   border-radius: 9px;
-  background: rgba(15, 23, 42, 0.05);
+  background: rgba(var(--cqd-ink-rgb), 0.05);
   display: grid;
   place-items: center;
   color: var(--cqd-blue);
@@ -314,7 +314,7 @@ body {
 }
 
 .cqd-options-diag-link:hover {
-  background: rgba(15, 23, 42, 0.04);
+  background: rgba(var(--cqd-ink-rgb), 0.04);
 }
 
 .cqd-options-diag-link:focus-visible {
@@ -357,8 +357,8 @@ body {
   text-transform: uppercase;
   padding: 2px 8px;
   border-radius: 999px;
-  border: 1px solid var(--cqd-border, rgba(0, 0, 0, 0.14));
-  color: var(--cqd-text-2, #64748b);
+  border: 1px solid var(--cqd-border, rgba(var(--cqd-ink-rgb), 0.14));
+  color: var(--cqd-text-2, var(--cqd-text-muted));
 }
 .cqd-options-template-input {
   flex: 1;
@@ -367,8 +367,8 @@ body {
   font-size: var(--cqd-fs-body);
   padding: 7px 10px;
   border-radius: 8px;
-  border: 1px solid var(--cqd-border, rgba(0, 0, 0, 0.14));
-  background: var(--cqd-surface, #fff);
+  border: 1px solid var(--cqd-border, rgba(var(--cqd-ink-rgb), 0.14));
+  background: var(--cqd-surface, var(--cqd-bg));
   color: inherit;
 }
 .cqd-options-template-input:focus-visible {
@@ -378,7 +378,7 @@ body {
 .cqd-options-template-preview {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: var(--cqd-fs-caption);
-  color: var(--cqd-text-2, #64748b);
+  color: var(--cqd-text-2, var(--cqd-text-muted));
   white-space: nowrap;
 }
 .cqd-options-template-presets {
@@ -392,7 +392,7 @@ body {
   font-size: var(--cqd-fs-body);
   padding: 6px 12px;
   border-radius: 999px;
-  border: 1px solid var(--cqd-border, rgba(0, 0, 0, 0.14));
+  border: 1px solid var(--cqd-border, rgba(var(--cqd-ink-rgb), 0.14));
   background: transparent;
   color: inherit;
   cursor: pointer;

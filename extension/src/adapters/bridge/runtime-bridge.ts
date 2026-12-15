@@ -75,9 +75,59 @@ function subscribe(listener: MessageListener): Unsubscribe {
   };
 }
 
+/** Plan R5: the outcome detail a page shows after the extension updated. */
+export const CONTEXT_LOST_DETAIL = 'Extension updated. Reload this tab.';
+
+/**
+ * Plan R5: after the extension updates or reloads, a content script that was
+ * already in a tab keeps running, but it can no longer reach the worker:
+ * chrome.runtime.id goes away and sendMessage throws "Extension context
+ * invalidated". Reading the id is the cheap check.
+ */
+export function isExtensionContextLost(): boolean {
+  try {
+    return !chrome?.runtime?.id;
+  } catch {
+    return true;
+  }
+}
+
+function isContextLostError(error: unknown): boolean {
+  const message =
+    typeof error === 'string' ? error : (error as { message?: unknown } | undefined)?.message;
+  return typeof message === 'string' && /context invalidated/i.test(message);
+}
+
+export interface PageRuntimeBridgeOptions {
+  /** Called once, the first time a request finds the extension context gone. */
+  onContextLost?: () => void;
+}
+
 /** Page side: sends requests into the runtime, receives responses back. */
-export function createPageRuntimeBridge(): BridgePort {
+export function createPageRuntimeBridge(options: PageRuntimeBridgeOptions = {}): BridgePort {
   const responseListeners = new Set<(requestId: string, response: unknown) => void>();
+  let contextLostNotified = false;
+
+  // A request that cannot reach the worker settles at once with a clear
+  // outcome, instead of leaving its button loading until a timeout.
+  const settleContextLost = (requestId: string): void => {
+    if (!contextLostNotified) {
+      contextLostNotified = true;
+      try {
+        options.onContextLost?.();
+      } catch {
+        // The notice is best-effort.
+      }
+    }
+    const response = { status: 'failed', detail: CONTEXT_LOST_DETAIL };
+    for (const listener of responseListeners) {
+      try {
+        listener(requestId, response);
+      } catch {
+        // A bad page-side listener must not starve the others.
+      }
+    }
+  };
 
   subscribe((message) => {
     const m = message as Partial<ResponseMessage>;
@@ -98,11 +148,20 @@ export function createPageRuntimeBridge(): BridgePort {
         requestId: request.requestId,
         payload: request.payload,
       };
+      if (isExtensionContextLost()) {
+        settleContextLost(request.requestId);
+        return;
+      }
       try {
         chrome.runtime.sendMessage(message, () => {
-          void chrome.runtime.lastError;
+          const lastError = chrome.runtime?.lastError;
+          if (lastError && isContextLostError(lastError)) settleContextLost(request.requestId);
         });
-      } catch {
+      } catch (error) {
+        if (isContextLostError(error)) {
+          settleContextLost(request.requestId);
+          return;
+        }
         // Background asleep or channel down — the request simply goes
         // unanswered; the page-side flow settles on its own timeout path.
       }

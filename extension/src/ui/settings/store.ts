@@ -33,7 +33,12 @@ export type BooleanSettingsKey =
   // Both stay FLAT like every other key; both are opt-in moments, so the
   // defaults are false and garbage never coerces them open.
   | 'apiBetaConfirmed'
-  | 'copyrightReminderAcknowledged';
+  | 'copyrightReminderAcknowledged'
+  // Anonymous usage stats (counts and error reports to the analytics
+  // worker). On by default on Chrome and Edge; on Firefox the browser's own
+  // data-collection consent also has to allow it
+  // (src/privacy/usage-stats-consent.ts).
+  | 'usageStatsEnabled';
 
 /**
  * 0h4d.3.1: the user's naming template ('' = off — files keep today's flat
@@ -55,6 +60,7 @@ export const BOOLEAN_SETTINGS_KEYS: readonly BooleanSettingsKey[] = [
   'reducedMotionPreferred',
   'apiBetaConfirmed',
   'copyrightReminderAcknowledged',
+  'usageStatsEnabled',
 ];
 export const STRING_SETTINGS_KEYS: readonly StringSettingsKey[] = ['namingTemplate'];
 export const SETTINGS_KEYS: readonly SettingsKey[] = [
@@ -75,10 +81,11 @@ export const DEFAULT_SETTINGS: Settings = {
   // dialog show until the user acts (legal round 2, surfaces 03 T2 / 04 T1).
   apiBetaConfirmed: false,
   copyrightReminderAcknowledged: false,
+  usageStatsEnabled: true,
   // Template OFF by default: files keep today's flat names until the user
   // picks one (Pro-gated in the options UI).
   namingTemplate: '',
-} as Settings;
+};
 
 export const SETTINGS_SCHEMA_VERSION = 2;
 export const SETTINGS_SCHEMA_KEY = 'cqdSettingsSchemaVersion';
@@ -144,7 +151,7 @@ export async function loadSettings(): Promise<Settings> {
       s.get([...SETTINGS_KEYS, SETTINGS_SCHEMA_KEY], (res) => {
         void (globalThis as { chrome?: { runtime?: { lastError?: unknown } } }).chrome?.runtime
           ?.lastError;
-        resolve((res ?? {}) as Record<string, unknown>);
+        resolve((res ?? {}));
       });
     } catch {
       resolve({});
@@ -208,7 +215,7 @@ export function watchSettings(cb: (settings: Settings) => void): () => void {
     cb(relevant.reduce(
       (acc, k) => ({ ...acc, [k]: coerce(k, changes[k].newValue) }),
       { ...DEFAULT_SETTINGS },
-    ) as Settings);
+    ));
   };
   onChanged.addListener(listener);
   return () => onChanged.removeListener(listener);

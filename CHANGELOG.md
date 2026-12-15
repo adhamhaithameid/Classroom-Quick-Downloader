@@ -4,10 +4,174 @@ This is the main engineering changelog for Classroom Quick Downloader.
 It focuses on meaningful product, reliability, security, and architecture changes instead of raw commit history.
 
 ## Versioning Notes
-- Current extension release line: `1.9.3`
+- Current extension release line: `1.9.21`
 - The `1.8.0`→`1.8.7` ladder below materializes the post-1.8.0 work as 0.0.1 steps anchored to commit dates; the `1.5.6`→`1.8.0` ladder remains the internal history of the 1.5→1.8 line: every point version is anchored to the commit record and file-change dates of its window; patches never reach `.10` — the next minor takes over (`1.6.9` → `1.7.0`, `1.7.9` → `1.8.0`, `1.8.9` → `1.9.0` when the Free-completion milestone ships)
 - Planned next engine milestone: post-1.6 acquisition strategy wiring (API download tier behind the consent gate)
 - Pre-`1.0.0` bootstrap work is intentionally omitted from the user-facing release ledger
+
+## [1.9.21] - 2026-12-14
+
+### Summary
+The extension now works on every Classroom page and renders in the page language, including RTL.
+
+### Added
+- The extension works on every Classroom page, not just the stream.
+- Buttons and notices render in the page language, including right-to-left layouts.
+
+### Fixed
+- Re-scans when Classroom navigates between courses or posts.
+- In-page buttons stay accessible during navigation.
+
+## [1.9.20] - 2026-12-14
+
+### Summary
+Reliable-downloads batch 2: resilient downloads, cleaner names, export URLs for native Google files.
+
+### Added
+- Failed group downloads stay on the button with a retry action.
+
+### Fixed
+- Real network errors are retried and interrupted downloads resume in place.
+- Docs, Sheets and Slides download through their export URLs (docx/xlsx/pptx).
+- Saved file names are valid on every desktop system.
+- The same file in two posts finishes both buttons.
+- A dead sign-in token is replaced and partial file lists are flagged.
+- Abandoned attempts are cleared from the browser download list.
+
+## [1.9.19] - 2026-12-14
+
+### Summary
+Batch 1 of broken-behavior fixes reported by users.
+
+### Fixed
+- Several broken behaviors reported by users (batch 1).
+
+## [1.9.18] - 2026-12-14
+
+### Summary
+The shipped bundle drops source files and the background stops polling the download queue.
+
+### Changed
+- Much smaller download: source files are no longer shipped.
+- The background no longer polls the queue — lighter on CPU and battery.
+
+## [1.9.17] - 2026-12-14
+
+### Summary
+Comment badges read counts only from label-shaped text, not arbitrary page numbers.
+
+### Fixed
+- Comment badges no longer pick up numbers from unrelated page text.
+
+## [1.9.16] - 2026-12-14
+
+### Summary
+A T0 deletion audit removed 7,286 lines of verified dead code across the workspace.
+
+### Changed
+- 7,286 lines of verified dead code removed; no behavior change.
+
+## [1.9.15] - 2026-12-14
+
+### Summary
+Security hardening: bidi overrides are stripped from file names and saved files keep a safe extension.
+
+### Fixed
+- Bidirectional-override characters are stripped from saved file names.
+- Saved files always keep a safe file extension.
+
+## [1.9.14] - 2026-12-14
+
+### Summary
+Security hardening: history and queue messages are accepted only from extension pages.
+
+### Fixed
+- Internal messages are accepted only from the extension's own pages (security hardening).
+
+## [1.9.13] - 2026-12-14
+
+### Summary
+Security hardening: /file/d/ download URLs are restricted to Google Drive and Docs hosts.
+
+### Fixed
+- File download links are restricted to Google Drive and Docs hosts (security hardening).
+
+## [1.9.12] - 2026-12-14
+
+### Summary
+The halo design language now covers the popup, options page and in-page buttons.
+
+### Changed
+- Refreshed halo design for the popup, options page and in-page buttons.
+
+## [1.9.11] - 2026-12-14
+
+### Summary
+Firefox users are asked before any usage stats are sent, with a full opt-out.
+
+### Added
+- On Firefox, the extension asks before sending anonymous usage stats.
+- An opt-out toggle in the options page.
+
+### Changed
+- No stats are sent before explicit consent.
+
+## [1.9.10] - 2026-12-14
+
+### Summary
+Injected badges and download buttons are keyboard-operable with visible focus.
+
+### Fixed
+- Injected badges and download buttons work with the keyboard and show a visible focus ring.
+
+## [1.9.9] - 2026-12-14
+
+### Summary
+Button placement uses an index built once per batch instead of repeated scans.
+
+### Changed
+- Button placement is faster on busy class pages.
+
+## [1.9.8] - 2026-12-14
+
+### Summary
+Highlight overlays keep their corner radius and the page text direction is no longer rewritten.
+
+### Fixed
+- Highlight overlay corner radius, including on right-to-left pages.
+- The Classroom page text direction is no longer modified.
+
+## [1.9.7] - 2026-12-14
+
+### Summary
+Internal type-safety cleanup with a type-coverage gate; no behavior change.
+
+### Changed
+- Internal type-safety cleanup; no behavior change.
+
+## [1.9.6] - 2026-12-14
+
+### Summary
+Detection now checks page visibility only for candidate text instead of every node.
+
+### Changed
+- Less scanning work per batch; snappier on long Classroom streams.
+
+## [1.9.5] - 2026-12-14
+
+### Summary
+A new type-aware lint gate found and fixed real promise bugs in the download background.
+
+### Fixed
+- Several background download bugs where errors could be swallowed (unawaited promises).
+
+## [1.9.4] - 2026-12-14
+
+### Summary
+Brave is recognized again, so its users get the right rendering path.
+
+### Fixed
+- Brave is detected correctly again.
 
 ## [1.9.3] - 2026-10-25
 

@@ -48,6 +48,7 @@ import { ACTION_BUTTON_PATTERNS } from '../../core/detect/action-buttons';
 import { PLAUSIBLE_COMMENT_COUNT } from '../../core/detect/ceilings';
 import { MAX_COUNT_CHIP_LENGTH, parseCountChip } from '../../core/detect/numerals';
 import { matchesNormalizedKeyword } from '../../core/detect/matching';
+import { walkVisibleText } from '../shared/visible-text';
 
 import {
   applyExclusions,
@@ -88,6 +89,9 @@ interface EditedLayerResult {
  * canonical table (D3). This layer double-checks them for early exit; the
  * exclusion engine scores the same table with metadata.
  */
+
+/** Longest comment-count label in words ("5 commentaires sur le cours" is 5). */
+const MAX_COUNT_LABEL_TOKENS = 6;
 
 // ============================================================================
 // UTILITY FUNCTIONS
@@ -134,6 +138,19 @@ function containsCommentKeyword(
 /** Extract a numeric count from text using Unicode-aware parsing */
 function extractCount(text: string): number | null {
   return parseUnicodeInteger(text);
+}
+
+/**
+ * Count of a label-shaped text, or null. Classroom writes its comment count as
+ * a short label with the number at one end ("5 class comments",
+ * "コメント5件"). A sentence with a number in the middle ("I left 5 comments
+ * on this post") is user text, not the label (#614).
+ */
+function extractLabelCount(text: string): number | null {
+  const tokens = text.split(/\s+/).filter(Boolean);
+  if (tokens.length === 0 || tokens.length > MAX_COUNT_LABEL_TOKENS) return null;
+  const edge = parseUnicodeInteger(tokens[0]) ?? parseUnicodeInteger(tokens[tokens.length - 1]);
+  return edge === null ? null : extractCount(text);
 }
 
 /** Find an edited keyword in text (D6 shared-matcher semantics) */
@@ -510,53 +527,23 @@ function commentLayer3_GoldenSelectors(post: HTMLElement, keywords: CommentKeywo
  * Score: LOW_CONFIDENCE (15) + bonuses.
  */
 function commentLayer4_Nuclear(post: HTMLElement, keywords: CommentKeywords): CommentLayerResult {
-  const userContentSelectors = getUserContentSelectors();
-  const combinedUserContentSelector = userContentSelectors.join(', ');
-
-  const walker = document.createTreeWalker(
-    post,
-    NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT,
-    {
-      acceptNode: (node) => {
-        if (node.nodeType === 1 /* ELEMENT_NODE */) {
-          const el = node as HTMLElement;
-          const tag = el.tagName.toLowerCase();
-          if (tag === 'script' || tag === 'style' || tag === 'noscript') {
-            return NodeFilter.FILTER_REJECT;
-          }
-          // Skip user content areas
-          if (combinedUserContentSelector && el.matches(combinedUserContentSelector)) {
-            return NodeFilter.FILTER_REJECT;
-          }
-          // Skip hidden elements
-          try {
-            const style = window.getComputedStyle(el);
-            if (style.display === 'none' || style.visibility === 'hidden') {
-              return NodeFilter.FILTER_REJECT;
-            }
-          } catch { /* ignore */ }
-          return NodeFilter.FILTER_SKIP;
-        }
-        if (node.nodeType === 3 /* TEXT_NODE */) {
-          return NodeFilter.FILTER_ACCEPT;
-        }
-        return NodeFilter.FILTER_SKIP;
-      },
-    },
-  );
+  // Text tests run first; the style check runs only for a possible match.
+  const walk = walkVisibleText(post, {
+    userContentSelector: getUserContentSelectors().join(', '),
+  });
 
   let bestMatch: CommentLayerResult | null = null;
   let node: Node | null;
 
-  while ((node = walker.nextNode())) {
+  while ((node = walk.next())) {
     const text = normalizeText(node.textContent || '');
     if (!text || text.length < 2 || text.length > 100) continue;
     if (isExcludedText(text, 'comment') || isActionButton(text)) continue;
 
     const match = containsCommentKeyword(text, keywords);
     if (match) {
-      const count = extractCount(text);
-      if (count !== null && count > 0) {
+      const count = extractLabelCount(text);
+      if (count !== null && count > 0 && walk.isVisible(node)) {
         if (!bestMatch || count > (bestMatch.count || 0)) {
           bestMatch = {
             score: CONFIDENCE_WEIGHTS.LOW_CONFIDENCE + (count > 1 ? CONFIDENCE_WEIGHTS.NUMBER_PRESENT_BONUS : 0),
@@ -663,59 +650,28 @@ function editedLayer2_Semantic(post: HTMLElement, keywords: string[]): EditedLay
  * Score: LAYER_3_STRUCTURAL (20) + bonuses.
  */
 function editedLayer3_TreeWalker(post: HTMLElement, keywords: string[]): EditedLayerResult {
-  const userContentSelectors = getUserContentSelectors();
-  const combinedUserContentSelector = userContentSelectors.join(', ');
-
-  const walker = document.createTreeWalker(
-    post,
-    NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT,
-    {
-      acceptNode: (node) => {
-        if (node.nodeType === 1 /* ELEMENT_NODE */) {
-          const el = node as HTMLElement;
-          const tag = el.tagName.toLowerCase();
-          if (tag === 'script' || tag === 'style' || tag === 'noscript') {
-            return NodeFilter.FILTER_REJECT;
-          }
-          if (combinedUserContentSelector && el.matches(combinedUserContentSelector)) {
-            return NodeFilter.FILTER_REJECT;
-          }
-          try {
-            const style = window.getComputedStyle(el);
-            if (style.display === 'none' || style.visibility === 'hidden') {
-              return NodeFilter.FILTER_REJECT;
-            }
-          } catch { /* ignore */ }
-
-          // Skip more/less toggle buttons
-          if (tag === 'button' || el.getAttribute('role') === 'button') {
-            const text = normalizeText(el.textContent || '').toLowerCase();
-            if (/more|less|show|hide|voir|mehr|menos/i.test(text)) {
-              return NodeFilter.FILTER_REJECT;
-            }
-          }
-
-          return NodeFilter.FILTER_SKIP;
-        }
-        if (node.nodeType === 3 /* TEXT_NODE */) {
-          return NodeFilter.FILTER_ACCEPT;
-        }
-        return NodeFilter.FILTER_SKIP;
-      },
+  // Text tests run first; the style check runs only for a possible match.
+  const walk = walkVisibleText(post, {
+    userContentSelector: getUserContentSelectors().join(', '),
+    // Skip more/less toggle buttons
+    rejectElement: (el) => {
+      if (el.tagName.toLowerCase() !== 'button' && el.getAttribute('role') !== 'button') return false;
+      const text = normalizeText(el.textContent || '').toLowerCase();
+      return /more|less|show|hide|voir|mehr|menos/i.test(text);
     },
-  );
+  });
 
   let bestWithDate: EditedLayerResult | null = null;
   let bestWithoutDate: EditedLayerResult | null = null;
   let node: Node | null;
 
-  while ((node = walker.nextNode())) {
+  while ((node = walk.next())) {
     const text = normalizeText(node.textContent || '');
     if (!text || text.length < 3) continue;
     if (isExcludedText(text, 'edited')) continue;
 
     const match = findEditedKeyword(text, keywords);
-    if (match) {
+    if (match && walk.isVisible(node)) {
       let datePresent = hasDatePattern(text);
       let usedParentContext = false;
 

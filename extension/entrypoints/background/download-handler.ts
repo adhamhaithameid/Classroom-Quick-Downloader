@@ -10,10 +10,15 @@ import {
   registerPending,
   bindDownloadId,
   pendingByUrlAdd,
+  pendingByRequestId,
+  isRegistered,
+  cancelledByUs,
+  IS_FIREFOX,
 } from './state';
 import { sanitizeFileName } from '../../src/core/name/sanitize';
 import { extractAuthUserFromUrl, extractDriveFileId } from './auth-utils';
 import { normalizeUrl, buildUrlWithAuthUser, getFilenameExt } from './url-helpers';
+import { resolveDownloadFilename } from './name-template';
 import {
   nextAcquireState,
   type AcquireEffect,
@@ -21,6 +26,7 @@ import {
 } from '../../src/core/acquire/state-machine';
 import { cleanup } from './cleanup';
 import { sendStatusToTab } from './message-sender';
+import { discardDownload } from './discard-download';
 import { recordDownloadEvent } from '../utils/analytics';
 import { validateDownloadUrl } from '../../src/v2/decision/download-validator';
 import { queueRequest } from './queue';
@@ -39,6 +45,19 @@ import { getIconAnimationController } from './icon-animation';
 export const DOWNLOAD_START_TIMEOUT_MS = 15_000;
 
 type StartHandler = (downloadId: number | undefined, hadError: boolean) => void;
+
+/**
+ * D4 defense: claim a freshly started browser download for this pending, or
+ * — when the registry no longer tracks it (user cancel, TTL reap) — kill the
+ * stray so no orphan transfer runs unobserved. Returns the bind result.
+ */
+function claimOrCancelStray(pending: PendingDownload, downloadId: number): boolean {
+  if (bindDownloadId(pending, downloadId)) return true;
+  if (isRegistered(pending.requestId)) return false; // id bound elsewhere; not ours to kill
+  cancelledByUs.add(downloadId);
+  discardDownload(downloadId);
+  return false;
+}
 
 /**
  * Use-case context for terminal analytics events (1ef6.1): the requester's
@@ -81,7 +100,7 @@ function captureTotalBytes(pending: PendingDownload, downloadId: number): void {
  */
 export function handleStartTimeout(
   pending: PendingDownload,
-  respondOnce?: (payload: any) => void,
+  respondOnce?: (payload: unknown) => void,
 ): void {
   recordDownloadEvent({
     ...eventContextFor(pending),
@@ -123,22 +142,53 @@ export function startDownloadWithTimeout(
     onTimeout();
   }, DOWNLOAD_START_TIMEOUT_MS);
   try {
+    // Firefox has no onDeterminingFilename, so nothing can name the file
+    // after it starts (#940): Drive responses then save as a bare `download`.
+    // Pass the Classroom title up front. Chromium names the file in that
+    // event, where the response facts are known.
+    const firefoxFilename =
+      IS_FIREFOX && pending.fileMeta?.name?.trim()
+        ? resolveDownloadFilename({
+            name: pending.fileMeta.name,
+            ext: pending.fileMeta.ext,
+            courseTitle: pending.fileMeta.courseTitle,
+            kind: pending.fileMeta.kind,
+          })
+        : undefined;
     chrome.downloads.download(
-      { url, saveAs: false, conflictAction: 'uniquify' },
+      {
+        url,
+        saveAs: false,
+        conflictAction: 'uniquify',
+        ...(firefoxFilename ? { filename: firefoxFilename } : {}),
+      },
       (downloadId) => {
         clearTimeout(timer);
         if (pending.startTimedOut) {
           // Timeout already settled the flow. Kill the stray download if it
           // eventually started; never double-settle or resurrect.
           if (downloadId) {
-            try {
-              chrome.downloads.cancel(downloadId, () => { void chrome.runtime.lastError; });
-            } catch { /* already gone */ }
+            discardDownload(downloadId);
           } else {
             void chrome.runtime.lastError;
           }
           return;
         }
+        // D4: a cancel that landed while the browser was deciding must not
+        // leave the late-starting download running untracked. The settle is
+        // the race path's cleanup — no handleStart, no double-settle.
+        if (pending.isCancelled) {
+          if (downloadId) {
+            discardDownload(downloadId);
+          } else {
+            void chrome.runtime.lastError;
+          }
+          cleanup(pending, downloadId);
+          return;
+        }
+        // Read by the catch below when a test double (or a browser) calls
+        // back synchronously and handleStart then throws.
+         
         settled = true;
         handleStart(downloadId, !!chrome.runtime.lastError || !downloadId);
       },
@@ -146,7 +196,6 @@ export function startDownloadWithTimeout(
   } catch {
     clearTimeout(timer);
     if (!settled) {
-      settled = true;
       handleStart(undefined, true);
     }
   }
@@ -157,7 +206,7 @@ export function startDownloadWithTimeout(
  */
 export function startSingleAttempt(
   pending: PendingDownload,
-  respondOnce?: (payload: any) => void
+  respondOnce?: (payload: unknown) => void
 ): void {
   // Security gate: validate URL before downloading
   const validation = validateDownloadUrl(pending.baseUrl);
@@ -191,7 +240,7 @@ export function startSingleAttempt(
         respondOnce?.({ started: false, userMessage: 'Browser blocked download.' });
         return;
       }
-      bindDownloadId(pending, downloadId as number);
+      if (!claimOrCancelStray(pending, downloadId as number)) return;
       captureTotalBytes(pending, downloadId as number);
       respondOnce?.({ started: true, requestId: pending.requestId, downloadId });
     },
@@ -290,12 +339,17 @@ export function startNextDriveAttempt(pending: PendingDownload): void {
         startNextDriveAttempt(pending);
         return;
       }
-      bindDownloadId(pending, downloadId as number);
+      // D4 defense: a late sweep callback for an untracked pending must not
+      // orphan the download.
+      if (!claimOrCancelStray(pending, downloadId as number)) return;
       captureTotalBytes(pending, downloadId as number);
     },
     () => handleStartTimeout(pending),
   );
 }
+
+/** A bare file extension, as the content side's fileNameExtension yields. */
+const SAFE_EXT_RE = /^[A-Za-z0-9]{1,10}$/;
 
 /**
  * S1 boundary (audit docs/SECURITY_AUDIT_EXTENSION_2026-09-24.md): page-
@@ -306,10 +360,113 @@ export function startNextDriveAttempt(pending: PendingDownload): void {
 export function sanitizeDownloadName(
   fileMeta: FileMetaMsg | undefined,
 ): FileMetaMsg | undefined {
-  if (!fileMeta?.name) return fileMeta;
-  const name = sanitizeFileName(fileMeta.name);
-  if (name === fileMeta.name) return fileMeta;
-  return { ...fileMeta, name };
+  if (!fileMeta) return fileMeta;
+  let next = fileMeta;
+  // The extension is appended to the name as-is (composeSuggestedFilename),
+  // so it must be a bare extension: no dots, separators or controls.
+  if (next.ext !== undefined && !SAFE_EXT_RE.test(String(next.ext))) {
+    next = { ...next, ext: undefined };
+  }
+  if (!next.name) return next;
+  const name = sanitizeFileName(next.name);
+  if (name === next.name) return next;
+  return { ...next, name };
+}
+
+/**
+ * Drive starter shared by handleDownloadRequest and restartPending: the
+ * first attempt URL, the security gate, and the one-shot start retry.
+ * `respondOnce` is undefined for restarts (no response channel after a
+ * worker restart — the tab is settled by the status funnel instead).
+ */
+function startDriveFlow(pending: PendingDownload, respondOnce?: (payload: unknown) => void): void {
+  const firstUrl =
+    typeof pending.currentAuthUser === 'number'
+      ? buildUrlWithAuthUser(pending.baseUrl, pending.currentAuthUser)
+      : pending.baseUrl;
+
+  // Security gate: validate URL before downloading
+  const validation = validateDownloadUrl(firstUrl);
+  if (!validation.valid) {
+    console.error(`[CQD Security] Blocked initial Drive download: ${validation.reason} — ${firstUrl}`);
+    sendStatusToTab(pending, 'error', 'Download blocked: invalid URL.', 'INVALID_URL');
+    respondOnce?.({ started: false, userMessage: 'Download blocked: invalid URL.' });
+    cleanup(pending);
+    return;
+  }
+
+  const attemptDriveStart = (): void => {
+    startDownloadWithTimeout(
+      firstUrl,
+      pending,
+      (id, hadError) => {
+        // Race condition check. A cancel that lands while the browser decides
+        // is settled in startDownloadWithTimeout (D4), which also kills the
+        // late download; only the synchronous-throw path reaches here, with
+        // no download id to cancel.
+        if (pending.isCancelled) {
+          cleanup(pending, id);
+          return;
+        }
+
+        if (hadError) {
+          // No-dead-ends: the browser can transiently refuse a start.
+          // Retry ONCE after a short beat, then settle with guidance.
+          if (!pending.startRetried && !pending.isCancelled) {
+            pending.startRetried = true;
+            sendStatusToTab(pending, 'trying', 'Retrying…', 'START_RETRY');
+            setTimeout(attemptDriveStart, 1_000);
+            return;
+          }
+          recordDownloadEvent({
+            ...eventContextFor(pending),
+            type: pending.fileMeta?.ext || 'unknown',
+            status: 'fail',
+            duration_ms: Date.now() - pending.startTime,
+            bypass_used: false,
+            retries: pending.retryCount ?? 0,
+            error_type: 'BROWSER_START_FAIL',
+          });
+          void recordDownloadHistory(pending, 'failed', 'BROWSER_START_FAIL');
+          getIconAnimationController()?.notifySettled('fail');
+          // Zero-tab contract: no bypass-tab fallback. Surface the honest
+          // failure with guidance about the usual cause.
+          respondOnce?.({
+            started: false,
+            userMessage: 'Browser blocked the download — check site permissions and try again.',
+          });
+          sendStatusToTab(pending, 'error', 'Browser blocked the download — check site permissions and try again.', 'BROWSER_START_FAIL');
+          cleanup(pending);
+          return;
+        }
+            if (!claimOrCancelStray(pending, id as number)) return;
+            respondOnce?.({ started: true, requestId: pending.requestId, downloadId: id });
+      },
+      () => handleStartTimeout(pending, respondOnce),
+    );
+  };
+  attemptDriveStart();
+}
+
+/**
+ * D6: resume a pending that was persisted but never started before the
+ * worker died (it was queued). Re-registers it and re-enters the same queue
+ * every fresh request uses, so concurrency and the QUEUED status stay
+ * uniform. There is no response channel after a restart; the tab hears
+ * QUEUED and the eventual terminal via sendStatusToTab.
+ */
+export function restartPending(pending: PendingDownload): void {
+  registerPending(pending);
+  const start = (): void => {
+    // Admission is activity: the orphan sweep measures silence from here,
+    // not from the (possibly long) queue wait (plan R3).
+    pending.lastActivityAt = Date.now();
+    if (pending.isDrive) startDriveFlow(pending);
+    else startSingleAttempt(pending);
+  };
+  queueRequest(pending.requestId, start, () => {
+    sendStatusToTab(pending, 'trying', 'Waiting in queue…', 'QUEUED');
+  });
 }
 
 /**
@@ -332,6 +489,26 @@ export function handleDownloadRequest(
 
   const { baseUrl, isDrive } = normalizeUrl(rawUrl);
   const initialAuthUser = isDrive ? extractAuthUserFromUrl(rawUrl) : undefined;
+
+  // D7: one in-flight transfer per Drive file (matched by file id, so
+  // authuser variants count too). R8: the second request joins the first one
+  // as a follower instead of being refused, so the same file attached to two
+  // posts settles both buttons with the first transfer's outcome. Non-Drive
+  // same-URL concurrency stays supported by design (pendingByUrl buckets).
+  // The guard clears the moment the first request settles.
+  const requestedFileId = isDrive ? extractDriveFileId(baseUrl) : undefined;
+  if (requestedFileId) {
+    for (const active of pendingByRequestId.values()) {
+      if (active.isCancelled || active.finalized) continue;
+      if (extractDriveFileId(active.baseUrl) === requestedFileId) {
+        if (active.requestId !== requestId) {
+          (active.followers ??= []).push({ requestId, tabId: sender.tab?.id });
+        }
+        sendResponse?.({ started: true, joined: true });
+        return true;
+      }
+    }
+  }
 
   const pending: PendingDownload = {
     requestId,
@@ -358,7 +535,7 @@ export function handleDownloadRequest(
   registerPending(pending);
 
   let responseSent = false;
-  const respondOnce = (payload: any) => {
+  const respondOnce = (payload: unknown) => {
     if (responseSent) return;
     responseSent = true;
     sendResponse?.(payload);
@@ -373,71 +550,11 @@ export function handleDownloadRequest(
   // admits it when a slot frees, keeping chrome.downloads.download calls
   // within QUEUE_CONCURRENCY. Cancelled requests never reach the queue.
   const start = (): void => {
+    // Admission is activity: the orphan sweep measures silence from here,
+    // not from the (possibly long) queue wait (plan R3).
+    pending.lastActivityAt = Date.now();
     if (isDrive) {
-      const firstUrl =
-        typeof pending.currentAuthUser === 'number'
-          ? buildUrlWithAuthUser(pending.baseUrl, pending.currentAuthUser)
-          : pending.baseUrl;
-
-      // Security gate: validate URL before downloading
-      const validation = validateDownloadUrl(firstUrl);
-      if (!validation.valid) {
-        console.error(`[CQD Security] Blocked initial Drive download: ${validation.reason} — ${firstUrl}`);
-        sendStatusToTab(pending, 'error', 'Download blocked: invalid URL.', 'INVALID_URL');
-        respondOnce({ started: false, userMessage: 'Download blocked: invalid URL.' });
-        cleanup(pending);
-        return;
-      }
-
-      const attemptDriveStart = (): void => {
-        startDownloadWithTimeout(
-          firstUrl,
-          pending,
-          (id, hadError) => {
-            // Race condition check
-            if (pending.isCancelled) {
-              if (id) chrome.downloads.cancel(id, () => { const _ = chrome.runtime.lastError; });
-              cleanup(pending, id);
-              return;
-            }
-
-            if (hadError) {
-              // No-dead-ends: the browser can transiently refuse a start.
-              // Retry ONCE after a short beat, then settle with guidance.
-              if (!pending.startRetried && !pending.isCancelled) {
-                pending.startRetried = true;
-                sendStatusToTab(pending, 'trying', 'Retrying…', 'START_RETRY');
-                setTimeout(attemptDriveStart, 1_000);
-                return;
-              }
-              recordDownloadEvent({
-                ...eventContextFor(pending),
-                type: pending.fileMeta?.ext || 'unknown',
-                status: 'fail',
-                duration_ms: Date.now() - pending.startTime,
-                bypass_used: false,
-                retries: pending.retryCount ?? 0,
-                error_type: 'BROWSER_START_FAIL',
-              });
-              void recordDownloadHistory(pending, 'failed', 'BROWSER_START_FAIL');
-              getIconAnimationController()?.notifySettled('fail');
-              // Zero-tab contract: no bypass-tab fallback. Surface the honest
-              // failure with guidance about the usual cause.
-              respondOnce({
-                started: false,
-                userMessage: 'Browser blocked the download — check site permissions and try again.',
-              });
-              sendStatusToTab(pending, 'error', 'Browser blocked the download — check site permissions and try again.', 'BROWSER_START_FAIL');
-              cleanup(pending);
-              return;
-            }
-            bindDownloadId(pending, id as number);
-            respondOnce({ started: true, requestId, downloadId: id });
-          },
-          () => handleStartTimeout(pending, respondOnce),
-        );
-      };
-      attemptDriveStart();
+      startDriveFlow(pending, respondOnce);
     } else {
       startSingleAttempt(pending, respondOnce);
     }

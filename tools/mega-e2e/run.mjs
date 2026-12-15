@@ -60,7 +60,6 @@ function discover() {
   const env = report.environment;
   env.node = process.version;
   env.macroEdgeInstalled = fs.existsSync('/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge');
-  env.firefoxSignedXpi = fs.existsSync(path.join(REPO, 'extension/.output/signed.xpi'));
   env.liveProfile = fs.existsSync(path.join(REPO, 'tests/e2e/.live-profile/Default'));
   env.liveRequested = process.env.LIVE_CLASSROOM === '1';
   // darwin-27's sandbox denies the bundled Firefox build (memory: darwin-27
@@ -115,15 +114,12 @@ if (!QUICK) {
   stage('e2e-firefox', {
     required: REQUIRE_FIREFOX,
     skip: () => {
-      if (!env.firefoxSignedXpi) {
-        return 'No signed xpi staged at extension/.output/signed.xpi. Mint one via the AMO QA companion (see docs/EXTENSION_TESTING_RUNBOOK.md), then re-run.';
-      }
       if (env.firefoxSandboxBlocked) {
-        return 'darwin sandbox blocks the bundled Firefox on this Mac (verified 2026-10-25; memory: darwin-27 denies Nightly.app). The signed-Firefox matrix runs on CI — push an [amo-qa] commit and watch the extension-e2e job.';
+        return 'darwin sandbox blocks the bundled Firefox on this Mac (verified 2026-10-25; memory: darwin-27 denies Nightly.app). The Firefox matrix runs on CI — watch the extension-e2e job.';
       }
       return null;
     },
-    run: () => sh('QA_SIGNED_XPI=$PWD/extension/.output/signed.xpi pnpm -C extension test:qa:firefox-signed'),
+    run: () => sh('pnpm -C extension test:qa:firefox'),
   });
   stage('popup-qa', {
     required: false,
@@ -194,7 +190,7 @@ const lines = [
   `# Mega-E2E report — ${report.result}`,
   ``,
   `- extension ${report.extensionVersion} @ ${report.gitSha}`,
-  `- environment: edge=${env.macroEdgeInstalled ? 'yes' : 'no'}, signedXpi=${env.firefoxSignedXpi ? 'yes' : 'no'}, liveProfile=${env.liveProfile ? 'yes' : 'no'}, LIVE_CLASSROOM=${env.liveRequested ? '1' : 'unset'}`,
+  `- environment: edge=${env.macroEdgeInstalled ? 'yes' : 'no'}, firefoxSandbox=${env.firefoxSandboxBlocked ? 'blocked' : 'ok'}, liveProfile=${env.liveProfile ? 'yes' : 'no'}, LIVE_CLASSROOM=${env.liveRequested ? '1' : 'unset'}`,
   ``,
   `| stage | status | notes |`,
   `| --- | --- | --- |`,

@@ -20,6 +20,8 @@ import {
   setPendingExpiredHook,
   setRegistryListener,
   isRegistered,
+  rearmDeadline,
+  hasBoundDownloads,
   cancelledByUs,
   recentDownloads,
   CLEANUP_INTERVAL_MS,
@@ -32,22 +34,29 @@ import {
   getQueueSnapshot,
   setQueuePaused,
   setQueueListener,
+  addQueueListener,
 } from './queue';
+import { QUEUE_PORT_NAME, type QueueView } from '../../src/ui/popup/queue-port';
 import { createIconAnimationController } from './icon-animation';
 import { createUpdateDotController, ensureUpdateCheckAlarm } from './update-dot';
 import { createIconUpdaters, isClassroomUrl, setActionIcon, GRAY_ICON_PATHS } from './icon-manager';
 import { extractDriveFileId } from './auth-utils';
+import { loadEngineBase } from '../../src/engines/engine-base';
 import { composeSuggestedFilename, getFilenameExt, buildUrlWithAuthUser } from './url-helpers';
+import { sanitizeFileName } from '../../src/core/name/sanitize';
 import { applyNamingTemplate, getNamingTemplateSync, startNameTemplateWatcher } from './name-template';
 import { cleanup, cleanupOrphanedPendingDownloads } from './cleanup';
+import { createProgressPoller, isTruncatedDownload } from './progress-poll';
 import { ensureAnalyticsAlarm, checkAndCloseFileTab } from './analytics-alarm';
 import { sendStatusToTab } from './message-sender';
+import { discardDownload } from './discard-download';
 import {
   handleDownloadRequest,
   handleStartTimeout,
   startNextDriveAttempt,
   startSingleAttempt,
   startDownloadWithTimeout,
+  restartPending,
   eventContextFor,
 } from './download-handler';
 import { Analytics, recordDownloadEvent } from '../utils/analytics';
@@ -57,10 +66,11 @@ import { loadStats } from '../utils/analytics/storage';
 import { createWorkerRuntimeBridge } from '../../src/adapters/bridge/runtime-bridge';
 import { startBridgeDownloadService } from './bridge-download-service';
 import { handleApiTokenRequest } from './api-token';
+import { EXTENSION_PAGE_ONLY_MESSAGES, isExtensionPageSender } from './sender-guard';
 import { UNINSTALL_SITE_URL } from '../utils/analytics/constants';
 import { t } from '../content/i18n';
 import { canRetry, delayForMs, DEFAULT_RETRY_POLICY } from '../../src/retry/backoff';
-import { composeFailureMessage } from '../../src/core/acquire/failure-copy';
+import { composeFailureMessage, isTransientInterrupt } from '../../src/core/acquire/failure-copy';
 import {
   recordDownloadHistory,
   getHistory as getHistoryEntries,
@@ -76,6 +86,7 @@ import {
   CQD_STATS_CLAIM_CELEBRATION,
 } from '../../src/history/download-stats';
 import { reportDownloadCount } from '../utils/analytics/count-reporter';
+import { ignoreRejection } from '../../src/shared/ignore-rejection';
 import { runStartupEntitlementCheck } from './entitlement';
 import {
   STUDENT_WORK_RESOLVE_PUBLISH_TYPE,
@@ -155,6 +166,8 @@ function isStudentWorkResolvePublishMessage(value: unknown): value is StudentWor
 }
 
 export default defineBackground(() => {
+  // 82gr: load the persisted engineBase flag first (never rejects).
+  void loadEngineBase();
   // Initialize analytics alarms
   ensureAnalyticsAlarm();
   // Levels + confetti must start from the real history, not from zero: a
@@ -188,8 +201,16 @@ export default defineBackground(() => {
   });
 
   // Memory leak prevention: periodic cleanup
-  setInterval(cleanupOrphanedPendingDownloads, CLEANUP_INTERVAL_MS);
-  setTimeout(cleanupOrphanedPendingDownloads, 60 * 1000);
+  // Plan R3: queued requests are never swept, and an expired request
+  // settles with a TIMEOUT status, so its page button never stays loading.
+  const sweepOrphans = (): void =>
+    cleanupOrphanedPendingDownloads({
+      isWaiting: (requestId) =>
+        getQueueSnapshot().entries.some((entry) => entry.requestId === requestId),
+      onExpired: (pending) => expirePending(pending),
+    });
+  setInterval(sweepOrphans, CLEANUP_INTERVAL_MS);
+  setTimeout(sweepOrphans, 60 * 1000);
 
   // MV3 restarts wipe the in-memory registry; mirror it into storage and
   // reconcile persisted job records on every worker boot (bead 0h4d.1.1).
@@ -204,7 +225,14 @@ export default defineBackground(() => {
       queueSettled(requestId);
     },
   });
-  void reconcilePersistedJobs({ onRecovered: queueRecoverActive });
+  // D6: reconcile now settles what happened while the worker was dead —
+  // downloads that completed are reported (status + history + stats), and
+  // never-started (queued) records re-enter the queue instead of vanishing.
+  void reconcilePersistedJobs({
+    onRecovered: queueRecoverActive,
+    onComplete: settleReconciledComplete,
+    onRequeue: restartPending,
+  });
 
   // Create icon update closures
   const { updateTabIcon, updateGlobalIcon } = createIconUpdaters();
@@ -220,7 +248,9 @@ export default defineBackground(() => {
   // scheduled updates; dismissal rides the changelog seen map.
   const updateDot = createUpdateDotController();
   ensureUpdateCheckAlarm();
-  chrome.alarms.onAlarm.addListener((alarm) => updateDot.onAlarm(alarm.name));
+  chrome.alarms.onAlarm.addListener((alarm) => {
+    void updateDot.onAlarm(alarm.name);
+  });
   chrome.runtime.onInstalled.addListener((details) => {
     void updateDot.onInstalled({ reason: details.reason, previousVersion: details.previousVersion });
   });
@@ -231,7 +261,7 @@ export default defineBackground(() => {
   }
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area === 'local' && changes.cqd_changelog_seen_v1) {
-      updateDot.onStorageChanged('cqd_changelog_seen_v1');
+      void updateDot.onStorageChanged('cqd_changelog_seen_v1');
     }
   });
   void updateDot.checkNow();
@@ -332,19 +362,14 @@ export default defineBackground(() => {
    * button in "trying" until the silent TTL reap. The registry fires this
    * hook after PENDING_DEADLINE_MS.
    */
-  setPendingExpiredHook((pending) => {
+  function expirePending(pending: PendingDownloadLike): void {
     if (pending.currentDownloadId != null) {
-      try {
-        chrome.downloads.cancel(pending.currentDownloadId, () => {
-          const _ = chrome.runtime.lastError;
-        });
-      } catch {
-        // Already gone.
-      }
+      discardDownload(pending.currentDownloadId);
     }
     sendStatusToTab(pending, 'error', 'This download timed out. Try again.', 'TIMEOUT');
     cleanup(pending);
-  });
+  }
+  setPendingExpiredHook(expirePending);
 
   /**
    * A forbidden-family failure (403/HTML response) for a Drive pending:
@@ -404,6 +429,59 @@ export default defineBackground(() => {
 
   type PendingDownloadLike = NonNullable<ReturnType<typeof getPendingByDownloadId>>;
 
+  /**
+   * D6: the one success settle, shared by the onChanged 'complete' path and
+   * the restart reconcile. One body means analytics, history, stats, the
+   * status message, and cleanup can never drift between the two entries.
+   */
+  function settleSuccess(pending: PendingDownloadLike, finalFilename?: string, downloadId?: number): void {
+    const duration = Date.now() - pending.startTime;
+    const ext =
+      pending.finalExtension ||
+      (finalFilename ? getFilenameExt(finalFilename) : undefined) ||
+      pending.fileMeta?.ext ||
+      'unknown';
+    sendStatusToTab(pending, 'success');
+    recordDownloadEvent({
+      ...eventContextFor(pending),
+      type: ext,
+      status: 'success',
+      duration_ms: duration,
+      bypass_used: false,
+      retries: pending.retryCount ?? 0,
+    });
+    if (pending.fileMeta?.name) recentDownloads.set(pending.fileMeta.name, Date.now());
+    // 0h4d.1.6: one history row per terminal settle.
+    void recordDownloadHistory(pending, 'success');
+    iconAnimation.notifySettled('success');
+    // 1.9.0 confetti: one lifetime increment per download id (idempotent,
+    // restart-safe); milestone detection rides the same transaction.
+    void countCompletedDownload(pending.requestId).then((settle) => {
+      if (!settle.changed) return;
+      // Dormant count reporting: milestone crossings plus a cheap
+      // every-100 drift beacon. REMOTE_COUNTS_ENABLED (false) keeps the
+      // fetch off the wire; the call site is wired and tested for the
+      // day the switch flips.
+      if (settle.crossed.length > 0 || settle.stats.lifetimeCount % 100 === 0) {
+        void reportDownloadCount({
+          installId: settle.stats.installId,
+          lifetimeCount: settle.stats.lifetimeCount,
+        });
+      }
+    });
+    cleanup(pending, downloadId);
+  }
+
+  /**
+   * D6: reconcile host for a download that completed while the worker was
+   * dead. The finalized guard is the double-settle fuse: if the completion
+   * event path already reported success, this is a no-op.
+   */
+  function settleReconciledComplete(pending: PendingDownloadLike): void {
+    if (pending.finalized) return;
+    settleSuccess(pending, pending.finalExtension);
+  }
+
   // 0) Bridge download service (S6/G2): serves CQD_BRIDGE_REQUEST messages
   //    from the page bus over the worker runtime bridge. Inert until the page
   //    side sends one; the legacy message flow is untouched.
@@ -423,6 +501,8 @@ export default defineBackground(() => {
         suggest();
         return;
       }
+      // ADR-0010: the filename handshake is transfer activity.
+      rearmDeadline(pending);
 
       const actualMime = (item.mime || '').toLowerCase();
       const actualExt = getFilenameExt(item.filename);
@@ -437,8 +517,8 @@ export default defineBackground(() => {
 
       if (looksLikeHtml && !userWantedHtml) {
         cancelledByUs.add(item.id);
-        chrome.downloads.cancel(item.id, () => {
-          const _ = chrome.runtime.lastError;
+        // R10: each account the sweep tries leaves no "Canceled" row behind.
+        discardDownload(item.id, () => {
           unbindDownloadId(item.id);
           if (pending.isDrive) {
             // An HTML response instead of the file is a forbidden/interstitial
@@ -460,16 +540,24 @@ export default defineBackground(() => {
         return;
       }
 
-      sendStatusToTab(pending, 'success');
+      // D1 honesty fix: the filename handshake means only that response
+      // headers arrived — bytes are NOT on disk. Success is reported once,
+      // by the onChanged 'complete' path after item verification, exactly
+      // like the Firefox onCreated correlation path. A mid-transfer failure
+      // then reaches the transient-retry taxonomy instead of vanishing
+      // behind a premature 'success'.
       // Survey #821: a Classroom title without an extension used to land on
       // disk without one. Compose with the wire-known extension or the
-      // response MIME before suggesting.
+      // response MIME before suggesting. D8: with no title (history
+      // re-download), the browser's own suggested name is the honest stem —
+      // sanitized at the same S1 boundary as page-supplied names.
       // 0h4d.3.1: the flat base name stays byte-identical; an active
       // template only adds the folder shape around it. Template-off users
       // (the default, and every free user until they pick one) see zero
       // change.
       const baseName = composeSuggestedFilename({
         name: pending.fileMeta?.name,
+        fallbackName: item.filename ? sanitizeFileName(item.filename) : undefined,
         knownExt: pending.finalExtension || pending.fileMeta?.ext,
         mime: actualMime,
       });
@@ -576,28 +664,76 @@ export default defineBackground(() => {
 
   // 3) onChanged: settle + analytics
   const progressThrottle = new WeakMap<PendingDownloadLike, { at: number; pct: number }>();
+  /** 0h4d.1.2: throttled byte-level progress relay (the pill renders it). */
+  function relayProgress(pending: PendingDownloadLike, received: number): void {
+    const total = pending.totalBytes ?? 0;
+    if (total <= 0) return;
+    const prev = progressThrottle.get(pending);
+    const pct = received / total;
+    const now = Date.now();
+    if (!prev || (now - prev.at >= 500 && Math.abs(pct - prev.pct) >= 0.02) || pct >= 1) {
+      progressThrottle.set(pending, { at: now, pct });
+      sendStatusToTab(pending, 'progress', undefined, undefined, { received, total });
+    }
+  }
+
+  // Plan R2: Chrome's onChanged does not report byte counts, so a large file
+  // on a slow link looked silent and hit the stall deadline mid-transfer.
+  // Poll the byte counters of tracked downloads while any are in flight.
+  const progressPoller = createProgressPoller({
+    search: (query, callback) => chrome.downloads.search(query, callback),
+    findPending: (downloadId) => getPendingByDownloadId(downloadId),
+    hasBound: () => hasBoundDownloads(),
+    onActivity: (pending, received) => {
+      rearmDeadline(pending);
+      relayProgress(pending, received);
+    },
+  });
+  progressPoller.start();
+
+  /**
+   * Plan R4: continue an interrupted download in place when the browser says
+   * it can (keeps the bytes already received); otherwise start it again.
+   * The download id stays bound while we ask, so its next deltas still find
+   * this request.
+   */
+  function resumeOrRestart(pending: PendingDownloadLike, downloadId: number): void {
+    const restart = (): void => {
+      unbindDownloadId(downloadId);
+      if (!isRegistered(pending.requestId) || pending.finalized) return;
+      retrySameAttempt(pending);
+    };
+    try {
+      chrome.downloads.search({ id: downloadId }, (items) => {
+        const _ = chrome.runtime.lastError;
+        const item = items?.[0] as { canResume?: boolean; state?: string } | undefined;
+        if (!item?.canResume || item.state !== 'interrupted' || typeof chrome.downloads.resume !== 'function') {
+          restart();
+          return;
+        }
+        chrome.downloads.resume(downloadId, () => {
+          if (chrome.runtime.lastError) restart();
+          else rearmDeadline(pending);
+        });
+      });
+    } catch {
+      restart();
+    }
+  }
+
   chrome.downloads.onChanged.addListener((delta) => {
     const pending = getPendingByDownloadId(delta.id);
     if (!pending) return;
+    // ADR-0010: any delta for a tracked download is transfer activity —
+    // progress bytes, state transitions — so the stall clock restarts.
+    rearmDeadline(pending);
 
     // 0h4d.1.2: byte-level progress relay (throttled; pill renders it).
     // bytesReceived rides every progress delta but is missing from the
     // installed DownloadDelta type — cast to the documented runtime shape.
     const received = (delta as { bytesReceived?: { current?: number } }).bytesReceived?.current;
     if (typeof received === 'number') {
-      const total = pending.totalBytes ?? 0;
-      if (total > 0) {
-        const prev = progressThrottle.get(pending);
-        const pct = received / total;
-        const now = Date.now();
-        if (!prev || (now - prev.at >= 500 && Math.abs(pct - prev.pct) >= 0.02) || pct >= 1) {
-          progressThrottle.set(pending, { at: now, pct });
-          sendStatusToTab(pending, 'progress', undefined, undefined, {
-            received,
-            total,
-          });
-        }
-      }
+      relayProgress(pending, received);
       return;
     }
 
@@ -609,41 +745,7 @@ export default defineBackground(() => {
       // erase it and walk the forbidden path instead of reporting a fake
       // success.
       const reportSuccess = (finalFilename?: string): void => {
-        const duration = Date.now() - pending.startTime;
-        const ext =
-          pending.finalExtension ||
-          (finalFilename ? getFilenameExt(finalFilename) : undefined) ||
-          pending.fileMeta?.ext ||
-          'unknown';
-        sendStatusToTab(pending, 'success');
-        recordDownloadEvent({
-          ...eventContextFor(pending),
-          type: ext,
-          status: 'success',
-          duration_ms: duration,
-          bypass_used: false,
-          retries: pending.retryCount ?? 0,
-        });
-        if (pending.fileMeta?.name) recentDownloads.set(pending.fileMeta.name, Date.now());
-        // 0h4d.1.6: one history row per terminal settle.
-        void recordDownloadHistory(pending, 'success');
-        iconAnimation.notifySettled('success');
-        // 1.9.0 confetti: one lifetime increment per download id (idempotent,
-        // restart-safe); milestone detection rides the same transaction.
-        void countCompletedDownload(pending.requestId).then((settle) => {
-          if (!settle.changed) return;
-          // Dormant count reporting: milestone crossings plus a cheap
-          // every-100 drift beacon. REMOTE_COUNTS_ENABLED (false) keeps the
-          // fetch off the wire; the call site is wired and tested for the
-          // day the switch flips.
-          if (settle.crossed.length > 0 || settle.stats.lifetimeCount % 100 === 0) {
-            void reportDownloadCount({
-              installId: settle.stats.installId,
-              lifetimeCount: settle.stats.lifetimeCount,
-            });
-          }
-        });
-        cleanup(pending, delta.id);
+        settleSuccess(pending, finalFilename, delta.id);
       };
       try {
         chrome.downloads.search({ id: delta.id }, (items) => {
@@ -672,9 +774,7 @@ export default defineBackground(() => {
           // 0h4d.1.5: never report a truncated file as success. A known
           // declared size with a short byte count erases the partial and
           // retries within the policy; unknown size (0) skips honestly.
-          const declared = item?.totalBytes ?? 0;
-          const received = item?.bytesReceived ?? 0;
-          if (!pending.finalized && declared > 0 && received !== declared) {
+          if (!pending.finalized && isTruncatedDownload(item)) {
             cancelledByUs.add(delta.id);
             chrome.downloads.cancel(delta.id, () => {
               const _e3 = chrome.runtime.lastError;
@@ -735,16 +835,21 @@ export default defineBackground(() => {
       // No-dead-ends taxonomy: transient server/network failures get ONE
       // in-place retry (same URL, same account) before the honest terminal;
       // permanent failures fail fast with a message that names the cause.
-      const TRANSIENT = new Set(['NETWORK_FAILED', 'SERVER_FAILED', 'NETWORK_TIMED_OUT']);
       // 0h4d.1.3: transient interrupts back off exponentially (bounded by the
       // policy); the delay is jittered so simultaneous failures spread out.
-      if (TRANSIENT.has(errorType) && canRetry(DEFAULT_RETRY_POLICY, pending.retryCount ?? 0)) {
+      // Plan R4: the browsers' real class names count (NETWORK_TIMEOUT,
+      // NETWORK_DISCONNECTED, ...), and a download the browser can resume
+      // continues from its received bytes instead of starting over.
+      if (isTransientInterrupt(errorType) && canRetry(DEFAULT_RETRY_POLICY, pending.retryCount ?? 0)) {
         pending.retryCount = (pending.retryCount ?? 0) + 1;
         const delay = delayForMs(pending.retryCount, DEFAULT_RETRY_POLICY);
-        unbindDownloadId(delta.id);
+        const interruptedId = delta.id;
         setTimeout(() => {
-          if (!isRegistered(pending.requestId) || pending.finalized) return;
-          retrySameAttempt(pending);
+          if (!isRegistered(pending.requestId) || pending.finalized) {
+            unbindDownloadId(interruptedId);
+            return;
+          }
+          resumeOrRestart(pending, interruptedId);
         }, delay);
         sendStatusToTab(pending, 'trying', 'Retrying…', 'TRANSIENT_RETRY');
         return;
@@ -800,10 +905,17 @@ export default defineBackground(() => {
           const _ = chrome.runtime.lastError;
           chrome.downloads.erase({ id: downloadId }, () => { const _2 = chrome.runtime.lastError; });
         });
-      } catch {}
+      } catch {
+        // downloads API unavailable; nothing to cancel
+      }
     } else {
       // Cancelled before download ID assigned
     }
+
+    // D5: the page's button must hear the terminal. The cancel may come from
+    // the popup (no tab affinity) — the originating tab is pending.tabId;
+    // sendStatusToTab also settles bridge requesters via the status seam.
+    sendStatusToTab(pending, 'cancelled');
 
     recordDownloadEvent({
       ...eventContextFor(pending),
@@ -819,24 +931,54 @@ export default defineBackground(() => {
   });
 
   // 6) Queue surface (0h4d.1.2): the popup's queue panel.
+  // The popup used to poll CQD_QUEUE_SNAPSHOT every 600 ms, which kept this
+  // worker awake. It now opens a QUEUE_PORT_NAME port: we push one view on
+  // connect and one per queue mutation, and stop when the popup closes.
+  const buildQueueView = (): QueueView => {
+    const snap = getQueueSnapshot();
+    const ids = [...snap.activeIds, ...snap.entries.map((e) => e.requestId)];
+    const rows = ids.map((requestId) => {
+      const p = getPendingByRequestId(requestId);
+      const fallbackName = p?.originalUrl ? p.originalUrl.split('/').pop() : undefined;
+      return {
+        requestId,
+        queued: snap.entries.some((e) => e.requestId === requestId),
+        filename: p?.fileMeta?.name || fallbackName || requestId,
+        ext: p?.fileMeta?.ext,
+      };
+    });
+    return { ok: true, paused: snap.paused, rows };
+  };
+  chrome.runtime.onConnect?.addListener((port) => {
+    if (port.name !== QUEUE_PORT_NAME) return;
+    // Same guard as CQD_QUEUE_SNAPSHOT: a content script shares sender.id,
+    // so only the extension's own pages may stream active filenames.
+    if (!isExtensionPageSender(port.sender)) {
+      port.disconnect();
+      return;
+    }
+    const push = () => port.postMessage(buildQueueView());
+    push();
+    const unsubscribe = addQueueListener(push);
+    port.onDisconnect.addListener(() => {
+      unsubscribe();
+      void chrome.runtime.lastError;
+    });
+  });
+  // 6) Queue surface (0h4d.1.2): the popup's queue panel.
   chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (sender.id !== chrome.runtime.id) return false;
     if (!message) return false;
+    // History and queue control are popup/options/diagnostics surfaces: a
+    // content script (same sender.id, but a classroom.google.com URL) may not
+    // read every past download URL, clear history, pause the queue or start
+    // a re-download.
+    if (EXTENSION_PAGE_ONLY_MESSAGES.has(message.type) && !isExtensionPageSender(sender)) {
+      return false;
+    }
 
     if (message.type === 'CQD_QUEUE_SNAPSHOT') {
-      const snap = getQueueSnapshot();
-      const ids = [...snap.activeIds, ...snap.entries.map((e) => e.requestId)];
-      const rows = ids.map((requestId) => {
-        const p = getPendingByRequestId(requestId);
-        const fallbackName = p?.originalUrl ? p.originalUrl.split('/').pop() : undefined;
-        return {
-          requestId,
-          queued: snap.entries.some((e) => e.requestId === requestId),
-          filename: p?.fileMeta?.name || fallbackName || requestId,
-          ext: p?.fileMeta?.ext,
-        };
-      });
-      sendResponse({ ok: true, paused: snap.paused, rows });
+      sendResponse(buildQueueView());
       return false;
     }
 
@@ -935,10 +1077,10 @@ export default defineBackground(() => {
       if (!tab?.id) return;
       if (!isClassroomUrl(tab.url)) {
         try {
-          chrome.action.setBadgeText({ tabId: tab.id, text: '⤓' });
+          ignoreRejection(chrome.action.setBadgeText({ tabId: tab.id, text: '⤓' }));
           setTimeout(() => {
             try {
-              chrome.action.setBadgeText({ tabId: tab.id, text: '' });
+              ignoreRejection(chrome.action.setBadgeText({ tabId: tab.id, text: '' }));
             } catch {
               // tab gone — nothing to clear
             }

@@ -28,6 +28,7 @@ function makeStateModule(options: {
   return {
     setPendingExpiredHook: vi.fn(),
     setRegistryListener: vi.fn(),
+    rearmDeadline: vi.fn(),
     pendingByRequestId,
     pendingByDownloadId,
     pendingByUrl,
@@ -45,6 +46,7 @@ function makeStateModule(options: {
     unbindDownloadId: (downloadId: number) => { pendingByDownloadId.delete(downloadId); },
     getPendingByRequestId: (id: string) => pendingByRequestId.get(id),
     getPendingByDownloadId: (id: number) => pendingByDownloadId.get(id),
+    hasBoundDownloads: () => pendingByDownloadId.size > 0,
     getPendingByBypassTabId: (id: number) => pendingByBypassTabId.get(id),
     getUnclaimedPendingByUrl: (url: string) => {
       const bucket = pendingByUrl.get(url);
@@ -117,6 +119,7 @@ describe('background/index', () => {
     vi.doMock('../entrypoints/background/download-handler', () => ({
       handleDownloadRequest: vi.fn(() => true),
       startNextDriveAttempt: vi.fn(),
+      restartPending: vi.fn(),
       eventContextFor: (pending: unknown) => ({} as Record<string, unknown>),
 }));
     vi.doMock('../entrypoints/utils/analytics', () => ({
@@ -222,6 +225,7 @@ describe('background/index', () => {
     vi.doMock('../entrypoints/background/download-handler', () => ({
       handleDownloadRequest: vi.fn(() => true),
       startNextDriveAttempt: vi.fn(),
+      restartPending: vi.fn(),
       eventContextFor: (pending: unknown) => ({} as Record<string, unknown>),
 }));
     vi.doMock('../entrypoints/utils/analytics', () => ({
@@ -298,6 +302,7 @@ describe('background/index', () => {
     vi.doMock('../entrypoints/background/download-handler', () => ({
       handleDownloadRequest: vi.fn(() => true),
       startNextDriveAttempt: vi.fn(),
+      restartPending: vi.fn(),
       eventContextFor: (pending: unknown) => ({} as Record<string, unknown>),
 }));
     vi.doMock('../entrypoints/utils/analytics', () => ({
@@ -366,6 +371,7 @@ describe('background/index', () => {
     vi.doMock('../entrypoints/background/download-handler', () => ({
       handleDownloadRequest: vi.fn(() => true),
       startNextDriveAttempt: vi.fn(),
+      restartPending: vi.fn(),
       eventContextFor: (pending: unknown) => ({} as Record<string, unknown>),
 }));
     vi.doMock('../entrypoints/utils/analytics', () => ({
@@ -526,6 +532,7 @@ describe('background/index', () => {
     vi.doMock('../entrypoints/background/download-handler', () => ({
       handleDownloadRequest: vi.fn(() => true),
       startNextDriveAttempt,
+      restartPending: vi.fn(),
       eventContextFor: (pending: unknown) => ({} as Record<string, unknown>),
 }));
     vi.doMock('../entrypoints/utils/analytics', () => ({

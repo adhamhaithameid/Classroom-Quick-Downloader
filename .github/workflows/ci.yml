@@ -31,17 +31,26 @@ jobs:
         env:
           PUSH_BEFORE: ${{ github.event.before }}
           PR_BASE: ${{ github.event.pull_request.base.sha }}
+          GITHUB_REF: ${{ github.ref }}
         run: |
           blocked_name='[c]laude'
           pattern="(^co-authored-by:.*(${blocked_name}|anthropic\\.com)|noreply@anthropic\\.com)"
 
-          # Guard incoming commits only: the previous tip on push, the PR base on pull_request.
+          # Guard incoming commits only: the previous tip on push, the merge
+          # base with main on pull_request (the stored PR base can pre-date
+          # main and re-scan commits the PR did not introduce).
           base=""
           if [ -n "$PUSH_BEFORE" ] && [ "$PUSH_BEFORE" != "0000000000000000000000000000000000000000" ] \
              && git cat-file -e "$PUSH_BEFORE^{commit}" 2>/dev/null; then
             base="$PUSH_BEFORE"
           elif [ -n "$PR_BASE" ] && git cat-file -e "$PR_BASE^{commit}" 2>/dev/null; then
-            base="$PR_BASE"
+            git fetch --quiet origin main 2>/dev/null || true
+            mb="$(git merge-base HEAD FETCH_HEAD 2>/dev/null || true)"
+            if [ -n "$mb" ]; then
+              base="$mb"
+            else
+              base="$PR_BASE"
+            fi
           fi
 
           if [ -z "$base" ]; then
@@ -49,7 +58,17 @@ jobs:
             exit 0
           fi
 
-          matches="$(git log "$base..HEAD" --regexp-ignore-case --extended-regexp \
+          # Commits already merged into main were vetted when they entered
+          # main; scanning them again trips on history that predates the
+          # guard (for example, an old main commit with a blocked trailer
+          # that a branch picks up by merging main).
+          exclude=""
+          if [ "${GITHUB_REF:-}" != "refs/heads/main" ]; then
+            git fetch --quiet origin main 2>/dev/null || true
+            exclude="--not FETCH_HEAD"
+          fi
+
+          matches="$(git log "$base..HEAD" $exclude --regexp-ignore-case --extended-regexp \
             --grep="$pattern" \
             --format='%H %s')"
 
@@ -92,16 +111,30 @@ jobs:
             echo "Fixture manifest integrity test is not present on this branch yet; skipping."
           fi
 
-      - name: Run Extension Tests
-        run: pnpm -C extension test
+      # Runs every test once, with coverage. Fails when coverage of
+      # src/ + entrypoints/ drops under the floor in extension/vitest.config.ts.
+      - name: Run Extension Tests (with coverage floor)
+        run: pnpm -C extension test:coverage
+
+      - name: Unit Test Quality Tools
+        run: node --test tools/quality/crap.test.mjs
+
+      # CRAP = complexity^2 * (1 - coverage)^3 + complexity. Fails on a new
+      # function over 30 or a baseline hot spot that got worse.
+      - name: Enforce Extension CRAP Gate
+        run: >-
+          node tools/quality/crap.mjs
+          --coverage extension/coverage/coverage-final.json
+          --root extension
+          --baseline extension/quality/crap-baseline.json
 
       - name: Verify _locales Drift (generated from i18n.ts)
         run: |
           pnpm -C extension run locales:generate
-          git diff --exit-code -- extension/_locales extension/src/_locales
-          if [ -n "$(git status --porcelain -- extension/_locales extension/src/_locales)" ]; then
+          git diff --exit-code -- extension/_locales extension/public/_locales
+          if [ -n "$(git status --porcelain -- extension/_locales extension/public/_locales)" ]; then
             echo "::error::extension/_locales is out of sync with extension/entrypoints/content/i18n.ts — run 'pnpm -C extension run locales:generate' and commit the result."
-            git status --porcelain -- extension/_locales extension/src/_locales
+            git status --porcelain -- extension/_locales extension/public/_locales
             exit 1
           fi
 
@@ -125,6 +158,16 @@ jobs:
       - name: Run Extension Typecheck
         run: pnpm -C extension compile
 
+      # Share of typed (non-any) identifiers in runtime code, strict mode.
+      # The floor in extension/package.json only goes up.
+      - name: Enforce Extension Type Coverage Floor
+        run: pnpm -C extension typecoverage
+
+      # Type-aware lint. Old findings sit in extension/eslint-suppressions.json
+      # and may only shrink; an unused suppression also fails this step.
+      - name: Run Extension Lint
+        run: pnpm -C extension lint
+
       - name: Enforce Extension Coverage Gates
         run: pnpm -C extension test:coverage:all
 
@@ -146,18 +189,8 @@ jobs:
     name: Extension — Real Browser E2E
     runs-on: ubuntu-latest
     # 20 min for the Chromium leg + 5 for the Edge smoke leg (S11 gate G5)
-    # + headroom for the conditional signed Firefox leg (S11 T3).
+    # + headroom for the Firefox QA leg (protocol install, no AMO).
     timeout-minutes: 35
-    # Secrets cannot be referenced in `if:` directly — map them to job env
-    # (absent repo secrets resolve to "") and branch on env in the steps
-    # below. Required repo secrets for the signed Firefox leg (S11 T3):
-    #   AMO_JWT_ISSUER — Mozilla addons-server API key issuer
-    #                    (https://addons.mozilla.org/developers/addon/api/key/)
-    #   AMO_JWT_SECRET — the matching API key secret
-    # Without them the signed leg is skipped with a log line, not a failure.
-    env:
-      AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
-      AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -197,53 +230,17 @@ jobs:
           sudo apt-get install -y xvfb
           xvfb-run -a pnpm run test:e2e:headed-security
 
-      # Signed Firefox leg (S11 T3): AMO-sign the firefox-mv2 zip, then run
-      # the qa journeys against the signed xpi (it survives Playwright's
-      # bundled Firefox, unlike the unsigned sideload). Only runs when both
-      # secrets exist; QA_SIGNED_XPI is scoped to this step so the config
-      # gains the qa-firefox-signed project only here.
-      - name: Sign extension (AMO) + signed Firefox QA leg
-        # continue-on-error: Mozilla-side review/signing state can queue
-        # unlisted versions beyond this job's control (tracked as bead
-        # 0h4d.12.9); the two real-browser legs above stay blocking.
-        # QUOTA/FLOOD GATE (2026-09-30): every push used to create a fresh
-        # AMO version (1.8.0qa<N>), flooding the QA companion with
-        # auto-approved versions. The leg now runs only when explicitly
-        # requested: workflow_dispatch, or [amo-qa] in the commit message.
-        continue-on-error: true
-        if: >-
-          env.AMO_JWT_ISSUER != '' &&
-          env.AMO_JWT_SECRET != '' &&
-          (github.event_name == 'workflow_dispatch' ||
-           contains(github.event.head_commit.message, '[amo-qa]'))
-        env:
-          QA_SIGNED_XPI: ${{ github.workspace }}/extension/.output/signed.xpi
-          # CI signs the self-distribution QA companion add-on
-          # (docs/EXTENSION_TESTING_RUNBOOK.md), never the store listing.
-          # Defaulting to the store listing's guid wedges the leg: its
-          # already-registered version is owner-invisible to some API
-          # surfaces (version GET 404s) and the create flow 409s.
-          AMO_ADDON_ID: classroom-quick-downloader-qa@adhamhaitham.dev
-          # 2026-10-25: GUID-form addon URLs 404 on AMO; version endpoints
-          # go by slug.
-          # The QA companion's slug is its auto-generated id (status
-          # 'incomplete' add-ons never get a human slug; verified 2026-10-27).
-          AMO_ADDON_SLUG: bf0853ae322743548ea0
-          # 2026-10-24: review of a fresh unlisted QA version took ~12 min
-          # end to end; 10 min timed out before the signature landed.
-          AMO_POLL_TIMEOUT_MS: "1800000"
+      # Firefox QA leg: the harness installs the built unpacked firefox-mv2
+      # dir through the remote-debugging protocol (playwright-webextext), so
+      # no AMO signing is involved (bead 5mnc). Runs on every push — the old
+      # [amo-qa] gate existed only for the AMO sign+poll, which also flooded
+      # the QA companion with fresh versions (2026-09-30 quota gate).
+      - name: Firefox QA leg (protocol install)
         run: |
           pnpm exec playwright install firefox
-          # Build the Firefox zip with the QA companion guid and a unique
-          # per-run version: AMO rejects mismatched manifest ids, and a
-          # reused version number wedges the sign flow on server-side state
-          # (the "1.8.0" registered earlier exposes no signed file). Unique
-          # version = the create flow always completes fresh.
-          FIREFOX_GECKO_ID=$AMO_ADDON_ID FIREFOX_VERSION="1.8.0qa$GITHUB_RUN_NUMBER" pnpm -C extension firefox
-          pnpm -C extension sign:extension
           # w5r6: stream the extension's console into the run log so the
           # Firefox injection failure is diagnosable from CI artifacts.
-          QA_CONSOLE_VERBOSE=1 pnpm -C extension test:qa:firefox-signed
+          QA_CONSOLE_VERBOSE=1 pnpm -C extension test:qa:firefox
       - name: Upload firefox leg artifacts
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
@@ -254,10 +251,6 @@ jobs:
             qa-artifacts/
           if-no-files-found: ignore
           retention-days: 7
-
-      - name: Signed Firefox QA leg skipped (no AMO credentials)
-        if: ${{ env.AMO_JWT_ISSUER == '' || env.AMO_JWT_SECRET == '' }}
-        run: echo "Signed Firefox QA leg skipped — set repo secrets AMO_JWT_ISSUER and AMO_JWT_SECRET to enable (see extension/tools/sign-extension.mjs)."
 
       - name: Upload Playwright Report
         if: failure()
@@ -301,6 +294,11 @@ jobs:
       - name: Build Extension (${{ matrix.target }})
         run: pnpm -C extension exec wxt build -b ${{ matrix.target }}
 
+      - name: Bundle budget (${{ matrix.target }})
+        run: |
+          out=$(ls -d extension/.output/${{ matrix.target }}-mv* | head -n 1)
+          node extension/tools/check-bundle-budget.mjs "$out"
+
   # ──────────────────────────────────────────────
   # Website
   # ──────────────────────────────────────────────
@@ -335,8 +333,44 @@ jobs:
       - name: Run Website Heavy Test Matrix
         run: pnpm -C website test:strict
 
+      - name: Enforce Website Coverage Floor
+        run: pnpm -C website test:coverage
+
       - name: Build Website
         run: pnpm -C website build
+
+  # The simulator imports extension modules directly, so an extension type
+  # change can break it. It had no CI job, and its typecheck had failed.
+  simulator-checks:
+    name: Simulator — Typecheck & Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6.0.10
+        with:
+          version: 12.15.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: "22"
+          cache: "pnpm"
+
+      - name: Install Dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run Simulator Typecheck
+        run: pnpm -C simulator typecheck
+
+      - name: Enforce Simulator Type Coverage Floor
+        run: pnpm -C simulator typecoverage
+
+      - name: Run Simulator Tests
+        run: pnpm -C simulator test
 
   # ──────────────────────────────────────────────
   # Cloudflare Worker
@@ -366,8 +400,19 @@ jobs:
       - name: Run Cloudflare Worker Heavy Test Matrix
         run: pnpm -C cloudflare-worker test:strict
 
+      - name: Enforce Cloudflare Worker Coverage Floor and CRAP Gate
+        run: |
+          pnpm -C cloudflare-worker test:coverage
+          node tools/quality/crap.mjs \
+            --coverage cloudflare-worker/coverage/coverage-final.json \
+            --root cloudflare-worker \
+            --baseline cloudflare-worker/quality/crap-baseline.json
+
       - name: Run Static Analysis (Lint, Typecheck, Audit)
         run: pnpm -C cloudflare-worker run validate
+
+      - name: Enforce Cloudflare Worker Type Coverage Floor
+        run: pnpm -C cloudflare-worker typecoverage
 
   cloudflare-smoke:
     name: Cloudflare Worker — Smoke Test

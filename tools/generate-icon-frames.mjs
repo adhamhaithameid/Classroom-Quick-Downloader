@@ -5,7 +5,7 @@
  *   spin-{0..7}-{16,32,48}.png  white 270° arc sweeping the inner ring
  *   success-{16,32,48}.png      white check on the green field
  *   error-{16,32,48}.png        white X on the green field
- * Output: extension/src/icon/fx/. Run: node tools/generate-icon-frames.mjs
+ * Output: extension/public/icon/fx/. Run: node tools/generate-icon-frames.mjs
  * Re-run whenever the base icon changes so brand geometry stays exact.
  */
 import { createRequire } from 'node:module';
@@ -17,7 +17,7 @@ const require = createRequire(import.meta.url);
 const { chromium } = require('@playwright/test');
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const iconDir = join(root, 'extension', 'src', 'icon');
+const iconDir = join(root, 'extension', 'public', 'icon');
 const outDir = join(iconDir, 'fx');
 const SIZES = [16, 32, 48];
 const FRAMES = 8;

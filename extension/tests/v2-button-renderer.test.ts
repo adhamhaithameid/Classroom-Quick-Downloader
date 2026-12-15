@@ -269,6 +269,75 @@ describe('Button Renderer: renderBatch', () => {
     expect(rendered).toHaveLength(5);
   });
 
+  it('does not duplicate a button already inside the scope across batches', () => {
+    const post = document.createElement('div');
+    const target = document.createElement('div');
+    post.appendChild(target);
+    document.body.appendChild(post);
+    const file = mockFile('batchDedupe20charspa');
+    const files = new Map([[file.canonicalId, file]]);
+    const decisions = [mockDecision(file.canonicalId, target)];
+
+    expect(renderBatch(decisions, files)).toHaveLength(1);
+    expect(renderBatch(decisions, files)).toHaveLength(0);
+    expect(document.querySelectorAll(`[${getFileIdAttr()}="${file.canonicalId}"]`)).toHaveLength(1);
+  });
+
+  it('does not duplicate when one batch holds the same decision twice', () => {
+    const post = document.createElement('div');
+    const target = document.createElement('div');
+    post.appendChild(target);
+    document.body.appendChild(post);
+    const file = mockFile('batchTwice20charspad');
+    const files = new Map([[file.canonicalId, file]]);
+    const d = mockDecision(file.canonicalId, target);
+
+    expect(renderBatch([d, d], files)).toHaveLength(1);
+  });
+
+  it('places a button when the same file id sits only outside the scope', () => {
+    // Two posts share one attachment: each post gets its own button.
+    const file = mockFile('sharedFile20charspad');
+    const files = new Map([[file.canonicalId, file]]);
+    const targets = [0, 1].map(() => {
+      const post = document.createElement('div');
+      const target = document.createElement('div');
+      post.appendChild(target);
+      document.body.appendChild(post);
+      return target;
+    });
+
+    const rendered = renderBatch(targets.map((t) => mockDecision(file.canonicalId, t)), files);
+    expect(rendered).toHaveLength(2);
+    expect(rendered[0].parentElement).not.toBe(rendered[1].parentElement);
+  });
+
+  it('dedupes a Download All button in the same scope', () => {
+    const post = document.createElement('div');
+    const target = document.createElement('div');
+    post.appendChild(target);
+    document.body.appendChild(post);
+    const file = mockFile('dlAllDedupe20charspa');
+    const files = new Map([[file.canonicalId, file]]);
+    const decisions = [mockDecision('download-all:post-x', target, 'before')];
+
+    expect(renderBatch(decisions, files)).toHaveLength(1);
+    expect(renderBatch(decisions, files)).toHaveLength(0);
+  });
+
+  it('still dedupes when the target is detached from the document', () => {
+    const post = document.createElement('div');
+    const target = document.createElement('div');
+    post.appendChild(target);
+    const file = mockFile('detached20charspaddi');
+    const files = new Map([[file.canonicalId, file]]);
+    const decisions = [mockDecision(file.canonicalId, target)];
+
+    expect(renderBatch(decisions, files)).toHaveLength(1);
+    expect(renderBatch(decisions, files)).toHaveLength(0);
+    expect(post.querySelectorAll('.cqd-download-btn')).toHaveLength(1);
+  });
+
   it('returns empty array for empty decisions', () => {
     const rendered = renderBatch([], new Map());
     expect(rendered).toHaveLength(0);
@@ -390,7 +459,7 @@ describe('Button Renderer: Download All', () => {
     expect(btn!.querySelector('.cqd-download-all-sub')?.textContent).toBe('2 files');
     expect(btn!.dataset.cqdGroupCount).toBe('2');
     expect(btn!.getAttribute('aria-label')).toBe('Download all 2 files');
-    expect(btn!.title).toBe('Download All (2 files)');
+    expect(btn!.title).toBe('Download all (2 files)');
   });
 
   it('Download All button is idempotent', () => {
@@ -646,7 +715,7 @@ describe('Button Renderer: syncDownloadAllCount', () => {
     expect(btn.dataset.cqdGroupCount).toBe('2');
     expect(btn.querySelector('.cqd-download-all-sub')?.textContent).toBe('2 files');
     expect(btn.getAttribute('aria-label')).toBe('Download all 2 files');
-    expect(btn.title).toBe('Download All (2 files)');
+    expect(btn.title).toBe('Download all (2 files)');
   });
 
   it('uses the singular label for a count of 1', () => {
@@ -660,8 +729,8 @@ describe('Button Renderer: syncDownloadAllCount', () => {
 
     expect(btn.dataset.cqdGroupCount).toBe('1');
     expect(btn.querySelector('.cqd-download-all-sub')?.textContent).toBe('1 file');
-    expect(btn.getAttribute('aria-label')).toBe('Download all 1 files');
-    expect(btn.title).toBe('Download All (1 files)');
+    expect(btn.getAttribute('aria-label')).toBe('Download all 1 file');
+    expect(btn.title).toBe('Download all (1 file)');
   });
 
   it('removes the group button when the count drops below the threshold (V1 refresh parity)', () => {
@@ -697,6 +766,32 @@ describe('Button Renderer: syncDownloadAllCount', () => {
     expect(post.querySelectorAll('.cqd-download-all-btn')).toHaveLength(0);
   });
 
+  it('marker stripped (student-work sidecar): default call leaves the button untouched (flag-OFF pin)', () => {
+    const post = document.createElement('article');
+    document.body.appendChild(post);
+    const btn = seedGroupButton(post, 2);
+    btn.removeAttribute('data-cqd-injected');
+
+    syncDownloadAllCount(post, 'post-sync', 3, MIN_FILES);
+
+    expect(btn.dataset.cqdGroupCount).toBe('2');
+    expect(btn.getAttribute('aria-label')).not.toBe('Download all 3 files');
+  });
+
+  it('marker stripped + matchWithoutInjectedMarker: the label is rewritten from the file-id seam', () => {
+    const post = document.createElement('article');
+    document.body.appendChild(post);
+    const btn = seedGroupButton(post, 2);
+    btn.removeAttribute('data-cqd-injected');
+
+    syncDownloadAllCount(post, 'post-sync', 3, MIN_FILES, false, true);
+
+    expect(btn.dataset.cqdGroupCount).toBe('3');
+    expect(btn.querySelector('.cqd-download-all-sub')?.textContent).toBe('3 files');
+    expect(btn.getAttribute('aria-label')).toBe('Download all 3 files');
+    expect(btn.title).toBe('Download all (3 files)');
+  });
+
   it('defers the visual rewrite while a run is busy but still records the count', () => {
     const post = document.createElement('article');
     document.body.appendChild(post);
@@ -711,6 +806,6 @@ describe('Button Renderer: syncDownloadAllCount', () => {
     expect(btn.querySelector('.cqd-download-all-sub')?.textContent).toBe('1 → 3');
     // aria/title are not run-owned — kept truthful immediately
     expect(btn.getAttribute('aria-label')).toBe('Download all 2 files');
-    expect(btn.title).toBe('Download All (2 files)');
+    expect(btn.title).toBe('Download all (2 files)');
   });
 });

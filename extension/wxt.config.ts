@@ -27,6 +27,19 @@ export default defineConfig({
     startUrls: ['https://classroom.google.com'],
   },
   modules: ['@wxt-dev/module-react'],
+  // Production builds drop console.log/info/debug from the bundles. Rolldown
+  // treats these calls as pure, so tree shaking removes them. console.warn and
+  // console.error stay, because they report real problems.
+  vite: (env) => ({
+    build: {
+      rolldownOptions: {
+        treeshake: {
+          manualPureFunctions:
+            env.mode === 'production' ? ['console.log', 'console.info', 'console.debug'] : [],
+        },
+      },
+    },
+  }),
   manifest: {
     name: "Classroom Quick Downloader",
     short_name: "Classroom Quick Downloader",
@@ -93,12 +106,18 @@ export default defineConfig({
         // guid (AMO_ADDON_ID / docs/EXTENSION_TESTING_RUNBOOK.md): AMO
         // rejects uploads whose manifest id differs from the target add-on.
         id: process.env.FIREFOX_GECKO_ID ?? "classroom-quick-downloader@adhamhaitham.dev",
+        // Usage stats are anonymous technical data. Firefox 140+ asks the
+        // user at install (and in about:addons); the extension sends nothing
+        // unless it is granted (src/privacy/usage-stats-consent.ts).
         data_collection_permissions: {
-          required: ["none"]
+          required: ["none"],
+          optional: ["technicalAndInteraction"],
         },
         strict_min_version: "109.0"
       }
     }
   },
-  publicDir: 'src',
+  // Static assets (icons, generated _locales) live in public/. Do not point
+  // publicDir at src/: WXT copies it verbatim, so every .ts source file ships.
+  publicDir: 'public',
 });

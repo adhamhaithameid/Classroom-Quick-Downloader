@@ -1,3 +1,57 @@
+## v1.9.21
+### Summary
+Works everywhere in Classroom now — every page, in your language, including right-to-left layouts.
+## v1.9.20
+### Summary
+Downloads are far more reliable: automatic retries and resume, Office-file exports for Docs, Sheets and Slides, clean file names on every system, and a retry button when a group download fails.
+## v1.9.19
+### Summary
+Fixes for several broken behaviors (batch 1).
+## v1.9.18
+### Summary
+A much smaller download and a lighter background — better battery life.
+## v1.9.17
+### Summary
+Comment badges no longer show wrong numbers.
+## v1.9.16
+### Summary
+Internal cleanup; no behavior change.
+## v1.9.15
+### Summary
+Safer file names for downloaded files.
+## v1.9.14
+### Summary
+Security hardening around internal messaging.
+## v1.9.13
+### Summary
+Security hardening around file download links.
+## v1.9.12
+### Summary
+A refreshed look for the popup, options page, and the buttons inside Classroom.
+## v1.9.11
+### Summary
+On Firefox we now ask before sending anonymous usage stats, and you can turn them off completely.
+## v1.9.10
+### Summary
+Badges and download buttons now work with the keyboard alone.
+## v1.9.9
+### Summary
+Buttons appear faster on busy class pages.
+## v1.9.8
+### Summary
+Highlight overlays look right on right-to-left pages, and the page layout is left alone.
+## v1.9.7
+### Summary
+Internal quality work; no behavior change.
+## v1.9.6
+### Summary
+Snappier detection on long Classroom pages.
+## v1.9.5
+### Summary
+Several behind-the-scenes download bugs fixed.
+## v1.9.4
+### Summary
+Brave is detected correctly again.
 ## v1.9.2
 ### Summary
 A fixes release: downloaded files always keep their file extension, turned-off highlights stay off, and the extension checks in with our servers far less often.

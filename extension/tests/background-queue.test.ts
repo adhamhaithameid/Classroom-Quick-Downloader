@@ -60,8 +60,6 @@ describe('background download queue (0h4d.1.2)', () => {
     expect(pending).toBeTruthy();
     pending!.isCancelled = true;
     h.stateModule.pendingByRequestId.delete('c-3');
-    // (the cancel flow unregisters via cleanup; simulate the unregister side)
-    h.cleanupSpy.mock?.calls ?? undefined;
     h.dispatchDownloadChange(complete(1000));
     // q slot freed → c-3 would be admitted if still queued; it must not be.
     expect(h.downloadCalls.length).toBe(4);

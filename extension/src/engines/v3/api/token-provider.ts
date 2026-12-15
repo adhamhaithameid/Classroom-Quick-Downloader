@@ -14,7 +14,41 @@ interface ApiTokenReply {
   token?: string | null;
 }
 
+/**
+ * R9: drop a rejected token from the browser's token cache. In the
+ * background it calls chrome.identity directly; in a content script it asks
+ * the background over the same relay. Never throws.
+ */
+function invalidateCachedToken(token: string): Promise<void> {
+  if (typeof chrome === 'undefined' || !token) return Promise.resolve();
+  return new Promise((resolve) => {
+    try {
+      const remove = chrome.identity?.removeCachedAuthToken;
+      if (remove) {
+        remove({ token }, () => {
+          void chrome.runtime.lastError;
+          resolve();
+        });
+        return;
+      }
+      chrome.runtime.sendMessage(
+        { type: API_TOKEN_MESSAGE_TYPE, invalidate: token },
+        () => {
+          void chrome.runtime.lastError;
+          resolve();
+        },
+      );
+    } catch {
+      resolve();
+    }
+  });
+}
+
 export class ChromeIdentityTokenProvider implements ClassroomApiTokenProvider {
+  invalidateToken(token: string): Promise<void> {
+    return invalidateCachedToken(token);
+  }
+
   async getAccessToken(interactive = false): Promise<string | null> {
     if (typeof chrome === 'undefined') return null;
 
@@ -92,6 +126,10 @@ export class InteractiveConsentTokenProvider implements ClassroomApiTokenProvide
 
   constructor(inner: ClassroomApiTokenProvider) {
     this.inner = inner;
+  }
+
+  async invalidateToken(token: string): Promise<void> {
+    await this.inner.invalidateToken?.(token);
   }
 
   async getAccessToken(interactive = false): Promise<string | null> {

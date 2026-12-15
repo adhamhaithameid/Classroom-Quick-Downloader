@@ -1,4 +1,5 @@
 import type { ChangelogEntry } from "./types";
+import { escapeHtml } from "./html-escape";
 
 type SafeReleaseEntry = {
   id: string;
@@ -9,15 +10,6 @@ type SafeReleaseEntry = {
 
 const FALLBACK_VERSION = "Unknown";
 const EMPTY_STATE_MESSAGE = "No release notes published yet. Check back soon.";
-
-function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
 
 function coerceDate(raw: unknown): string {
   if (typeof raw !== "string" || !raw.trim()) {

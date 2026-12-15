@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Set the AMO signing secrets on the GitHub repo so the signed-Firefox CI leg
-# activates (qa-firefox-signed project + nightly/PR validation, gh #617).
+# Set the AMO signing secrets on the GitHub repo for release signing flows
+# (store upload preflight; the QA Firefox leg no longer signs — bead 5mnc).
 #
 # Usage:
 #   1. Generate API keys at https://addons.mozilla.org/developers/addon/api/key/

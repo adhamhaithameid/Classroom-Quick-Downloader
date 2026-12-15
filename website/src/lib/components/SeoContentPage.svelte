@@ -2,8 +2,9 @@
   import { resolvePath } from '#lib/navigation/resolvePath.ts';
   import { APP_VERSION, SITE_URL, STORE_LINKS } from '#lib/config.ts';
   import SeoMeta from '#lib/components/SeoMeta.svelte';
+  import { PRODUCT_STATS } from '#lib/content/stats.ts';
   import { relatedPagesFor, type SeoPageConfig } from '#lib/content/seoPages.ts';
-  import { SITE_NAME, SOCIAL_IMAGE, lastModForPath } from '#lib/seo/site.ts';
+  import { SITE_NAME, SOCIAL_IMAGE, alternatesForPath, lastModForPath } from '#lib/seo/site.ts';
   import { trackGuideCtaClick, trackGuideEngaged, GUIDE_ENGAGEMENT_PERCENT } from '#lib/analytics/websiteEvents.ts';
   import { magnetic } from '#lib/actions/magnetic.ts';
 
@@ -125,13 +126,19 @@
   // the TechArticle dateModified both come from the curated lastmod map.
   $: updatedIso = lastModForPath(config.path);
   $: updatedLabel = formatUpdatedDate(updatedIso);
+  // Locale pages carry their own language + og:locale + reciprocal hreflang
+  // set; English pages keep the single-language defaults.
+  const CONFIG_LOCALES = { en: 'en_US', es: 'es_ES', it: 'it_IT' } as const;
+  $: pageLanguage = config.language ?? 'en';
+  $: pageLocale = CONFIG_LOCALES[pageLanguage];
+  $: pageAlternates = alternatesForPath(config.path);
   $: webPageStructuredData = {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
     name: config.h1,
     description: config.description,
     url: canonicalUrl,
-    inLanguage: 'en',
+    inLanguage: pageLanguage,
     isPartOf: {
       '@type': 'WebSite',
       name: SITE_NAME,
@@ -155,7 +162,7 @@
     '@type': 'TechArticle',
     headline: config.h1,
     description: config.description,
-    inLanguage: 'en',
+    inLanguage: pageLanguage,
     author: { '@type': 'Person', name: 'Adham Haitham', url: STORE_LINKS.github },
     publisher: { '@id': `${SITE_URL}/#organization` },
     mainEntityOfPage: canonicalUrl,
@@ -166,6 +173,9 @@
     ? {
         '@context': 'https://schema.org',
         '@type': 'FAQPage',
+        // Answer engines weight FAQ freshness by this date; it shares the
+        // curated lastmod source with the sitemap.
+        dateModified: updatedIso,
         mainEntity: config.faqs.map((faq) => ({
           '@type': 'Question',
           name: faq.question,
@@ -173,6 +183,22 @@
             '@type': 'Answer',
             text: faq.answer
           }
+        }))
+      }
+    : null;
+  // HowTo schema mirrors the page's step list for answer engines. Google
+  // retired HowTo rich results, but ChatGPT/Perplexity-style engines still
+  // parse the type for how-to extraction.
+  $: howToStructuredData = config.howto
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'HowTo',
+        name: config.howto.name,
+        dateModified: updatedIso,
+        step: config.howto.steps.map((text, index) => ({
+          '@type': 'HowToStep',
+          position: index + 1,
+          text
         }))
       }
     : null;
@@ -195,6 +221,7 @@
     techArticleStructuredData,
     breadcrumbStructuredData,
     ...faqStructuredData ? [faqStructuredData] : [],
+    ...howToStructuredData ? [howToStructuredData] : [],
     ...relatedStructuredData ? [relatedStructuredData] : []
   ];
 </script>
@@ -205,6 +232,9 @@
   path={config.path}
   keywords={config.keywords}
   type="article"
+  language={pageLanguage}
+  locale={pageLocale}
+  alternates={pageAlternates}
   structuredData={seoStructuredData}
 />
 
@@ -245,6 +275,30 @@
     </div>
   </section>
 
+  {#if config.showProductStats}
+    <section class="seo-stats glass-panel" aria-label="Classroom Quick Downloader usage statistics">
+      <h2>CQD By The Numbers</h2>
+      <dl class="seo-stats-grid">
+        <div class="seo-stat">
+          <dd>{PRODUCT_STATS.downloadsLabel}</dd>
+          <dt>Files downloaded through CQD to date</dt>
+        </div>
+        <div class="seo-stat">
+          <dd>{PRODUCT_STATS.successRateLabel}</dd>
+          <dt>Download attempts that completed successfully</dt>
+        </div>
+        <div class="seo-stat">
+          <dd>{PRODUCT_STATS.syncedLabel}</dd>
+          <dt>Date the telemetry snapshot was synced</dt>
+        </div>
+      </dl>
+      <p class="seo-stats-note">
+        Live product telemetry, checked into the public repository — every figure on this page can
+        be reproduced from the bootstrap snapshot in the GitHub source.
+      </p>
+    </section>
+  {/if}
+
   <section class="seo-sections">
     {#each config.sections as section, i}
       <article class="seo-card glass-panel glass-hover" style="--card-i: {i}">
@@ -258,6 +312,33 @@
               <li>{#each parseInlineSegments(bullet) as segment, segmentIndex (segmentIndex)}{#if segment.kind === 'link'}<a href={resolveHref(segment.href)} target={segment.external ? '_blank' : undefined} rel={segment.external ? 'noopener noreferrer' : undefined}>{segment.label}</a>{:else}{segment.value}{/if}{/each}</li>
             {/each}
           </ul>
+        {/if}
+        {#if section.table}
+          <div class="seo-table-wrap">
+            <table>
+              {#if section.table.caption}<caption>{section.table.caption}</caption>{/if}
+              <thead>
+                <tr>
+                  {#each section.table.columns as column}
+                    <th scope="col">{column}</th>
+                  {/each}
+                </tr>
+              </thead>
+              <tbody>
+                {#each section.table.rows as row}
+                  <tr>
+                    {#each row as cell, cellIndex}
+                      {#if cellIndex === 0}
+                        <th scope="row">{cell}</th>
+                      {:else}
+                        <td>{cell}</td>
+                      {/if}
+                    {/each}
+                  </tr>
+                {/each}
+              </tbody>
+            </table>
+          </div>
         {/if}
         {#if section.links && section.links.length > 0}
           <ul class="seo-section-links">
@@ -446,6 +527,100 @@
 
   .seo-card a:hover {
     text-decoration: underline;
+  }
+
+  /* Comparison tables: real <table> markup is the most extractable format
+     for answer engines comparing products. */
+  .seo-table-wrap {
+    margin: 0.7rem 0 0;
+    overflow-x: auto;
+  }
+
+  .seo-table-wrap table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+
+  .seo-table-wrap caption {
+    text-align: left;
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+    padding-bottom: 0.4rem;
+  }
+
+  .seo-table-wrap th,
+  .seo-table-wrap td {
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    padding: 0.55rem 0.7rem;
+    text-align: left;
+    vertical-align: top;
+    line-height: 1.5;
+  }
+
+  .seo-table-wrap thead th {
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .seo-table-wrap tbody th {
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  .seo-table-wrap td {
+    color: var(--text-secondary);
+  }
+
+  .seo-stats {
+    margin-top: 1.1rem;
+    border-radius: 0.9rem;
+    padding: 1.25rem 1.2rem;
+  }
+
+  .seo-stats h2 {
+    margin: 0 0 0.6rem;
+    color: var(--text);
+    font-size: clamp(1.35rem, 2.2vw, 1.6rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+  }
+
+  .seo-stats-grid {
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.8rem;
+  }
+
+  .seo-stat dd {
+    margin: 0;
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    font-weight: 800;
+    color: var(--gc-green-dark);
+    letter-spacing: -0.02em;
+  }
+
+  .seo-stat dt {
+    margin-top: 0.25rem;
+    font-size: 0.82rem;
+    line-height: 1.45;
+    color: var(--text-secondary);
+  }
+
+  .seo-stats-note {
+    margin: 0.8rem 0 0;
+    font-size: 0.8rem;
+    line-height: 1.55;
+    color: var(--text-secondary);
+  }
+
+  @media (max-width: 740px) {
+    .seo-stats-grid {
+      grid-template-columns: 1fr;
+    }
   }
 
   .seo-related {

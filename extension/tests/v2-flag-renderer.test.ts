@@ -6,7 +6,7 @@
  * stale cleanup, and dark mode detection.
  */
 
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import {
   renderFlagBadge,
   removeStaleBadges,
@@ -607,5 +607,75 @@ describe('Flag Styles', () => {
     removeFlagStyles();
     expect(document.getElementById('cqd-v2-flag-styles')).toBeNull();
     expect(areFlagStylesInjected()).toBe(false);
+  });
+});
+
+describe('flag renderer style work (engines perf)', () => {
+  const edited = (postId: string) =>
+    ({ postId, finalVerdict: 'edited', commentCount: null }) as unknown as import('../src/engines/types').FlagDecision;
+
+  it('the edited overlay takes the card radius, at least 16px (V1 parity)', async () => {
+    const { renderFlagBadge } = await import('../src/v2/render/flag-renderer');
+    document.body.innerHTML = '<article data-stream-item-id="r1" style="border-radius:24px"></article><article data-stream-item-id="r2" style="border-radius:8px"></article>';
+    const [round, square] = Array.from(document.querySelectorAll<HTMLElement>('article'));
+    renderFlagBadge(edited('r1'), round!);
+    renderFlagBadge(edited('r2'), square!);
+    const r = (p: HTMLElement) => p.querySelector<HTMLElement>('.cqd-overlay-container')!.style.getPropertyValue('--cqd-overlay-radius');
+    expect(r(round!)).toBe('24px');
+    expect(r(square!)).toBe('16px');
+  });
+
+  it('does not rewrite body data-cqd-dir when it is already right', async () => {
+    const { renderFlagBadge } = await import('../src/v2/render/flag-renderer');
+    document.body.innerHTML = '<article data-stream-item-id="a"></article><article data-stream-item-id="b"></article>';
+    const posts = Array.from(document.querySelectorAll<HTMLElement>('article'));
+    document.body.removeAttribute('data-cqd-dir');
+    const spy = vi.spyOn(document.body, 'setAttribute');
+    renderFlagBadge(edited('a'), posts[0]!);
+    renderFlagBadge(edited('b'), posts[1]!);
+    expect(spy.mock.calls.filter(([k]) => k === 'data-cqd-dir')).toHaveLength(1);
+    expect(document.body.getAttribute('data-cqd-dir')).toBe('ltr');
+    spy.mockRestore();
+  });
+});
+
+// ============================================================================
+// TEST SUITE: accessibility of injected badges and buttons
+// ============================================================================
+
+describe('injected UI accessibility', () => {
+  it.each([
+    ['comment', { finalVerdict: 'comment', commentScore: 80, commentCount: 3 }],
+    ['edited', { finalVerdict: 'edited', editedScore: 80 }],
+    ['both', { finalVerdict: 'both', commentScore: 80, editedScore: 80, commentCount: 3 }],
+  ] as const)('%s badge exposes its label to screen readers (role="img")', (_kind, overrides) => {
+    const post = createPost();
+    renderFlagBadge(makeDecision(overrides as Partial<FlagDecision>), post);
+    const badge = post.querySelector('[data-cqd-v2-flag="badge"]') as HTMLElement;
+    // aria-label on a plain div with no role is ignored by screen readers.
+    expect(badge.getAttribute('role')).toBe('img');
+    expect(badge.getAttribute('aria-label')).toBeTruthy();
+  });
+
+  it('uses the singular for one comment', () => {
+    const post = createPost();
+    renderFlagBadge(makeDecision({ finalVerdict: 'comment', commentScore: 80, commentCount: 1 }), post);
+    const badge = post.querySelector('[data-cqd-v2-flag="badge"]') as HTMLElement;
+    expect(badge.getAttribute('aria-label')).toBe('1 comment');
+  });
+
+  it('Download All button shows a keyboard focus ring', async () => {
+    const { injectV2Styles } = await import('../src/v2/render/button-styles');
+    injectV2Styles();
+    const css = Array.from(document.querySelectorAll('style')).map((s) => s.textContent).join('\n');
+    expect(css).toMatch(/\.cqd-download-all-btn:focus-visible\s*\{[^}]*outline:\s*2px/);
+  });
+
+  it('buttons and badges stay visible in forced-colors (high contrast) mode', async () => {
+    const { injectV2Styles } = await import('../src/v2/render/button-styles');
+    injectV2Styles();
+    injectFlagStyles();
+    const css = Array.from(document.querySelectorAll('style')).map((s) => s.textContent).join('\n');
+    expect(css.match(/@media \(forced-colors: active\)/g)?.length ?? 0).toBeGreaterThanOrEqual(2);
   });
 });

@@ -32,9 +32,10 @@
  *   extension/.output/signed.xpi.json  — version metadata (guid, version,
  *                                        file hash/url, timestamps)
  *
- * CI: .github/workflows/ci.yml (extension-e2e) runs this only when the
- * AMO_JWT_ISSUER / AMO_JWT_SECRET repo secrets exist, then drives the
- * qa-firefox-signed Playwright project against the signed xpi.
+ * CI: the QA legs stopped consuming the signed xpi 2026-12-04 — the QA
+ * harness protocol-installs the unpacked firefox-mv2 build (bead 5mnc).
+ * This tool remains for release QA on the signed artifact; run it manually
+ * with the AMO_JWT_ISSUER / AMO_JWT_SECRET repo secrets.
  *
  * Usage:
  *   AMO_JWT_ISSUER=… AMO_JWT_SECRET=… pnpm -C extension sign:extension

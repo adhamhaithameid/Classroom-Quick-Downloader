@@ -41,6 +41,18 @@ describe('content url utils', () => {
     nonDrive.href = 'https://example.com';
     expect(extractDriveUrlFromAnchor(nonDrive)).toBeNull();
 
+    // A Drive URL inside the query of another Google host is not a Drive
+    // file: it must not get a download button.
+    for (const href of [
+      'https://script.google.com/macros/s/X/exec?r=https://drive.google.com/file/d/abc',
+      'https://www.google.com/url?q=https://drive.google.com/file/d/abc/view',
+      'https://sites.google.com/view/file/d/abcdef',
+    ]) {
+      const wrapped = document.createElement('a');
+      wrapped.href = href;
+      expect(extractDriveUrlFromAnchor(wrapped)).toBeNull();
+    }
+
     const container = document.createElement('div');
     container.append(anchor);
     expect(findDriveUrl(container)).toContain('drive.google.com/file/d/abc');
@@ -84,7 +96,7 @@ describe('content url utils', () => {
     expect(driveUrl).toContain('authuser=1');
 
     const docsUrl = toDownloadUrl('https://docs.google.com/u/1/document/d/xyz/edit');
-    expect(docsUrl).toContain('drive.usercontent.google.com/download?id=xyz');
+    expect(docsUrl).toContain('docs.google.com/document/d/xyz/export?format=docx');
     expect(docsUrl).toContain('authuser=1');
 
     const classroomDrive = toDownloadUrl('https://classroom.google.com/u/1/drive?resourceId=class456');
@@ -97,7 +109,7 @@ describe('content url utils', () => {
     expect(toDownloadUrl('not-a-url')).toBe('not-a-url');
     expect(toDownloadUrl('https://drive.google.com/open?id=abc', 4)).toBe('https://drive.google.com/open?id=abc');
     expect(toDownloadUrl('https://docs.google.com/spreadsheets/d/1BigjQBFGGYLQr3N1i6mlLX7SDFIx1FuwvVb-8NU62Fs/edit?usp=sharing'))
-      .toContain('drive.usercontent.google.com/download?id=1BigjQBFGGYLQr3N1i6mlLX7SDFIx1FuwvVb-8NU62Fs');
+      .toContain('docs.google.com/spreadsheets/d/1BigjQBFGGYLQr3N1i6mlLX7SDFIx1FuwvVb-8NU62Fs/export?format=xlsx');
     expect(toDownloadUrl('https://docs.google.com/forms/d/1M3u5g0b2T4p_XIW28TODxnfknP4CAzHqmwjVkl5GljI/viewform'))
       .toBe('https://docs.google.com/forms/d/1M3u5g0b2T4p_XIW28TODxnfknP4CAzHqmwjVkl5GljI/viewform?authuser=1');
   });
@@ -122,8 +134,9 @@ describe('content url utils', () => {
       .toContain('drive.usercontent.google.com/download?id=uc1');
     expect(toDownloadUrl('https://classroom.google.com/drive?resourceId=class123'))
       .toContain('drive.usercontent.google.com/download?id=class123');
+    // Plan R6: native Docs files have no stored bytes; they go to export.
     expect(toDownloadUrl('https://docs.google.com/spreadsheets/d/sheet1/edit'))
-      .toContain('drive.usercontent.google.com/download?id=sheet1');
+      .toContain('docs.google.com/spreadsheets/d/sheet1/export?format=xlsx');
 
     const warmup = toDownloadUrl(
       'https://drive.google.com/auth_warmup?continue=https%3A%2F%2Fdrive.google.com%2Ffile%2Fd%2Fid123%2Fview',

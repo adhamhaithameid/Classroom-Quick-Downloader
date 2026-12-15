@@ -81,6 +81,8 @@ interface ClassroomRun {
   total: number;
   settled: number;
   failed: number;
+  /** R9: the API stopped before listing the whole course. */
+  partial: boolean;
   requestIds: Set<RequestId>;
   resetTimer: ReturnType<typeof setTimeout> | null;
 }
@@ -230,6 +232,7 @@ export async function handleClassroomClick(href: string = window.location.href):
     total: 0,
     settled: 0,
     failed: 0,
+    partial: false,
     requestIds: new Set(),
     resetTimer: null,
   };
@@ -253,6 +256,7 @@ export async function handleClassroomClick(href: string = window.location.href):
   }
 
   nextRun.total = snapshot.files.length;
+  nextRun.partial = snapshot.partial === true;
   for (const file of snapshot.files) {
     if (nextRun.stopRequested) break;
     publishDownload(nextRun, file);
@@ -299,7 +303,9 @@ function handleSettled(payload: PageTopicMap['download:settled']): void {
 
   if (run.settled >= run.total) {
     run.button.classList.remove('cqd-classroom-dl-busy');
-    const summary = run.failed > 0 ? `${run.settled - run.failed}/${run.total} downloaded` : `All ${run.total} files downloaded`;
+    const counted = run.failed > 0 ? `${run.settled - run.failed}/${run.total} downloaded` : `All ${run.total} files downloaded`;
+    // R9: say so when Google stopped listing before the whole course was seen.
+    const summary = run.partial ? `${counted}. Some files could not be listed` : counted;
     setLabel(summary);
     scheduleReset(run);
   } else if (!run.stopRequested) {
@@ -347,15 +353,15 @@ function ensureStyle(): void {
   style.textContent = `
 .cqd-classroom-dl {
   display: inline-flex; align-items: center; gap: 6px;
-  margin-left: 12px; padding: 8px 16px;
+  margin-inline-start: 12px; padding: 8px 16px; /* U9: mirrors in RTL */
   border: none; border-radius: 999px; cursor: pointer;
-  background: #16a34a; color: #fff;
+  background: #15803d; color: #fff; /* U7: 5.0:1 with white text */
   font: 600 13px/1.2 'Google Sans', Roboto, Arial, sans-serif;
   box-shadow: 0 1px 3px rgba(13, 12, 34, 0.25);
   transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
 }
 .cqd-classroom-dl:hover {
-  background: #15803d; transform: translateY(-1px);
+  background: #166534; transform: translateY(-1px);
   box-shadow: 0 4px 10px rgba(13, 12, 34, 0.28);
 }
 .cqd-classroom-dl:focus-visible { outline: 2px solid #0d0c22; outline-offset: 2px; }

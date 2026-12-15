@@ -29,6 +29,7 @@
 
 import type { FlagDecision } from '../../engines/types';
 import { injectFlagStyles } from './flag-styles';
+import { commentsLabel, uiText } from './ui-text';
 
 // ============================================================================
 // MARKERS
@@ -68,8 +69,6 @@ export function renderFlagBadge(decision: FlagDecision, post: HTMLElement): void
   injectFlagStyles();
   lastDecisions.set(post, decision);
 
-  applyDirection(post.ownerDocument || document);
-
   const { finalVerdict, commentCount } = decision;
 
   if (finalVerdict === 'none') {
@@ -84,6 +83,10 @@ export function renderFlagBadge(decision: FlagDecision, post: HTMLElement): void
     removeFlagArtifacts(post, { restorePosition: true });
     return;
   }
+
+  // Badge CSS anchors the edge ribbons by <body data-cqd-dir>. Only posts
+  // that get a badge need it, so 'none' verdicts skip the style read.
+  applyDirection(post.ownerDocument || document);
 
   const dark = isDarkMode();
   const existing = post.querySelector<HTMLElement>(`[${V2_FLAG_ATTR}="badge"]`);
@@ -110,15 +113,19 @@ export function renderFlagBadge(decision: FlagDecision, post: HTMLElement): void
   const countKey = wantComment ? String(commentCount ?? '') : null;
   if (existing && existingKind === kind && existingCount === countKey) return;
 
+  // Read the card radius BEFORE the writes below: a style read after a DOM
+  // write forces the browser to recalculate style for the page.
+  const radius = kind === 'comment' ? 0 : readBorderRadius(post);
+
   removeFlagArtifacts(post);
 
   if (kind === 'comment') {
     post.appendChild(buildCommentBadge(commentCount ?? 0, dark));
   } else if (kind === 'edited') {
-    post.appendChild(buildOverlay('edited', dark));
+    post.appendChild(buildOverlay('edited', dark, radius));
     post.appendChild(buildEditedBadge(dark));
   } else {
-    const overlay = buildOverlay('both', dark);
+    const overlay = buildOverlay('both', dark, radius);
     overlay.appendChild(buildBothBadge(commentCount ?? 0, dark));
     post.appendChild(overlay);
   }
@@ -187,6 +194,10 @@ const COMMENT_ICON_URL =
 const EDIT_ICON_SVG =
   "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ffffff'><path d='M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34a.9959.9959 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z'/></svg>";
 
+function commentLabel(count: number): string {
+  return commentsLabel(count);
+}
+
 function buildCommentBadge(count: number, dark: boolean): HTMLElement {
   const badge = document.createElement('div');
   badge.className = 'cqd-comment-badge cqd-flag';
@@ -211,8 +222,9 @@ function buildCommentBadge(count: number, dark: boolean): HTMLElement {
   badge.appendChild(icon);
   badge.appendChild(text);
 
-  const tooltip = `${count} comments`;
+  const tooltip = commentLabel(count);
   badge.title = tooltip;
+  badge.setAttribute('role', 'img');
   badge.setAttribute('aria-label', tooltip);
   return badge;
 }
@@ -236,23 +248,25 @@ function buildEditedBadge(dark: boolean): HTMLElement {
   badge.appendChild(icon);
   badge.appendChild(text);
 
-  const tooltip = 'Edited';
+  const tooltip = uiText.edited();
   badge.title = tooltip;
+  badge.setAttribute('role', 'img');
   badge.setAttribute('aria-label', tooltip);
   return badge;
 }
 
 /** The frame overlay a post gets for edited/both verdicts (V1 structure). */
-function buildOverlay(kind: 'edited' | 'both', dark: boolean): HTMLElement {
+function buildOverlay(kind: 'edited' | 'both', dark: boolean, postRadius: number): HTMLElement {
   const overlay = document.createElement('div');
   overlay.className = `cqd-overlay-container cqd-${kind}`;
   overlay.setAttribute('data-cqd-injected', 'true');
   overlay.setAttribute(V2_FLAG_ATTR, 'overlay');
   if (dark) overlay.classList.add('cqd-theme-dark');
 
-  const post = overlay.parentElement;
-  const radius = post ? parseInt(getComputedStyle(post).borderRadius || '0', 10) || 0 : 0;
-  overlay.style.setProperty('--cqd-overlay-radius', `${Math.max(radius, 16)}px`);
+  // V1 parity (content/flags.ts): the card's own radius, at least 16px.
+  // The old code read overlay.parentElement here, which is always null for a
+  // new element, so every overlay got 16px.
+  overlay.style.setProperty('--cqd-overlay-radius', `${Math.max(postRadius, 16)}px`);
   return overlay;
 }
 
@@ -300,8 +314,9 @@ function buildBothBadge(count: number, dark: boolean): HTMLElement {
   badge.appendChild(plus);
   badge.appendChild(editSection);
 
-  const tooltip = `${count} comments | Edited`;
+  const tooltip = `${commentLabel(count)} | ${uiText.edited()}`;
   badge.title = tooltip;
+  badge.setAttribute('role', 'img');
   badge.setAttribute('aria-label', tooltip);
   return badge;
 }
@@ -336,7 +351,7 @@ function ensurePostAnchored(post: HTMLElement): void {
   if (anchoredPosts.has(post)) return;
   const view = post.ownerDocument?.defaultView ?? (typeof window === 'undefined' ? null : window);
   if (!view) return;
-  let position = 'static';
+  let position: string;
   try {
     position = view.getComputedStyle(post).position || 'static';
   } catch {
@@ -345,6 +360,17 @@ function ensurePostAnchored(post: HTMLElement): void {
   if (position !== 'static') return;
   post.style.position = 'relative';
   anchoredPosts.add(post);
+}
+
+/** The card's computed border radius in px (0 when unknown). */
+function readBorderRadius(post: HTMLElement): number {
+  const view = post.ownerDocument?.defaultView ?? (typeof window === 'undefined' ? null : window);
+  if (!view) return 0;
+  try {
+    return parseInt(view.getComputedStyle(post).borderRadius || '0', 10) || 0;
+  } catch {
+    return 0;
+  }
 }
 
 /**
@@ -375,7 +401,12 @@ function applyDirection(doc: Document): void {
       direction = window.getComputedStyle(doc.body).direction === 'rtl' ? 'rtl' : 'ltr';
     } catch { /* keep ltr */ }
   }
-  doc.body?.setAttribute('data-cqd-dir', direction);
+  // Write only on change. Every setAttribute queues a mutation record on
+  // <body> (seen by every subtree observer on the page, Classroom's too) and
+  // invalidates style, even when the value is the same.
+  if (doc.body && doc.body.getAttribute('data-cqd-dir') !== direction) {
+    doc.body.setAttribute('data-cqd-dir', direction);
+  }
 }
 
 function isDarkMode(): boolean {

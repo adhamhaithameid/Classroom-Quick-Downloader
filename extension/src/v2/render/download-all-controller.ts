@@ -28,13 +28,16 @@
 
 import type { RequestId, AcquireOutcome } from '../../contracts/topics';
 import { engineRegistry } from '../../engines/engine-registry';
+import { driveFileKeys } from '../../engines/canonical-id';
 import { getButtonStateV2, setButtonStateV2 } from './button-state';
 import {
   handleSingleDownloadClickV2,
+  isRequestInFlight,
   onSettled,
   setDownloadAllHandler,
   type DownloadRuntime,
 } from './download-controller';
+import { downloadAllLabel, filesLabel, uiText } from './ui-text';
 
 // ============================================================================
 // TIMINGS — V1 parity (entrypoints/content/state.ts + download-all/state.ts)
@@ -72,9 +75,60 @@ interface GroupRun {
   cancelPending: boolean;
   resetTimer: ReturnType<typeof setTimeout> | null;
   hoverListeners: Array<() => void>;
+  /** Files with no page button (API-only); tracked for the in-flight guard. */
+  apiFileIds: Set<string>;
 }
 
 const runs = new Map<string, GroupRun>();
+
+/**
+ * A file that joins a group run WITHOUT a DOM button (v3-base phase 2): the
+ * API union's API-only files have no page anchor, so no single-file button
+ * exists for them. The engine hands them over per post; the run downloads
+ * them through the same publish path as every DOM button.
+ */
+export interface GroupApiFile {
+  /** Drive file id (the pipeline's fileId). */
+  fileId: string;
+  url: string;
+  name: string;
+  ext: string;
+}
+
+/** postId -> API-only files. Empty/absent = DOM buttons only (flag OFF). */
+const apiFilesByPost = new Map<string, GroupApiFile[]>();
+
+/**
+ * Record the API-only files a post's group run must include. An empty list
+ * clears the post's entry. Called by the engine's render seam after every
+ * scan so the run set always equals the set the label counts.
+ */
+export function setGroupApiFiles(postId: string, files: GroupApiFile[]): void {
+  if (files.length === 0) {
+    apiFilesByPost.delete(postId);
+    return;
+  }
+  apiFilesByPost.set(postId, files);
+}
+
+/**
+ * Drive ids of API-only files whose request is in flight. Their state carrier
+ * is a detached button recreated per run, so (unlike DOM buttons, which hold
+ * 'loading') nothing else stops a re-click, or a re-run after a reset dropped
+ * the live run, from requesting the same file again. Entries leave on settle.
+ */
+const apiInFlight = new Map<RequestId, string>();
+
+/**
+ * The most recent click seen in the capture phase. The delegated handler does
+ * not pass the event on, so this is how a group start learns whether a human
+ * made the click: a page script can forge a group button and call .click().
+ */
+let lastClick: Event | null = null;
+const trackClick = (e: Event): void => {
+  lastClick = e;
+};
+
 const decoratedButtons = new WeakSet<HTMLButtonElement>();
 
 /** Minimal runtime surface, injectable for tests. */
@@ -95,6 +149,7 @@ export function installDownloadAllController(injectRuntime?: GroupRuntime | null
   if (injectRuntime !== undefined) runtime = injectRuntime;
   setDownloadAllHandler(handleDownloadAllClickV2);
   offSettled = onSettled(handleFileSettled);
+  document.addEventListener('click', trackClick, true);
   return uninstallDownloadAllController;
 }
 
@@ -102,14 +157,25 @@ export function uninstallDownloadAllController(): void {
   setDownloadAllHandler(() => {});
   offSettled?.();
   offSettled = null;
+  document.removeEventListener('click', trackClick, true);
+  lastClick = null;
   for (const run of runs.values()) teardownRun(run);
   runs.clear();
+  apiFilesByPost.clear();
+  // The settled listener is gone, so no entry could ever leave: drop them.
+  apiInFlight.clear();
 }
 
-/** Test/destroy hook: drop every run (buttons die with the page anyway). */
+/**
+ * Test/destroy hook: drop every run (buttons die with the page anyway).
+ * apiInFlight survives on purpose: those requests are still running and the
+ * settled listener removes each entry when its request ends.
+ */
 export function resetDownloadAllController(): void {
+  lastClick = null;
   for (const run of runs.values()) teardownRun(run);
   runs.clear();
+  apiFilesByPost.clear();
 }
 
 // ============================================================================
@@ -130,6 +196,11 @@ export function handleDownloadAllClickV2(postId: string, groupButton: HTMLButton
   if (run && !isRunSettled(run)) {
     cancelRun(run);
     return false;
+  }
+  // U1: a finished run with failed files waits on the button. The next
+  // click downloads only the files that failed, not the whole post again.
+  if (run && !run.cancelPending && failedFiles(run).length > 0) {
+    return retryFailedFiles(postId, run);
   }
   if (run) {
     // Previous run finished and reset — restart clean.
@@ -162,6 +233,7 @@ export function handleDownloadAllClickV2(postId: string, groupButton: HTMLButton
  *   message with { ok: true }); false when no group was eligible.
  */
 export function handleRunDownloadAllRequest(): boolean {
+  lastClick = null; // the hotkey is not a click: forget any earlier one
   const buttons = Array.from(
     document.querySelectorAll<HTMLButtonElement>('.cqd-download-all-btn'),
   );
@@ -219,17 +291,63 @@ function startRun(postId: string, groupButton: HTMLButtonElement): boolean {
   // Enumerate the group's single-file buttons from the DOM (self-contained —
   // no engine coupling), deduped by canonical file id.
   const seen = new Set<string>();
+  const domDriveKeys = new Set<string>();
   const files: GroupFile[] = [];
+  const apiFileIds = new Set<string>();
   for (const btn of root.querySelectorAll<HTMLButtonElement>('.cqd-download-btn')) {
     const fileId = btn.getAttribute('data-cqd-file-id') || '';
     if (!fileId || seen.has(fileId)) continue;
     seen.add(fileId);
+    // A dataid-/url- button still names a Drive file through its URL: keep
+    // that Drive key so the API twin of the same file is not run twice.
+    for (const key of driveFileKeys({ canonicalId: fileId, downloadUrl: btn.dataset.cqdUrl || '' })) {
+      domDriveKeys.add(key);
+    }
     files.push({
       fileId,
       button: btn,
       url: btn.dataset.cqdUrl || '',
       name: btn.dataset.cqdName || '',
       ext: btn.dataset.cqdExt || '',
+      state: 'pending',
+      requestId: null,
+    });
+  }
+  // v3-base phase 2: API-only files join the run. They have no DOM button,
+  // so each gets a DETACHED button as its state carrier (never inserted into
+  // the page — no UI is created). Dedup by file id against the DOM set.
+  // A script-made click (isTrusted false) on this button never pulls in the
+  // API-only files: only DOM files run. Files already in flight are skipped.
+  const click = lastClick;
+  lastClick = null;
+  const forged =
+    click !== null && !click.isTrusted && click.target instanceof Node && groupButton.contains(click.target);
+  const apiList = forged ? [] : (apiFilesByPost.get(postId) ?? []);
+  // Count/run guard: a collapsed post emits NO single buttons, so the label's
+  // count (anchored + API) can exceed what this run could download. With API
+  // files but zero DOM buttons, the label count minus the API files is the
+  // anchored share; if it is > 0 a run of only the API files would be partial.
+  if (apiList.length > 0 && files.length === 0) {
+    const labelCount = Number(groupButton.dataset.cqdGroupCount);
+    if (Number.isFinite(labelCount) && labelCount - apiList.length > 0) {
+      showBailFeedback(groupButton);
+      return false;
+    }
+  }
+  // A request the watchdog dropped never settles: forget it so its file can run again.
+  for (const rid of [...apiInFlight.keys()]) if (!isRequestInFlight(rid)) apiInFlight.delete(rid);
+  for (const api of apiList) {
+    if (!api.fileId || !api.url || seen.has(api.fileId)) continue;
+    if (driveFileKeys({ canonicalId: api.fileId, downloadUrl: api.url }).some((k) => domDriveKeys.has(k))) continue;
+    if ([...apiInFlight.values()].includes(api.fileId)) continue;
+    seen.add(api.fileId);
+    apiFileIds.add(api.fileId);
+    files.push({
+      fileId: api.fileId,
+      button: document.createElement('button'),
+      url: api.url,
+      name: api.name,
+      ext: api.ext,
       state: 'pending',
       requestId: null,
     });
@@ -245,13 +363,22 @@ function startRun(postId: string, groupButton: HTMLButtonElement): boolean {
     cancelPending: false,
     resetTimer: null,
     hoverListeners: [],
+    apiFileIds,
   };
   runs.set(postId, run);
   decorateGroupButton(run);
 
-  // Staggered starts — the first file enters the pipeline on the click
-  // itself; each subsequent file follows PER_FILE_STAGGER_MS later (V1's
-  // cancel-window rhythm: the group stays busy right after the click).
+  launchFiles(postId, run, files);
+  updateRunUI(run);
+  return true;
+}
+
+/**
+ * Staggered starts — the first file enters the pipeline on the click
+ * itself; each subsequent file follows PER_FILE_STAGGER_MS later (V1's
+ * cancel-window rhythm: the group stays busy right after the click).
+ */
+function launchFiles(postId: string, run: GroupRun, files: GroupFile[]): void {
   const startFile = (file: GroupFile): void => {
     if (run.cancelPending || runs.get(postId) !== run) return;
     if (getButtonStateV2(file.button) !== 'idle') {
@@ -270,6 +397,7 @@ function startRun(postId: string, groupButton: HTMLButtonElement): boolean {
     if (requestId) {
       file.requestId = requestId;
       file.state = 'loading';
+      if (run.apiFileIds.has(file.fileId)) apiInFlight.set(requestId, file.fileId);
     } else {
       file.state = stateOfButton(file.button);
     }
@@ -283,13 +411,35 @@ function startRun(postId: string, groupButton: HTMLButtonElement): boolean {
     }
     setTimeout(() => startFile(file), index * PER_FILE_STAGGER_MS);
   });
+}
 
+/** Files of a finished run that failed (a file the user cancelled is not retried). */
+function failedFiles(run: GroupRun): GroupFile[] {
+  return run.files.filter((f) => f.state === 'error');
+}
+
+/** U1: run only the failed files again, keeping the files already saved. */
+function retryFailedFiles(postId: string, run: GroupRun): boolean {
+  if (!run.groupButton.isConnected) return false;
+  const retry = failedFiles(run);
+  if (run.resetTimer) {
+    clearTimeout(run.resetTimer);
+    run.resetTimer = null;
+  }
+  run.groupButton.classList.remove('cqd-all-success', 'cqd-all-error', 'cqd-all-partial');
+  for (const file of retry) {
+    if (getButtonStateV2(file.button) === 'error') setButtonStateV2(file.button, 'idle');
+    file.state = 'pending';
+    file.requestId = null;
+  }
+  launchFiles(postId, run, retry);
   updateRunUI(run);
   return true;
 }
 
 /** One file's request settled — promote the group machine. */
 function handleFileSettled(requestId: RequestId, outcome: AcquireOutcome): void {
+  apiInFlight.delete(requestId);
   for (const run of runs.values()) {
     const file = run.files.find((f) => f.requestId === requestId);
     if (!file) continue;
@@ -363,46 +513,58 @@ function updateRunUI(run: GroupRun): void {
     // The water leaves with the busy gate; terminal visuals are unchanged
     // (Stillwater D3: the fill is the LOADING state only).
     btn.classList.remove('cqd-all-busy');
+    btn.removeAttribute('aria-busy');
     btn.style.setProperty('--cqd-progress', '0%');
 
     if (run.cancelPending) {
       btn.classList.remove('cqd-all-success', 'cqd-all-error', 'cqd-all-cancel');
       btn.classList.add('cqd-all-cancelled');
-      if (main) main.textContent = 'Cancelled';
+      if (main) main.textContent = uiText.cancelled();
       if (sub) sub.textContent = '';
       if (!run.resetTimer) scheduleRunReset(run, GROUP_CANCELLED_RESET_MS);
       return;
     }
 
     btn.classList.remove('cqd-all-cancel');
+    // U1: failed files stay on the button until the user acts. The click
+    // then retries only those files (handleDownloadAllClickV2).
+    const retryable = failedFiles(run).length > 0;
     if (failed === 0) {
       btn.classList.add('cqd-all-success');
-      if (main) main.textContent = 'Downloaded';
+      if (main) main.textContent = uiText.downloaded();
       if (sub) sub.textContent = `${done} / ${total}`;
     } else if (done === 0) {
       btn.classList.add('cqd-all-error');
-      if (main) main.textContent = 'Error';
+      if (main) main.textContent = retryable ? 'Retry failed' : uiText.error();
       if (sub) sub.textContent = `${failed} failed`;
     } else {
-      // Partial failure is a SUCCESS state by design (V1 + qa-02 fixture).
-      btn.classList.add('cqd-all-success');
-      if (main) main.textContent = 'Downloaded';
+      // Partial failure keeps the success class (V1 + qa-02 fixture), with
+      // cqd-all-partial so it no longer looks like everything worked.
+      btn.classList.add('cqd-all-success', 'cqd-all-partial');
+      if (main) main.textContent = retryable ? 'Retry failed' : uiText.downloaded();
       if (sub) sub.textContent = `${done} ok, ${failed} failed`;
     }
-    scheduleRunReset(run, GROUP_FEEDBACK_MS);
+    if (retryable) {
+      btn.setAttribute('aria-label', `Retry ${failedFiles(run).length} failed downloads`);
+    } else {
+      scheduleRunReset(run, GROUP_FEEDBACK_MS);
+    }
     return;
   }
 
   // Busy: progress sub-text, cancel affordance on hover, and the water
   // feed — .cqd-all-busy gates the sheet's tank layers; --cqd-progress is
   // the fill level (files done ÷ files total, the effects.html A3 math).
-  btn.classList.remove('cqd-all-success', 'cqd-all-error');
+  btn.classList.remove('cqd-all-success', 'cqd-all-error', 'cqd-all-partial');
   btn.classList.add('cqd-all-busy');
+  // U7: tell assistive tech the control is working on something.
+  btn.setAttribute('aria-busy', 'true');
+  restoreGroupAriaLabel(btn);
   btn.style.setProperty(
     '--cqd-progress',
     total > 0 ? `${Math.round((done / total) * 100)}%` : '0%',
   );
-  if (main) main.textContent = 'Downloading…';
+  if (main) main.textContent = uiText.downloading();
   if (sub) {
     sub.textContent =
       failed > 0 ? `${done} → ${total} (${failed} failed)` : `${done} → ${total}`;
@@ -421,7 +583,7 @@ function decorateGroupButton(run: GroupRun): void {
     btn.classList.add('cqd-all-cancel');
     const main = btn.querySelector<HTMLElement>('.cqd-download-all-main');
     const sub = btn.querySelector<HTMLElement>('.cqd-download-all-sub');
-    if (main) main.textContent = 'Cancel All';
+    if (main) main.textContent = uiText.cancelAll();
     if (sub) sub.textContent = '';
   };
   const leave = () => {
@@ -463,26 +625,65 @@ function teardownRun(run: GroupRun): void {
   resetGroupButtonVisual(run.groupButton);
 }
 
+const bailResetTimers = new WeakMap<HTMLButtonElement, ReturnType<typeof setTimeout>>();
+
+/**
+ * Collapsed post: the label counts anchored files that have no button yet, so
+ * a run would be partial. Say so on the group button instead of staying silent,
+ * then restore the idle visuals.
+ */
+function showBailFeedback(button: HTMLButtonElement): void {
+  const pendingReset = bailResetTimers.get(button);
+  if (pendingReset) clearTimeout(pendingReset);
+  button.classList.add('cqd-all-error');
+  const main = button.querySelector<HTMLElement>('.cqd-download-all-main');
+  const sub = button.querySelector<HTMLElement>('.cqd-download-all-sub');
+  if (main) main.textContent = 'Expand post';
+  if (sub) sub.textContent = 'to download all';
+  bailResetTimers.set(
+    button,
+    setTimeout(() => {
+      bailResetTimers.delete(button);
+      if (!isGroupBusyButton(button)) resetGroupButtonVisual(button);
+    }, GROUP_FEEDBACK_MS),
+  );
+}
+
+function isGroupBusyButton(button: HTMLButtonElement): boolean {
+  return [...runs.values()].some((run) => run.groupButton === button && !isRunSettled(run));
+}
+
 /** Restore the group button's idle visuals ("N files" sub-text). */
 export function resetGroupButtonVisual(button: HTMLButtonElement): void {
   button.classList.remove(
     'cqd-all-success',
     'cqd-all-error',
+    'cqd-all-partial',
     'cqd-all-cancel',
     'cqd-all-cancelled',
     'cqd-all-busy',
   );
   button.style.setProperty('--cqd-progress', '0%');
+  button.removeAttribute('aria-busy');
+  restoreGroupAriaLabel(button);
   const main = button.querySelector<HTMLElement>('.cqd-download-all-main');
   const sub = button.querySelector<HTMLElement>('.cqd-download-all-sub');
   const count = button.getAttribute('data-cqd-group-count');
-  if (main) main.textContent = 'Download all';
-  if (sub) sub.textContent = count ? `${count} ${count === '1' ? 'file' : 'files'}` : '';
+  if (main) main.textContent = uiText.downloadAll();
+  if (sub) sub.textContent = count ? filesLabel(Number(count)) : '';
 }
 
 // ============================================================================
 // HELPERS
 // ============================================================================
+
+/** Undo the U1 "Retry failed" label once the button leaves that state. */
+function restoreGroupAriaLabel(button: HTMLButtonElement): void {
+  if (!button.getAttribute('aria-label')?.startsWith('Retry ')) return;
+  const count = button.getAttribute('data-cqd-group-count');
+  if (count) button.setAttribute('aria-label', downloadAllLabel(Number(count)));
+  else button.removeAttribute('aria-label');
+}
 
 function stateOfButton(button: HTMLButtonElement): GroupFileState {
   const s = getButtonStateV2(button);

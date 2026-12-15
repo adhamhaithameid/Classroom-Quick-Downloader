@@ -170,13 +170,15 @@ export class Orchestrator {
       console.log(`[CQD Orchestrator] Mode changed to: ${newMode}`);
       // Re-initialize with the new mode's engines
       if (this.currentView !== null && this.currentView !== ViewKind.UNKNOWN) {
-        this.handleViewChange(this.currentView, null, window.location.href);
+        void this.handleViewChange(this.currentView, null, window.location.href);
       }
     });
 
     // Start watching for URL changes
     this.routeWatcher = new RouteWatcher(
-      (newView, previousView, url) => this.handleViewChange(newView, previousView, url),
+      (newView, previousView, url) => {
+        void this.handleViewChange(newView, previousView, url);
+      },
     );
     this.routeWatcher.start();
 

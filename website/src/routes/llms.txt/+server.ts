@@ -1,5 +1,6 @@
-import { APP_VERSION, STORE_LINKS } from '#lib/config.ts';
+import { STORE_LINKS } from '#lib/config.ts';
 import { seoPages } from '#lib/content/seoPages.ts';
+import { LLMS_KEY_FACTS, LLMS_SUMMARY } from '#lib/seo/llmsShared.ts';
 import { SITE_NAME, toAbsoluteSiteUrl } from '#lib/seo/site.ts';
 
 export const prerender = true;
@@ -36,18 +37,10 @@ export function GET() {
 
   const body = `# ${SITE_NAME}
 
-> ${SITE_NAME} (CQD) is a free, source-available browser extension for Chrome, Firefox, and Edge that adds one-click bulk download buttons inside Google Classroom, so students and teachers can download every attachment of an assignment or class without opening files one at a time. It is not affiliated with Google or Google Classroom.
+> ${LLMS_SUMMARY}
 
 Key facts:
-- Price: free, no account required.
-- Browsers: Chrome, Firefox, Edge, and all Chromium browsers (Brave, Opera, Vivaldi, Arc).
-- Core problem solved: Google Classroom has no native "download all attachments" action.
-- Also handles Google Drive's "Can't scan this file for viruses" interstitial during bulk downloads.
-- Developer: Adham Haitham — independent developer.
-- License: source-available (PolyForm Noncommercial 1.0.0); free for personal and educational use.
-- Latest version: ${APP_VERSION}.
-- Support: adhamhaithameid@gmail.com or GitHub issues.
-- Source code: ${STORE_LINKS.github}
+${LLMS_KEY_FACTS.map((fact) => `- ${fact}`).join('\n')}
 
 ## Install
 - [Chrome Web Store](${STORE_LINKS.chrome}): Official Chrome listing.
@@ -63,6 +56,10 @@ ${useCaseLinks.join('\n')}
 
 ## Comparisons
 ${compareLinks.join('\n')}
+
+## Machine-readable
+- [Pricing](${toAbsoluteSiteUrl('/pricing.md')}): Pricing facts ($0, one tier) in markdown for AI agents.
+- [Full content](${toAbsoluteSiteUrl('/llms-full.txt')}): Complete text of every guide page in one markdown document.
 
 ## Optional
 - [GitHub repository](${STORE_LINKS.github}): Source, issues, and release notes.

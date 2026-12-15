@@ -41,6 +41,7 @@ function makeFlowState(options: FlowOptions = {}) {
   return {
     setPendingExpiredHook: vi.fn(),
     setRegistryListener: vi.fn(),
+    rearmDeadline: vi.fn(),
     pendingByRequestId,
     pendingByDownloadId,
     pendingByUrl,
@@ -93,6 +94,7 @@ function makeFlowState(options: FlowOptions = {}) {
     isRegistered: (requestId: string) => pendingByRequestId.has(requestId),
     getPendingByRequestId: (id: string) => pendingByRequestId.get(id),
     getPendingByDownloadId: (id: number) => pendingByDownloadId.get(id),
+    hasBoundDownloads: () => pendingByDownloadId.size > 0,
     getPendingByBypassTabId: (tabId: number) => pendingByBypassTabId.get(tabId),
     getUnclaimedPendingByUrl: (url: string) => {
       const bucket = pendingByUrl.get(url);
@@ -127,7 +129,10 @@ async function loadFlow(options: FlowOptions = {}) {
     extractDriveFileId: vi.fn(() => null),
     extractAuthUserFromUrl: vi.fn(() => undefined),
   }));
-  vi.doMock('../entrypoints/background/url-helpers', () => ({
+  // Faithful module: only the URL routing is replaced. The naming helpers
+  // stay real, because the Firefox download call composes a filename (#940).
+  vi.doMock('../entrypoints/background/url-helpers', async (importOriginal) => ({
+    ...(await importOriginal<typeof import('../entrypoints/background/url-helpers')>()),
     getFilenameExt: (f: string) => f?.split('.').pop()?.toLowerCase() ?? '',
     normalizeUrl: vi.fn(() => ({ baseUrl: DRIVE_BASE, isDrive: true })),
     buildUrlWithAuthUser: vi.fn(

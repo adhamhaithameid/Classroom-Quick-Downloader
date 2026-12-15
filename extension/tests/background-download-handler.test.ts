@@ -77,6 +77,9 @@ async function loadDownloadHandler(options: LoadOptions = {}): Promise<TestConte
   };
   const stateModule = {
     setPendingExpiredHook: vi.fn(),
+    rearmDeadline: vi.fn(),
+    cancelledByUs: new Set<number>(),
+    isRegistered: (requestId: string) => pendingByRequestId.has(requestId),
     pendingByRequestId,
     pendingByDownloadId,
     pendingByUrl,
@@ -133,7 +136,10 @@ async function loadDownloadHandler(options: LoadOptions = {}): Promise<TestConte
     // FileRef; the id never affects sweep decisions.
     extractDriveFileId: () => null,
   }));
-  vi.doMock('../entrypoints/background/url-helpers', () => ({
+  // Faithful module: the URL routing and the spies are replaced. The naming
+  // helpers stay real, because the Firefox download call composes a filename (#940).
+  vi.doMock('../entrypoints/background/url-helpers', async (importOriginal) => ({
+    ...(await importOriginal<typeof import('../entrypoints/background/url-helpers')>()),
     normalizeUrl: normalizeUrlSpy,
     buildUrlWithAuthUser: buildUrlSpy,
     getFilenameExt: vi.fn((filename?: string) => filename?.split('.').pop()?.toLowerCase()),
@@ -1032,6 +1038,21 @@ describe('background download handler — start-callback timeout (S2)', () => {
       const out = ctx.mod.sanitizeDownloadName(meta);
       expect(out).not.toBe(meta);
       expect(out?.name).toBe('report.pdf');
+    });
+
+    it('drops an extension that is not a bare alphanumeric extension', async () => {
+      const ctx = await loadDownloadHandler();
+      for (const ext of ['pdf/../../x', '.pdf', 'p df', 'pdf\u202e', 'averyveryverylongext']) {
+        const out = ctx.mod.sanitizeDownloadName({ ext, name: 'report' });
+        expect(out?.ext, ext).toBeUndefined();
+        expect(out?.name).toBe('report');
+      }
+    });
+
+    it('keeps a bare extension untouched', async () => {
+      const ctx = await loadDownloadHandler();
+      const meta = { ext: 'PDF', name: 'report' };
+      expect(ctx.mod.sanitizeDownloadName(meta)).toBe(meta);
     });
   });
 

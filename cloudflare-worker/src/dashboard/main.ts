@@ -6,6 +6,7 @@ import { UPTIME_PING_PATH } from "../uptime";
 import { CHROME_STORE_PAGE_URL } from "../store-stats";
 import type { AdminNotification } from "../notifications";
 import { WORLD_MAP_COUNTRIES, WORLD_MAP_VIEWBOX } from "./world-map-svg";
+import { escapeHtml } from "../html-escape";
 
 /**
  * Shared admin JSON bundle: worker-side data that is not part of the DO
@@ -20,15 +21,6 @@ export interface DashboardAdminData {
     dismissedIds: string[];
   } | null;
   generatedAt?: number;
-}
-
-function escapeHtml(unsafe: string): string {
-  return unsafe
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#039;");
 }
 
 function safeJson(data: unknown): string {

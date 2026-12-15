@@ -75,6 +75,18 @@ describe('Cloudflare worker security headers', () => {
     expect(scriptSrc).not.toContain("unsafe-eval");
   });
 
+  it('allows the Cloudflare Web Analytics beacon in script-src', async () => {
+    // Cloudflare injects <script src="https://static.cloudflareinsights.com/…">
+    // into every HTML response at the edge. A script-src without that host
+    // makes the browser block the beacon on every route (found by the
+    // 2026-11-18 website smoke crawl: 23/23 routes logged the block).
+    const { buildContentSecurityPolicy } = await loadWorkerModule();
+    const csp = await buildContentSecurityPolicy('<html><body>x</body></html>');
+
+    const scriptSrc = csp.split(';').find((directive: string) => directive.includes('script-src'));
+    expect(scriptSrc).toContain('https://static.cloudflareinsights.com');
+  });
+
   it('keeps strict baseline directives in every generated policy', async () => {
     const { buildContentSecurityPolicy } = await loadWorkerModule();
     const csp = await buildContentSecurityPolicy('<html><body>no scripts</body></html>');
@@ -111,5 +123,35 @@ describe('Cloudflare worker security headers', () => {
     expect(csp).toContain(expectedSource('doThing("<b>");'));
     expect(csp).toContain(expectedSource('other();'));
     expect(csp).toContain(expectedSource('third();'));
+  });
+});
+
+// Guard: /overview and /landing2 are duplicates of the home page. They must
+// leave with a permanent redirect to `/` instead of serving a noindex page
+// with a cross-URL canonical, so Search Console stops listing them as
+// "Excluded by noindex tag" and the home page keeps all the signals.
+describe('Cloudflare worker duplicate home redirects', () => {
+  const ORIGIN = 'https://classroom-quick-downloader.adhamhaithameid.is-a.dev';
+  const env = {
+    ASSETS: {
+      fetch: async () => new Response('<html></html>', { headers: { 'content-type': 'text/html' } })
+    }
+  };
+
+  for (const path of ['/overview', '/overview/', '/landing2', '/landing2/']) {
+    it(`redirects ${path} to / with a 301`, async () => {
+      const { default: worker } = await loadWorkerModule();
+      const response = await worker.fetch(new Request(`${ORIGIN}${path}?ref=x`), env);
+      expect(response.status).toBe(301);
+      expect(response.headers.get('location')).toBe(`${ORIGIN}/?ref=x`);
+    });
+  }
+
+  it('does not redirect the editor or the home page', async () => {
+    const { default: worker } = await loadWorkerModule();
+    for (const path of ['/', '/overview-editor']) {
+      const response = await worker.fetch(new Request(`${ORIGIN}${path}`), env);
+      expect(response.status).toBe(200);
+    }
   });
 });

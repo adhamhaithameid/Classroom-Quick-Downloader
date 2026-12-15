@@ -1,9 +1,9 @@
 #!/usr/bin/env sh
 
 commit_msg_file="${1:?commit message file required}"
-blocked_name='[c]laude'
+blocked_name='[c]laude|[m]istral'
 
-if grep -Eiq "^(co-authored-by): .*(${blocked_name}|anthropic\\.com)|noreply@anthropic\\.com" "$commit_msg_file"; then
+if grep -Eiq "^(co-authored-by): .*(${blocked_name}|anthropic\\.com|mistral\\.ai)|noreply@anthropic\\.com|vibe@mistral\\.ai" "$commit_msg_file"; then
   echo "Blocked co-author trailers are not allowed in this repository." >&2
   exit 1
 fi

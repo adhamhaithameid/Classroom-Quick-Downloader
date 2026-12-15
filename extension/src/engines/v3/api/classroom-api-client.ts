@@ -1,6 +1,7 @@
 import { buildDriveDownloadUrl } from '../../../student_work/url-classifier';
 import type {
   ClassroomApiAttachment,
+  ClassroomApiAttachmentList,
   ClassroomApiClient,
   ClassroomApiRouteContext,
   ClassroomApiStudentSubmission,
@@ -9,9 +10,31 @@ import type {
 
 const CLASSROOM_API_BASE_URL = 'https://classroom.googleapis.com/v1';
 const DEFAULT_PAGE_SIZE = 200;
-/** csaa.5: hard cap of pages per list call (quota guard, not correctness). */
-const MAX_LIST_PAGES = 3;
+/**
+ * Safety cap of pages per list call (quota guard, not correctness): the loop
+ * normally ends when the API stops handing out nextPageToken. 20 pages ×
+ * 100 items covers any real course; the csaa.5 budget gate still fires
+ * before every HTTP call. (Audit 2026-11-18: the old cap of 3 silently cut
+ * large courses mid-pagination.)
+ */
+const MAX_LIST_PAGES = 20;
 const LIST_PAGE_SIZE = 100;
+
+/**
+ * HTTP 401 from the Classroom API: the token is dead. Thrown — never
+ * returned as an empty result — so callers can tell "auth failed" from
+ * "course is empty" and caches never hold that empty lie (audit
+ * 2026-11-18). CourseInventoryService resolves null (uncached), and the
+ * engine's refreshApiSnapshot warns without publishing a snapshot.
+ */
+export class ClassroomApiAuthError extends Error {
+  readonly status = 401;
+
+  constructor() {
+    super('[CQD Classroom] API token rejected (HTTP 401) — re-authentication needed');
+    this.name = 'ClassroomApiAuthError';
+  }
+}
 
 interface GoogleClassroomStudentSubmissionResponse {
   studentSubmissions?: GoogleClassroomSubmission[];
@@ -143,12 +166,45 @@ export class GoogleClassroomApiClient implements ClassroomApiClient {
     return !this.beforeCall || this.beforeCall();
   }
 
+  /**
+   * R9: one authorized GET. A 401 means the cached token is dead: drop it
+   * from the browser's cache and try once more with a fresh token. A second
+   * 401 throws ClassroomApiAuthError.
+   */
+  private async authorizedGet(
+    url: string,
+    auth: { token: string },
+    signal?: AbortSignal,
+  ): Promise<Response> {
+    const send = (): Promise<Response> => fetch(url, {
+      method: 'GET',
+      headers: { Authorization: `Bearer ${auth.token}` },
+      signal,
+    });
+    const first = await send();
+    if (first.status !== 401) return first;
+
+    await this.tokenProvider.invalidateToken?.(auth.token).catch(() => undefined);
+    const fresh = this.tokenProvider.invalidateToken
+      ? await this.tokenProvider.getAccessToken(false)
+      : null;
+    if (!fresh || fresh === auth.token) throw new ClassroomApiAuthError();
+    auth.token = fresh;
+    const second = await send();
+    if (second.status === 401) {
+      await this.tokenProvider.invalidateToken?.(fresh).catch(() => undefined);
+      throw new ClassroomApiAuthError();
+    }
+    return second;
+  }
+
   async fetchStudentSubmissions(
     context: ClassroomApiRouteContext,
     signal?: AbortSignal,
   ): Promise<ClassroomApiStudentSubmission[]> {
     const token = await this.tokenProvider.getAccessToken(false);
     if (!token) return [];
+    const auth = { token };
 
     const submissions: ClassroomApiStudentSubmission[] = [];
     let pageToken: string | null = null;
@@ -166,16 +222,8 @@ export class GoogleClassroomApiClient implements ClassroomApiClient {
       }
       if (pageToken) requestUrl.searchParams.set('pageToken', pageToken);
 
-      const response = await fetch(requestUrl.toString(), {
-        method: 'GET',
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-        signal,
-      });
-      if (!response.ok) {
-        return submissions;
-      }
+      const response = await this.authorizedGet(requestUrl.toString(), auth, signal);
+      if (!response.ok) return submissions;
 
       const payload = await response.json() as GoogleClassroomStudentSubmissionResponse;
       const batch = (payload.studentSubmissions || [])
@@ -197,16 +245,20 @@ export class GoogleClassroomApiClient implements ClassroomApiClient {
   /**
    * courseWork.list + courseWorkMaterials.list, materials embedded, driveFile
    * only (links/forms/youtube are not files), deduped by Drive id (first
-   * wins). Paginated with a hard page cap (csaa.5); any non-OK response
-   * yields the partial list — silent degradation per R7.
+   * wins). Paginates until the API stops handing out nextPageToken, bounded
+   * by the safety cap (csaa.5); any non-OK response except 401 yields the
+   * partial list — silent degradation per R7. A 401 throws
+   * ClassroomApiAuthError (an empty course must never mask a dead token).
    */
   async fetchCourseDriveFiles(
     courseId: string,
     authUser: string | null,
     signal?: AbortSignal,
-  ): Promise<ClassroomApiAttachment[]> {
+  ): Promise<ClassroomApiAttachmentList> {
     const token = await this.tokenProvider.getAccessToken(false);
     if (!token) return [];
+    const auth = { token };
+    let partial = false;
 
     const byId = new Map<string, ClassroomApiAttachment>();
     const collect = (materials: GoogleClassroomMaterial[] | undefined) => {
@@ -230,30 +282,36 @@ export class GoogleClassroomApiClient implements ClassroomApiClient {
     ): Promise<void> => {
       let pageToken: string | null = null;
       for (let page = 0; page < MAX_LIST_PAGES; page += 1) {
-        if (!this.budgetAvailable()) return;
+        if (!this.budgetAvailable()) {
+          partial = true;
+          return;
+        }
         const requestUrl = new URL(
           `${CLASSROOM_API_BASE_URL}/courses/${encodeURIComponent(courseId)}/${path}`,
         );
         requestUrl.searchParams.set('pageSize', String(LIST_PAGE_SIZE));
         if (pageToken) requestUrl.searchParams.set('pageToken', pageToken);
 
-        const response = await fetch(requestUrl.toString(), {
-          method: 'GET',
-          headers: { Authorization: `Bearer ${token}` },
-          signal,
-        });
-        if (!response.ok) return;
+        const response = await this.authorizedGet(requestUrl.toString(), auth, signal);
+        if (!response.ok) {
+          partial = true;
+          return;
+        }
 
         const payload = await response.json() as GoogleClassroomMaterialListResponse;
         for (const item of payload[collectionKey] || []) collect(item?.materials);
         if (!payload.nextPageToken) return;
         pageToken = payload.nextPageToken;
       }
+      // The safety cap stopped the paging with pages still left.
+      partial = true;
     };
 
     await listAll('courseWork', 'courseWork');
     await listAll('courseWorkMaterials', 'courseWorkMaterial');
 
-    return Array.from(byId.values());
+    const files: ClassroomApiAttachmentList = Array.from(byId.values());
+    if (partial) files.partial = true;
+    return files;
   }
 }

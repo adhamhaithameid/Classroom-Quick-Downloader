@@ -1,6 +1,7 @@
 // filepath: entrypoints/popup/App.tsx
 
 import { useEffect, useId, useMemo, useReducer, useRef, useState, useCallback, type KeyboardEvent, type MouseEvent } from 'react';
+import { ignoreRejection } from '../../src/shared/ignore-rejection';
 // Stillwater foundation (tokens, reset, focus, motion collapse) — shared
 // with the options page; App.css keeps the popup's surface rules.
 import '../../src/ui/stillwater.css';
@@ -11,7 +12,8 @@ import bmcLogoSrc from '../../assets/bmc-logo.svg';
 import chromeSvg from '../../assets/Chrome.svg';
 import firefoxSvg from '../../assets/Firefox.svg';
 import edgeSvg from '../../assets/Edge.svg';
-import avatarSrc from '../../assets/me.jpg';
+// 64 px WebP (shown at 20 px, sharp up to 3x DPR). Was a 568 KB 3024 px JPEG.
+import avatarSrc from '../../assets/me.webp';
 import {
   fetchChangelogDetailed,
   getMatchingRule,
@@ -48,6 +50,7 @@ import {
   popupCoreReducer,
   type PopupEngineMode,
 } from '../../src/ui/popup/view-state';
+import { QUEUE_PORT_NAME, type QueueView } from '../../src/ui/popup/queue-port';
 
 // External Links
 const SURVEY_URL = 'https://forms.gle/wPU2b1Qxa7svHqJa6';
@@ -86,8 +89,10 @@ function detectBrowser(): BrowserDetection {
   if (ua.includes('edg/') || ua.includes('edga/') || ua.includes('edgios/')) {
     return { browser: 'edge', isCertain: true };
   }
+  // Brave sends a plain Chrome user agent; only navigator.brave tells them apart.
+  const isBrave = typeof (navigator as Navigator & { brave?: unknown }).brave === 'object';
   // Chrome detection - only certain if explicitly Chrome
-  if (ua.includes('chrome') && !ua.includes('opr') && !ua.includes('opera') && !ua.includes('brave')) {
+  if (ua.includes('chrome') && !ua.includes('opr') && !ua.includes('opera') && !isBrave) {
     return { browser: 'chrome', isCertain: true };
   }
   // Default to Chrome for other Chromium browsers - not certain
@@ -144,9 +149,9 @@ function hexToHsl(hex: string): { h: number; s: number; l: number } {
   const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
   if (!result) return { h: 0, s: 70, l: 50 };
   
-  let r = parseInt(result[1], 16) / 255;
-  let g = parseInt(result[2], 16) / 255;
-  let b = parseInt(result[3], 16) / 255;
+  const r = parseInt(result[1], 16) / 255;
+  const g = parseInt(result[2], 16) / 255;
+  const b = parseInt(result[3], 16) / 255;
   
   const max = Math.max(r, g, b), min = Math.min(r, g, b);
   let h = 0, s = 0;
@@ -252,7 +257,7 @@ function getDistinctColorForTypeAtPosition(
   
   // Deterministic candidate generation
   const baseIndex = hashString(typeId) % BASE_COLORS.length;
-  let baseColor = BASE_COLORS[baseIndex];
+  const baseColor = BASE_COLORS[baseIndex];
   let candidate = getTriadicColor(baseColor, position);
   
   // Use stored if available AND distinct enough from *others* in the current used list
@@ -435,22 +440,65 @@ function App() {
   const [queuePaused, setQueuePausedFlag] = useState(false);
   useEffect(() => {
     const browserApi = (globalThis as any).chrome;
-    if (!browserApi?.runtime?.sendMessage) return;
+    if (!browserApi?.runtime) return;
     let alive = true;
-    const pull = () => {
-      browserApi.runtime.sendMessage({ type: 'CQD_QUEUE_SNAPSHOT' }, (res: any) => {
+    const apply = (res: QueueView | undefined) => {
+      if (alive && res?.ok) {
+        setQueueRows(res.rows ?? []);
+        setQueuePausedFlag(!!res.paused);
+      }
+    };
+    // Push, not poll: the background sends a view on connect and on every
+    // queue change, so the service worker can sleep when nothing happens.
+    // If the worker restarts, the port drops: reconnect a few times, then
+    // fall back to one snapshot.
+    const snapshotOnce = () => {
+      browserApi.runtime.sendMessage?.({ type: 'CQD_QUEUE_SNAPSHOT' }, (res: QueueView) => {
         void chrome.runtime.lastError;
-        if (alive && res?.ok) {
-          setQueueRows(res.rows ?? []);
-          setQueuePausedFlag(!!res.paused);
-        }
+        apply(res);
       });
     };
-    pull();
-    const timer = setInterval(pull, 600);
+    if (typeof browserApi.runtime.connect !== 'function') {
+      // Hosts without ports (tests, dev preview).
+      snapshotOnce();
+      return () => {
+        alive = false;
+      };
+    }
+    let port: chrome.runtime.Port | null = null;
+    let retries = 0;
+    let retryTimer: ReturnType<typeof setTimeout> | undefined;
+    const open = () => {
+      try {
+        port = browserApi.runtime.connect({ name: QUEUE_PORT_NAME });
+      } catch {
+        port = null;
+      }
+      if (!port) {
+        snapshotOnce();
+        return;
+      }
+      port.onMessage.addListener((res: QueueView) => {
+        retries = 0;
+        apply(res);
+      });
+      port.onDisconnect.addListener(() => {
+        void chrome.runtime.lastError;
+        port = null;
+        if (!alive) return;
+        if (retries >= 3) {
+          snapshotOnce();
+          return;
+        }
+        retries += 1;
+        retryTimer = setTimeout(open, 250 * retries);
+      });
+    };
+    open();
     return () => {
       alive = false;
-      clearInterval(timer);
+      clearTimeout(retryTimer);
+      port?.disconnect();
     };
   }, []);
 
@@ -578,7 +626,7 @@ function App() {
         // Wrapper for Firefox which doesn't return Promise for 'chrome' namespace
         const result = await new Promise<any>((resolve) => {
            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-           (browserApi.storage.local as any).get('local_stats', (res: any) => {
+           (browserApi.storage.local).get('local_stats', (res: any) => {
              // In Firefox/Chrome callback, result is the object
              if (browserApi.runtime.lastError) {
                resolve({});
@@ -643,7 +691,7 @@ function App() {
       }
     };
 
-    loadStats();
+    void loadStats();
 
     // 2. Listen for live updates (if user downloads while popup is open)
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -654,7 +702,7 @@ function App() {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         listener = (changes: any, area: string) => {
           if (area === 'local' && changes.local_stats) {
-            loadStats();
+            void loadStats();
           }
         };
         browserApi.storage.onChanged.addListener(listener);
@@ -715,6 +763,8 @@ function App() {
     return () => {
       cancelled = true;
     };
+    // Mount-only: the 'loading' check reads the first render's data on purpose.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // --- ESCAPE KEY TO CLOSE CHANGELOG ---
@@ -736,9 +786,21 @@ function App() {
   // --- SEEN STATE ---
   const [seen, setSeen] = useState(false);
   useEffect(() => {
-    if (version) {
-       isVersionSeen(version, changelogData).then(setSeen);
-    }
+    if (!version) return;
+    // A slower answer for an older version must not overwrite a newer one.
+    let stale = false;
+    isVersionSeen(version, changelogData).then(
+      (value) => {
+        if (!stale) setSeen(value);
+      },
+      () => undefined,
+    );
+    return () => {
+      stale = true;
+    };
+    // Keyed on the revision token on purpose: a new object with the same
+    // token must not re-run the storage read.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [version, changelogData?.revisionToken]);
 
   // --- GLOBAL SETTINGS LOGIC ---
@@ -900,9 +962,9 @@ function App() {
     if (!browserApi?.tabs) return;
 
     try {
-      browserApi.tabs.create({
+      ignoreRejection(browserApi.tabs.create({
         url: 'https://classroom.google.com/',
-      });
+      }));
     } catch {
       // ignore
     }
@@ -913,20 +975,29 @@ function App() {
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const browserApi = (globalThis as any).chrome as typeof chrome | undefined;
+    const openInWindow = () => {
+      try {
+        window.open(url, '_blank', 'noopener,noreferrer');
+      } catch {
+        // ignore
+      }
+    };
+
     if (browserApi?.tabs?.create) {
       try {
-        browserApi.tabs.create({ url });
+        // MV3 returns a Promise: a rejection skips the catch below, so the
+        // window.open fallback must also run when the Promise rejects.
+        const created: unknown = browserApi.tabs.create({ url });
+        if (created && typeof (created as PromiseLike<unknown>).then === 'function') {
+          (created as PromiseLike<unknown>).then(undefined, openInWindow);
+        }
         return;
       } catch {
         // fallback below
       }
     }
 
-    try {
-      window.open(url, '_blank', 'noopener,noreferrer');
-    } catch {
-      // ignore
-    }
+    openInWindow();
   }
 
   function handleChangelogWebsiteClick(event: MouseEvent<HTMLAnchorElement>): void {
@@ -1277,7 +1348,7 @@ function App() {
                           cy="50"
                           r={radius}
                           fill="none"
-                          stroke="var(--cqd-surface)"
+                          stroke="var(--cqd-ring-track)"
                           strokeWidth="10"
                         />
                         {totalDownloads > 0 ? (
@@ -1307,14 +1378,14 @@ function App() {
                             cy="50"
                             r={radius}
                             fill="none"
-                            stroke="#e5e7eb"
+                            stroke="var(--cqd-ring-track)"
                             strokeWidth="10"
                             className="cqd-ring-segment"
                           />
                         )}
                       </svg>
                       <div className="cqd-analytics-circle-inner">
-                        <div className="cqd-analytics-main-number">
+                        <div key={totalDownloads} className="cqd-analytics-main-number">
                           {totalDownloads}
                         </div>
                       </div>
@@ -1694,6 +1765,10 @@ function App() {
                         src={GITHUB_AVATAR_URL}
                         alt="Adham Haitham avatar"
                         className="cqd-designer-avatar"
+                        width={20}
+                        height={20}
+                        loading="lazy"
+                        decoding="async"
                       />
                       <span>
                         Designed &amp; built by{' '}

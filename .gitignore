@@ -59,6 +59,8 @@ __pycache__/
 CLAUDE.md
 .claude/
 tests/e2e/.firefox-profile/
+# Firefox QA download target (the #940 on-disk filename proof polls this folder)
+tests/e2e/.firefox-downloads/
 # e2e global-setup build stamp (source hash of the last Chrome build)
 tests/e2e/.build-stamp
 # Live real-Classroom tests: dedicated signed-in browser profile + login state

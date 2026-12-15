@@ -4,6 +4,9 @@
  */
 
 import { buildDriveDownloadUrl } from '../../src/shared/drive-endpoint';
+import { buildDocsExportUrlFrom } from '../../src/core/acquire/download-url';
+
+const DOCS_FILE_PATH = /^\/(?:u\/\d+\/)?(document|presentation|drawings|spreadsheets)\/d\/([^/]+)/;
 
 /**
  * Normalize a download URL and detect if it's a Drive URL.
@@ -18,6 +21,16 @@ import { buildDriveDownloadUrl } from '../../src/shared/drive-endpoint';
 export function normalizeUrl(rawUrl: string): { baseUrl: string; isDrive: boolean } {
   try {
     const url = new URL(rawUrl);
+    // Plan R6: a native Docs file goes to its export endpoint, and counts as
+    // a Drive download so an HTML sign-in page is caught, not saved.
+    if (url.hostname === 'docs.google.com') {
+      const docs = url.pathname.match(DOCS_FILE_PATH);
+      if (docs) {
+        if (/\/export(?:\/|$)/.test(url.pathname)) return { baseUrl: rawUrl, isDrive: true };
+        // DOCS_FILE_PATH only matches kinds that have an export format.
+        return { baseUrl: buildDocsExportUrlFrom(docs[1], docs[2]) as string, isDrive: true };
+      }
+    }
     const isDrive = url.hostname.includes('drive');
     if (!isDrive) return { baseUrl: rawUrl, isDrive: false };
 
@@ -100,14 +113,23 @@ export function extForMime(mime?: string): string | undefined {
  * Compose the filename the download pipeline suggests. Order of trust for
  * the extension: an extension present in the name itself, then the
  * wire-known extension, then the response MIME type. The name keeps the
- * Classroom title when one exists and falls back to a fixed base.
+ * Classroom title when one exists, then the browser's own suggested
+ * filename (D8: history re-downloads have no title — the wire name is the
+ * honest one), and falls back to a fixed base.
  */
 export function composeSuggestedFilename(opts: {
   name?: string;
+  /** Browser-determined filename, used only when no title is known. */
+  fallbackName?: string;
   knownExt?: string;
   mime?: string;
 }): string {
-  const base = opts.name?.trim() ? opts.name.trim() : 'classroom_download';
+  const base =
+    opts.name?.trim()
+      ? opts.name.trim()
+      : opts.fallbackName?.trim()
+        ? opts.fallbackName.trim()
+        : 'classroom_download';
   if (getFilenameExt(base)) return base;
   const ext = opts.knownExt?.toLowerCase() || extForMime(opts.mime);
   return ext ? `${base}.${ext}` : base;
