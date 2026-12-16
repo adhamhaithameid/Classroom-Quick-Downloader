@@ -2231,6 +2231,19 @@ function normalizeFailureDetail(input: unknown): string {
 // Durable Object class
 // ---------------------------------------------------------------------------
 
+/**
+ * True when the core shard still carries a legacy non-array changelogRevisions
+ * value that needs the one-time repair (bd v68u). Absence is the sharded
+ * steady state: persist() keeps changelogRevisions in its own shard key and
+ * strips it from the core, so a missing field is NOT a migration need.
+ * Kept as a named module function on purpose — an inline IIFE inside load()
+ * would shift the anonymous-function indices the CRAP baseline keys on.
+ */
+function isLegacyChangelogRevisionShape(raw: unknown): boolean {
+  if (typeof raw === "undefined") return false;
+  return !Array.isArray(raw);
+}
+
 export class DownloadsDurable {
   private state: DurableObjectState;
   private env: Env;
@@ -2391,7 +2404,7 @@ export class DownloadsDurable {
     // Merge stored with defaults to be robust to schema changes.
     const stepUpBypassNeedsMigration =
       typeof stored.ipAllowlistStepUpBypassEnabled !== "boolean";
-    const changelogRevisionNeedsMigration = !Array.isArray(
+    const changelogRevisionNeedsMigration = isLegacyChangelogRevisionShape(
       (stored as unknown as Record<string, unknown>).changelogRevisions,
     );
     const changelogConfigNeedsMigration = (() => {
@@ -3214,12 +3227,18 @@ export class DownloadsDurable {
       await this.persist();
     }
 
-    // Ensure daily flush alarm is scheduled.
-    await this.scheduleNextMidnightAlarm();
+    // bd v68u: arm the changelog auto-sync alarm FIRST, then the daily flush
+    // alarm. scheduleNextMidnightAlarm keeps an already-set earlier alarm, so
+    // an unchanged spin-up writes at most one alarm row instead of two (the
+    // old order wrote midnight first, then let the earlier sync alarm
+    // overwrite it). Same end state whenever the stored alarm is current;
+    // with a stale past alarm the sync simply re-arms on the next spin-up.
     const changelogAlarmDirty = await this.ensureChangelogAutoSyncAlarm(Date.now());
     if (changelogAlarmDirty) {
       await this.persist();
     }
+    // Ensure daily flush alarm is scheduled.
+    await this.scheduleNextMidnightAlarm();
   }
 
   private async persist(): Promise<void> {
@@ -3854,7 +3873,12 @@ export class DownloadsDurable {
     const safeTarget = clampInt(targetAt, 1, Number.MAX_SAFE_INTEGER, 0);
     if (safeTarget <= 0) return;
     const currentAlarm = await this.state.storage.getAlarm();
-    if (!currentAlarm || currentAlarm > safeTarget) {
+    // A stored alarm in the past is stale (missed while the DO was evicted),
+    // not an "earlier deadline": keeping it would block the new target here,
+    // and scheduleNextMidnightAlarm would then replace it wholesale, delaying
+    // whichever schedule the stale alarm stood for (bd v68u review: changelog
+    // auto-sync could slip by up to a day). Treat stale as unset.
+    if (!currentAlarm || currentAlarm < Date.now() || currentAlarm > safeTarget) {
       await this.state.storage.setAlarm(safeTarget);
     }
   }
