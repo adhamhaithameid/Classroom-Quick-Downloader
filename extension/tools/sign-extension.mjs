@@ -137,9 +137,15 @@ function makeJwt(issuer, secret) {
   return `${input}.${sig}`;
 }
 
+/** First 1000 chars of a response body, for diagnostic output. */
+function bodySnippet(bodyText, limit = 1000) {
+  const text = bodyText ?? '';
+  return text.length > limit ? `${text.slice(0, limit)}…[truncated]` : text;
+}
+
 /** Describe an API failure with everything needed to act on it. */
 function apiError(context, status, bodyText) {
-  let detail = bodyText?.slice(0, 1500) ?? '';
+  let detail = bodySnippet(bodyText, 1000);
   try {
     const json = JSON.parse(bodyText);
     if (json.error) detail = json.error;
@@ -150,7 +156,9 @@ function apiError(context, status, bodyText) {
   }
   const hints = {
     401: 'JWT rejected — check AMO_JWT_ISSUER/AMO_JWT_SECRET and that this machine’s clock is accurate.',
-    403: 'Credentials are valid but not allowed to modify this add-on — check AMO_ADDON_ID ownership.',
+    403: 'Credentials are valid but not allowed to modify this add-on — check AMO_ADDON_ID ownership. ' +
+      'HTTP 403 is also returned when the Firefox Add-on Distribution Agreement is not accepted: ' +
+      'sign in to https://addons.mozilla.org as the listing owner and accept it, then re-run.',
     404: 'Add-on or version not found under this account — check AMO_ADDON_ID (GUID or slug).',
     409: 'This version already exists on AMO. For unlisted channels the signed file is simply polled — if this persists unexpectedly, bump extension/package.json version or delete the AMO version.',
   };
@@ -255,12 +263,27 @@ async function main() {
     headers: { Authorization: `JWT ${jwt}` },
     body: stageForm,
   });
-  let uploadUuid = null;
+  // Read the staging body exactly once before branching: a second .json()/
+  // .text() on a consumed body returns "" and hides the failure detail
+  // (bd ktko — a 403 "accept the Firefox Add-on Distribution Agreement"
+  // used to print nothing). Response bodies are truncated before printing;
+  // request headers (which carry the JWT) are never printed.
+  const stageStatus = stageRes.status;
+  const stageBody = await stageRes.text();
+  let stagedUpload = null;
   if (stageRes.ok) {
-    const staged = await stageRes.json().catch(() => null);
-    uploadUuid = staged?.uuid ?? null;
+    try {
+      stagedUpload = stageBody ? JSON.parse(stageBody) : null;
+    } catch {
+      stagedUpload = null;
+    }
   }
+  const uploadUuid = stagedUpload?.uuid ?? null;
   if (!uploadUuid) {
+    // bd ktko: always show the staging status + body before any follow-up
+    // probing — the operator must see AMO's actual response (e.g. the
+    // unaccepted Firefox Add-on Distribution Agreement 403) to act on it.
+    console.error(`✗ staging upload failed (HTTP ${stageStatus}): ${bodySnippet(stageBody)}`);
     // Unknown add-on: fall back to the documented create flow (PUT the
     // addon resource with the staged uuid). A 404 here for a KNOWN add-on
     // means GUID-form lookup drift — retry the addon probe by slug first.
@@ -270,13 +293,16 @@ async function main() {
     );
     if (probe.ok && env.addonSlug) {
       fail(
-        `add-on ${probeId} exists but staging rejected the upload — inspect the ` +
-          `response below and re-run (AMO-side transient states do occur).`,
+        `add-on ${probeId} exists but staging rejected the upload ` +
+          `(HTTP ${stageStatus}: ${bodySnippet(stageBody)}). The staging response ` +
+          `is printed above — re-run unless the cause is permanent ` +
+          `(AMO-side transient states do occur).`,
       );
     }
     if (probe.ok) {
       fail(
-        `add-on ${env.addonId} exists publicly but the JWT account cannot see it. ` +
+        `add-on ${env.addonId} exists publicly but the JWT account cannot see it ` +
+          `(staging said HTTP ${stageStatus}: ${bodySnippet(stageBody)}). ` +
           `The AMO API keys may belong to a different addons.mozilla.org account ` +
           `than the listing owner — create keys while signed in as the listing ` +
           `owner (https://addons.mozilla.org/developers/addon/api/key/) and ` +
@@ -287,23 +313,28 @@ async function main() {
     console.log('ℹ Add-on is publicly unknown; running the create flow…');
     const created = await createNewAddon(env, jwt, xpiPath, versionUrl, version);
     if (!created) {
-      fail((await apiError('upload', stageRes.status, await stageRes.text())).message);
+      fail(apiError('upload', stageStatus, stageBody).message);
     }
   } else {
     // Poll staging until validation finishes, then create the version.
     let processed = false;
     let staged = null;
+    let lastPollStatus = null;
     const stageDeadline = Date.now() + env.pollTimeoutMs;
     while (Date.now() < stageDeadline) {
       const poll = await fetch(`${env.baseUrl}/api/v5/addons/upload/${uploadUuid}/`, {
         headers: { Authorization: `JWT ${jwt}` },
       });
+      lastPollStatus = poll.status;
       staged = poll.ok ? await poll.json().catch(() => null) : null;
       if (staged?.processed) break;
       await new Promise((r) => setTimeout(r, POLL_INTERVAL_MS));
     }
     if (!staged?.processed) {
-      fail(`upload ${uploadUuid} never finished validation within ${env.pollTimeoutMs} ms.`);
+      fail(
+        `upload ${uploadUuid} never finished validation within ${env.pollTimeoutMs} ms` +
+          (lastPollStatus !== null ? ` — last staging poll returned HTTP ${lastPollStatus}.` : '.'),
+      );
     }
     if (staged.valid === false) {
       fail(`AMO rejected the upload:\n${JSON.stringify(staged.validation_results, null, 2)}`);
