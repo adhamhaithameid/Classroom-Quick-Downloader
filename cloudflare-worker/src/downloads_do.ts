@@ -2231,6 +2231,19 @@ function normalizeFailureDetail(input: unknown): string {
 // Durable Object class
 // ---------------------------------------------------------------------------
 
+/**
+ * True when the core shard still carries a legacy non-array changelogRevisions
+ * value that needs the one-time repair (bd v68u). Absence is the sharded
+ * steady state: persist() keeps changelogRevisions in its own shard key and
+ * strips it from the core, so a missing field is NOT a migration need.
+ * Kept as a named module function on purpose — an inline IIFE inside load()
+ * would shift the anonymous-function indices the CRAP baseline keys on.
+ */
+function isLegacyChangelogRevisionShape(raw: unknown): boolean {
+  if (typeof raw === "undefined") return false;
+  return !Array.isArray(raw);
+}
+
 export class DownloadsDurable {
   private state: DurableObjectState;
   private env: Env;
@@ -2391,18 +2404,9 @@ export class DownloadsDurable {
     // Merge stored with defaults to be robust to schema changes.
     const stepUpBypassNeedsMigration =
       typeof stored.ipAllowlistStepUpBypassEnabled !== "boolean";
-    const changelogRevisionNeedsMigration = (() => {
-      const raw = (stored as unknown as Record<string, unknown>).changelogRevisions;
-      // bd v68u: persist() stores changelogRevisions in its own shard key and
-      // strips it from the core, so "absent from the core" is the steady
-      // state. Treating absence as a migration need marked every spin-up
-      // dirty and wrote 7 storage rows per load, exhausting the DO free-tier
-      // row budget in production. Only a legacy core blob still carrying a
-      // non-array value needs the one-time repair (dirty exactly once: after
-      // the repair persist the core no longer holds the field).
-      if (typeof raw === "undefined") return false;
-      return !Array.isArray(raw);
-    })();
+    const changelogRevisionNeedsMigration = isLegacyChangelogRevisionShape(
+      (stored as unknown as Record<string, unknown>).changelogRevisions,
+    );
     const changelogConfigNeedsMigration = (() => {
       if (!isPlainObject(stored.changelogConfig)) return true;
       const cfg = stored.changelogConfig as Record<string, unknown>;
