@@ -41,6 +41,10 @@ class CountingStorage {
     this.map.set(key, value);
   }
 
+  seedAlarm(ts: number): void {
+    this.alarm = ts;
+  }
+
   async get<T>(key: string): Promise<T | undefined> {
     return this.map.get(key) as T | undefined;
   }
@@ -200,6 +204,56 @@ describe("bd v68u: DO construction on unchanged state writes no storage rows", (
     // The DO must still be usable after a zero-write load.
     const res = await obj.fetch(new Request("http://do/config", { method: "GET" }));
     expect(res.status).toBe(200);
+  });
+
+  it("stale past alarm is re-armed to the earliest schedule without a persist", async () => {
+    // Codex P2 on the first cut: a past stored alarm is stale, not an
+    // "earlier deadline". scheduleAlarmAtEarliest must treat it as unset —
+    // otherwise the midnight scheduler replaces it wholesale and the
+    // changelog auto-sync slips by up to a day.
+    const seedStorage = new CountingStorage();
+    const seeder = makeDO(seedStorage);
+    await awaitLoaded(seeder);
+    await forcePersist(seeder);
+
+    const storage = new CountingStorage();
+    for (const key of ["analytics_state", "analytics_buffer", "analytics_pending_batches", "analytics_processed_ids", "analytics_website_telemetry", "analytics_changelog", "analytics_uninstall"]) {
+      const value = await seedStorage.get<unknown>(key);
+      if (value !== undefined) storage.seed(key, JSON.parse(JSON.stringify(value)));
+    }
+    const seedNextAutoSyncAt = Date.now() + 5 * 60_000;
+    const core = (await storage.get<Record<string, unknown>>(STORAGE_KEY)) ?? {};
+    core.changelogConfig = {
+      ...(core.changelogConfig as Record<string, unknown>),
+      applyMode: "auto_github",
+      autoSyncEnabled: true,
+      autoSyncIntervalMinutes: 60,
+      lastAutoSyncStatus: "ok",
+      nextAutoSyncAt: seedNextAutoSyncAt,
+    };
+    storage.seed(STORAGE_KEY, core);
+    const pastAlarm = Date.now() - 60_000;
+    storage.seedAlarm(pastAlarm);
+
+    const obj = makeDO(storage);
+    await awaitLoaded(obj);
+
+    // Zero state writes; the stale alarm is re-armed (one write) and the
+    // midnight scheduler must not stack a second write past the re-arm
+    // unless the sync deadline lands past the next daily flush window.
+    expect(storage.puts).toBe(0);
+    expect(storage.setAlarmCalls).toBeGreaterThanOrEqual(1);
+    expect(storage.setAlarmCalls).toBeLessThanOrEqual(2);
+    const nextMidnight = (() => {
+      const next = new Date();
+      next.setUTCHours(0, 15, 0, 0);
+      if (next.getTime() <= Date.now()) next.setUTCDate(next.getUTCDate() + 1);
+      return next.getTime();
+    })();
+    expect(await storage.getAlarm()).toBe(Math.min(seedNextAutoSyncAt, nextMidnight));
+    // The schedule survives the spin-up unchanged.
+    const d = (obj as unknown as { d: { changelogConfig: { nextAutoSyncAt?: number } } }).d;
+    expect(d.changelogConfig.nextAutoSyncAt).toBe(seedNextAutoSyncAt);
   });
 
   it("legacy sparse state repairs exactly once, then loads with zero writes", async () => {

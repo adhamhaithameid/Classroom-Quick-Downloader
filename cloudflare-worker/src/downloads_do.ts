@@ -3873,7 +3873,12 @@ export class DownloadsDurable {
     const safeTarget = clampInt(targetAt, 1, Number.MAX_SAFE_INTEGER, 0);
     if (safeTarget <= 0) return;
     const currentAlarm = await this.state.storage.getAlarm();
-    if (!currentAlarm || currentAlarm > safeTarget) {
+    // A stored alarm in the past is stale (missed while the DO was evicted),
+    // not an "earlier deadline": keeping it would block the new target here,
+    // and scheduleNextMidnightAlarm would then replace it wholesale, delaying
+    // whichever schedule the stale alarm stood for (bd v68u review: changelog
+    // auto-sync could slip by up to a day). Treat stale as unset.
+    if (!currentAlarm || currentAlarm < Date.now() || currentAlarm > safeTarget) {
       await this.state.storage.setAlarm(safeTarget);
     }
   }
