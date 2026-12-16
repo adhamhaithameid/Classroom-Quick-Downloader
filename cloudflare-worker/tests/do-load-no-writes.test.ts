@@ -1,0 +1,259 @@
+import { describe, it, expect, vi } from "vitest";
+import { DownloadsDurable } from "../src/downloads_do";
+import type { Env } from "../src/types";
+import type { DurableObjectState } from "@cloudflare/workers-types";
+import type { StoredEvent } from "../src/types";
+
+// The flush-alarm guard below must not depend on real D1 — mock the archive
+// the same way tests/do-flush-hardening.test.ts does.
+vi.mock("../src/event-archive", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../src/event-archive")>();
+  return {
+    ...actual,
+    ensureArchiveSchema: vi.fn(async () => ({ ok: true })),
+    archiveBatch: vi.fn(async (..._args: unknown[]) => {
+      return { ok: true };
+    }),
+    pruneArchive: vi.fn(async () => true),
+    readArchiveStats: vi.fn(async () => null),
+  };
+});
+
+// bd v68u: on 2026-12-15 production threw "Exceeded allowed rows written in
+// Durable Objects free tier" inside DownloadsDurable.load() during
+// construction. Constructing the DO on unchanged state must write nothing:
+// zero storage rows (puts) and at most one alarm write per spin-up.
+//
+// These tests are the reproduction AND the acceptance gate. Storage mock is
+// the Map-based pattern from tests/quota-guard.test.ts wrapped with counters.
+
+const STORAGE_KEY = "analytics_state";
+
+class CountingStorage {
+  private map = new Map<string, unknown>();
+  private alarm: number | null = null;
+  puts = 0;
+  deletes = 0;
+  setAlarmCalls = 0;
+  deleteAlarmCalls = 0;
+
+  seed(key: string, value: unknown): void {
+    this.map.set(key, value);
+  }
+
+  async get<T>(key: string): Promise<T | undefined> {
+    return this.map.get(key) as T | undefined;
+  }
+
+  async put(key: string, value: unknown): Promise<void> {
+    this.puts += 1;
+    this.map.set(key, value);
+  }
+
+  async delete(key: string): Promise<void> {
+    this.deletes += 1;
+    this.map.delete(key);
+  }
+
+  async getAlarm(): Promise<number | null> {
+    return this.alarm;
+  }
+
+  async setAlarm(ts: number): Promise<void> {
+    this.setAlarmCalls += 1;
+    this.alarm = ts;
+  }
+
+  async deleteAlarm(): Promise<void> {
+    this.deleteAlarmCalls += 1;
+    this.alarm = null;
+  }
+}
+
+class MockState {
+  storage = new CountingStorage();
+  waitUntil(promise: Promise<unknown>): void {
+    void promise.catch(() => {});
+  }
+}
+
+function makeEnv(): Env {
+  return { DO_SHARED_SECRET: "secret", MAX_BATCH_EVENTS: "10000" } as Env;
+}
+
+function makeDO(storage: CountingStorage): DownloadsDurable {
+  const state = new MockState();
+  state.storage = storage;
+  return new DownloadsDurable(state as unknown as DurableObjectState, makeEnv());
+}
+
+async function awaitLoaded(obj: DownloadsDurable): Promise<void> {
+  await (obj as unknown as { loaded: Promise<void> }).loaded;
+}
+
+async function forcePersist(obj: DownloadsDurable): Promise<void> {
+  await (obj as unknown as { persist(): Promise<void> }).persist();
+}
+
+async function coreSnapshot(storage: CountingStorage): Promise<string> {
+  return JSON.stringify(await storage.get<unknown>(STORAGE_KEY));
+}
+
+// Seed for the auto_github scenario: a fully valid changelogConfig (passes the
+// changelogConfigNeedsMigration checks) with auto sync enabled and a future
+// nextAutoSyncAt, so load() must NOT treat the schedule as expired.
+function autoGithubSeed(now: number): Record<string, unknown> {
+  return {
+    configVersion: 3,
+    changelogConfig: {
+      rules: [],
+      applyMode: "auto_github",
+      autoSyncEnabled: true,
+      autoSyncIntervalMinutes: 60,
+      lastAutoSyncStatus: "ok",
+      liveHash: "seed-live-hash",
+      markdownSourceUrl:
+        "https://raw.githubusercontent.com/adhamhaithameid/Classroom-Quick-Downloader/main/user-friendly-changelog.md",
+      markdownHelpUrl:
+        "https://raw.githubusercontent.com/adhamhaithameid/Classroom-Quick-Downloader/main/user-friendly-changelog.md",
+      lastUpdated: now - 60_000,
+      nextAutoSyncAt: now + 30 * 60_000,
+    },
+  };
+}
+
+describe("bd v68u: DO construction on unchanged state writes no storage rows", () => {
+  it("empty storage: construction writes nothing", async () => {
+    const storage = new CountingStorage();
+    const obj = makeDO(storage);
+
+    await awaitLoaded(obj);
+
+    expect(storage.puts).toBe(0);
+    expect(storage.deletes).toBe(0);
+    expect(storage.setAlarmCalls).toBeLessThanOrEqual(1);
+  });
+
+  it("state seeded by one full persist: reload writes nothing", async () => {
+    // Produce a genuinely persisted state through the real persist() path.
+    const seedStorage = new CountingStorage();
+    const seeder = makeDO(seedStorage);
+    await awaitLoaded(seeder);
+    await forcePersist(seeder);
+    expect(seedStorage.puts).toBe(7); // sanity: the seeder wrote the 7 shards
+
+    const storage = new CountingStorage();
+    // Copy the persisted shards into a fresh storage so the counters below
+    // measure ONLY the second DO's construction.
+    for (const key of ["analytics_state", "analytics_buffer", "analytics_pending_batches", "analytics_processed_ids", "analytics_website_telemetry", "analytics_changelog", "analytics_uninstall"]) {
+      const value = await seedStorage.get<unknown>(key);
+      if (value !== undefined) storage.seed(key, JSON.parse(JSON.stringify(value)));
+    }
+    const before = await coreSnapshot(storage);
+
+    const obj = makeDO(storage);
+    await awaitLoaded(obj);
+
+    expect(storage.puts).toBe(0);
+    expect(storage.deletes).toBe(0);
+    expect(storage.setAlarmCalls).toBeLessThanOrEqual(1);
+    expect(await coreSnapshot(storage)).toBe(before);
+  });
+
+  it("auto_github changelog sync with future nextAutoSyncAt: reload writes nothing", async () => {
+    // Model the production shape: a mature state that was persisted through
+    // the real persist() path (all config fields present), then switched to
+    // auto_github sync with a future nextAutoSyncAt. Load must not write.
+    const seedStorage = new CountingStorage();
+    const seeder = makeDO(seedStorage);
+    await awaitLoaded(seeder);
+    await forcePersist(seeder);
+
+    const storage = new CountingStorage();
+    for (const key of ["analytics_state", "analytics_buffer", "analytics_pending_batches", "analytics_processed_ids", "analytics_website_telemetry", "analytics_changelog", "analytics_uninstall"]) {
+      const value = await seedStorage.get<unknown>(key);
+      if (value !== undefined) storage.seed(key, JSON.parse(JSON.stringify(value)));
+    }
+    const seedNextAutoSyncAt = Date.now() + 30 * 60_000;
+    const core = (await storage.get<Record<string, unknown>>(STORAGE_KEY)) ?? {};
+    core.changelogConfig = {
+      ...(core.changelogConfig as Record<string, unknown>),
+      applyMode: "auto_github",
+      autoSyncEnabled: true,
+      autoSyncIntervalMinutes: 60,
+      lastAutoSyncStatus: "ok",
+      nextAutoSyncAt: seedNextAutoSyncAt,
+    };
+    storage.seed(STORAGE_KEY, core);
+    const before = await coreSnapshot(storage);
+
+    const obj = makeDO(storage);
+    await awaitLoaded(obj);
+
+    expect(storage.puts).toBe(0);
+    expect(storage.deletes).toBe(0);
+    expect(storage.setAlarmCalls).toBeLessThanOrEqual(1);
+    expect(await coreSnapshot(storage)).toBe(before);
+    // The schedule must survive the spin-up unchanged.
+    const d = (obj as unknown as { d: { changelogConfig: { nextAutoSyncAt?: number } } }).d;
+    expect(d.changelogConfig.nextAutoSyncAt).toBe(seedNextAutoSyncAt);
+    // The DO must still be usable after a zero-write load.
+    const res = await obj.fetch(new Request("http://do/config", { method: "GET" }));
+    expect(res.status).toBe(200);
+  });
+
+  it("legacy sparse state repairs exactly once, then loads with zero writes", async () => {
+    // Missing-field-filled-by-default may be dirty ONCE, then stable (plan
+    // requirement). The second spin-up over the repaired storage must not
+    // write anything.
+    const storage = new CountingStorage();
+    storage.seed(STORAGE_KEY, autoGithubSeed(Date.now()));
+
+    const first = makeDO(storage);
+    await awaitLoaded(first);
+    expect(storage.puts).toBeLessThanOrEqual(7); // one repair persist at most
+
+    const putsAfterFirst = storage.puts;
+    const setAlarmsAfterFirst = storage.setAlarmCalls;
+
+    const second = makeDO(storage);
+    await awaitLoaded(second);
+
+    expect(storage.puts).toBe(putsAfterFirst);
+    expect(storage.setAlarmCalls).toBe(setAlarmsAfterFirst);
+    expect(storage.deletes).toBe(0);
+    expect(storage.setAlarmCalls).toBeLessThanOrEqual(1);
+  });
+});
+
+describe("bd v68u guard: real mutations still persist", () => {
+  it("a due flush alarm still writes storage rows", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-10-24T00:30:00.000Z"));
+    const storage = new CountingStorage();
+    const event: StoredEvent = {
+      status: "success",
+      file_type: "pdf",
+      browser: "chrome",
+      os: "windows",
+      ext_version: "1.9.2",
+      duration_ms: 100,
+      bypass_used: false,
+      language: "en",
+      timestamp: Date.now(),
+      seq: 1,
+    };
+    storage.seed(STORAGE_KEY, {
+      buffer: [event],
+      lastFlushAt: Date.parse("2026-10-23T12:00:00.000Z"),
+      retryState: { consecutiveFailures: 0 },
+      configVersion: 3,
+    });
+
+    const obj = makeDO(storage);
+    await obj.alarm();
+
+    expect(storage.puts).toBeGreaterThan(0);
+    vi.useRealTimers();
+  });
+});

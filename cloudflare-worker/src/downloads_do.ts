@@ -2391,9 +2391,18 @@ export class DownloadsDurable {
     // Merge stored with defaults to be robust to schema changes.
     const stepUpBypassNeedsMigration =
       typeof stored.ipAllowlistStepUpBypassEnabled !== "boolean";
-    const changelogRevisionNeedsMigration = !Array.isArray(
-      (stored as unknown as Record<string, unknown>).changelogRevisions,
-    );
+    const changelogRevisionNeedsMigration = (() => {
+      const raw = (stored as unknown as Record<string, unknown>).changelogRevisions;
+      // bd v68u: persist() stores changelogRevisions in its own shard key and
+      // strips it from the core, so "absent from the core" is the steady
+      // state. Treating absence as a migration need marked every spin-up
+      // dirty and wrote 7 storage rows per load, exhausting the DO free-tier
+      // row budget in production. Only a legacy core blob still carrying a
+      // non-array value needs the one-time repair (dirty exactly once: after
+      // the repair persist the core no longer holds the field).
+      if (typeof raw === "undefined") return false;
+      return !Array.isArray(raw);
+    })();
     const changelogConfigNeedsMigration = (() => {
       if (!isPlainObject(stored.changelogConfig)) return true;
       const cfg = stored.changelogConfig as Record<string, unknown>;
@@ -3214,12 +3223,18 @@ export class DownloadsDurable {
       await this.persist();
     }
 
-    // Ensure daily flush alarm is scheduled.
-    await this.scheduleNextMidnightAlarm();
+    // bd v68u: arm the changelog auto-sync alarm FIRST, then the daily flush
+    // alarm. scheduleNextMidnightAlarm keeps an already-set earlier alarm, so
+    // an unchanged spin-up writes at most one alarm row instead of two (the
+    // old order wrote midnight first, then let the earlier sync alarm
+    // overwrite it). Same end state whenever the stored alarm is current;
+    // with a stale past alarm the sync simply re-arms on the next spin-up.
     const changelogAlarmDirty = await this.ensureChangelogAutoSyncAlarm(Date.now());
     if (changelogAlarmDirty) {
       await this.persist();
     }
+    // Ensure daily flush alarm is scheduled.
+    await this.scheduleNextMidnightAlarm();
   }
 
   private async persist(): Promise<void> {
