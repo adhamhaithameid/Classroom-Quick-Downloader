@@ -3213,18 +3213,31 @@ export class DownloadsDurable {
       }
     }
 
-    if (
-      hadLegacyIps ||
-      strippedEventIps ||
-      configDirty ||
-      pendingCompacted ||
-      failurePruned ||
-      stepUpBypassNeedsMigration ||
-      changelogRevisionNeedsMigration ||
-      changelogConfigNeedsMigration ||
-      changelogDraftNeedsMigration
-    ) {
-      await this.persist();
+    // bd uta6: a storage-write failure here (DO free-tier row quota, as in
+    // the 2026-12-15 incident) must not throw out of the constructor — that
+    // turns every construction on a fresh isolate into a 502 on the request
+    // path. Each write is caught separately so one failed step never blocks
+    // the next (a failed repair persist must not skip alarm arming): the
+    // deferred work retries on the next real mutation or alarm handler, and
+    // console.warn keeps the deferrals visible in wrangler tail.
+    try {
+      if (
+        hadLegacyIps ||
+        strippedEventIps ||
+        configDirty ||
+        pendingCompacted ||
+        failurePruned ||
+        stepUpBypassNeedsMigration ||
+        changelogRevisionNeedsMigration ||
+        changelogConfigNeedsMigration ||
+        changelogDraftNeedsMigration
+      ) {
+        await this.persist();
+      }
+    } catch (error) {
+      console.warn(
+        `[downloads_do] load-time repair persist deferred (serving with in-memory state): ${String(error).slice(0, 200)}`,
+      );
     }
 
     // bd v68u: arm the changelog auto-sync alarm FIRST, then the daily flush
@@ -3233,12 +3246,23 @@ export class DownloadsDurable {
     // old order wrote midnight first, then let the earlier sync alarm
     // overwrite it). Same end state whenever the stored alarm is current;
     // with a stale past alarm the sync simply re-arms on the next spin-up.
-    const changelogAlarmDirty = await this.ensureChangelogAutoSyncAlarm(Date.now());
-    if (changelogAlarmDirty) {
-      await this.persist();
+    try {
+      const changelogAlarmDirty = await this.ensureChangelogAutoSyncAlarm(Date.now());
+      if (changelogAlarmDirty) {
+        await this.persist();
+      }
+    } catch (error) {
+      console.warn(
+        `[downloads_do] changelog auto-sync arm deferred: ${String(error).slice(0, 200)}`,
+      );
     }
-    // Ensure daily flush alarm is scheduled.
-    await this.scheduleNextMidnightAlarm();
+
+    try {
+      // Ensure daily flush alarm is scheduled.
+      await this.scheduleNextMidnightAlarm();
+    } catch (error) {
+      console.warn(`[downloads_do] midnight alarm scheduling deferred: ${String(error).slice(0, 200)}`);
+    }
   }
 
   private async persist(): Promise<void> {

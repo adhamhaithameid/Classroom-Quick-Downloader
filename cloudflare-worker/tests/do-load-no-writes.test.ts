@@ -36,6 +36,8 @@ class CountingStorage {
   deletes = 0;
   setAlarmCalls = 0;
   deleteAlarmCalls = 0;
+  // bd uta6: simulate the free-tier row-quota lockout (every write throws).
+  failWrites = false;
 
   seed(key: string, value: unknown): void {
     this.map.set(key, value);
@@ -50,6 +52,9 @@ class CountingStorage {
   }
 
   async put(key: string, value: unknown): Promise<void> {
+    if (this.failWrites) {
+      throw new Error("Exceeded allowed rows written in Durable Objects free tier.");
+    }
     this.puts += 1;
     this.map.set(key, value);
   }
@@ -64,6 +69,9 @@ class CountingStorage {
   }
 
   async setAlarm(ts: number): Promise<void> {
+    if (this.failWrites) {
+      throw new Error("Exceeded allowed rows written in Durable Objects free tier.");
+    }
     this.setAlarmCalls += 1;
     this.alarm = ts;
   }
@@ -254,6 +262,41 @@ describe("bd v68u: DO construction on unchanged state writes no storage rows", (
     // The schedule survives the spin-up unchanged.
     const d = (obj as unknown as { d: { changelogConfig: { nextAutoSyncAt?: number } } }).d;
     expect(d.changelogConfig.nextAutoSyncAt).toBe(seedNextAutoSyncAt);
+  });
+
+  it("a storage write failure during load is deferred, not thrown", async () => {
+    // bd uta6: with the free-tier row quota exhausted, every load-time write
+    // fails. Construction must survive (serve in-memory state, defer repairs
+    // and rollovers) instead of throwing and 502-ing the request path until
+    // the daily reset.
+    const storage = new CountingStorage();
+    storage.failWrites = true;
+    // Full production-shaped auto_github config whose nextAutoSyncAt has gone
+    // past: the rollover marks it dirty, but the persist cannot land under the
+    // quota lockout — load must defer it in-memory instead of throwing.
+    const seedNextAutoSyncAt = Date.now() - 60_000;
+    storage.seed(STORAGE_KEY, {
+      changelogConfig: {
+        applyMode: "auto_github",
+        autoSyncEnabled: true,
+        autoSyncIntervalMinutes: 60,
+        lastAutoSyncStatus: "ok",
+        liveHash: "seed-hash",
+        nextAutoSyncAt: seedNextAutoSyncAt,
+      },
+    });
+
+    const obj = makeDO(storage);
+    await awaitLoaded(obj);
+
+    const res = await obj.fetch(new Request("http://do/health", { method: "GET" }));
+    expect(res.status).toBe(200);
+    const payload = (await res.json()) as { ok: boolean };
+    expect(payload.ok).toBe(true);
+    // The rollover still armed the in-memory schedule for the next sync.
+    const d = (obj as unknown as { d: { changelogConfig: { nextAutoSyncAt?: number } } }).d;
+    expect(d.changelogConfig.nextAutoSyncAt).toBeGreaterThan(Date.now());
+    expect(d.changelogConfig.nextAutoSyncAt).not.toBe(seedNextAutoSyncAt);
   });
 
   it("legacy sparse state repairs exactly once, then loads with zero writes", async () => {
