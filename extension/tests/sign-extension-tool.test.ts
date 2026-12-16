@@ -211,6 +211,14 @@ describe('tools/sign-extension.mjs against a stub AMO', () => {
     const metaOut = path.join(signedOut, 'signed.xpi.json');
     const preXpi = fs.existsSync(xpiOut) ? fs.readFileSync(xpiOut) : null;
     const preMeta = fs.existsSync(metaOut) ? fs.readFileSync(metaOut) : null;
+    // resolveVersion() prefers the real build manifest over the fixture zip
+    // filename. Hide any local firefox-mv2 build output so the version comes
+    // from the fixture ("fake-1.2.3-firefox.zip") and the test stays
+    // hermetic in checkouts that hold older builds.
+    const ffBuildDir = path.join(signedOut, 'firefox-mv2');
+    const ffBuildBackup = path.join(signedOut, 'firefox-mv2.test-backup');
+    const hadFfBuild = fs.existsSync(ffBuildDir);
+    if (hadFfBuild) fs.renameSync(ffBuildDir, ffBuildBackup);
 
     routes['POST /api/v5/addons/upload/'] = (_req, res) => json(res, 200, { uuid });
     routes.GET_POLL = (_req, res) => json(res, 200, { processed: true, valid: true });
@@ -233,6 +241,10 @@ describe('tools/sign-extension.mjs against a stub AMO', () => {
       else fs.writeFileSync(xpiOut, preXpi);
       if (preMeta === null) fs.rmSync(metaOut, { force: true });
       else fs.writeFileSync(metaOut, preMeta);
+      if (hadFfBuild) {
+        fs.rmSync(ffBuildDir, { recursive: true, force: true });
+        fs.renameSync(ffBuildBackup, ffBuildDir);
+      }
     }
   });
 });
