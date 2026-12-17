@@ -53,7 +53,6 @@ describe('background state module', () => {
     expect(state.pendingByDownloadId).toBeInstanceOf(Map);
     expect(state.pendingByUrl).toBeInstanceOf(Map);
     expect(state.cancelledByUs).toBeInstanceOf(Set);
-    expect(state.recentDownloads).toBeInstanceOf(Map);
   });
 
   it('exports expected constants and classroom URL pattern', async () => {

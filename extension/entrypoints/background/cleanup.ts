@@ -10,7 +10,6 @@ import {
   unbindDownloadId,
   pendingByRequestId,
   cancelledByUs,
-  recentDownloads,
   PENDING_DOWNLOAD_TTL_MS,
 } from './state';
 
@@ -67,13 +66,6 @@ export function cleanupOrphanedPendingDownloads(options: OrphanSweepOptions = {}
       options.onExpired(pending);
     } else {
       cleanup(pending);
-    }
-  }
-
-  // Also clean recentDownloads older than TTL
-  for (const [filename, timestamp] of recentDownloads.entries()) {
-    if (timestamp < staleThreshold) {
-      recentDownloads.delete(filename);
     }
   }
 

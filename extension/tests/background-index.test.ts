@@ -55,7 +55,6 @@ function makeStateModule(options: {
       return undefined;
     },
     cancelledByUs: options.cancelledByUs ?? new Set<number>(),
-    recentDownloads: new Map(),
     CLEANUP_INTERVAL_MS: options.cleanupInterval ?? 1000,
     IS_FIREFOX: options.isFirefox ?? false,
   };
@@ -110,7 +109,6 @@ describe('background/index', () => {
     }));
     vi.doMock('../entrypoints/background/analytics-alarm', () => ({
       ensureAnalyticsAlarm,
-      checkAndCloseFileTab: vi.fn(),
     }));
     vi.doMock('../entrypoints/background/message-sender', () => ({
       sendStatusToTab: vi.fn(),
@@ -216,7 +214,6 @@ describe('background/index', () => {
     }));
     vi.doMock('../entrypoints/background/analytics-alarm', () => ({
       ensureAnalyticsAlarm: vi.fn(),
-      checkAndCloseFileTab: vi.fn(),
     }));
     vi.doMock('../entrypoints/background/message-sender', () => ({
       sendStatusToTab,
@@ -293,7 +290,6 @@ describe('background/index', () => {
     }));
     vi.doMock('../entrypoints/background/analytics-alarm', () => ({
       ensureAnalyticsAlarm: vi.fn(),
-      checkAndCloseFileTab: vi.fn(),
     }));
     vi.doMock('../entrypoints/background/message-sender', () => ({
       sendStatusToTab: vi.fn(),
@@ -362,7 +358,6 @@ describe('background/index', () => {
     }));
     vi.doMock('../entrypoints/background/analytics-alarm', () => ({
       ensureAnalyticsAlarm: vi.fn(),
-      checkAndCloseFileTab: vi.fn(),
     }));
     vi.doMock('../entrypoints/background/message-sender', () => ({
       sendStatusToTab: vi.fn(),
@@ -526,7 +521,6 @@ describe('background/index', () => {
     }));
     vi.doMock('../entrypoints/background/analytics-alarm', () => ({
       ensureAnalyticsAlarm: vi.fn(),
-      checkAndCloseFileTab: vi.fn(),
     }));
     vi.doMock('../entrypoints/background/message-sender', () => ({ sendStatusToTab, setDownloadStatusListener: vi.fn() }));
     vi.doMock('../entrypoints/background/download-handler', () => ({

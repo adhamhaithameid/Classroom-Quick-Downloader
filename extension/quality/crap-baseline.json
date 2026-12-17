@@ -2,7 +2,7 @@
   "threshold": 30,
   "hotspots": {
     "entrypoints/background/entitlement.ts::resolveInstallId#1": 56,
-    "entrypoints/background/index.ts::(anonymous)#27": 30.2,
+    "entrypoints/background/index.ts::(anonymous)#22": 30.2,
     "entrypoints/content/button-factory.ts::createDownloadButton>(anonymous)#1": 33.7,
     "entrypoints/content/button-factory.ts::createDownloadButton>(anonymous)#2": 96.4,
     "entrypoints/content/detection-keywords.ts::parseUnicodeDate#1": 36.8,

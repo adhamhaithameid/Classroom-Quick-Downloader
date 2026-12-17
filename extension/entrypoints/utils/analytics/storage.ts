@@ -478,6 +478,23 @@ function computeChecksum(data: string): string {
   return Math.abs(hash).toString(36);
 }
 
+/**
+ * JSON with object keys sorted at every level. chrome.storage.local returns
+ * objects with sorted keys, so a checksum over plain JSON.stringify fails on
+ * every read (#1007). Hash this key-order-independent form instead.
+ */
+function stableStringify(value: unknown): string {
+  return JSON.stringify(value, (_key, v: unknown) =>
+    v && typeof v === 'object' && !Array.isArray(v)
+      ? Object.fromEntries(
+          Object.keys(v as Record<string, unknown>)
+            .sort()
+            .map((k) => [k, (v as Record<string, unknown>)[k]])
+        )
+      : v
+  );
+}
+
 let inMemoryQueue: AnalyticsEvent[] | null = null;
 let inMemoryChecksum: string | null = null;
 
@@ -497,7 +514,7 @@ export async function __resetStorageForTests(): Promise<void> {
 }
 
 async function saveQueueWithIntegrity(queue: AnalyticsEvent[]): Promise<void> {
-  const data = JSON.stringify(queue);
+  const data = stableStringify(queue);
   const checksum = computeChecksum(data);
   const ok = await storageSet({
     [STORAGE_KEYS.QUEUE]: queue,
@@ -523,12 +540,14 @@ async function loadQueueWithIntegrity(): Promise<{ queue: AnalyticsEvent[]; vali
     return { queue: [], valid: true };
   }
 
-  const data = JSON.stringify(raw);
-  const computed = computeChecksum(data);
+  const computed = computeChecksum(stableStringify(raw));
   const sanitized = sanitizeQueue(raw);
   const sanitizedQueue = sanitized.queue;
+  // Checksums written before #1007 hashed plain JSON; accept them too.
+  const matches =
+    storedChecksum === computed || storedChecksum === computeChecksum(JSON.stringify(raw));
 
-  if (storedChecksum && storedChecksum !== computed) {
+  if (storedChecksum && !matches) {
     console.warn('[CQD Analytics] Queue integrity check failed; keeping raw queue to avoid data loss');
     inMemoryQueue = sanitizedQueue.slice();
     inMemoryChecksum = computed;

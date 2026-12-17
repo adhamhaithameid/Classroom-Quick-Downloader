@@ -13,6 +13,7 @@ import {
   saveStats,
   storageGet,
   storageSet,
+  __storageTestInternals,
 } from '../entrypoints/utils/analytics/storage';
 import { DEFAULT_CONFIG, DEFAULT_META, STORAGE_KEYS } from '../entrypoints/utils/analytics/constants';
 import type { AnalyticsEvent } from '../entrypoints/utils/analytics/types';
@@ -244,6 +245,38 @@ describe('analytics storage', () => {
     expect(normalizedMalformed?.duration_ms).toBe(0);
     expect(normalizedMalformed?.count).toBeUndefined();
     expect(loaded.queue.some((ev) => ev.file_type === 'unknown')).toBe(true);
+  });
+
+  it('integrity check passes when storage returns objects with reordered keys (#1007)', async () => {
+    const storageData = installStorageMock();
+    // chrome.storage.local hands objects back with sorted keys
+    const sortKeys = (value: unknown): unknown =>
+      Array.isArray(value)
+        ? value.map(sortKeys)
+        : value && typeof value === 'object'
+          ? Object.fromEntries(
+              Object.keys(value as object)
+                .sort()
+                .map((k) => [k, sortKeys((value as Record<string, unknown>)[k])])
+            )
+          : value;
+    const queue = [makeEvent({ id: 'order-1', rollup: false }), makeEvent({ id: 'order-2', rollup: false })];
+    await __storageTestInternals.saveQueueWithIntegrity(queue);
+    storageData[STORAGE_KEYS.QUEUE] = sortKeys(storageData[STORAGE_KEYS.QUEUE]);
+
+    const loaded = await __storageTestInternals.loadQueueWithIntegrity();
+    expect(loaded.valid).toBe(true);
+    expect(loaded.queue.map((ev) => ev.id)).toEqual(['order-1', 'order-2']);
+  });
+
+  it('integrity check accepts a legacy plain-JSON checksum', async () => {
+    const queue = [makeEvent({ id: 'legacy-sum-1', rollup: false })];
+    installStorageMock({
+      [STORAGE_KEYS.QUEUE]: queue,
+      [STORAGE_KEYS.INTEGRITY]: computeChecksum(JSON.stringify(queue)),
+    });
+    const loaded = await __storageTestInternals.loadQueueWithIntegrity();
+    expect(loaded.valid).toBe(true);
   });
 
   it('returns queue on checksum mismatch without dropping data', async () => {
