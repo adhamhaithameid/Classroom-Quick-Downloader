@@ -61,9 +61,18 @@ export interface BrowserSaveOptions {
   useContainers: boolean;
 }
 
+/**
+ * Feature test for the Chromium naming hook. Shared by the probe and the
+ * listener registration in background/index.ts, so both agree.
+ */
+export function hasDeterminingFilename(downloads: { onDeterminingFilename?: unknown } | undefined): boolean {
+  const event = downloads?.onDeterminingFilename as { addListener?: unknown } | null | undefined;
+  return typeof event?.addListener === 'function';
+}
+
 /** Probe the running browser once. */
 export function probeCapabilities(downloads: DownloadsApiLike, useContainers: boolean): SaveCapabilities {
-  const determiningFilename = typeof downloads.onDeterminingFilename === 'object' && !!downloads.onDeterminingFilename;
+  const determiningFilename = hasDeterminingFilename(downloads);
   return {
     determiningFilename,
     // Only Gecko downloads take a cookieStoreId; Chromium rejects the key.

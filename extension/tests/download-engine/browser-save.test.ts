@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createBrowserSave, probeCapabilities, type DownloadsApiLike } from '../../src/adapters/download/browser-save';
+import { createBrowserSave, hasDeterminingFilename, probeCapabilities, type DownloadsApiLike } from '../../src/adapters/download/browser-save';
 
 function api(overrides: Partial<DownloadsApiLike> = {}): DownloadsApiLike & { calls: Array<Record<string, unknown>> } {
   const calls: Array<Record<string, unknown>> = [];
@@ -18,9 +18,17 @@ function api(overrides: Partial<DownloadsApiLike> = {}): DownloadsApiLike & { ca
 
 describe('new engine: browser save adapter', () => {
   it('detects the Chromium family by its filename event, not the user agent', () => {
-    expect(probeCapabilities({ ...api(), onDeterminingFilename: {} }, true).determiningFilename).toBe(true);
-    expect(probeCapabilities({ ...api(), onDeterminingFilename: {} }, true).containers).toBe(false);
+    const hook = { addListener: () => undefined };
+    expect(probeCapabilities({ ...api(), onDeterminingFilename: hook }, true).determiningFilename).toBe(true);
+    expect(probeCapabilities({ ...api(), onDeterminingFilename: hook }, true).containers).toBe(false);
     expect(probeCapabilities(api(), true).containers).toBe(true);
+  });
+
+  it('needs a callable addListener before it counts the filename hook', () => {
+    expect(hasDeterminingFilename(undefined)).toBe(false);
+    expect(hasDeterminingFilename({})).toBe(false);
+    expect(hasDeterminingFilename({ onDeterminingFilename: {} })).toBe(false);
+    expect(hasDeterminingFilename({ onDeterminingFilename: { addListener: () => undefined } })).toBe(true);
   });
 
   it('passes the final name up front and the container on Gecko', async () => {

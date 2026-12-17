@@ -64,6 +64,7 @@ import { installRuntimeErrorReporting } from '../utils/analytics/runtime-errors'
 import { buildUninstallUrl } from '../utils/analytics/flush';
 import { loadStats } from '../utils/analytics/storage';
 import { createWorkerRuntimeBridge } from '../../src/adapters/bridge/runtime-bridge';
+import { hasDeterminingFilename } from '../../src/adapters/download/browser-save';
 import { startBridgeDownloadService } from './bridge-download-service';
 import {
   askFromBridge,
@@ -537,14 +538,21 @@ export default defineBackground(() => {
     },
   });
 
-  // 1) onDeterminingFilename (Chrome only)
-  if (!IS_FIREFOX && chrome.downloads && chrome.downloads.onDeterminingFilename) {
+  // 1) onDeterminingFilename: registered by feature test, not by user agent,
+  // so any browser with the hook gives the new engine its naming step.
+  if (hasDeterminingFilename(chrome.downloads)) {
     chrome.downloads.onDeterminingFilename.addListener((item, suggest) => {
       // New engine downloads: the name was set before the start; only an
       // extension from the response type may still be added.
       const engineName = newEngine?.engine.nameFor(item);
       if (engineName) {
         suggest({ filename: engineName, conflictAction: 'uniquify' });
+        return;
+      }
+      // The classic engine names Firefox downloads in onCreated (below):
+      // leave its Firefox path as it was.
+      if (IS_FIREFOX) {
+        suggest();
         return;
       }
       let pending = getPendingByDownloadId(item.id);
