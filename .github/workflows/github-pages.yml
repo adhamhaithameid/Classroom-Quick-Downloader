@@ -1,31 +1,28 @@
-name: Build & Deploy Knowledge Graph
+name: Build & Deploy Project Pages
 
-# GitHub Pages hosts ONLY the graphify knowledge-graph output — a standalone,
-# self-contained site (vendored vis-network, no links to any other site).
-# The marketing website deploys separately to Cloudflare Pages (website-deploy.yml).
-# PRs build + validate the graph; pushes to main deploy it.
+# GitHub Pages hosts a small link hub (pages/index.html) with three cards:
+#   /floorplan/  the floorplan map, built from pages/floorplan-src (tools/build_floorplan.sh)
+#   /graph/      the graphify knowledge graph (self-contained, vendored vis-network)
+#   the website  the marketing site, which deploys separately to Cloudflare Pages
+# Each card shows when its target last changed (tools/build_pages_hub.py).
+# Every PR rebuilds both maps (and uploads a preview); every push to main and
+# every finished website deploy publishes them.
 
 on:
   push:
     branches: [main]
-    paths:
-      - "extension/**"
-      - "cloudflare-worker/**"
-      - "oracle-backend/**"
-      - "tools/rebuild_graph.py"
-      - ".github/workflows/github-pages.yml"
   pull_request:
     branches: [main]
-    paths:
-      - "extension/**"
-      - "cloudflare-worker/**"
-      - "oracle-backend/**"
-      - "tools/rebuild_graph.py"
-      - ".github/workflows/github-pages.yml"
+  # Refresh the website card's time after each website deploy.
+  workflow_run:
+    workflows: ["Deploy Website (Cloudflare Pages)"]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
   pull-requests: write
@@ -37,7 +34,8 @@ concurrency:
 
 jobs:
   build:
-    name: Build Knowledge Graph
+    name: Build Knowledge Graph and Hub
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -91,18 +89,45 @@ jobs:
           gh pr comment "${{ github.event.number }}" --body-file /tmp/diff.md
 
       - name: Snapshot graph for future diffs (main only)
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: cp graphify-out/graph.json graphify-out/graph.json.previous
 
+      - name: Build floorplan
+        run: tools/build_floorplan.sh "$RUNNER_TEMP/floorplan.html"
+
+      - name: Assemble hub site
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WEBSITE_URL: ${{ vars.PUBLIC_SITE_URL }}
+        run: |
+          set -euo pipefail
+          # The last good website deploy on main; empty falls back to the last website/ commit.
+          WEBSITE_UPDATED="$(gh run list --repo "${{ github.repository }}" \
+            --workflow website-deploy.yml --branch main --status success --limit 1 \
+            --json updatedAt --jq '.[0].updatedAt // empty' || true)"
+          export WEBSITE_UPDATED
+          python tools/build_pages_hub.py --graph-site graphify-out/site \
+            --floorplan-page "$RUNNER_TEMP/floorplan.html" --out _site
+          test -f _site/index.html && test -f _site/floorplan/index.html && test -f _site/graph/index.html
+          ! grep -q "{{" _site/index.html || { echo "::error::unfilled placeholder in hub page"; exit 1; }
+
+      - name: Upload preview (PRs only)
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: pages-preview
+          path: _site
+          retention-days: 7
+
       - name: Upload Pages artifact
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
-          path: graphify-out/site
+          path: _site
 
   deploy:
-    name: Deploy Graph to GitHub Pages
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    name: Deploy Hub to GitHub Pages
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
     needs: build
     runs-on: ubuntu-latest
     environment:

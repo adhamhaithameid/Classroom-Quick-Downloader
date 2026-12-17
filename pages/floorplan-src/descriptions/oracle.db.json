@@ -1,0 +1,24 @@
+{
+  "files": {
+    "oracle-backend/internal/db/coverage_extra_test.go": {
+      "name": "Database init tests",
+      "description": "Checks read-only opening and that the bigger database is skipped when its address is missing."
+    },
+    "oracle-backend/internal/db/db.go": {
+      "name": "Records database",
+      "description": "Opens the old server's main records database, creates its tables on first run, and offers a read-only opening."
+    },
+    "oracle-backend/internal/db/migration_ci_test.go": {
+      "name": "Migration tests",
+      "description": "Checks fresh databases get all tables, running twice is harmless, default switches exist and raw events can't be changed."
+    },
+    "oracle-backend/internal/db/postgres_test.go": {
+      "name": "Postgres connection test",
+      "description": "A small check that the Postgres connection opens when configured."
+    },
+    "oracle-backend/internal/db/postgres.go": {
+      "name": "Postgres connection",
+      "description": "Opens the optional Postgres database used to mirror stored records."
+    }
+  }
+}

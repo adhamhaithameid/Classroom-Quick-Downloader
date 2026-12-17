@@ -1,0 +1,165 @@
+{
+  "files": {
+    "tests/e2e/console-hygiene.spec.ts": {
+      "name": "Console hygiene tests",
+      "description": "Closes a tab mid-download and fails if the extension logs a hidden error while messaging it."
+    },
+    "tests/e2e/core-flow.spec.ts": {
+      "name": "Core flow tests",
+      "description": "Walks the main journey — open a class, see download buttons and flag badges — in a real browser on captured pages."
+    },
+    "tests/e2e/diagnostics-page.spec.ts": {
+      "name": "Diagnostics page tests",
+      "description": "Opens the built diagnostics page and checks its report renders without leaking email addresses."
+    },
+    "tests/e2e/download-start-timeout.spec.ts": {
+      "name": "Download timeout tests",
+      "description": "Aims a download at a server that never answers and checks the button settles with an honest timeout error."
+    },
+    "tests/e2e/extension-smoke.spec.ts": {
+      "name": "Extension smoke tests",
+      "description": "Loads the built extension into a browser and proves it injects its buttons onto a Classroom page."
+    },
+    "tests/e2e/flag-badges.spec.ts": {
+      "name": "Flag badge tests",
+      "description": "Checks comment and edited badges render on real posts — combined into one badge when both apply."
+    },
+    "tests/e2e/global-setup.ts": {
+      "name": "Pre-test build step",
+      "description": "Builds the extension before browser checks run, rebuilding only when its source files actually changed."
+    },
+    "tests/e2e/headed/filename-security.spec.ts": {
+      "name": "Filename security tests",
+      "description": "Downloads attachments with hostile file names in a visible browser and checks they save safely."
+    },
+    "tests/e2e/live/lang-corpus.mjs": {
+      "name": "Language corpus library",
+      "description": "Shared helpers that collect, normalize and store real Classroom text per language for keyword audits."
+    },
+    "tests/e2e/live/lang-corpus.spec.ts": {
+      "name": "Language corpus tests",
+      "description": "Checks the corpus helpers pull the real captured Classroom strings — English and Arabic — out of saved pages."
+    },
+    "tests/e2e/live/language-reconcile.spec.ts": {
+      "name": "Language reconcile audit",
+      "description": "Audits the extension's comment and edited keyword lists per language against real Classroom text."
+    },
+    "tests/e2e/live/live-auth.spec.ts": {
+      "name": "Live sign-in probe",
+      "description": "Confirms each configured test account is still signed into Classroom before the live checks run."
+    },
+    "tests/e2e/live/live-discovery.spec.ts": {
+      "name": "Live class discovery",
+      "description": "Walks the signed-in account's real Classroom and records each class and whether the account teaches or studies it."
+    },
+    "tests/e2e/live/live-flows.ts": {
+      "name": "Live flow helpers",
+      "description": "Shared live-suite helpers: pick the target class, find an assignment with real attachments, verify real downloads land."
+    },
+    "tests/e2e/live/live-harness.ts": {
+      "name": "Live test harness",
+      "description": "Launches the live browser on the dedicated signed-in profile and gates the suite when sign-in or setup is missing."
+    },
+    "tests/e2e/live/live-student.spec.ts": {
+      "name": "Live student tests",
+      "description": "On a real class as a student, downloads real attachments and proves the files land on disk."
+    },
+    "tests/e2e/live/live-teacher.spec.ts": {
+      "name": "Live teacher tests",
+      "description": "As a teacher on a real class, checks downloads across stream posts, assignment details and student submissions."
+    },
+    "tests/e2e/live/parse.spec.ts": {
+      "name": "Live parser tests",
+      "description": "Checks the page parsers extract classes, assignments and download buttons — offline, with no Google account."
+    },
+    "tests/e2e/live/parse.ts": {
+      "name": "Classroom page parsers",
+      "description": "Reads Classroom page HTML: finds class cards, assignment links, attachment cards and the extension's own buttons."
+    },
+    "tests/e2e/options-page.spec.ts": {
+      "name": "Options page tests",
+      "description": "Opens the built options page, flips the settings, and checks they survive a reload."
+    },
+    "tests/e2e/qa/harness.ts": {
+      "name": "QA harness",
+      "description": "Launches the extension against the fake Classroom, captures downloads and console output, and separates extension bugs from rig bugs.",
+      "review": "new exports: FIREFOX_DOWNLOAD_DIR"
+    },
+    "tests/e2e/qa/qa-01-buttons.spec.ts": {
+      "name": "Download button checks",
+      "description": "On the fake Classroom, checks each real attachment gets exactly one download button and Forms or video links get none."
+    },
+    "tests/e2e/qa/qa-02-download-all.spec.ts": {
+      "name": "Download-all checks",
+      "description": "Exercises the download-all control: grouping, progress text, success reset, failure state and hold-to-cancel."
+    },
+    "tests/e2e/qa/qa-03-flags.spec.ts": {
+      "name": "Flag display checks",
+      "description": "Checks flag badges: one treatment per post, placement in right-to-left layouts, dark theme and live toggling."
+    },
+    "tests/e2e/qa/qa-04-popup.spec.ts": {
+      "name": "Popup checks",
+      "description": "Opens the real popup with seeded stats and checks the analytics card, settings toggles and the open-Classroom offer."
+    },
+    "tests/e2e/qa/qa-05-navigation.spec.ts": {
+      "name": "Navigation checks",
+      "description": "Clicks through stream, classwork, details and submissions without reloads, checking the extension keeps up with changes."
+    },
+    "tests/e2e/qa/qa-06-downloads.spec.ts": {
+      "name": "Real download checks",
+      "description": "Runs real downloads through the fake Drive and verifies the bytes the browser received, not just the button state."
+    },
+    "tests/e2e/qa/qa-07-live-canary.spec.ts": {
+      "name": "Live canary check",
+      "description": "Read-only visit to real Classroom that checks its structure still matches what the extension expects."
+    },
+    "tests/e2e/qa/qa-08-resilience.spec.ts": {
+      "name": "Resilience checks",
+      "description": "Drives downloads into failing servers and bad files; every failure must end in an honest message, never a stuck button."
+    },
+    "tests/e2e/qa/qa-08-single-observer.spec.ts": {
+      "name": "Single observer check",
+      "description": "Proves the extension builds exactly one page-change watcher per tab, no matter how many features listen."
+    },
+    "tests/e2e/qa/qa-09-update-dot.spec.ts": {
+      "name": "Update pill checks",
+      "description": "Seeds an available-update state and checks the popup's version pill pulses for each reason and clears when dismissed."
+    },
+    "tests/e2e/qa/qa-perf.spec.ts": {
+      "name": "Performance budget check",
+      "description": "Bursts new posts onto the page and fails if handling a change takes longer than the 6ms budget."
+    },
+    "tests/e2e/qa/qa-types.ts": {
+      "name": "QA result shapes",
+      "description": "Defines what each QA check records: results, download evidence, console rules and failure classes."
+    },
+    "tests/e2e/qa/report-generator.mjs": {
+      "name": "QA report generator",
+      "description": "Rebuilds the QA report from saved results, showing which manual checks are automated and which failed."
+    },
+    "tests/e2e/qa/simulator-sanity.spec.ts": {
+      "name": "Simulator sanity checks",
+      "description": "Proves the rig works — fake pages served under the real address, primitives present, extension loaded — before journeys run."
+    },
+    "tests/e2e/qa/v3-base-flag-on.spec.ts": {
+      "name": "V3 engine flag checks",
+      "description": "Pins the v3 engine: API-found files join the visible ones, and API failures never break the page."
+    },
+    "tests/e2e/simulator/annotate.spec.ts": {
+      "name": "Annotate mode tests",
+      "description": "Real-browser checks of the simulator's notes tool: pins land where you click and exports carry the details."
+    },
+    "tests/e2e/simulator/popup-fidelity.spec.ts": {
+      "name": "Popup fidelity tests",
+      "description": "Proves the simulator's popup matches the real extension popup: exact size, real markup, dismissal behavior."
+    },
+    "tests/e2e/student-work-by-status.spec.ts": {
+      "name": "By-status submissions tests",
+      "description": "Checks download buttons and the download-all control on the by-status student-work view in a real browser."
+    },
+    "tests/e2e/student-work.spec.ts": {
+      "name": "Student submissions tests",
+      "description": "Drives the student-work submission page in a real browser and checks download buttons land on submitted files."
+    }
+  }
+}

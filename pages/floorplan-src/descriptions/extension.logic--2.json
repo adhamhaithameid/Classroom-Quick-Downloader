@@ -1,0 +1,134 @@
+{
+  "files": {
+    "extension/src/download-all/group-manager.ts": {
+      "name": "Button group registry",
+      "description": "Tracks which download buttons belong to which post group, hides duplicate buttons, and flags groups for refresh."
+    },
+    "extension/src/download-all/refresh.ts": {
+      "name": "Group refresh loop",
+      "description": "Refreshes groups marked dirty, updating each group's Download All button and state."
+    },
+    "extension/src/download-all/state.ts": {
+      "name": "Group shared state",
+      "description": "Holds the selectors, timing constants and the button-to-group-to-file links the Download All feature shares."
+    },
+    "extension/src/download-all/types.ts": {
+      "name": "Group data shapes",
+      "description": "Defines the shapes for a download button, its file and its post group in the Download All feature."
+    },
+    "extension/src/download-all/utils.ts": {
+      "name": "Button progress helpers",
+      "description": "Reads a download button's state, paints its progress visual, and matches the page's text direction."
+    },
+    "extension/src/entitlement/activate.ts": {
+      "name": "License controller",
+      "description": "Checks the user's license with the server, keeps working offline on a cached pass, and locks only past grace or on tamper."
+    },
+    "extension/src/entitlement/cache.ts": {
+      "name": "License cache",
+      "description": "Stores the signed license token locally, checking its shape on every read and dropping it on logout."
+    },
+    "extension/src/entitlement/config.ts": {
+      "name": "License settings",
+      "description": "Holds the license feature's constants: its verification key, grace period, storage keys and server paths."
+    },
+    "extension/src/entitlement/verify.ts": {
+      "name": "License token checker",
+      "description": "Checks a signed license token's two parts, its fields and its expiry, returning the unlocked, grace or locked state."
+    },
+    "extension/src/history/download-stats.ts": {
+      "name": "Lifetime download counter",
+      "description": "Counts lifetime downloads, checksummed against tampering, and drives the level ladder behind celebrations."
+    },
+    "extension/src/history/history-store.ts": {
+      "name": "Download history",
+      "description": "Keeps a capped, checksummed local list of finished downloads, searchable by filename.",
+      "review": "new exports: canonicalJson, recordChecksum, checksumMatches"
+    },
+    "extension/src/icon/icon-state-machine.ts": {
+      "name": "Toolbar icon states",
+      "description": "Decides the toolbar icon's animation phase and its flash after a download settles, as pure steps with no timers inside."
+    },
+    "extension/src/queue/queue-engine.ts": {
+      "name": "Download queue scheduler",
+      "description": "Decides which downloads may start and which wait, as pure steps: no browser calls, no timers."
+    },
+    "extension/src/retry/backoff.ts": {
+      "name": "Retry pause planner",
+      "description": "Plans each retry's wait with bounded exponential backoff and full jitter, and says when retries run out."
+    },
+    "extension/src/roles/compute-engine.ts": {
+      "name": "Decision announcer",
+      "description": "Reads the engine's flag and placement decisions and announces them on the page bus, carrying them untouched."
+    },
+    "extension/src/roles/detect-engine.ts": {
+      "name": "Discovery announcer",
+      "description": "Reads the engine's tracked posts and announces scans and discovered files on the page bus."
+    },
+    "extension/src/roles/harden-engine.ts": {
+      "name": "Health announcer",
+      "description": "Announces throttle level changes and requested repairs on the page bus, staying silent while values are unchanged."
+    },
+    "extension/src/roles/render-engine.ts": {
+      "name": "Render announcer",
+      "description": "Announces each button or badge the engine actually placed on the page, staying silent when a cycle placed nothing."
+    },
+    "extension/src/shared/download-watchdog.ts": {
+      "name": "Watchdog time limit",
+      "description": "Fixes one shared silence limit and error message both download paths use before giving up on a stuck download."
+    },
+    "extension/src/shared/drive-endpoint.ts": {
+      "name": "Download link source",
+      "description": "The single place that builds Google Drive's direct download link, so page and background can never disagree."
+    },
+    "extension/src/strategies/detect/api-detector.ts": {
+      "name": "API-backed detector",
+      "description": "Reads flags for a post from the fetched API snapshot instead of page words, so the page engine can confirm what it saw."
+    },
+    "extension/src/student_work/button.ts": {
+      "name": "Student work download button",
+      "description": "Creates the download button on a student's work page, resolving the real file link on click with cancel and timeout handling."
+    },
+    "extension/src/student_work/channel.ts": {
+      "name": "Resolve result channel",
+      "description": "Shares file-link resolution results between the extension's page scripts, matched up by request id."
+    },
+    "extension/src/student_work/constants.ts": {
+      "name": "Student work keys",
+      "description": "Holds the link parameters, timeouts and message names the student-work flow shares, marked as channel version 1."
+    },
+    "extension/src/student_work/extractor.ts": {
+      "name": "Resolved link finder",
+      "description": "Hunts a student-work page for the resolved Drive download link, scoring candidates from anchors, resources and scripts."
+    },
+    "extension/src/student_work/hint-token.ts": {
+      "name": "Student hint helpers",
+      "description": "Pulls the student-work owner hint from the address and decodes its coded form into a usable value."
+    },
+    "extension/src/student_work/resolver.ts": {
+      "name": "Student work link resolver",
+      "description": "Works out a student work file's direct download link in stages, matching names and extensions against hints."
+    },
+    "extension/src/student_work/url-classifier.ts": {
+      "name": "Student work links",
+      "description": "Recognizes student-work addresses and attachment links, and pulls out Drive ids, account numbers and download links."
+    },
+    "extension/src/ui/popup/view-state.ts": {
+      "name": "Popup view decisions",
+      "description": "Decides, as pure steps, which popup screen and status line to show and how the engine controls read."
+    },
+    "extension/src/ui/settings/store.ts": {
+      "name": "Settings store",
+      "description": "One load, save and watch path for every setting, migrating old stored values into the current shape.",
+      "review": "new exports: DownloadEngineChoice, DOWNLOAD_ENGINE_CHOICES"
+    },
+    "extension/src/ui/stillwater.css": {
+      "name": "Shared page styling",
+      "description": "The shared color, type and spacing foundation for the popup and options screens; each screen adds its own rules."
+    },
+    "extension/src/update/update-state.ts": {
+      "name": "Update dot decider",
+      "description": "Decides what the update dot points at, preferring a pending browser update over a newer unseen release."
+    }
+  }
+}

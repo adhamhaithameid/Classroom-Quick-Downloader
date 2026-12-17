@@ -1,0 +1,48 @@
+{
+  "files": {
+    "website/src/routes/seo-head.guard.test.ts": {
+      "name": "Homepage search-head guard",
+      "description": "Guard for how the homepage appears in search results: the title must survive truncation inside a 60-character budget, the description stays within the roughly-160-character display budget, and the page declares the live domain's root as its one true address."
+    },
+    "website/src/routes/site-assets.guard.test.ts": {
+      "name": "Static asset reference guard",
+      "description": "Guards the site's image references: no unfinished {placeholder} file paths may ever ship, image addresses are built through the site's path helper rather than string-glued (so subfolder hosting doesn't break them), and every referenced image must actually exist in the site's images folder."
+    },
+    "website/src/routes/site-map/+page.svelte": {
+      "name": "Human-readable site map page",
+      "description": "A visitor-facing table of contents for the whole site: every public page grouped under friendly headings (core pages, video demos, install guides, use-case guides, comparisons, trust and support), built from the same list of searchable pages the search-engine files use. The render test covers it."
+    },
+    "website/src/routes/sitemap.xml/+server.ts": {
+      "name": "Search-engine sitemap (sitemap.xml)",
+      "description": "The sitemap file search engines crawl: every page the site wants listed, with each page's importance (the homepage highest), how often it tends to change, its hand-curated last-changed date, plus the image and video entries so those can surface in search too. Pre-built at deploy time; a guard test pins its contents."
+    },
+    "website/src/routes/style-consistency.guard.test.ts": {
+      "name": "Style consistency guard",
+      "description": "Keeps the site's look uniform: the frosted-glass styles must be defined once in the shared stylesheet and imported from the main one (no private copies), design tokens live in the main stylesheet, the grid-bending painter stays the only grid source, and pages keep the brand green rather than drifting to off-palette shades."
+    },
+    "website/src/routes/support/+page.svelte": {
+      "name": "Support page",
+      "description": "A guide page telling visitors how to get help — built from the shared guide catalog with the standard support content (contacts, issue reporting). No file imports it; it's reachable at its own address."
+    },
+    "website/src/routes/typography.guard.test.ts": {
+      "name": "Typography guard",
+      "description": "Keeps the site's lettering consistent and correct: no text may ask for a font weight the self-hosted font file can't actually render, headings get balanced line breaks and paragraphs wrap neatly everywhere, and animated counters and metric numbers use fixed-width digits so they don't wobble while counting."
+    },
+    "website/src/routes/uninstall/+page.svelte": {
+      "name": "Uninstall (goodbye) page",
+      "description": "The page the extension opens when someone uninstalls it. It shows the usage totals the extension piggybacked onto the link (downloads and attempts), reports that the page was seen so those numbers aren't lost, and asks for an optional goodbye note: tickable reasons (didn't work, too many permissions, privacy concerns…), feature feedback, and a free-text message that gets sent back to the site — plus one-click reinstall buttons for their browser."
+    },
+    "website/src/routes/watch/cqd-demo/+page.svelte": {
+      "name": "Video page: CQD demo",
+      "description": "A watch page playing the 21-second product demo video (one-click batch downloads inside Classroom), with the video's poster image, its own address, and the structured video details search engines need to list it as a video result. The render test covers it."
+    },
+    "website/src/routes/watch/manual-vs-cqd/+page.svelte": {
+      "name": "Video page: manual vs CQD",
+      "description": "A watch page playing the comparison video — downloading Classroom files by hand versus with the extension — with poster image, its own address, and the structured video details that let search engines show it as a video result. The render test covers it."
+    },
+    "website/src/routes/worker.headers.guard.test.ts": {
+      "name": "Gatekeeper worker security guard",
+      "description": "Guards the site's gatekeeper worker: every served page must carry the safety headers (secure-connection enforcement, no content-type guessing, strict referrer and permission rules, no framing), and the per-page script allowlist must contain exactly the fingerprint of each inline script — verified by importing the real worker and hashing the same bytes the browser will."
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "files": {
+    "cloudflare-worker/tests/smoke.test.ts": {
+      "name": "Smoke tests",
+      "description": "Quick sanity checks that the service's main public answers still work end to end."
+    },
+    "cloudflare-worker/tests/storage-export-redaction.test.ts": {
+      "name": "Backup redaction tests",
+      "description": "Checks secret values are stripped out of storage backups, both the helper and the admin download."
+    },
+    "cloudflare-worker/tests/store-reviews.test.ts": {
+      "name": "Review parsing tests",
+      "description": "Checks store review pages parse safely: text scrubbed, dates read, merges never lose known reviews."
+    },
+    "cloudflare-worker/tests/store-stats.test.ts": {
+      "name": "Store parsing tests",
+      "description": "Checks each store's page parses into user counts, ratings and versions, and that scrape health is scored."
+    },
+    "cloudflare-worker/tests/uninstall-view-event.test.ts": {
+      "name": "Uninstall event tests",
+      "description": "Checks the website's uninstall-preview event is accepted while unknown actions stay rejected."
+    },
+    "cloudflare-worker/tests/uptime.test.ts": {
+      "name": "Uptime tests",
+      "description": "Checks the health-ping log folds into hourly buckets, the self-check runs, and its schedule dispatches."
+    },
+    "cloudflare-worker/tests/website-rate-limits.test.ts": {
+      "name": "Visitor rate cap tests",
+      "description": "Checks per-visitor per-minute caps on website events, separate per page and reset each minute."
+    },
+    "cloudflare-worker/tests/weekly-config.test.ts": {
+      "name": "Weekly flush tests",
+      "description": "Checks the weekly save setting flows from the dashboard through the counter to the extension's config."
+    }
+  }
+}

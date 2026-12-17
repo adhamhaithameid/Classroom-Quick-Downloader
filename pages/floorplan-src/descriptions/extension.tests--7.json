@@ -1,0 +1,160 @@
+{
+  "files": {
+    "extension/tests/popup-engine-mode.test.ts": {
+      "name": "Engine picker (segmented control) tests",
+      "description": "Tests the popup's three-way engine picker (Proven / New / API beta) presented as the approved segmented control: three equal segments in a labeled group, arrow keys move the selection with visible focus, New is selected by default on fresh installs, the API option stays disabled with a setup tooltip until sign-in is configured, and picking it is the explicit consent that switches engines. Picking an option hands the exact choice up; saving stays the popup's job."
+    },
+    "extension/tests/popup-flag-pills.test.ts": {
+      "name": "Flag preview pill tests",
+      "description": "Tests the popup's three flag-selection pills (comments, edited, both): each pill is simply one of the three on/off settings and no pill forces another, and each carries a small before/after preview animation that must freeze on its final state whenever reduced motion is on — either the OS setting or the in-app toggle."
+    },
+    "extension/tests/popup-history.test.ts": {
+      "name": "Popup history panel tests",
+      "description": "Renders the popup's download history panel with sample rows: rows show their status chip and filename, an empty history shows a friendly empty state, typing in the search box reports what you typed, clear-all fires the clear action, and re-download fires with that row's file address."
+    },
+    "extension/tests/popup-i18n.test.ts": {
+      "name": "Popup translation catalog tests",
+      "description": "Tests the popup's translated labels: they resolve through the browser's translation lookup and fall back to the built-in English whenever the lookup is missing, empty, or fails — a missing table must never render an empty label. Also pins every popup message to exist in the generated English catalog with identical text. Covers only the settings headers and engine row so far; the rest of the popup is still literal English by design."
+    },
+    "extension/tests/popup-legend-a11y.test.ts": {
+      "name": "Popup legend keyboard accessibility tests",
+      "description": "Renders the whole popup with a fake browser and checks the legend (the what-the-colors-mean card) is keyboard operable: legend items can be focused and driven from the keyboard, and icon-only action controls keep their visible title and their spoken label saying the same thing."
+    },
+    "extension/tests/popup-lifetime-tracker.test.ts": {
+      "name": "Lifetime download counter card tests",
+      "description": "Tests the popup card that counts your lifetime downloads: the zero state invites the first download, mid-ladder states show progress toward the next milestone ('37 to 100 files'), the post-final state after the last milestone, compact big-number formatting like '1M', and live updates when the stored count changes underneath. Tampering is caught by the integrity fingerprint."
+    },
+    "extension/tests/popup-milestone-celebration.test.ts": {
+      "name": "Milestone celebration tests",
+      "description": "Tests the confetti moment when a download-count milestone is hit: the popup must claim the milestone through the background's one-winner arbiter and only a confirmed claim plays a single burst; with reduced motion on (either the OS setting or the in-app one) only the toast shows; a milestone landing while the popup is open celebrates live; and a claim won by the Classroom page plays nothing here. The confetti itself is faked and asserted by call, not drawn."
+    },
+    "extension/tests/popup-privacy-ledger.test.ts": {
+      "name": "Privacy & data ledger tests",
+      "description": "Tests the legally approved privacy treatments: the popup's 'Privacy & data' pill expands a Reads / Keeps / Sends card in place, one tap, and 'Got it' closes it and hands focus back to the pill; the settings page carries the two-line Limited Use block with the verbatim Chrome Web Store sentence in fixed order. The Sends row must stay truthful — anonymous usage counts really are sent — and the copy stays short, plain, English."
+    },
+    "extension/tests/popup-reduce-motion.test.ts": {
+      "name": "Popup reduce-motion toggle tests",
+      "description": "Tests the in-app 'reduce motion' setting on the popup surface: switching it on puts the reduce-motion class on the popup's root, switching off drops it, and the row renders as a labeled settings row in the General section. The operating system's own motion preference stays independent in the styling."
+    },
+    "extension/tests/popup-stillwater-frame.test.ts": {
+      "name": "Popup frame styling guard test",
+      "description": "Presentation-only guards pinning the popup's approved look: the 360-by-600 stage, the quiet header band, the section rhythm and card depth, history rows as bordered rows with small tiles, the error banner as a calm card rather than a pill, and exactly one filled call-to-action on the non-Classroom screen with its icon and text geometry. Behavior keeps its own feature tests."
+    },
+    "extension/tests/popup-toggle-switch.test.ts": {
+      "name": "Popup toggle switch accessibility tests",
+      "description": "Tests the popup's on/off switch rows for accessibility: they use a plain checkbox with a proper label rather than a custom switch role, toggling works from the keyboard with Enter, and a disabled switch refuses both clicks and Enter."
+    },
+    "extension/tests/popup-view-state.test.ts": {
+      "name": "Popup view-state derivation tests",
+      "description": "Truth-table tests for the popup's screen decisions, one decision type each: which body renders (Classroom tools vs the off-site screen), how the status label folds tab detection, settings loading, and the on/off switch into one label, and when the engine row is still loading versus ready. The popup renders only through these derivations."
+    },
+    "extension/tests/qa-07-live-canary.guard.test.ts": {
+      "name": "Live canary sign-in guard test",
+      "description": "Guards the signed-in live canary (the routine check that the extension still reads real Classroom pages) without needing a live Google session. Born from a real bug: the canary passed an option the browser launcher silently ignores, so it always ran signed-out and its observations were meaningless. The guard reads the canary's source and fails unless it launches the dedicated signed-in profile, never passes that ignored option, and fails loudly when the session is signed out."
+    },
+    "extension/tests/queue-engine.test.ts": {
+      "name": "Download queue engine property tests",
+      "description": "Property-based tests of the download queue's scheduler core: thousands of random operation sequences must keep the queue's contract — never admit past remaining capacity, admit by priority then first-come order, pausing freezes admissions, a removed item never comes back, submitting the same request twice yields one entry, and re-selecting without a completion admits nothing new."
+    },
+    "extension/tests/retry-backoff.test.ts": {
+      "name": "Retry backoff policy tests",
+      "description": "Tests the waiting policy between download retries: each attempt roughly doubles the wait but never past the cap, random jitter spreads the waits across the window while staying monotone, the attempt limit counts the first try so three transient failures settle for good, a limit of one means single-shot with no retries, and it holds for any limit the policy sets."
+    },
+    "extension/tests/router-policy.test.ts": {
+      "name": "Engine router policy tests",
+      "description": "Tests the pure ranking that decides which download engine to use: proven-healthy engines rank above unproven ones and failing ones last, unavailable candidates drop out, a healthy current engine is kept against a merely higher raw score, a failure streak or an unavailable current engine forces a switch, a cooldown prevents flapping, and when nothing is available the answer is honestly 'none'."
+    },
+    "extension/tests/router-shadow.test.ts": {
+      "name": "Shadow router wiring tests",
+      "description": "Tests the observation-only router that watches download outcomes without touching them: it records each settle into the stats store with the live engine, re-evaluates the policy every few settles and logs the decision, emits a decision event only when the decision changes, answers on demand, unsubscribes cleanly — and the hard gate: a switch recommendation never actually changes the engine mode. Recommendations stay shadows."
+    },
+    "extension/tests/router-stats.test.ts": {
+      "name": "Router statistics store tests",
+      "description": "Tests the outcome statistics feeding the engine router: successful downloads count healthy, cancellations are excluded from judgment, failures and timeouts count against; success rate and failure streak aggregate per engine; a success closes an open failure streak; per-engine and total history caps drop the oldest; junk in storage is sanitized instead of crashing; and reset empties the store."
+    },
+    "extension/tests/runtime-errors.test.ts": {
+      "name": "Error reporting tests",
+      "description": "Tests the extension's own error reporting: arbitrary error text is reduced to short, safe signatures (with the error's name and optional context), reports are capped per hour with a fresh allowance each hour, and listeners for page errors and unhandled rejections report through the analytics channel under that rate limit."
+    },
+    "extension/tests/scan_optimization.test.ts": {
+      "name": "Page scan region deduplication tests",
+      "description": "Small tests for a page-scanning optimization: when several overlapping page regions are queued for scanning, nested ones collapse into their container (whole document beats body beats any inner box), disjoint ones all stay, a single region stays itself, and an empty set yields nothing. Named in the package test script."
+    },
+    "extension/tests/sendmessage-hygiene.guard.test.ts": {
+      "name": "Message-send hygiene guard test",
+      "description": "Security-audit guard (finding S5): every fire-and-forget message send must pass a callback that consumes the port error, or Chrome logs 'Unchecked runtime.lastError' whenever the receiver is gone (extension reload, background asleep). The guard scans all extension source — stripping strings and comments first, with a scan pattern deliberately built to avoid a known regular-expression trap — and fails on any send site missing the callback."
+    },
+    "extension/tests/setup.ts": {
+      "name": "Global test setup (browser fakes)",
+      "description": "The shared prelude for every unit test: installs a fake browser API (storage, tabs, downloads, alarms, action) whose message-send faithfully answers with a port error exactly like real Chrome, an in-memory stand-in for the browser database, shims for the build tool's entrypoint macros, and safer fallbacks for style reading in the test browser. Referenced by dozens of test files and the benchmark config."
+    },
+    "extension/tests/strategies/api-detector.test.ts": {
+      "name": "API-assist detector tests",
+      "description": "Tests the API decorator layered over the page scanner. Its defining rule is silent fallback: with no token, no snapshot, a stale one, or a route mismatch, it hands back the page scan's answer untouched. Enrichment only ever raises confidence in something the page scan already found — it can never invent a finding, lower one, or change a count. Named in the flag corroborator test."
+    },
+    "extension/tests/student-work-button.test.ts": {
+      "name": "Student work download button tests",
+      "description": "Tests the per-attachment download button on student-work pages: clicking resolves the real file address and then forwards to the normal single-download handler, a failed resolve shows the error state, clicking while resolving cancels it, the download address gets a one-time request marker appended, clicks without a source are ignored, middle-click works, duplicate resolves never start, a watchdog recovers the button from a stuck loading state, and background status updates are handled."
+    },
+    "extension/tests/student-work-by-status.test.ts": {
+      "name": "By-status submissions page tests",
+      "description": "Tests the script that adds download buttons to the teacher's grouped-by-status submissions view: a button per attachment including per-card file ids, the signed-in account number carried through from the address (a link's own account wins), attachment links normalized to direct drive downloads, open-folder links and menus ignored, stale buttons removed, re-injection when a marker survives without its button, and the Download All header anchored in the top control row. Also pins that it runs in every engine mode."
+    },
+    "extension/tests/student-work-channel.guard.test.ts": {
+      "name": "Student-work channel removal guard",
+      "description": "Security-audit guard (finding S4): the old fallback channel let any same-origin page script inject a forged resolution result. It was unreachable in production, but dead unauthenticated code is a trap, so the guard pins the fallback's removal — the resolver may publish and wait only over the authenticated browser relay."
+    },
+    "extension/tests/student-work-channel.test.ts": {
+      "name": "Student-work relay channel tests",
+      "description": "Tests the resolver's messaging layer: request ids combine a timestamp with a random id, publishing goes through the browser relay when it exists, mismatched sender ids are rejected while matching payloads are accepted, waiting without a relay resolves to nothing rather than using an unauthenticated channel (the S4 decision), and listeners time out cleanly and unregister."
+    },
+    "extension/tests/student-work-extractor.test.ts": {
+      "name": "Student-work link extractor tests",
+      "description": "Tests pulling the real file address out of a resolved student-work page: drive links keep the signed-in account number (the link's own account wins over the page's), docs-style links normalize to direct downloads, classroom proxy links and script payloads yield their file ids, when several candidates match a hint a tie refuses to guess rather than downloading the wrong file, and resource-timing entries serve as a fallback source."
+    },
+    "extension/tests/student-work-flag-disable-entrypoints.test.ts": {
+      "name": "Student-work flag disable entrypoint guards",
+      "description": "Tiny source guards: the comment-flag and edited-flag scripts must both recognize student-work pages, exit there, and clean up any artifacts they already added — so flag badges don't run on pages where they don't belong."
+    },
+    "extension/tests/student-work-resolver-bridge.test.ts": {
+      "name": "Resolver bridge content script tests",
+      "description": "Tests the small helper that runs inside the resolver's viewer window: it reads the request from its page address, runs the extractor, and publishes success back to the resolver; on timeout it publishes failure; account-prefixed viewer addresses work; and it deliberately publishes nothing for unsupported or popup-mode requests."
+    },
+    "extension/tests/student-work-resolver-entrypoint.test.ts": {
+      "name": "Resolver entrypoint registration guards",
+      "description": "Source-level guards on the resolver helper script's registration: it must load on both the plain and the account-prefixed viewer addresses, and run in all frames so the iframe resolution mode can publish its results."
+    },
+    "extension/tests/student-work-resolver.test.ts": {
+      "name": "Student work URL resolver tests",
+      "description": "The largest student-work suite, for the multi-stage resolver: non-student-work links pass through unchanged, links that already carry a file id resolve directly with no window at all, the iframe bridge path resolves or reports failure, forged same-origin payloads are ignored while the relay exists, API snapshots answer when a hint matches one attachment unambiguously and defer to the iframe when hints tie or submissions mix, and resolved addresses carry the account number and normalize docs links to direct downloads."
+    },
+    "extension/tests/student-work-sidecar.test.ts": {
+      "name": "Student work sidecar script tests",
+      "description": "Tests the script that adds download buttons beside attachments on student-work pages: injects on student-work routes only (including account-prefixed ones), never duplicates across rescans, re-injects when a marker lost its button, skips containers already owned by another button, clears markers and stale buttons on reset, keeps off the by-status view where a different script rules, and — pinned explicitly — is not gated behind the newer engine mode, so buttons render in all modes."
+    },
+    "extension/tests/student-work-stress-security.test.ts": {
+      "name": "Student work security and stress matrix",
+      "description": "A stress-and-security matrix for the student-work resolver: hostile addresses — script-style, data-style, and plain malformed ones — never resolve to anything downloadable, and a large mixed matrix of page and file addresses classifies deterministically, the same input always giving the same answer."
+    },
+    "extension/tests/student-work-url-classifier.test.ts": {
+      "name": "Student work URL classifier tests",
+      "description": "Tests the address-sorting rules behind the student-work feature: which page addresses count as student-work routes (teacher, student, by-status, account-prefixed, trailing slashes) and which don't, extracting file ids and account numbers from addresses, and building direct drive download addresses from the pieces."
+    },
+    "extension/tests/styles-dump-scratch.test.ts": {
+      "name": "Styles dump scratch utility",
+      "description": "Not a real test — a developer scratch utility. It injects the two style sheets and writes their generated text to files in /tmp so the output can be eyeballed during development. It runs as a test purely for convenience."
+    },
+    "extension/tests/ui-settings-store.test.ts": {
+      "name": "Shared settings store tests",
+      "description": "Tests the one settings API shared by the popup and the settings page: loading fills missing keys from defaults, saving writes flat storage keys — a deliberate compatibility constraint, because page scripts and the background read those keys directly — migration upgrades old shapes behind a schema version marker, and change watchers hear about updates."
+    },
+    "extension/tests/ui-typography-scale.guard.test.ts": {
+      "name": "Typography scale guard test",
+      "description": "Design guard from an audit that found three competing font stacks and stray sizes: pins one type scale everywhere (six steps from a 10px legal size to a 17px heading), only three text weights with the heavy ones banned, and a single font stack across all surfaces — including the elements the extension injects into pages."
+    },
+    "extension/tests/ui-water-fill.guard.test.ts": {
+      "name": "Water-fill loading effect guard test",
+      "description": "Design guard for the liquid loading animation on download buttons: the water layers must exist in all three injected style sheets, a single button sloshes while working and rises with byte-level progress once the size is known, Download All fills by the files-done ratio, finished or failed states never show water, and both reduce-motion gates leave a sensible static level rather than a blank or oddly frozen one."
+    }
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "files": {
+    "website/30000-particles-demo.html": {
+      "name": "Standalone 30,000-particles browser demo",
+      "description": "A self-contained play page: up to 30,000 tiny dots drawn on a canvas that flow away from your mouse pointer, with a live frame-rate readout. Nothing on the site imports it, links to it or names it — it is a standalone graphics experiment kept in the repo, not part of the published website."
+    },
+    "website/prototype-magnetic.html": {
+      "name": "Design prototype: magnetic buttons",
+      "description": "A one-off design mockup experimenting with 'magnetic' call-to-action buttons for the site. It borrows the real site's colors, fonts and grid background so it feels like the live pages, but it is not wired into the website at all — no page imports it or links to it. A design exploration kept for reference."
+    },
+    "website/scripts/generate-bootstrap-snapshot.mjs": {
+      "name": "Homepage stats snapshot generator",
+      "description": "Rebuilds the saved file of homepage numbers (website/static/data/bootstrap-snapshot.json) from live sources: the site's own stats service plus user counts, ratings and versions scraped from the Chrome, Firefox and Edge extension stores and from GitHub releases. A store that fails to respond or answer is skipped rather than breaking the run. The scheduled refresh workflow (.github/workflows/bootstrap-refresh.yml) runs it so the homepage can show fresh numbers without waiting on slow sources at view time."
+    },
+    "website/src/app.css": {
+      "name": "Site-wide stylesheet",
+      "description": "The website's shared stylebook: the site's colors, fonts, spacing and reusable component looks that all pages draw on. Imported once by the site's root layout, so every page gets the same styling."
+    },
+    "website/src/app.d.ts": {
+      "name": "Empty framework stub (app.d.ts)",
+      "description": "A placeholder bookkeeping file the website framework expects in every project; it currently declares nothing — every optional section inside is commented out. No file imports it. Safe to ignore."
+    },
+    "website/src/app.html": {
+      "name": "Page shell (HTML wrapper for every page)",
+      "description": "The outer shell wrapped around every page of the website. It sets the browser-tab icons, app name and green theme color, adds the phone home-screen settings, and drops in a 'js' marker that keeps the footer hidden until the page is ready so a restored scroll position can't flash it (visitors without JavaScript simply see the footer normally). It also sends anyone who lands on the old pages.dev address over to the new main address from inside the browser. The framework fills in each page's own title and content at the marked spots."
+    },
+    "website/src/env.ts": {
+      "name": "Public settings list (build-time variables)",
+      "description": "Lists the website's public settings that can be supplied from outside at build time: the site address, several service addresses, the app version, search-engine verification keys, and switches like the feedback button in the menu. Every setting is optional — the site's config supplies its own fallback values. Nothing imports this file today."
+    },
+    "website/src/hooks.server.ts": {
+      "name": "Old-address redirect rule (server side)",
+      "description": "A rule that runs on the server for every page request: anyone visiting the old website address (classroom-quick-downloader-website.pages.dev) is permanently forwarded to the new main address, keeping the same page and query text. This is the server-side twin of the redirect the page shell also does in the browser."
+    },
+    "website/static/_worker.js": {
+      "name": "Site gatekeeper worker (redirects + security headers)",
+      "description": "Runs in front of the published website on every request. It forwards visitors from the old pages.dev address to the new one, moves the old /emails page to /emails2, and stamps page replies with standard safety headers (secure-connection enforcement, no sniffing, no framing, no camera or location access). For each page it also builds a strict allowlist of the page's own inline scripts by fingerprinting them, so only the scripts actually shipped are allowed to run; if the fingerprinting fails it still serves the page with the base headers. The emails redirect page and the site's render/headers guard tests refer to it by name."
+    },
+    "website/static/google6c935ceb19f9ff25.html": {
+      "name": "Google site-ownership proof file (…ff25)",
+      "description": "A one-line proof file that Google looks for to confirm this person owns the website domain for Search Console. Nothing on the site uses it; it only needs to exist at this address."
+    },
+    "website/static/googleqoyovUKFViRL3vVnI2gPpk0kl_4TiLEdj94Co1JdrvI.html": {
+      "name": "Google site-ownership proof file (…drvI)",
+      "description": "A one-line proof file that Google looks for to confirm this person owns the website domain for Search Console. Nothing on the site uses it; it only needs to exist at this address."
+    },
+    "website/static/googleztz5RVR7CeToYxt4nB4AEJMFmdD0LhgLHEjgvGFII-4.html": {
+      "name": "Google site-ownership proof file (…II-4)",
+      "description": "A one-line proof file that Google looks for to confirm this person owns the website domain for Search Console. Nothing on the site uses it; it only needs to exist at this address."
+    },
+    "website/vite.config.ts": {
+      "name": "Site build and test settings",
+      "description": "The build recipe for the website: it turns the pages into a fully pre-built static site (so hosting needs no running server), adds a catch-all 404 page for unknown addresses, allows an optional folder prefix if the site is ever served from a subfolder, and lets minor pre-render warnings pass instead of failing the build. It also configures the site's test runner: plain Node-environment tests under src with 60-second timeouts. The site's tsconfig points at this file."
+    }
+  }
+}

@@ -1,0 +1,133 @@
+{
+  "files": {
+    "extension/src/v2/compat/shadow-compare.ts": {
+      "name": "Side-by-side comparison",
+      "description": "Runs the old and new engines over the same page and records every place they see posts or files differently."
+    },
+    "extension/src/v2/context/route-classifier.ts": {
+      "name": "Page type classifier",
+      "description": "Labels each Classroom address with a page type and watches for address changes so the engine re-scans on every navigation."
+    },
+    "extension/src/v2/debug/debug-panel.ts": {
+      "name": "On-page debug panel",
+      "description": "Shows a live read-only overlay of engine state, flag decisions, comparison mismatches and timings; off unless enabled."
+    },
+    "extension/src/v2/debug/decision-trace-view.ts": {
+      "name": "Trace viewer and case export",
+      "description": "Turns a post's flag decision trace into readable text and exports a labeled case skeleton for the accuracy corpus."
+    },
+    "extension/src/v2/decision/download-url.ts": {
+      "name": "Same-account download links",
+      "description": "Carries the signed-in account from the page address into each download link, so files fetch under the same Google account."
+    },
+    "extension/src/v2/decision/download-validator.ts": {
+      "name": "Download URL safety gate",
+      "description": "Checks every download link before use: only Google file hosts, secure addresses only, and no malformed tricks."
+    },
+    "extension/src/v2/decision/exclusion-engine.ts": {
+      "name": "Exclusion rules",
+      "description": "Holds the rules that keep Classroom's own button text and user-written areas out of flag decisions, with a penalty per rule."
+    },
+    "extension/src/v2/decision/file-placement.ts": {
+      "name": "Button placement decisions",
+      "description": "Decides where each file's download button sits inside its post and counts which files qualify for the single Download All button."
+    },
+    "extension/src/v2/decision/flag-scoring.ts": {
+      "name": "Flag scoring",
+      "description": "Scores each post's comment-count and edited signs against thresholds to decide which badges the post gets."
+    },
+    "extension/src/v2/decision/keyword-loader.ts": {
+      "name": "Keyword tables loader",
+      "description": "Detects the page language, then loads and caches that language's word lists for spotting comment counts and edited marks."
+    },
+    "extension/src/v2/decision/placement-recipes.ts": {
+      "name": "Placement recipes",
+      "description": "Holds one button-placement recipe per page type, including whether a collapsed post should hide its buttons."
+    },
+    "extension/src/v2/model/dom-scanner.ts": {
+      "name": "Page scanner",
+      "description": "Walks the current Classroom page and returns every post it finds, with its file attachments, as structured data."
+    },
+    "extension/src/v2/model/entities.ts": {
+      "name": "Post and file models",
+      "description": "Defines the plain-data shapes for a course page, a post and a file attachment, with stable file ids and a per-post fingerprint."
+    },
+    "extension/src/v2/orchestrator/bridge-relay.ts": {
+      "name": "Download message relay",
+      "description": "Carries download requests from the page to the background and returns each settled outcome, matched by request id.",
+      "review": "new exports: BridgeRelayContext"
+    },
+    "extension/src/v2/orchestrator/mode-controller.ts": {
+      "name": "Engine mode controller",
+      "description": "Reads and saves which engine mode is active, and resolves the automatic mode from each engine's recent results."
+    },
+    "extension/src/v2/orchestrator/orchestrator.ts": {
+      "name": "Runtime orchestrator",
+      "description": "Runs the page lifecycle: watches for address changes, starts the right engine, feeds it page changes, cleans up on navigation."
+    },
+    "extension/src/v2/render/button-renderer.ts": {
+      "name": "Download button renderer",
+      "description": "Draws download buttons on posts, keeps their counts fresh, removes stale ones, and handles their clicks in light or dark mode."
+    },
+    "extension/src/v2/render/button-state.ts": {
+      "name": "Button state labels",
+      "description": "Reads a download button's current state from its styling classes and swaps state, label text and disabled flag in one go."
+    },
+    "extension/src/v2/render/button-styles.ts": {
+      "name": "Download button styling",
+      "description": "Adds and removes the style rules for the injected download buttons, and reports whether they are active."
+    },
+    "extension/src/v2/render/classroom-action-label.ts": {
+      "name": "Classroom-wide download label",
+      "description": "Holds the exact wording shown on the classroom-wide download button, shared by every screen that draws it."
+    },
+    "extension/src/v2/render/classroom-download-controller.ts": {
+      "name": "Classroom-wide download run",
+      "description": "Puts the classroom-wide download button on classwork pages, staggers its per-file downloads on click, and removes it elsewhere."
+    },
+    "extension/src/v2/render/copyright-reminder.ts": {
+      "name": "Copyright acknowledgement gate",
+      "description": "Before a classroom-wide download, shows a reminder the user must tick and confirm; remembers the answer for later runs."
+    },
+    "extension/src/v2/render/download-all-controller.ts": {
+      "name": "Download All click controller",
+      "description": "Runs the Download All flow for a post: staggers each file's download, shows progress, supports cancel, and includes API-only files."
+    },
+    "extension/src/v2/render/download-controller.ts": {
+      "name": "Single-download click controller",
+      "description": "Wires one-file download clicks: flips the button to loading, hands the request to the background, and settles it or times out honestly."
+    },
+    "extension/src/v2/render/flag-renderer.ts": {
+      "name": "Flag badge renderer",
+      "description": "Draws, updates and clears the flag badges on posts, including live toggles sent from the popup."
+    },
+    "extension/src/v2/render/flag-styles.ts": {
+      "name": "Flag badge styling",
+      "description": "Adds and removes the style rules for the flag badges, and reports whether they are active."
+    },
+    "extension/src/v2/repair/correction-queue.ts": {
+      "name": "Repair work queue",
+      "description": "Queues the page fixes the checker asks for, most urgent first, skipping duplicates and retrying failures with growing pauses."
+    },
+    "extension/src/v2/repair/deep-validator.ts": {
+      "name": "Model-versus-page checker",
+      "description": "Compares what the engine believes about each post against the real page and requests repairs where they disagree."
+    },
+    "extension/src/v2/selectors/selector-registry.ts": {
+      "name": "Selector candidate lists",
+      "description": "Holds the candidate lists for finding posts, file links, headers, comment counts and dates on a Classroom page."
+    },
+    "extension/src/v2/selectors/selector-scorer.ts": {
+      "name": "Element finders with fallbacks",
+      "description": "Tries candidate page lookups in priority order and picks the best match, so scans survive when Google changes the page."
+    },
+    "extension/src/v2/telemetry/budget-controller.ts": {
+      "name": "Resource budget guard",
+      "description": "Watches the engine's CPU and memory use against fixed budgets and escalates throttling when limits are exceeded."
+    },
+    "extension/src/v2/telemetry/performance-monitor.ts": {
+      "name": "Timing monitor",
+      "description": "Times every scan pass, keeps percentile timings and injected-element counts, and answers a summary when asked."
+    }
+  }
+}

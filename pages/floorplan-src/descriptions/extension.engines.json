@@ -1,0 +1,106 @@
+{
+  "files": {
+    "extension/src/engines/canonical-id.ts": {
+      "name": "Stable file ids",
+      "description": "Maps every Drive file to one stable id, so the same attachment keeps its identity across scans and downloads."
+    },
+    "extension/src/engines/engine-base.ts": {
+      "name": "Base engine flag",
+      "description": "Holds the setting for which engine family acts as the base in mode 'v3', loading and saving it per install."
+    },
+    "extension/src/engines/engine-registry.ts": {
+      "name": "Engine lifecycle manager",
+      "description": "Starts, stops and hands out the engine versions, keeping one active engine for the page."
+    },
+    "extension/src/engines/index.ts": {
+      "name": "Engine line-up",
+      "description": "One doorway re-exporting every engine version, the registry and their shared types."
+    },
+    "extension/src/engines/router/router-policy.ts": {
+      "name": "Engine choice policy",
+      "description": "Scores each engine on recent results — success streaks, failures, a switch cooldown — and picks which handles the next download."
+    },
+    "extension/src/engines/router/router-shadow.ts": {
+      "name": "Shadow engine trial",
+      "description": "Watches download outcomes, runs the choice policy every few downloads, and only logs its pick — it never switches engines itself."
+    },
+    "extension/src/engines/router/router-stats.ts": {
+      "name": "Engine outcome stats",
+      "description": "Keeps a capped record of each engine's download outcomes — failures count, user cancellations do not — for the choice policy."
+    },
+    "extension/src/engines/types.ts": {
+      "name": "Shared engine shapes",
+      "description": "Defines the shared data shapes — page types, posts, files, decisions — and the contract every engine version must implement."
+    },
+    "extension/src/engines/v1/engine-v1.ts": {
+      "name": "Legacy engine (V1)",
+      "description": "Wraps the original download engine in the shared engine contract so old and new can run side by side."
+    },
+    "extension/src/engines/v2/engine-v2.ts": {
+      "name": "Main engine (V2)",
+      "description": "The workhorse: scans each page, remembers posts and files, decides flags and button spots, renders them, and repairs drift.",
+      "review": "new exports: readySelectorFor"
+    },
+    "extension/src/engines/v3/api/cache.ts": {
+      "name": "API snapshot cache",
+      "description": "Keeps the latest Classroom API answers briefly so repeated lookups don't refetch."
+    },
+    "extension/src/engines/v3/api/capability.ts": {
+      "name": "Browser support probe",
+      "description": "Checks whether this browser can sign in with its Google identity, so the API assist only runs where supported."
+    },
+    "extension/src/engines/v3/api/classroom-api-client.ts": {
+      "name": "Classroom submissions fetcher",
+      "description": "Fetches student submissions from Google Classroom's official interface, reporting a dead sign-in clearly when the session expires."
+    },
+    "extension/src/engines/v3/api/config.ts": {
+      "name": "API readiness settings",
+      "description": "Says whether this install has everything the API assist needs, and holds the not-yet-wired switch for non-Chrome sign-in."
+    },
+    "extension/src/engines/v3/api/course-inventory.ts": {
+      "name": "Classwork list fetcher",
+      "description": "Fetches each course's classwork list through the official interface and caches it a bit longer than submissions."
+    },
+    "extension/src/engines/v3/api/discovery-service.ts": {
+      "name": "Submissions snapshot service",
+      "description": "Fetches student submissions for the current page through the API client, reusing cached answers unless refreshed."
+    },
+    "extension/src/engines/v3/api/index.ts": {
+      "name": "API exports",
+      "description": "One doorway re-exporting the whole Classroom API assist: client, cache, sign-in, rate limits and types."
+    },
+    "extension/src/engines/v3/api/rate-limiter.ts": {
+      "name": "API usage cap",
+      "description": "Rations API calls through one shared window, staying far under Google's per-minute quota."
+    },
+    "extension/src/engines/v3/api/route-context.ts": {
+      "name": "Address-to-ids resolver",
+      "description": "Picks course, work and submission ids out of a Classroom address so the API knows exactly what to fetch."
+    },
+    "extension/src/engines/v3/api/runtime-bridge.ts": {
+      "name": "Snapshot hand-off",
+      "description": "Publishes the fetched API attachments on the page for other extension scripts to read, expiring the hand-off after two minutes."
+    },
+    "extension/src/engines/v3/api/token-provider.ts": {
+      "name": "Sign-in token fetcher",
+      "description": "Gets a read-only Google token for API calls, relaying the ask to the background when page scripts cannot sign in themselves."
+    },
+    "extension/src/engines/v3/api/token-source.ts": {
+      "name": "Sign-in token sources",
+      "description": "Offers two ways to get the API token: the proven Chrome path, and a browser-window sign-in flow that is not wired up yet."
+    },
+    "extension/src/engines/v3/api/types.ts": {
+      "name": "API data shapes",
+      "description": "Defines the shapes shared by the Classroom API assist: routes, attachments, submissions, snapshots and the client.",
+      "review": "new exports: ClassroomApiAttachmentList"
+    },
+    "extension/src/engines/v3/engine-v3.ts": {
+      "name": "API-assisted engine (V3)",
+      "description": "Builds on the main engine and adds official Classroom API answers to confirm what the page shows."
+    },
+    "extension/src/engines/v3/file-reconciler.ts": {
+      "name": "Page and API merger",
+      "description": "Matches API-reported attachments against the files found on the page, ignoring snapshots older than its freshness bound."
+    }
+  }
+}

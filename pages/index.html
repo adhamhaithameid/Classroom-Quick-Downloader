@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="color-scheme" content="dark light">
+  <title>Classroom Quick Downloader · Project links</title>
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <script>
+    // Dark is the default. A saved choice wins, and is applied before first paint.
+    try {
+      const saved = localStorage.getItem('cqd-hub-theme');
+      if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+    } catch { /* storage blocked: stay dark */ }
+  </script>
+  <style>
+    @font-face {
+      font-family: 'Plus Jakarta Sans';
+      src: url('assets/plus-jakarta-sans.woff2') format('woff2');
+      font-weight: 200 800;
+      font-display: swap;
+    }
+
+    /* Dark (default). Neutrals carry a hint of the brand green. */
+    :root {
+      --bg: #0d1512;
+      --surface: #141f1a;
+      --text: #e8efeb;
+      --text-secondary: #a3b4ab;
+      --accent: #57bb8a;
+      --border: #22322a;
+      --border-hover: #3f7d5d;
+      --icon: #57bb8a;
+      --icon-strength: 0.55;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+      --radius: 18px;
+      --font: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    }
+
+    [data-theme='light'] {
+      --bg: #fafcfb;
+      --surface: #ffffff;
+      --text: #1a1a2e;
+      --text-secondary: #5b6778;
+      --accent: #137a47;
+      --border: #e2e8f0;
+      --border-hover: #a9d3bd;
+      --icon: #1a8b55;
+      --icon-strength: 0.8;
+      --shadow: 0 1px 2px rgba(26, 26, 46, 0.04);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body { min-height: 100%; margin: 0; }
+
+    body {
+      font-family: var(--font);
+      color: var(--text);
+      background-color: var(--bg);
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 72px 24px 48px;
+      position: relative;
+      overflow-x: hidden;
+      transition: background-color 200ms ease, color 200ms ease;
+    }
+
+    /* The website's own floating icons, drawn from its icon catalog. */
+    .bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      color: var(--icon);
+    }
+
+    .bg svg {
+      position: absolute;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      opacity: calc(var(--o) * var(--icon-strength));
+      transform: translate(-50%, -50%) rotate(var(--r));
+      animation: drift var(--d) ease-in-out infinite alternate;
+    }
+
+    @keyframes drift {
+      from { translate: 0 0; }
+      to { translate: 0 -10px; }
+    }
+
+    .theme-toggle {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 2;
+      font: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 16px;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+    }
+
+    .theme-toggle:hover { border-color: var(--border-hover); }
+
+    .theme-toggle:focus-visible,
+    a.card:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+    main {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 960px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 32px;
+    }
+
+    header img { width: 40px; height: auto; }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      line-height: 1.25;
+      margin: 0;
+      text-wrap: balance;
+    }
+
+    ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+    }
+
+    a.card {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      height: 100%;
+      padding: 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: inherit;
+      text-decoration: none;
+      box-shadow: var(--shadow);
+      transition: border-color 160ms ease, transform 160ms ease, background-color 200ms ease;
+    }
+
+    a.card:hover { border-color: var(--border-hover); transform: translateY(-2px); }
+
+    .name {
+      font-size: 1.125rem;
+      font-weight: 650;
+      color: var(--accent);
+    }
+
+    .what {
+      font-size: 0.95rem;
+      line-height: 1.5;
+      color: var(--text-secondary);
+      margin: 0;
+      flex: 1;
+    }
+
+    .updated {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      body, a.card { transition: none; }
+      a.card:hover { transform: none; }
+      .bg svg { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg" aria-hidden="true">{{BACKGROUND}}</div>
+  <button class="theme-toggle" type="button" aria-pressed="false">Light mode</button>
+  <main>
+    <header>
+      <img src="assets/logo.svg" alt="" width="40" height="34">
+      <h1>Classroom Quick Downloader</h1>
+    </header>
+    <ul>
+      <li>
+        <a class="card" href="floorplan/">
+          <span class="name">Floorplan</span>
+          <p class="what">A plain-language map of the code: every part, file and route, and how they connect.</p>
+          <span class="updated">Updated <time datetime="{{FLOORPLAN_UPDATED}}">{{FLOORPLAN_UPDATED_TEXT}}</time></span>
+        </a>
+      </li>
+      <li>
+        <a class="card" href="graph/">
+          <span class="name">Knowledge graph</span>
+          <p class="what">The code graph of the extension, the worker and the website, rebuilt with every merged change.</p>
+          <span class="updated">Updated <time datetime="{{GRAPH_UPDATED}}">{{GRAPH_UPDATED_TEXT}}</time></span>
+        </a>
+      </li>
+      <li>
+        <a class="card" href="{{WEBSITE_URL}}">
+          <span class="name">Website</span>
+          <p class="what">The public site where people learn about the extension and install it.</p>
+          <span class="updated">Updated <time datetime="{{WEBSITE_UPDATED}}">{{WEBSITE_UPDATED_TEXT}}</time></span>
+        </a>
+      </li>
+    </ul>
+  </main>
+  <script>
+    // Show each time in the reader's own time zone. Without script, the UTC text stays.
+    for (const el of document.querySelectorAll('time[datetime]')) {
+      const when = new Date(el.dateTime);
+      if (!Number.isNaN(when.getTime())) {
+        el.textContent = when.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+      }
+    }
+
+    // The button names the mode it switches to.
+    const toggle = document.querySelector('.theme-toggle');
+    const root = document.documentElement;
+    const label = () => {
+      const light = root.dataset.theme === 'light';
+      toggle.textContent = light ? 'Dark mode' : 'Light mode';
+      toggle.setAttribute('aria-pressed', String(light));
+    };
+    label();
+    toggle.addEventListener('click', () => {
+      root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+      try { localStorage.setItem('cqd-hub-theme', root.dataset.theme); } catch { /* not saved */ }
+      label();
+    });
+  </script>
+</body>
+</html>

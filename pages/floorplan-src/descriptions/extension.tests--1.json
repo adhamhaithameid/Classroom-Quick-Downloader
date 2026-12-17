@@ -1,0 +1,164 @@
+{
+  "files": {
+    "extension/tests/accuracy/accuracy.test.ts": {
+      "name": "Accuracy gate test (the exam)",
+      "description": "The extension's main accuracy exam: runs every saved example Classroom page through the comment and edit detection and fails the build unless each post's comment count and edited marker are judged exactly right. Cases on a maintained known-failures list are allowed to fail, but one that starts passing breaks the test so the list shrinks instead of rotting. Also requires the quality scores (how often detections are right, how many are found, how exact the counts are, how much of each page is covered) to stay above minimum floors that may only move up."
+    },
+    "extension/tests/accuracy/corpus-checksums.test.ts": {
+      "name": "Corpus tamper-guard test (checksums)",
+      "description": "Guard for the saved example library: keeps a fingerprint list of every example page and its answer labels and pins it to a committed file, so any quiet edit to an example or its labels fails the tests until the fingerprints are deliberately regenerated. Also checks every example folder carries both its page and its label, and that tampering with a label is reported as drift."
+    },
+    "extension/tests/accuracy/corpus.test.ts": {
+      "name": "Corpus loader sanity tests",
+      "description": "Sanity checks on the saved example library: the folder of examples exists, every example loads with its page text and answer labels, each example uses its folder name as its id, and every labeled post id actually appears in the page text."
+    },
+    "extension/tests/accuracy/corpus.ts": {
+      "name": "Corpus loader (reads examples off disk)",
+      "description": "Loads the saved example Classroom pages and their answer labels from disk for the accuracy tests, reading every case folder in sorted order. Deliberately strict: a malformed example (mismatched id, missing note, no posts, duplicate post ids) stops the tests with an error instead of being quietly skipped. Used by the accuracy gate and corpus sanity tests."
+    },
+    "extension/tests/accuracy/corpus/fx-announcement-detail-negative/page.html": {
+      "name": "Announcement detail page, no comments (fixture)",
+      "description": "Saved, sanitized copy of a Classroom announcement detail post with a form link in the text and no comments. Guards that the page stays one post card, nested comment boxes don't become a second bordered card, and ordinary text links don't get download buttons."
+    },
+    "extension/tests/accuracy/corpus/fx-classwork-material-comments/page.html": {
+      "name": "Classwork material with attachment and comments (fixture)",
+      "description": "Saved, sanitized copy of a Classroom classwork post with one real PDF attachment card, a form and a grade-sheet link in the body text, and a note of 3 class comments. Guards that download buttons land on the real attachment and the post stays a single card."
+    },
+    "extension/tests/accuracy/corpus/fx-mixed-links-comments/page.html": {
+      "name": "Post with mixed links, attachments and comments (fixture)",
+      "description": "Saved, sanitized copy of a Classroom post mixing two real attachments (a PDF and a slide deck) with several unsupported links (form, sheet, video, external page) and 2 class comments. Guards that only true attachments get download buttons and the nested comment box doesn't become a second card."
+    },
+    "extension/tests/accuracy/corpus/fx-student-submissions-negative/page.html": {
+      "name": "Student submissions list, negative control (fixture)",
+      "description": "Saved, sanitized copy of the 'View your work' page listing two student submissions with attachment counts and grades. Guards that each row stays its own item, repeated inner labels don't create duplicate cards, and attachment-count text doesn't get a download button."
+    },
+    "extension/tests/accuracy/corpus/plain-post-no-flags-en/page.html": {
+      "name": "Plain English post, no flags (negative control)",
+      "description": "Synthetic English Classroom post with no comments and no edit marker — a negative control where any detected flag would be a false alarm."
+    },
+    "extension/tests/accuracy/corpus/rtl-flagged-post-ar/page.html": {
+      "name": "Arabic right-to-left post, edited and comments (fixture)",
+      "description": "Saved, sanitized copy of an Arabic right-to-left Classroom post with an edited date in the header, a PDF attachment, and a count of 5 class comments. Guards that the card, its edited note and its comment count all stay attached to the one post in right-to-left layout."
+    },
+    "extension/tests/accuracy/corpus/stream-edited-and-comments-en/page.html": {
+      "name": "Stream post with edited marker and comments (fixture)",
+      "description": "Saved, sanitized copy of an English Classroom stream post showing an 'Edited Mar 10' note and 5 class comments. Guards that the edited note stays part of the outer card and nested wrappers don't become a second bordered card."
+    },
+    "extension/tests/accuracy/corpus/syn-ar-both-flags/page.html": {
+      "name": "Arabic post with edited marker and comment count (synthetic)",
+      "description": "Synthetic Arabic right-to-left Classroom post carrying both flags at once: an edited date in the header and a comment count chip showing 3. Both should be detected together."
+    },
+    "extension/tests/accuracy/corpus/syn-ar-comments-l0/page.html": {
+      "name": "Arabic post, bare count chip only (synthetic)",
+      "description": "Synthetic Arabic right-to-left post whose only comment evidence is a count chip showing 3, with no comment wording anywhere in the text. Checks the count is read from the chip alone."
+    },
+    "extension/tests/accuracy/corpus/syn-ar-count-only-shell/page.html": {
+      "name": "Arabic post, bare count 8 in chip (synthetic)",
+      "description": "Synthetic Arabic right-to-left post whose only clue is a count chip showing 8. Checks a bare number in the comment chip is read as a comment count."
+    },
+    "extension/tests/accuracy/corpus/syn-ar-edited-only/page.html": {
+      "name": "Arabic post, edited marker only (synthetic)",
+      "description": "Synthetic Arabic right-to-left post with an edited date in the header and an empty comment area. Checks the edited flag is caught without inventing a comment count."
+    },
+    "extension/tests/accuracy/corpus/syn-ar-hostile-negative/page.html": {
+      "name": "Arabic trap post mentioning comments, none exist (negative)",
+      "description": "Synthetic Arabic negative control: the post text merely asks students to send their comment in writing before the deadline, and an 'Add class comment' button is present, but there are no actual comments. Any detected count here is a false alarm."
+    },
+    "extension/tests/accuracy/corpus/syn-ar-phrase-body-copy-negative/page.html": {
+      "name": "Arabic post with numbers in body text, no comments (negative)",
+      "description": "Synthetic Arabic negative control: the body asks students to bring three sheets of paper tomorrow, so a number sits in the text with no comment chip present. Checks body-text numbers aren't mistaken for a comment count."
+    },
+    "extension/tests/accuracy/corpus/syn-ar-plain-negative/page.html": {
+      "name": "Plain Arabic post, no flags (negative control)",
+      "description": "Synthetic plain Arabic right-to-left Classroom post with no comments and no edit marker — a negative control where nothing should be flagged."
+    },
+    "extension/tests/accuracy/corpus/syn-ar-position-rtl-orders/page.html": {
+      "name": "Arabic right-to-left word-order cases for count chips (synthetic)",
+      "description": "Synthetic Arabic right-to-left set of three posts: two carry the count 3 and the words 'class comments' in opposite order inside the count chip, and one repeats that phrase in ordinary body text. Checks the count is found whichever side of the phrase it sits on, and not picked up from body text."
+    },
+    "extension/tests/accuracy/corpus/syn-ar-tashkeel-comments/page.html": {
+      "name": "Arabic post with diacritics (tashkeel) in count label (synthetic)",
+      "description": "Synthetic Arabic right-to-left post whose comment chip carries its '3 class comments' label with full diacritical marks (tashkeel) in a hidden label. Checks the count still works when the Arabic text includes those marks."
+    },
+    "extension/tests/accuracy/corpus/syn-de-position-count-chip/page.html": {
+      "name": "German count chip vs body-text mention (synthetic)",
+      "description": "Synthetic German pair of posts: one carries '3 Kurskommentare' (3 class comments) in its count chip, the other mentions the same phrase inside the post body. Checks the count is read from the chip, not from body text."
+    },
+    "extension/tests/accuracy/corpus/syn-de-position-edited/page.html": {
+      "name": "German edited marker in header vs body wording (synthetic)",
+      "description": "Synthetic German pair of posts: one shows 'Veröffentlicht (Bearbeitet: 10:15)' — an edited time — in the header, the other merely says 'I edited the plan' in the body text. Checks the edited flag comes from the header note, not from ordinary body wording."
+    },
+    "extension/tests/accuracy/corpus/syn-en-both-flags/page.html": {
+      "name": "English post with edited marker and comment count (synthetic)",
+      "description": "Synthetic English Classroom post carrying both flags at once: an edited date in the header and a comment count chip showing 5. Both should be detected together."
+    },
+    "extension/tests/accuracy/corpus/syn-en-commentary-false-positive/page.html": {
+      "name": "English 'commentary' false-positive trap (synthetic)",
+      "description": "Synthetic English negative control: the body says 'Read the commentary on chapter 4 before Friday' — the word contains 'comment' but is no comment count. Checks lookalike words don't trigger a flag."
+    },
+    "extension/tests/accuracy/corpus/syn-en-comments-l0/page.html": {
+      "name": "English post, bare count chip only (synthetic)",
+      "description": "Synthetic English post whose only comment evidence is a count chip showing 5, with no comment wording anywhere in the text. Checks the count is read from the chip alone."
+    },
+    "extension/tests/accuracy/corpus/syn-en-count-ceiling-boundary/page.html": {
+      "name": "English count ceiling boundary: 9999 vs 99999 (synthetic)",
+      "description": "Synthetic English pair testing the largest believable comment count: 9999 should count as a real number, while 99999 sits one past the plausibility ceiling and should be ignored as an ID-like run of digits."
+    },
+    "extension/tests/accuracy/corpus/syn-en-count-shell-drift/page.html": {
+      "name": "English count in non-Google markup (drift regression, synthetic)",
+      "description": "Synthetic English regression case: the comment count ('4 class comments') sits in a plain footer with none of Google's usual styling or structure, plus an edited marker in the header. Checks a correctly parsed count alongside clear comment wording keeps its verdict even when it appears in an unfamiliar layout."
+    },
+    "extension/tests/accuracy/corpus/syn-en-date-in-count-shell/page.html": {
+      "name": "English date text inside count chip (synthetic)",
+      "description": "Synthetic English pair where the comment-count chip holds a date ('12 mart', '10 apr') instead of a number. Checks dates aren't misread as comment counts."
+    },
+    "extension/tests/accuracy/corpus/syn-en-edited-only/page.html": {
+      "name": "English post, edited marker only (synthetic)",
+      "description": "Synthetic English post with an edited date in the header and an empty comment area. Checks the edited flag is caught without inventing a comment count."
+    },
+    "extension/tests/accuracy/corpus/syn-en-edited-word-contains-exclusion/page.html": {
+      "name": "English 'edited' inside other words, not a marker (synthetic)",
+      "description": "Synthetic English negative control: the body reads 'Edited by the editors' next to a plain date, so 'edit' only appears inside other words. Checks partial word matches aren't taken for an edit marker."
+    },
+    "extension/tests/accuracy/corpus/syn-en-hostile-negative/page.html": {
+      "name": "English trap post mentioning comments, none exist (negative)",
+      "description": "Synthetic English trap post: the text mentions 'commentary' and shows an 'Add class comment' button, but there are no actual comments. Any detected count here is a false alarm."
+    },
+    "extension/tests/accuracy/corpus/syn-en-l0-stray-numeral/page.html": {
+      "name": "English stray numeral 99999 in count chip (synthetic)",
+      "description": "Synthetic English post whose comment chip holds the implausible number 99999. Checks an ID-like stray number isn't taken for a comment count."
+    },
+    "extension/tests/accuracy/corpus/syn-en-multi-post-mixed/page.html": {
+      "name": "English page with three mixed posts (synthetic)",
+      "description": "Synthetic English page with three posts in a row: one with a comment count of 2, one with none, one with an edited marker. Checks each post is judged on its own rather than borrowing its neighbours' flags."
+    },
+    "extension/tests/accuracy/corpus/syn-en-plain-negative/page.html": {
+      "name": "Plain English post, no flags (negative control)",
+      "description": "Synthetic plain English Classroom post with no comments and no edit marker — a negative control where nothing should be flagged."
+    },
+    "extension/tests/accuracy/corpus/syn-en-position-count-chip-with-word/page.html": {
+      "name": "English count chips with 'comments' wording (synthetic)",
+      "description": "Synthetic English set of three posts with counts written as '3 comments', '1 comment' and '13 comments' in the count chip. Checks counts are read with singular and plural wording and with two-digit numbers."
+    },
+    "extension/tests/accuracy/corpus/syn-en-position-count-in-description/page.html": {
+      "name": "English comment numbers in body text (synthetic)",
+      "description": "Synthetic English pair where comment numbers appear inside the post body ('3 comments from the reviewers', '12 comments in the shared doc') rather than in a count chip. Checks body-text mentions aren't taken for the post's own count."
+    },
+    "extension/tests/accuracy/corpus/syn-en-position-dom-order/page.html": {
+      "name": "English counts in unusual page positions (synthetic)",
+      "description": "Synthetic English set of three posts where the count appears in unusual spots: a chip placed above the header, a '3 comments on this post' note in the header, and an '8 comments' strip at the foot of the post. Checks the count is found regardless of where it sits in the page order."
+    },
+    "extension/tests/accuracy/corpus/syn-en-position-edge-chips/page.html": {
+      "name": "English zero counts, filenames and hidden-label edges (synthetic)",
+      "description": "Synthetic English set of four edge cases: a 'No class comments' chip, a '0 comments' chip, attached file names containing the word 'comments', and a count of 7 hidden in a screen-reader label. Checks zero counts, filename lookalikes and hidden labels are all handled correctly."
+    },
+    "extension/tests/accuracy/corpus/syn-en-position-edited-meta-vs-body/page.html": {
+      "name": "English edited marker in header vs body and title (synthetic)",
+      "description": "Synthetic English set of three posts: a real 'Edited 3:50 PM' note in the header, the word 'edited' in ordinary body text, and 'Edited' in a post title. Checks only the header-style note counts as an edit marker."
+    },
+    "extension/tests/accuracy/corpus/syn-en-position-title-says-comments/page.html": {
+      "name": "English titles mentioning comments (synthetic)",
+      "description": "Synthetic English pair whose titles mention comments ('3 comments needed on the shared doc', a bare 'Comments' heading) while the posts themselves have none. Checks title wording alone doesn't create a comment count."
+    }
+  }
+}

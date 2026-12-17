@@ -1,0 +1,160 @@
+{
+  "files": {
+    "extension/tests/contracts/theme.test.ts": {
+      "name": "Compare-mode theme tests",
+      "description": "Tests the shared color palettes used by the experimental comparison display: both themes define a value for every color role, every value is a valid hex color, and the role lists stay complete. Cited in a comment by the theme contracts source."
+    },
+    "extension/tests/core-download-url.test.ts": {
+      "name": "Core download URL mapping tests",
+      "description": "Tests the pure download-address mapping (the core replacement for the legacy address helpers): Classroom and Drive addresses collapse to the direct-download form carrying the exact file id, with the account number as a parameter so the module stays page-free. Pins the contract both the V2 click path and the discovery conversion rely on, with extra hardening cases for odd inputs. Referenced by the docs-anchor discovery tests."
+    },
+    "extension/tests/core.test.ts": {
+      "name": "Core text and parsing tests",
+      "description": "Unit tests for the shared text helpers: normalizing text (Unicode digits, hidden direction-control characters, whitespace), parsing integers written in any numeral script (including word-numbers), parsing localized dates, computing time differences, and the comment and edited keyword tables with their exclusion patterns."
+    },
+    "extension/tests/core/acquire/download-url-property.test.ts": {
+      "name": "Download URL rule property tests",
+      "description": "Randomized invariant tests over the pure URL rules: recognized Drive/docs addresses always collapse to the byte-serving form with the exact extracted id (account number appended only when given), the id extractor is a pure shape check that works on any host by design, unknown addresses pass through unchanged under a depth cap, and the download validator keeps its security properties over arbitrary inputs."
+    },
+    "extension/tests/core/acquire/state-machine.test.ts": {
+      "name": "Download state machine tests",
+      "description": "Tests the download state machine, a pure reducer from request to settled outcome: every transition is a pure function of state and event, effects are inert descriptions with no browser knowledge, the account sweep is data-driven over the candidate list, every path ends in exactly one settled outcome (no silent deaths), and a timeout force-settles from any live state. Cited in comments by the machine itself and the mutation-test config."
+    },
+    "extension/tests/core/detect/action-buttons.test.ts": {
+      "name": "Action button phrase table tests",
+      "description": "Tests the 'add comment' button phrase table: it is exactly the union of the two historical literal tables (keyword-scored and structural), covering English, Arabic, Russian and more, so the two engines can never disagree about what counts as a comment button."
+    },
+    "extension/tests/core/detect/ceilings.test.ts": {
+      "name": "Detection ceiling guard test",
+      "description": "Tiny guard on the two detection bounds: the parser sanity ceiling (100,000) stays above the plausible-comment-count ceiling (10,000), keeping the two bounds distinct and ordered."
+    },
+    "extension/tests/core/detect/matching.test.ts": {
+      "name": "Keyword matcher tests",
+      "description": "Tests the shared keyword matcher: keywords match whole words only (so 'commentary' never matches 'comment'), phrases must be consecutive tokens, unspaced scripts (Chinese/Japanese) keep substring matching, a pre-normalized fast path agrees with the main path, and the helper utilities behave — the exact semantics the accuracy corpus relies on."
+    },
+    "extension/tests/core/detect/normalize.test.ts": {
+      "name": "Detection text normalizer tests",
+      "description": "Tests the text normalizer used by detection: invisible direction-control characters are stripped (every class, including the Arabic letter mark), whitespace is collapsed, and the comparison form stays consistent between callers."
+    },
+    "extension/tests/core/detect/numerals-property.test.ts": {
+      "name": "Numeral parser property tests",
+      "description": "Randomized invariant tests over the numeral parser: digit classification holds for every digit of any script's block, the digit-run extractor returns exactly the first run's value (null when absent or implausibly long), and count-chip parsing stays exact and bounded over arbitrary inputs."
+    },
+    "extension/tests/core/detect/numerals.test.ts": {
+      "name": "Core numeral primitive tests",
+      "description": "Unit tests for the core numeral primitives: decimal digits are recognized in any script (Arabic-Indic, Devanagari and more), digit values map correctly, and count-chip parsing — bounded by its length ceiling — accepts exactly the chip shapes the page-truth layers rely on."
+    },
+    "extension/tests/core/name/property.test.ts": {
+      "name": "Filename pipeline property tests",
+      "description": "Randomized invariant tests over the filename pipeline: cleaning never throws on arbitrary Unicode noise and only ever removes characters (the result never grows longer than the input), plausible label-free filenames with real extensions survive, the stripping and verification steps behave, and derived names stay sane over arbitrary inputs."
+    },
+    "extension/tests/core/name/sanitize.test.ts": {
+      "name": "Filename sanitizer tests",
+      "description": "Tests the filename pipeline: a trailing type label is stripped only when the stem keeps its extension ('report.pdf Microsoft Word' becomes 'report.pdf', a Hungarian label included), extensions are detected and derived from addresses, plus hardening cases for mutated inputs and for hostile path-like names (the S1 security fix)."
+    },
+    "extension/tests/decide/decide-flags.test.ts": {
+      "name": "Decision layer tests",
+      "description": "Tests the decision layer with no page content anywhere in the file — observations in, verdicts out: comment and edited strengths combine into none/comment/edited/both verdicts and the count rides along. The file's own rule: if these tests ever need a fixture, an element or a language, the detection/decision seam has been broken."
+    },
+    "extension/tests/detect/keyword-detector.test.ts": {
+      "name": "Keyword detector tests",
+      "description": "Tests the keyword-based post detector on rendered page snippets: it observes comment counts, edited markers and attachment links from a post's markup using the multilingual keyword tables — the detector the accuracy harness runs against its example pages."
+    },
+    "extension/tests/detect/numerals.test.ts": {
+      "name": "Language-free numeral tests",
+      "description": "Tests the language-free numeral primitives shared by the detectors: digit values read in any script without any language hint, digit-presence checks agree, and digit-run extraction stays context-free — the file's own rule is that if a test here ever needed to know the page language, the primitive is in the wrong layer. Cited in a comment by the core numerals source."
+    },
+    "extension/tests/detect/structural-detector.test.ts": {
+      "name": "Structural detector tests",
+      "description": "Tests the structure-based detector — detection with no language signal at all: its defining test is giving the same answer regardless of the language hint, and if that ever fails the second engine has stopped being language-blind."
+    },
+    "extension/tests/diagnostics-build.test.ts": {
+      "name": "Diagnostics report builder tests",
+      "description": "Tests the diagnostics report builder: one copyable, versioned, privacy-free report where the scrubber is deny-by-default — any string carrying an email, token or address-with-parameters shape is redacted before it can reach the output, with randomized inputs proving the invariant. Cited in a comment by the builder source."
+    },
+    "extension/tests/diagnostics-page.test.ts": {
+      "name": "Diagnostics page tests",
+      "description": "Tests the diagnostics page: it renders the built report, and its copy, download and regenerate actions work — with inputs arriving through the real message surface rather than mocks of the report itself."
+    },
+    "extension/tests/dom.test.ts": {
+      "name": "Smart Detector DOM integration tests",
+      "description": "Integration tests for the legacy 'Smart Detector' on realistic Classroom page structures: finding comments via hidden labels when styling is missing, multi-language support (right-to-left, Chinese/Japanese, Indic), excluding action-button wording, the layered fallback chain, edited detection, combined comment-plus-edited detection, and regression cases."
+    },
+    "extension/tests/download-all-group-manager.test.ts": {
+      "name": "Download-all file identity tests",
+      "description": "Small test for the download-all group manager's file identity: the canonical file key prefers the explicit key attached to a button and falls back to the Drive id inside its address."
+    },
+    "extension/tests/download-all-group-state.test.ts": {
+      "name": "Download-all group state tests",
+      "description": "Regression suite for the shared download-all group machine: in-progress is live state (seeding it hung groups busy forever), downloaded and failed outcomes are sticky so auto-resetting per-file buttons can't erase them mid-run, and while a run is active the group re-evaluates on a bounded trailing timer so the short terminal windows are actually observed and the group settles."
+    },
+    "extension/tests/download-count-reporter.test.ts": {
+      "name": "Download count reporter tests",
+      "description": "Tests the dormant download-count reporter, currently shipped switched off: with the switch off no network request is ever built; flipping the switch in tests proves the payload shape and that repeat sends reuse the same batch id so the receiving side can deduplicate."
+    },
+    "extension/tests/download-language-purity.test.ts": {
+      "name": "Download language purity tests",
+      "description": "Pins that a download always fetches the original file under its original name, whatever language the Classroom page renders in: the address pipeline never routes through a translation proxy and never appends language parameters, Drive targets always land on the byte-serving form, and filenames never come from the translation table. Cited in a comment by the type-labels source."
+    },
+    "extension/tests/download-lifecycle-coverage.test.ts": {
+      "name": "Download lifecycle guard coverage tests",
+      "description": "Covers the audit guards the black-box repro tests can't reach: the stray-download kill on all three start paths (a download that starts after its request was cancelled is claimed or killed), the Drive cancel race, restart re-binding of pending downloads, and the stall-deadline timer guards in the state module — the real registry runs, only the browser host and side modules are faked."
+    },
+    "extension/tests/download-name-boundary.guard.test.ts": {
+      "name": "Download name boundary guard",
+      "description": "Boundary guard for the security audit's name finding (S1): the one chokepoint every download request crosses must run the name sanitizer over every page-supplied filename before it reaches the browser's filename hook, so no future caller can reintroduce the raw pass-through without failing CI."
+    },
+    "extension/tests/download-stats-claim.test.ts": {
+      "name": "Milestone claim protocol tests",
+      "description": "Tests the celebration claim protocol: the background is the single atomic arbiter of who plays a download milestone — exactly one claimant wins a pending milestone no matter how many surfaces (popup, Classroom page) ask at once, claims racing a settle resolve in write order, the real listener answers while keeping the reply channel open, and a losing claimant never writes anything locally."
+    },
+    "extension/tests/download-stats-clear-race.test.ts": {
+      "name": "Milestone clear race tests",
+      "description": "Tests the milestone-clear race fix: the stats record has one writer (the background's serialized settle chain), so the popup's clear rides a message into that chain instead of writing directly — interleaved settles and clears never produce a stale or descending count, the fallback still clears locally when messaging is unavailable, and later settles keep counting without reverting."
+    },
+    "extension/tests/download-stats-legacy-seed.test.ts": {
+      "name": "Stats legacy seed tests",
+      "description": "Regression tests for the owner-reported bug where updating installs started at lifetime count zero: a missing or unusable stats record is seeded from the legacy analytics counter, the milestone ladder jumps straight to the highest rung already passed with no pending celebration (history acknowledged, not re-celebrated), and an existing valid record is never touched."
+    },
+    "extension/tests/download-stats.test.ts": {
+      "name": "Download stats and milestone tests",
+      "description": "Tests the lifetime download counter behind levels and confetti: one increment per download id (safe against repeated events and restarts), milestone crossings detected in the same transaction, batch crossings record only the highest rung, user levels derive from the milestone ladder, and a cleared pending milestone never resurrects."
+    },
+    "extension/tests/download-validator.edge-matrix.test.ts": {
+      "name": "Download validator edge matrix",
+      "description": "A large matrix of edge-case addresses run through the download validator: valid Drive routes, wrong hosts, wrong schemes, malformed shapes and encoding attacks — each case pins the expected verdict and the failure reason it must report."
+    },
+    "extension/tests/download-validator.test.ts": {
+      "name": "Download validator tests",
+      "description": "Tests the security gate for download addresses: scheme checks, the host allowlist, address-shape matching, encoding attacks, and filtering a batch of addresses down to the valid ones. Wired into the package scripts."
+    },
+    "extension/tests/engine-base-persist.test.ts": {
+      "name": "Engine version persistence tests",
+      "description": "Tests the persisted engine-version switch: it lives in extension storage, every page context reads it at startup, and it stays on the legacy engine unless storage explicitly says otherwise — each 'context' in the tests is a fresh module instance over shared storage."
+    },
+    "extension/tests/engine-combiner.test.ts": {
+      "name": "Engine combiner tests",
+      "description": "Tests that the new engine runs in detection-only mode while the legacy code handles all rendering: the rendering functions must never be called, existing legacy badges must not be removed, and the new engine creates no visual artifacts of its own."
+    },
+    "extension/tests/entitlement-controller.test.ts": {
+      "name": "Entitlement controller tests",
+      "description": "Tests the license controller's behaviors beyond the token checks themselves: cached entitlement serves while offline with the network dead, verification never retries in a storm and honors the server's wait hint after a rate rejection, an authoritative failure cleans up cached state, and the license key never leaks through analytics, storage records or error messages."
+    },
+    "extension/tests/entitlement-verify.test.ts": {
+      "name": "Entitlement token verify tests",
+      "description": "Tests the entitlement token checks: tokens are signed locally with the same signing primitive the cloud service uses, covering happy-path verification, tamper and malformed-token rejection, the expiry → grace → lock time boundaries (driven with a fake clock), and the payload sanitizer that strips hostile fields."
+    },
+    "extension/tests/entrypoints-smoke.test.ts": {
+      "name": "Entrypoint smoke tests",
+      "description": "Smoke test that each extension surface (content scripts, background, popup and friends) imports and initializes with its expected metadata — catching broken wiring at module load rather than at runtime."
+    },
+    "extension/tests/failure-copy.test.ts": {
+      "name": "Failure message registry tests",
+      "description": "Tests the failure-message registry: every classified failure the download flow can settle on must have specific, actionable title and action copy — a new failure class without a table entry fails this suite, so no user ever sees a bare error code. Cited in a comment by the background index."
+    },
+    "extension/tests/fakes/fake-bridge-port.ts": {
+      "name": "Fake bridge port (test double)",
+      "description": "Test double for the page-to-background bridge: an in-memory loopback pair where a page send delivers straight to the background handler and an answer delivers straight back to the page listener — no browser runtime involved anywhere. Used by the bridge, bridge-relay and bridge-download-service tests."
+    }
+  }
+}

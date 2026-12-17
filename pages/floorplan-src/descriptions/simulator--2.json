@@ -1,0 +1,12 @@
+{
+  "files": {
+    "tests/simulator/router.ts": {
+      "name": "Fake page router",
+      "description": "The fake page's navigation: mimics Classroom's no-reload swaps, delayed posts and load-more behavior."
+    },
+    "tests/simulator/scenario.ts": {
+      "name": "Scenario builder",
+      "description": "The recipe language for QA runs: declares posts, attachments, comments, themes and download behaviors."
+    }
+  }
+}

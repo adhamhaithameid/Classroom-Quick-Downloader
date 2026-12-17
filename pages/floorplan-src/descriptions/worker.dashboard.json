@@ -1,0 +1,20 @@
+{
+  "files": {
+    "cloudflare-worker/src/dashboard/main.ts": {
+      "name": "Main dashboard page",
+      "description": "The admin's main screen: live download counts, world map, per-browser breakdowns, health, remote settings and debug actions."
+    },
+    "cloudflare-worker/src/dashboard/utils.ts": {
+      "name": "Display helpers",
+      "description": "Formats dashboard table details: timestamps, ages, quota tags and success-rate labels."
+    },
+    "cloudflare-worker/src/dashboard/websiteConsole.ts": {
+      "name": "Website data console",
+      "description": "Lets the admin peer into the website's data plumbing: telemetry queue, saved snapshot, archive tables, and lookup tools."
+    },
+    "cloudflare-worker/src/dashboard/world-map-svg.ts": {
+      "name": "Country map shapes",
+      "description": "Supplies the outline of every country for the dashboard's worldwide downloads map."
+    }
+  }
+}
