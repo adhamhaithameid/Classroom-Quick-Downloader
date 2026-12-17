@@ -27,14 +27,18 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Reject blocked co-author trailers
+      - name: Reject AI tool identities and attribution in commits
         env:
           PUSH_BEFORE: ${{ github.event.before }}
           PR_BASE: ${{ github.event.pull_request.base.sha }}
           GITHUB_REF: ${{ github.ref }}
         run: |
-          blocked_name='[c]laude'
-          pattern="(^co-authored-by:.*(${blocked_name}|anthropic\\.com)|noreply@anthropic\\.com)"
+          blocked_name='[c]laude|[m]istral'
+          # Author and committer name/email: any AI tool identity.
+          ident_pattern="${blocked_name}|[a]nthropic|mistral\\.ai"
+          # Full message: co-author trailers, assistant domains, tool footers.
+          # Bare tool names stay allowed in prose (robots.txt crawler names).
+          msg_pattern="(^co-authored-by:.*(${blocked_name}|anthropic\\.com|mistral\\.ai))|anthropic\\.com|mistral\\.ai|vibe@mistral|generated (with|by) \\[?(${blocked_name})"
 
           # Guard incoming commits only: the previous tip on push, the merge
           # base with main on pull_request (the stored PR base can pre-date
@@ -68,13 +72,35 @@ jobs:
             exclude="--not FETCH_HEAD"
           fi
 
-          matches="$(git log "$base..HEAD" $exclude --regexp-ignore-case --extended-regexp \
-            --grep="$pattern" \
-            --format='%H %s')"
+          matches=""
+          for sha in $(git rev-list "$base..HEAD" $exclude); do
+            idents="$(git log -1 --format='%an <%ae>%n%cn <%ce>' "$sha")"
+            if printf '%s\n' "$idents" | grep -Eiq "$ident_pattern"; then
+              matches="${matches}${sha} identity: $(printf '%s' "$idents" | tr '\n' ' ')
+          "
+            elif git log -1 --format='%B' "$sha" | grep -Eiq "$msg_pattern"; then
+              matches="${matches}${sha} message: $(git log -1 --format='%s' "$sha")
+          "
+            fi
+          done
 
           if [ -n "$matches" ]; then
-            echo "::error::Blocked co-author trailers are not allowed in this repository."
-            printf '%s\n' "$matches"
+            echo "::error::AI tool identities, co-author trailers and tool footers are not allowed."
+            printf '%s' "$matches"
+            echo "Fix: set your own git user.name/user.email and reword the commits."
+            exit 1
+          fi
+
+      - name: Reject AI tool footers in the PR body
+        if: github.event_name == 'pull_request'
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          blocked_name='[c]laude|[m]istral'
+          body_pattern="(^co-authored-by:.*(${blocked_name}|anthropic\\.com|mistral\\.ai))|noreply@anthropic\\.com|vibe@mistral|generated (with|by) \\[?(${blocked_name})"
+          if printf '%s\n' "${PR_BODY:-}" | grep -Eiq "$body_pattern"; then
+            echo "::error::The PR body contains an AI tool footer or co-author line. Remove it."
+            printf '%s\n' "${PR_BODY:-}" | grep -Ein "$body_pattern" || true
             exit 1
           fi
 

@@ -97,6 +97,9 @@ export async function resolveInstallId(): Promise<string> {
   return fresh;
 }
 
+/** file_type of the entitlement analytics event; not a download (see download-counts.ts). */
+export const ENTITLEMENT_CHECK_FILE_TYPE = 'entitlement_check';
+
 /**
  * Analytics sink: `entitlement_check` events, opaque outcome codes only.
  * No-op on Firefox (data_collection: none — no new data ever transmitted).
@@ -111,7 +114,7 @@ export function emitEntitlementCheck(event: EntitlementCheckEvent): void {
           : event.source === 'none' || event.outcome === 'unlicensed'
             ? 'cancelled'
             : 'fail',
-      file_type: 'entitlement_check',
+      file_type: ENTITLEMENT_CHECK_FILE_TYPE,
       duration_ms: 0,
       bypass_used: false,
       error_type: event.errorCode ?? event.outcome,

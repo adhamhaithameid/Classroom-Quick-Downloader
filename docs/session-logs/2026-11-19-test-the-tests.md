@@ -4,7 +4,7 @@ Worktree: /Users/adhamhaithameid/Desktop/code/CQD-wt-v3base, branch
 `feat/v3-base-engine`. Brief: 2026-11-19 test-the-tests (Part A mutation,
 Part B real-browser E2E, Part C decisions). Uncommitted by contract — the
 owner commits. Scratchpad (all run artifacts):
-`/private/tmp/claude-501/…/scratchpad/chat7/` (mutation logs, JSON reports,
+`<scratch>/chat7/` (mutation logs, JSON reports,
 E2E logs, UI screenshots, mutant lists).
 
 ## Interference disclosure — read this first

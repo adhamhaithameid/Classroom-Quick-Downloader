@@ -66,46 +66,93 @@ function getJobs(): Promise<JobMap> {
   });
 }
 
-function setJobs(jobs: JobMap): void {
+function setJobs(jobs: JobMap): Promise<void> {
   const s = storage();
-  if (!s) return;
-  try {
-    s.set({ [PENDING_JOBS_KEY]: jobs }, () => {
-      // best-effort: a quota or transient failure is logged, never thrown
-      const err = (globalThis as { chrome?: { runtime?: { lastError?: { message?: string } } } }).chrome?.runtime?.lastError;
-      if (err) console.warn('[cqd] job-persistence: write failed', err.message);
-    });
-  } catch (error) {
-    console.warn('[cqd] job-persistence: write threw', error);
-  }
+  if (!s) return Promise.resolve();
+  return new Promise((resolve) => {
+    try {
+      s.set({ [PENDING_JOBS_KEY]: jobs }, () => {
+        // best-effort: a quota or transient failure is logged, never thrown
+        const err = (globalThis as { chrome?: { runtime?: { lastError?: { message?: string } } } }).chrome?.runtime?.lastError;
+        if (err) console.warn('[cqd] job-persistence: write failed', err.message);
+        resolve();
+      });
+    } catch (error) {
+      console.warn('[cqd] job-persistence: write threw', error);
+      resolve();
+    }
+  });
 }
+
+/** A link whose storage callback never fires is abandoned after this long. */
+const WRITE_LINK_TIMEOUT_MS = 5_000;
+
+/**
+ * The ONE write path. Every mutation (registry listener and reconcile) is
+ * queued here: read current storage, apply `fn`, write. Return `null` from
+ * `fn` to skip the write. No caller ever overwrites the map from a stale
+ * snapshot, so concurrent writers cannot drop each other's rows.
+ *
+ * Each link is capped at WRITE_LINK_TIMEOUT_MS: if a storage get/set
+ * callback never fires, the link resolves (and skips its write when the read
+ * hung) so later writes still proceed instead of queueing forever.
+ */
+let writeChain: Promise<void> = Promise.resolve();
+function mutateJobs(fn: (jobs: JobMap) => JobMap | null): Promise<void> {
+  writeChain = writeChain.then(
+    () =>
+      new Promise<void>((resolve) => {
+        let timedOut = false;
+        const timer = setTimeout(() => {
+          timedOut = true;
+          console.warn('[cqd] job-persistence: storage call timed out, skipping link');
+          resolve();
+        }, WRITE_LINK_TIMEOUT_MS);
+        (async () => {
+          const current = await getJobs();
+          if (timedOut) return;
+          const next = fn(current);
+          if (next) await setJobs(next);
+        })()
+          .catch((error) => console.warn('[cqd] job-persistence: mutation failed', error))
+          .finally(() => {
+            clearTimeout(timer);
+            resolve();
+          });
+      })
+  );
+  return writeChain;
+}
+
+/**
+ * Test-only: resolves once every queued write (including writes queued while
+ * waiting) has settled.
+ */
+export async function pendingJobsIdle(): Promise<void> {
+  let tail: Promise<void>;
+  do {
+    tail = writeChain;
+    await tail;
+  } while (tail !== writeChain);
+}
+
+const upsertJob = (pending: PendingDownload): Promise<void> =>
+  mutateJobs((jobs) => ({ ...jobs, [pending.requestId]: pending }));
+
+const removeJob = (requestId: string): Promise<void> =>
+  mutateJobs((jobs) => {
+    if (!(requestId in jobs)) return null;
+    const next = { ...jobs };
+    delete next[requestId];
+    return next;
+  });
 
 /** RegistryListener mirroring registry mutations into storage. */
 export function createStoragePersistence(): RegistryListener {
-  let write: Promise<JobMap> = Promise.resolve({});
-  const upsert = (pending: PendingDownload): void => {
-    write = write
-      .then((jobs) => {
-        const next = { ...jobs, [pending.requestId]: pending };
-        setJobs(next);
-        return next;
-      })
-      .catch(() => ({}));
-  };
   return {
-    onRegister: upsert,
-    onBind: upsert,
-    onUnregister: (requestId) => {
-      write = write
-        .then((jobs) => {
-          if (!(requestId in jobs)) return jobs;
-          const next = { ...jobs };
-          delete next[requestId];
-          setJobs(next);
-          return next;
-        })
-        .catch(() => ({}));
-    },
+    onRegister: (pending) => void upsertJob(pending),
+    onBind: (pending) => void upsertJob(pending),
+    onUnregister: (requestId) => void removeJob(requestId),
   };
 }
 
@@ -139,13 +186,19 @@ export async function reconcilePersistedJobs(deps: ReconcileDeps = {}): Promise<
   const now = deps.now ?? Date.now;
   const dl = deps.search ? { search: deps.search } : downloads();
   const search = deps.search ?? dl?.search?.bind(dl);
-  const jobs = await getJobs();
+  // Read the snapshot inside the write chain: every queued write has landed,
+  // so a row the listener already removed is not judged a second time.
+  let jobs: JobMap = {};
+  await mutateJobs((current) => {
+    jobs = current;
+    return null;
+  });
   let rebound = 0;
   let dropped = 0;
 
   for (const [requestId, pending] of Object.entries(jobs)) {
     if (!pending || typeof pending !== 'object' || !pending.requestId) {
-      delete jobs[requestId];
+      void removeJob(requestId);
       dropped += 1;
       continue;
     }
@@ -156,7 +209,7 @@ export async function reconcilePersistedJobs(deps: ReconcileDeps = {}): Promise<
       ? now() - pending.startTime
       : now() - (pending.lastActivityAt ?? pending.startTime);
     if (age > (neverStarted ? QUEUED_REQUEST_MAX_AGE_MS : PENDING_DOWNLOAD_TTL_MS)) {
-      delete jobs[requestId];
+      void removeJob(requestId);
       dropped += 1;
       continue;
     }
@@ -164,12 +217,13 @@ export async function reconcilePersistedJobs(deps: ReconcileDeps = {}): Promise<
       // Never started before the worker died — it was waiting in the queue
       // whose starters are in-memory only. Re-enter the queue (D6) instead
       // of dropping the request on the floor.
+      // Queue the row removal BEFORE the host callback so a re-register
+      // (listener upsert) lands after it on the same chain.
+      void removeJob(requestId);
       if (deps.onRequeue) {
-        delete jobs[requestId];
         deps.onRequeue(pending);
         rebound += 1;
       } else {
-        delete jobs[requestId];
         dropped += 1;
       }
       continue;
@@ -190,17 +244,17 @@ export async function reconcilePersistedJobs(deps: ReconcileDeps = {}): Promise<
     } else if (item && item.state === 'complete' && deps.onComplete) {
       // D6: the file landed while the worker was dead. Settle honestly —
       // the host reports success and records history; the mirror row goes.
-      delete jobs[requestId];
+      void removeJob(requestId);
       deps.onComplete(pending);
       dropped += 1;
     } else {
       // interrupted, no longer known, or a complete with no settle host.
-      delete jobs[requestId];
+      void removeJob(requestId);
       dropped += 1;
     }
   }
 
-  setJobs(jobs);
+  await writeChain;
   if (rebound + dropped > 0) {
     console.info(`[cqd] job-persistence: reconciled ${rebound} rebound, ${dropped} dropped`);
   }

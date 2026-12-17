@@ -90,7 +90,7 @@ class ErrorBoundary extends Component<Props, State> {
                 fontSize: '20px',
                 fontWeight: 600,
                 margin: '0 0 8px 0',
-                color: 'var(--cqd-text-primary, #1a1a1a)'
+                color: 'var(--cqd-text-main)'
               }}>
                 Oops! Something went wrong
               </h2>
@@ -98,7 +98,7 @@ class ErrorBoundary extends Component<Props, State> {
               <p style={{
                 margin: '0 0 24px 0',
                 fontSize: '14px',
-                color: 'var(--cqd-text-secondary, #666)',
+                color: 'var(--cqd-text-muted)',
                 lineHeight: 1.5
               }}>
                 The extension encountered an unexpected error.<br/>

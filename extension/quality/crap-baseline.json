@@ -2,7 +2,7 @@
   "threshold": 30,
   "hotspots": {
     "entrypoints/background/entitlement.ts::resolveInstallId#1": 56,
-    "entrypoints/background/index.ts::(anonymous)#27": 30.2,
+    "entrypoints/background/index.ts::(anonymous)#22": 30.2,
     "entrypoints/content/button-factory.ts::createDownloadButton>(anonymous)#1": 33.7,
     "entrypoints/content/button-factory.ts::createDownloadButton>(anonymous)#2": 96.4,
     "entrypoints/content/detection-keywords.ts::parseUnicodeDate#1": 36.8,
@@ -60,7 +60,7 @@
     "src/v2/debug/debug-panel.ts::refresh#1": 43,
     "src/v2/orchestrator/orchestrator.ts::getSummary#1": 42,
     "src/v2/orchestrator/orchestrator.ts::startShadowComparison>(anonymous)#1": 42,
-    "entrypoints/popup/App.tsx::App>(anonymous)#35": 49.8,
-    "entrypoints/popup/App.tsx::App>(anonymous)#37": 56
+    "entrypoints/popup/App.tsx::App>(anonymous)#33": 49.8,
+    "entrypoints/popup/App.tsx::App>(anonymous)#35": 56
   }
 }

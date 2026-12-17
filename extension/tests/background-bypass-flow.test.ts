@@ -52,7 +52,6 @@ function makeFlowState(options: FlowOptions = {}) {
     PENDING_DOWNLOAD_TTL_MS: 10 * 60 * 1000,
     CLEANUP_INTERVAL_MS: 5 * 60 * 1000,
     cancelledByUs: options.cancelledByUs ?? new Set<number>(),
-    recentDownloads: new Map<string, number>(),
     registerPending: (p: PendingDownload) => {
       pendingByRequestId.set(p.requestId, p);
       indexUrl(p.baseUrl, p);
@@ -151,7 +150,6 @@ async function loadFlow(options: FlowOptions = {}) {
   }));
   vi.doMock('../entrypoints/background/analytics-alarm', () => ({
     ensureAnalyticsAlarm: vi.fn(),
-    checkAndCloseFileTab: vi.fn(),
   }));
   vi.doMock('../entrypoints/background/message-sender', () => ({ sendStatusToTab: sendStatusSpy, setDownloadStatusListener: vi.fn() }));
   vi.doMock('../entrypoints/utils/analytics', () => ({

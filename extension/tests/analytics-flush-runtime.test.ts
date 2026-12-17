@@ -976,6 +976,63 @@ describe('analytics flush runtime', () => {
     expect(state.queue.map((ev) => ev.id)).not.toContain('drop-me');
   });
 
+  it('updateLocalStats leaves router decisions, entitlement checks and runtime errors out of the download counters', async () => {
+    const state: FlushTestState = {
+      cfg: {
+        configVersion: 2,
+        batchSize: 10,
+        maxDailyRequests: 50,
+        maxRetry: 2,
+        flushMode: 'next_day',
+        lowUsageFlushMinutes: 1440,
+        midUsageFlushMinutes: 1440,
+        highUsageFlushMinutes: 1440,
+        remoteEnabled: true,
+        cancelHoldDelayMs: 1000,
+        dailyFlushWindowStartUtc: 1,
+        dailyFlushWindowMinutes: 120,
+        maxEventsPerRequest: 5000,
+      },
+      meta: {
+        lastFlushAt: null,
+        nextRetryAt: null,
+        backoffIndex: 0,
+      },
+      queue: [],
+      stats: {
+        total: 0,
+        byType: {},
+        success: 0,
+        fail: 0,
+        cancelled: 0,
+        attempts: 0,
+        bySpeed: { fast: 0, medium: 0, slow: 0 },
+        bypassCount: 0,
+        failByErrorType: {},
+        byLanguage: {},
+        lastUpdated: Date.now(),
+      },
+      validQueue: true,
+    };
+    const { mod } = await loadFlushModule(state, true);
+    const untouched = structuredClone(state.stats);
+    await mod.updateLocalStats(makeEvent({ status: 'success', file_type: 'engine_router_decision', source: 'router' }));
+    await mod.updateLocalStats(makeEvent({ status: 'success', file_type: 'entitlement_check', source: 'entitlement' }));
+    await mod.updateLocalStats(makeEvent({ status: 'cancelled', file_type: 'entitlement_check', source: 'entitlement', duration_ms: 20000, bypass_used: true }));
+    await mod.updateLocalStats(makeEvent({ status: 'fail', file_type: 'runtime_error', error_type: 'boom', language: 'ar' }));
+    // The early return skips ALL local stats, not only the download counters:
+    // attempts (which feeds the uninstall URL), bySpeed, byLanguage, cancelled,
+    // failByErrorType and bypassCount stay exactly as they were.
+    expect(state.stats).toEqual(untouched);
+    expect(state.stats.attempts).toBe(0);
+    expect(state.stats.bySpeed).toEqual({ fast: 0, medium: 0, slow: 0 });
+
+    await mod.updateLocalStats(makeEvent({ status: 'success', file_type: 'jpg' }));
+    expect(state.stats.total).toBe(1);
+    expect(state.stats.byType).toEqual({ jpg: 1 });
+    expect(state.stats.success).toBe(1);
+  });
+
   it('updateLocalStats tracks status counters and buckets', async () => {
     const state: FlushTestState = {
       cfg: {

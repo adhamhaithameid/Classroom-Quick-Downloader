@@ -26,6 +26,9 @@
   --cqd-accent-rgb: 46, 125, 50;
   --cqd-red-rgb: 179, 38, 30;
   --cqd-on-accent: #ffffff;
+  /* Ink for fixed brand surfaces (the coffee yellow). It does not flip:
+     the surface under it keeps one colour in both themes (#999). */
+  --cqd-on-brand: #0f1419;
   --cqd-bg: #ffffff;
   --cqd-shell-bg: #f6f7f8;
   --cqd-surface: #f0f2f4;
@@ -86,6 +89,7 @@
     --cqd-blue-soft: #16301f;
     --cqd-blue-soft-border: #24502f;
     --cqd-on-accent: #06210f;
+    --cqd-on-brand: #0f1419;
     --cqd-bg: #171a1e;
     --cqd-shell-bg: #0e1113;
     --cqd-surface: #1d2126;

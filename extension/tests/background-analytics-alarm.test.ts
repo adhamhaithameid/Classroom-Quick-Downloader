@@ -5,7 +5,6 @@ async function loadAlarmModule(isFirefox = false) {
   vi.resetModules();
   const flushSpy = vi.fn();
   const refreshSpy = vi.fn(async () => {});
-  const recentDownloads = new Map<string, number>();
 
   vi.doMock('../entrypoints/utils/analytics', () => ({
     Analytics: { flush: flushSpy },
@@ -13,11 +12,10 @@ async function loadAlarmModule(isFirefox = false) {
   }));
   vi.doMock('../entrypoints/background/state', () => ({
     IS_FIREFOX: isFirefox,
-    recentDownloads,
   }));
 
   const mod = await import('../entrypoints/background/analytics-alarm');
-  return { mod, flushSpy, refreshSpy, recentDownloads };
+  return { mod, flushSpy, refreshSpy };
 }
 
 describe('background analytics alarm', () => {
@@ -29,9 +27,6 @@ describe('background analytics alarm', () => {
         addListener: vi.fn(),
       },
     };
-    chrome.tabs = {
-      remove: vi.fn(),
-    } as never;
   });
 
   it('initializes the flush alarm once, clears the retired changelog alarm, and dispatches the flush handler', async () => {
@@ -67,27 +62,4 @@ describe('background analytics alarm', () => {
     (chrome as any).alarms = undefined;
     expect(() => mod.ensureAnalyticsAlarm()).not.toThrow();
   });
-
-  it('closes recent file tabs only in firefox mode', async () => {
-    const { mod, recentDownloads } = await loadAlarmModule(true);
-    recentDownloads.set('done.pdf', Date.now() - 2000);
-
-    mod.checkAndCloseFileTab(12, 'file:///tmp/done.pdf');
-    expect(chrome.tabs.remove).toHaveBeenCalledWith(12);
-    expect(recentDownloads.has('done.pdf')).toBe(false);
-  });
-
-  it('ignores non-file urls, old completions, and non-firefox mode', async () => {
-    const firefox = await loadAlarmModule(true);
-    firefox.recentDownloads.set('old.pdf', Date.now() - 20_000);
-    firefox.mod.checkAndCloseFileTab(13, 'file:///tmp/old.pdf');
-    firefox.mod.checkAndCloseFileTab(13, 'https://example.com');
-    expect(chrome.tabs.remove).not.toHaveBeenCalled();
-
-    const nonFirefox = await loadAlarmModule(false);
-    nonFirefox.recentDownloads.set('new.pdf', Date.now());
-    nonFirefox.mod.checkAndCloseFileTab(14, 'file:///tmp/new.pdf');
-    expect(chrome.tabs.remove).not.toHaveBeenCalled();
-  });
 });
-
