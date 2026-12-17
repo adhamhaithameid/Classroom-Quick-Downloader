@@ -1,0 +1,105 @@
+{
+  "files": {
+    "website/src/lib/navigation/resolvePath.ts": {
+      "name": "Path resolver helper",
+      "description": "A tiny helper that turns any site path into the address the site should actually link to, adding the site's folder prefix where needed. It exists because the website framework's own resolver only accepts hard-coded route names in its type rules, while the site's content and menu links are arbitrary paths decided at run time — this handles them in one place instead of scattering workarounds. Used by nine pages and the footer, error page and layout."
+    },
+    "website/src/lib/seo/aggregate-rating.test.ts": {
+      "name": "Aggregate rating tests",
+      "description": "Checks the star-rating math: the combined score is a weighted mean of the per-store ratings (stores with more ratings count more), and it returns nothing usable when no store carries real rating data."
+    },
+    "website/src/lib/seo/aggregate-rating.ts": {
+      "name": "Combined store rating (for search-result stars)",
+      "description": "Combines the real Chrome, Firefox and Edge store ratings into one weighted average and packages it in the standard format that lets Google show review stars next to the site in search results. Google only shows stars when the numbers are real and current — which is exactly what this feeds. Used by the overview page."
+    },
+    "website/src/lib/seo/llmsShared.ts": {
+      "name": "AI-assistant summary content (llms.txt shared text)",
+      "description": "Holds the plain summary and the key facts about the extension (what it does, which browsers, price, license, support contacts) in one place. The site's two machine-readable summary files aimed at AI assistants are generated from these constants, so the short and full versions can never disagree."
+    },
+    "website/src/lib/seo/seoRegression.test.ts": {
+      "name": "SEO regression guard",
+      "description": "Keeps the site findable: checks every guide page has a unique path, title and description, that titles and descriptions stay inside the lengths search results display well, and that the site-wide SEO facts stay consistent across pages."
+    },
+    "website/src/lib/seo/site.ts": {
+      "name": "Site identity and sitemap facts",
+      "description": "The site's shared identity facts and search-engine plumbing: the site name and language, the social preview image, which pages may appear in search results, the image and video entries for the sitemap, and each page's last-changed date. Those dates are curated by hand per page — stamping every page with the build date is treated as noise by Google, so a date only moves when a page's content actually changes. Also builds absolute URLs and escapes text for the sitemap file. Used by the guide template, the metadata component and several pages.",
+      "review": "new exports: DOWNLOAD_ALL_LOCALE_CLUSTER, HreflangAlternate, alternatesForPath"
+    },
+    "website/src/lib/stores/websiteSnapshot.test.ts": {
+      "name": "Snapshot store tests",
+      "description": "Tests the site-wide holder of the homepage numbers: it lands in a ready state after a successful refresh, and its refresh window follows the six-hour rule."
+    },
+    "website/src/lib/stores/websiteSnapshot.ts": {
+      "name": "Site-wide snapshot store",
+      "description": "The shared holder of the site's live numbers (downloads, ratings, links) that several parts of the site read at once: the footer, the testimonials, the layout and the overview pages. It fetches through the site's data module, tracks whether data is stale or the service degraded, and checks once a minute whether the six-hour window expired — only touching the network when it has."
+    },
+    "website/src/lib/styles/glass.css": {
+      "name": "Glass design system",
+      "description": "The single source of the site's frosted-glass look: the opaque gradient surface, the thin white highlight edge, and the one subtle hover response — shared with the navigation bar so every glass panel matches. Imported by the site's main stylesheet."
+    },
+    "website/src/lib/svgCatalog/doodles.ts": {
+      "name": "Doodle graphics catalog",
+      "description": "A catalog of 50 small hand-drawn-style accent graphics used to decorate sections of the overview page. Part of the site's SVG design catalog, merged in by the catalog's front door."
+    },
+    "website/src/lib/svgCatalog/float1.ts": {
+      "name": "Floating decorations catalog (part 1)",
+      "description": "Part 1 of 4 of the catalog of small floating decorative graphics (icons and illustrations) that can be placed around the overview page. Merged into the full catalog by the catalog's front door."
+    },
+    "website/src/lib/svgCatalog/float2.ts": {
+      "name": "Floating decorations catalog (part 2)",
+      "description": "Part 2 of 4 of the catalog of small floating decorative graphics that can be placed around the overview page. Merged into the full catalog by the catalog's front door."
+    },
+    "website/src/lib/svgCatalog/float3.ts": {
+      "name": "Floating decorations catalog (part 3)",
+      "description": "Part 3 of 4 of the catalog of small floating decorative graphics that can be placed around the overview page. Merged into the full catalog by the catalog's front door."
+    },
+    "website/src/lib/svgCatalog/float4.ts": {
+      "name": "Floating decorations catalog (part 4)",
+      "description": "Part 4 of 4 of the catalog of small floating decorative graphics that can be placed around the overview page. Merged into the full catalog by the catalog's front door."
+    },
+    "website/src/lib/svgCatalog/index.ts": {
+      "name": "SVG design catalog front door",
+      "description": "The single entry point for the site's decorative-artwork catalog: merges the four floating-graphics parts into one list and re-exports the doodles, the 3D-style elements, the shared shapes and the placement lookup. The overview page, its editor and the placement model all import from here."
+    },
+    "website/src/lib/svgCatalog/placements.test.ts": {
+      "name": "Decoration placement tests",
+      "description": "Tests the decoration layout model: saved layouts export as a versioned document, older saved formats (the overview2 slots) import and migrate cleanly, and the draft/publish and reset behaviors hold."
+    },
+    "website/src/lib/svgCatalog/placements.ts": {
+      "name": "Decoration placement model (draft → publish)",
+      "description": "Decides which decorative graphics appear on the overview page and exactly where: each item's type (floating, doodle or 3D), its section, position and size, with a safe draft-then-publish workflow — drafts default to the published layout, fresh installs get the built-in default layout, and reset returns to it. Also generates element ids, checks custom artwork markup for safety, and loads the published or draft layout. Used by the overview page and its editor."
+    },
+    "website/src/lib/svgCatalog/threeD.ts": {
+      "name": "3D-style elements catalog",
+      "description": "A catalog of 50 isometric 3D-style graphics with gradient fills, available for decorating the overview page. Merged into the site's SVG design catalog by its front door."
+    },
+    "website/src/lib/svgCatalog/types.ts": {
+      "name": "Artwork catalog shapes",
+      "description": "The shared vocabulary of the artwork catalog (kept as the single source of truth so the catalog parts never import from each other in circles): what one graphic is (an id, a label, its artwork), what a category is (key, name, emoji, list), and a shorthand for writing entries."
+    },
+    "website/src/lib/testimonials/data.test.ts": {
+      "name": "Testimonials integrity tests",
+      "description": "Keeps the showcased reviews honest: every one must be a 5-star review linking back to its real, public store page, and all three stores (Chrome, Firefox, Edge) must be represented."
+    },
+    "website/src/lib/testimonials/data.ts": {
+      "name": "Real store reviews (testimonials data)",
+      "description": "The real user reviews shown in the testimonials section, collected from the Chrome, Edge and Firefox stores (September 2026), kept word-for-word with a link back to each public source — never rewritten. Carries the overall score (4.7 from 31 ratings) and can fold in fresher reviews fetched live from the store snapshot on top of this curated baseline. Used by the testimonials section."
+    },
+    "website/src/lib/types/public.ts": {
+      "name": "Shared data shapes (site ↔ services)",
+      "description": "The shared vocabulary describing every piece of data the website exchanges with its services: the homepage snapshot, downloads overview, visitor map, trends, store reviews, changelog, uninstall stats and feedback, visitor events, and service health. The whole data layer is typed against these shapes, and the analytics contract checker names this file as the reference."
+    },
+    "website/src/lib/uninstall/feedback.component.test.ts": {
+      "name": "Uninstall feedback helper tests",
+      "description": "Checks the uninstall feedback helpers: the visitor's browser is recognized from the browser's own signature text, and the note plus structured details assemble into one compact payload."
+    },
+    "website/src/lib/uninstall/feedback.edge.test.ts": {
+      "name": "Browser detection edge-case tests",
+      "description": "Extended drills for the uninstall page's browser detector: Edge recognized across different version-string formats, Firefox recognized from a variety of signatures, and odd inputs safely defaulting."
+    },
+    "website/src/lib/uninstall/feedback.ts": {
+      "name": "Uninstall feedback builder",
+      "description": "Prepares the goodbye note a visitor can leave on the uninstall page: it detects which browser they were using and assembles their written note plus structured details (like reasons) into the compact message the page sends back to the site."
+    }
+  }
+}

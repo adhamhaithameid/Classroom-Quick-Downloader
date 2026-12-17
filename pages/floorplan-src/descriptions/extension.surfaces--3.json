@@ -1,0 +1,16 @@
+{
+  "files": {
+    "extension/entrypoints/utils/manual-changelog.generated.ts": {
+      "name": "Hand-written release notes",
+      "description": "The generated list of hand-written release notes that the what's-new reader pulls from."
+    },
+    "extension/entrypoints/utils/update-state.ts": {
+      "name": "Update state keys",
+      "description": "Defines the shared keys where the last update check and the seen changelog versions are stored."
+    },
+    "extension/entrypoints/v2_bootstrap.content.ts": {
+      "name": "Engine bootstrap",
+      "description": "Boots the newer download engine on Classroom pages: registers the engines, reads the saved mode and starts the page watcher."
+    }
+  }
+}

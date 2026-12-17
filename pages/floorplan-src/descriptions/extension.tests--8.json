@@ -1,0 +1,148 @@
+{
+  "files": {
+    "extension/tests/ui.test.ts": {
+      "name": "Badge UI behavior tests (mock-based)",
+      "description": "Tests the visual badge building: hover tooltips with correct singular and plural wording for comment and edited badges, the expandable pill structure and its click logic, right-to-left layout, accessibility attributes, and the combined badge. Caveat: it exercises mock re-implementations of the badge builders rather than the shipped functions, so it pins the intended behavior shapes, not the real code."
+    },
+    "extension/tests/update-state.test.ts": {
+      "name": "Version update state tests",
+      "description": "Tests the update checker's helpers: version numbers compare numerically (a leading 'v' is tolerated, 1.10 correctly beats 1.9), the newest entry version wins while junk or empty entries are ignored, and a freshly released version stays 'pending' as the update target until the user has actually seen it."
+    },
+    "extension/tests/utils-analytics-reexports.test.ts": {
+      "name": "Analytics module surface tests",
+      "description": "Tests the analytics module's front door: the shared helpers (record a download event, refresh remote settings, read the cancel-hold delay) are re-exported as expected, and the companion service's addresses are built from the build-time environment setting, falling back to the production service address when that setting is missing."
+    },
+    "extension/tests/utils-changelog.massive.test.ts": {
+      "name": "Changelog rule matching stress tests",
+      "description": "Stress test for the changelog notification rules over more than a thousand generated cases: an exact-version rule beats the catch-all rule, the catch-all answers when nothing matches exactly, and every priority-and-effect pair maps to the right styling classes."
+    },
+    "extension/tests/utils-changelog.test.ts": {
+      "name": "Changelog fetch tests (manual mode)",
+      "description": "Tests the changelog reader in its manual mode: the bundled changelog entries come back marked 'not modified' on the passive read and 'fresh' on a forced read, entries carry proper version numbers and manual ids, and — the whole point of the mode — no network request is ever made."
+    },
+    "extension/tests/utils-global-state.test.ts": {
+      "name": "Global on/off switch tests",
+      "description": "Tests the master enable/disable state shared across the extension: it defaults to enabled when nothing is stored, respects an explicit off, survives a failed storage read by assuming enabled, saving persists the value, and a failed save is swallowed rather than crashing."
+    },
+    "extension/tests/utils-language-controller.test.ts": {
+      "name": "Language mode controller tests",
+      "description": "Tests the page-language controller: state initializes from storage with sane defaults on failed or empty reads, auto mode detects the page language and broadcasts updates, English mode forces English regardless, a changing page language refreshes the cached language in auto mode only, region-only locales like zh-CN keep their region, and reset restores defaults with a broadcast."
+    },
+    "extension/tests/v1-entrypoint-domport.test.ts": {
+      "name": "V1 entrypoints shared page-watcher tests",
+      "description": "Pins the redesign where the three classic page scripts share one page-change watcher: scans fire only when change batches are delivered through the single observer plus one bounded settle scan after start — the old independent rescan timers and heartbeats are gone. Uses a watcher stand-in that pushes real batches through the actual dispatch. Named in the mode gate test."
+    },
+    "extension/tests/v2-bootstrap-flag-toggle.test.ts": {
+      "name": "Bootstrap flag toggle wiring tests",
+      "description": "Regression guard: the page bootstrap must deliver the popup's flag on/off messages for all three flag keys — comments, edited, and combined. The combined key was once dropped on the floor, so the merged 'Both' badge ignored its popup pill on the live-toggle path."
+    },
+    "extension/tests/v2-budget-controller.test.ts": {
+      "name": "Budget controller tests",
+      "description": "Tests the resource budgets that keep the page responsive: CPU and memory allowances per activity level, dynamic throttling that tightens as limits are approached or violated, a tracked record of violations, and point-in-time budget snapshots other systems can read."
+    },
+    "extension/tests/v2-button-renderer.test.ts": {
+      "name": "V2 button renderer tests",
+      "description": "Tests the download button renderer: buttons are stamped from reusable templates (the biggest performance win), rendering is idempotent so rescans never duplicate buttons, clicks are handled by delegation, hover effects are pure styling, stale buttons are cleaned up, all buttons can be removed at once, dark mode is detected, and the Download All counter stays in sync with reality."
+    },
+    "extension/tests/v2-correction-queue.test.ts": {
+      "name": "Correction queue tests",
+      "description": "Tests the self-repair queue that fixes page problems found by the validator: items are ordered by priority and deduplicated, retries back off, processing hands each item to the right handler, history and stats are kept, the queue can flush, and work is deferred until the page is idle."
+    },
+    "extension/tests/v2-debug-panel-trace.test.ts": {
+      "name": "Debug panel decision-trace tests",
+      "description": "Tests the developer panel's decision trace: any detection decision can be walked step by step, and — per the design decision record — a field report converts into a labeled example for the saved-page library without guessing, including exporting the case. Engines are mocked through the registry singletons per the established repo idiom. Named in the trace view source."
+    },
+    "extension/tests/v2-deep-validator.test.ts": {
+      "name": "Deep validator tests",
+      "description": "Tests the idle-time integrity checker that keeps the page correct: missing buttons are noticed, orphaned buttons and stale badges are flagged, wrong verdicts and duplicate injections are caught, instability is tracked per post so chronic troublemakers are prioritized, the visible part of the page is checked first, and every check respects its deadline."
+    },
+    "extension/tests/v2-docs-anchor-discovery.test.ts": {
+      "name": "Docs and sheets anchor discovery tests",
+      "description": "Parity guard born from a gap: the newer engine initially missed Google Docs, Sheets, Slides and Drawings attachment links that the older engine handled, so those files got no buttons. These tests run the real engine discovery over every anchor shape the older engine covered — including the deliberate exclusion of form links — so the parity holds."
+    },
+    "extension/tests/v2-dom-scanner.test.ts": {
+      "name": "V2 page scanner tests",
+      "description": "Tests the scanner that discovers posts and files through the tiered selector system, against page structures rebuilt from real Classroom captures: full-page scans, targeted single-post scans, file ids deduplicated across sources, expanded versus collapsed sections, posts nested inside posts skipped, the extension's own injected elements excluded, and edge cases like empty pages and no files."
+    },
+    "extension/tests/v2-download-all-controller.test.ts": {
+      "name": "V2 Download All controller tests",
+      "description": "Pins the Download All experience on the newer pipeline: files are requested one after another through the single publish path, progress sub-text updates, success is announced and auto-resets, an error is announced only when every file failed (partial success counts as success by design), a click while busy cancels through the existing cancel message, and the button returns to its idle 'N files' state. Named in the water-fill guard test."
+    },
+    "extension/tests/v2-download-controller.test.ts": {
+      "name": "V2 single download controller tests",
+      "description": "Tests the interactive click path for one file: clicking a button publishes a download request on the page bus, the settle answer drives the button's state machine (loading, success, error), a second click never double-publishes, an in-flight request can be cancelled, and reset cleans everything up."
+    },
+    "extension/tests/v2-engine-rediscover-keys.test.ts": {
+      "name": "Re-scan key avoidance test",
+      "description": "Small performance regression guard: when no files were carried over from an API snapshot, a re-scan must skip computing drive file keys for rediscovered files — the spy on the key computation must stay at zero — and the output must remain exactly the rediscovered files, unchanged."
+    },
+    "extension/tests/v2-engine-registry.test.ts": {
+      "name": "Engine registry tests",
+      "description": "Exhaustive tests for the engine switchboard that decides which engines are active per mode: registering and unregistering engines including duplicates, mode get/set with the default, active-engine lookup per mode, primary and secondary engine selection, mode-change callbacks firing, and edge cases like unknown modes, missing engines, and the summary report."
+    },
+    "extension/tests/v2-engine-targeted-mutations.test.ts": {
+      "name": "Targeted mutation scan tests",
+      "description": "Performance guard for the 6ms budget on page changes, after full-page rescans ran three times over budget: a change touching one post re-runs detection on only that post, the touched post is both scanned and rendered, a newly added post gets its button with no interaction, a file added inside a post re-scans just its containing post, removed posts are cleaned from tracking, and huge or unresolvable change batches escalate to a full-page scan while irrelevant changes trigger nothing."
+    },
+    "extension/tests/v2-engines.test.ts": {
+      "name": "Engine wrapper class tests",
+      "description": "Tests the three engine wrappers behind one common interface, without loading real Classroom pages: the legacy engine wrapper (init, destroy, tracked posts), the current unified engine (init, full scan, mutation handling), and the newer API engine that extends it — plus a check that all three honor the shared interface. Named by several later engine test files."
+    },
+    "extension/tests/v2-entities.test.ts": {
+      "name": "Canonical data model tests",
+      "description": "Tests the heart of the deduplication strategy: each file gets one canonical id through a four-level priority chain (breakage here means duplicate buttons or missing files, so every edge case is covered), structural fingerprints detect real post changes, and the factory functions build well-formed course, post, and file records."
+    },
+    "extension/tests/v2-exclusion-engine.test.ts": {
+      "name": "False-positive exclusion engine tests",
+      "description": "Tests the rule layer that keeps flag detection honest: text that merely looks like a keyword — action buttons like 'Add comment', student-written sentences like 'I edited my homework', placeholder text, and anything inside typing fields — is excluded or penalized so it can never create a false flag. Rules can be listed, grouped, and their total penalty computed."
+    },
+    "extension/tests/v2-file-placement.test.ts": {
+      "name": "File placement decision tests",
+      "description": "Tests the placement engine, the piece that decides where each download button goes: decisions are produced for scanned files, already-placed files are skipped, each page type follows its own placement recipe, confidence reflects the selector tier used, the Download All button appears only above a file-count threshold, collapsed posts produce nothing, and empty, single-file, and 10+-file posts are all handled."
+    },
+    "extension/tests/v2-flag-corroborator.test.ts": {
+      "name": "Flag corroboration wiring tests",
+      "description": "Tests that API corroboration actually reaches the rendered badges: the scoring accepts an optional second detector while existing callers notice nothing, the current engine can carry one through to detection, and the API engine assigns its detector so first-scan badges upgrade once its snapshot cache warms — late, never wrong. The arithmetic itself is pinned in the API-detector tests. Named in the API engine source."
+    },
+    "extension/tests/v2-flag-renderer-contract.test.ts": {
+      "name": "Flag badge markup contract tests",
+      "description": "Pins the badge markup contract: a comment badge carries its count and a 'comment' tooltip, the edited badge renders on its own, a post with both gets exactly one overlay container rather than two badges fighting, badges sit inside their own card, the dark-mode class applies, the page direction is marked on the body, and the live on/off toggle re-renders badges correctly."
+    },
+    "extension/tests/v2-flag-renderer.test.ts": {
+      "name": "Flag badge renderer tests",
+      "description": "Tests the badge renderer itself: badges inject once so repeat renders never duplicate, the final verdict decides what renders, stale badges left by page changes are cleaned up, toggling a flag off removes its badges live, all badges can be removed at once, badge styles inject and remove cleanly, and dark mode is detected."
+    },
+    "extension/tests/v2-flag-scoring.test.ts": {
+      "name": "Flag scoring engine tests",
+      "description": "Tests the unified scoring pipeline that replaced the older detectors: comment evidence and edited evidence are scored separately for each post, thresholds turn the scores into a final verdict (comment, edited, both, or clean), and keyword tables are cached between posts. Named in the scoring source itself as its contract."
+    },
+    "extension/tests/v2-flag-sim-verdicts.test.ts": {
+      "name": "Simulator verdict parity tests",
+      "description": "Runs the real scoring pipeline against the test simulator's exact page markup to pin the four outcomes without a browser: five comments produce a comment badge carrying the count, an edited note produces an edited badge, both together produce one combined overlay, and a clean post produces nothing at all."
+    },
+    "extension/tests/v2-keyword-loader.test.ts": {
+      "name": "Keyword table loader tests",
+      "description": "Tests the lazy keyword loader: comment and edited keyword tables load only for the detected page language plus the English fallback, cache after first use with measurable cache stats, can be preloaded ahead of time, page-language detection and short-code trimming behave, and the cache clears between tests."
+    },
+    "extension/tests/v2-mode-controller.test.ts": {
+      "name": "Mode controller bridge tests",
+      "description": "Tests the bridge between the stored engine-mode setting and the engine registry: reading the current mode, setting a new one, startup initialization, and both the message listener and the storage-change listener — each test loads fresh modules because the registry is a shared singleton."
+    },
+    "extension/tests/v2-orchestrator-classroom-button.test.ts": {
+      "name": "Classroom-wide button visibility tests",
+      "description": "Regression tests for a bug where the class-level Download All button only rendered through the API engine: visibility is now driven by the orchestrator's view changes for every mode whose page engine is the current one, gated on API configuration and classroom routes. Pins: rendered exactly once per view change with no duplicates, removed when the API isn't configured, still present in API mode, removed in legacy mode, and removed when leaving the route."
+    },
+    "extension/tests/v2-performance-monitor.test.ts": {
+      "name": "Performance monitor tests",
+      "description": "Tests the timing instrumentation behind the performance dashboards: durations are recorded and summarized as percentiles, decision traces are stored per post, injected element counts are tracked, and overall performance summaries can be produced on demand."
+    },
+    "extension/tests/v2-placement-recipes.test.ts": {
+      "name": "Placement recipe tests",
+      "description": "Tests the data-driven recipes that say where buttons go on each Classroom page type: every page type has a recipe, recipes produce valid insertion points, some page types support collapsed sections and their buttons hide when collapsed, and the convenience helpers agree with the recipe data."
+    },
+    "extension/tests/v2-route-classifier.test.ts": {
+      "name": "Route classifier tests",
+      "description": "Tests the mapping from Classroom addresses to page types (stream, classwork, details and the rest), across multiple signed-in accounts and odd URL shapes. A misclassified page would make the engine use the wrong selectors, so every address pattern found is pinned, including what is and isn't a Classroom address."
+    }
+  }
+}

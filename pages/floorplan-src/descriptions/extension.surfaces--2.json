@@ -1,0 +1,160 @@
+{
+  "files": {
+    "extension/entrypoints/content/styles.ts": {
+      "name": "Button styles",
+      "description": "Injects the shared stylesheet for download buttons, badges and student-work pieces on the page."
+    },
+    "extension/entrypoints/content/tab-detector.ts": {
+      "name": "Classroom tab detector",
+      "description": "Tells which Classroom tab is open and what kind of post is being looked at, Stream or Classwork."
+    },
+    "extension/entrypoints/content/theme.ts": {
+      "name": "Dark mode check",
+      "description": "Detects whether the Classroom page is in dark mode so badges and buttons match it."
+    },
+    "extension/entrypoints/content/translations/completeness.ts": {
+      "name": "Translation patches",
+      "description": "Patches the translation table with missing and corrected phrases, listing where English stays on purpose."
+    },
+    "extension/entrypoints/content/types.ts": {
+      "name": "Page record shapes",
+      "description": "Defines the shared shapes of buttons, file details and pending downloads used across the page code."
+    },
+    "extension/entrypoints/content/url-utils.ts": {
+      "name": "Drive link finder",
+      "description": "Finds the real Drive download link behind a Classroom attachment, including which account is signed in."
+    },
+    "extension/entrypoints/diagnostics/DiagnosticsApp.tsx": {
+      "name": "Diagnostics report",
+      "description": "Builds a copyable, privacy-safe support report from settings, the download queue and history; nothing is sent anywhere."
+    },
+    "extension/entrypoints/diagnostics/index.html": {
+      "name": "Diagnostics page",
+      "description": "The empty page shell the diagnostics screen loads into."
+    },
+    "extension/entrypoints/diagnostics/main.tsx": {
+      "name": "Diagnostics mount",
+      "description": "Mounts the diagnostics screen onto its page."
+    },
+    "extension/entrypoints/download_all.content.ts": {
+      "name": "Download All button",
+      "description": "Adds a Download All button to posts with two or more attachments, grabbing everything in one go with hold-to-cancel."
+    },
+    "extension/entrypoints/edited_frame.content.ts": {
+      "name": "Edited badges",
+      "description": "Scans Classroom posts for edits made after posting and pins an edited badge on each one."
+    },
+    "extension/entrypoints/options/index.html": {
+      "name": "Settings page",
+      "description": "The empty page shell the settings screen loads into."
+    },
+    "extension/entrypoints/options/main.tsx": {
+      "name": "Settings mount",
+      "description": "Loads saved engine settings, then mounts the settings screen onto its page."
+    },
+    "extension/entrypoints/options/options.css": {
+      "name": "Settings styling",
+      "description": "The stylesheet for the settings screen's layout, colors and type."
+    },
+    "extension/entrypoints/options/OptionsApp.tsx": {
+      "name": "Settings screen",
+      "description": "The settings screen: engine mode, feature toggles and a tap-to-expand explainer of every permission asked for."
+    },
+    "extension/entrypoints/popup/App.css": {
+      "name": "Popup styling",
+      "description": "The stylesheet for the toolbar popup's layout, colors and type."
+    },
+    "extension/entrypoints/popup/App.tsx": {
+      "name": "Popup screen",
+      "description": "The toolbar popup: download history, engine mode, feature pills, toggles, a what's-new pill and a privacy summary card."
+    },
+    "extension/entrypoints/popup/ErrorBoundary.tsx": {
+      "name": "Popup crash guard",
+      "description": "Catches crashes inside the popup and shows a friendly fallback instead of a blank screen."
+    },
+    "extension/entrypoints/popup/i18n.ts": {
+      "name": "Popup translations",
+      "description": "Resolves the popup's words from the browser's translation catalog, falling back to English."
+    },
+    "extension/entrypoints/popup/index.html": {
+      "name": "Popup page",
+      "description": "The empty page shell the toolbar popup loads into."
+    },
+    "extension/entrypoints/popup/LifetimeTrackerCard.tsx": {
+      "name": "Download level card",
+      "description": "Shows the lifetime download count and progress toward the next level as a card in the popup."
+    },
+    "extension/entrypoints/popup/main.tsx": {
+      "name": "Popup mount",
+      "description": "Loads saved engine settings, then mounts the popup inside its crash guard."
+    },
+    "extension/entrypoints/popup/MilestoneCelebration.tsx": {
+      "name": "Milestone toast",
+      "description": "Plays one confetti burst and a toast in the popup when a download milestone is won; skipped under reduced motion."
+    },
+    "extension/entrypoints/student_work_by_status.content.ts": {
+      "name": "Student work status page",
+      "description": "Adds download buttons to each student's work on Classroom's turn-in status page."
+    },
+    "extension/entrypoints/student_work_resolver_bridge.content.ts": {
+      "name": "Viewer link resolver",
+      "description": "Waits on the opened Drive viewer page for the real download link, then reports it back or gives up after ten seconds."
+    },
+    "extension/entrypoints/student_work_sidecar.content.ts": {
+      "name": "Page-wide work buttons",
+      "description": "Scans every link on Classroom pages and adds a download button to the student work it recognizes."
+    },
+    "extension/entrypoints/utils/analytics.ts": {
+      "name": "Stats doorway",
+      "description": "The single doorway to the usage-stats helpers that every other part imports from."
+    },
+    "extension/entrypoints/utils/analytics/constants.ts": {
+      "name": "Stats defaults and links",
+      "description": "Holds the stats service address, storage keys, defaults and the extension's website, config and changelog links."
+    },
+    "extension/entrypoints/utils/analytics/count-reporter.ts": {
+      "name": "Download count report",
+      "description": "Reports the lifetime download count to the stats service once, with a repeatable batch id."
+    },
+    "extension/entrypoints/utils/analytics/detection.ts": {
+      "name": "Stats event details",
+      "description": "Gathers the browser, system, language and version details attached to each stats event."
+    },
+    "extension/entrypoints/utils/analytics/flush.ts": {
+      "name": "Stats sending",
+      "description": "Batches saved usage events to the stats service on a jittered weekly schedule and builds the uninstall link."
+    },
+    "extension/entrypoints/utils/analytics/index.ts": {
+      "name": "Usage stats core",
+      "description": "Records each download as a usage event, refreshes remote stats settings, and serves the cancel-hold delay."
+    },
+    "extension/entrypoints/utils/analytics/rate-limiter.ts": {
+      "name": "Daily send cap",
+      "description": "Caps how often the extension may contact the stats service each day."
+    },
+    "extension/entrypoints/utils/analytics/runtime-errors.ts": {
+      "name": "Error reporting",
+      "description": "Reports background crashes to the stats service with scrubbed, capped error signatures."
+    },
+    "extension/entrypoints/utils/analytics/storage.ts": {
+      "name": "Stats storage",
+      "description": "Keeps the saved usage queue, settings, counters and download totals in browser storage."
+    },
+    "extension/entrypoints/utils/analytics/types.ts": {
+      "name": "Stats record shapes",
+      "description": "Defines the shared shapes of usage events, saved stats and settings used across the stats code."
+    },
+    "extension/entrypoints/utils/changelog.ts": {
+      "name": "What's new feed",
+      "description": "Fetches the extension's what's-new list, finds the newest entry and remembers which versions the user has seen."
+    },
+    "extension/entrypoints/utils/global-state.ts": {
+      "name": "On/off switch",
+      "description": "Reads and saves the extension's single on/off switch, defaulting to on."
+    },
+    "extension/entrypoints/utils/language-controller.ts": {
+      "name": "Language mode",
+      "description": "Tracks which language Classroom pages use and whether the user forced English-only, cached for every component."
+    }
+  }
+}

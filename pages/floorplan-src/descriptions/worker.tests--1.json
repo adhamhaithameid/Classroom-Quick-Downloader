@@ -1,0 +1,160 @@
+{
+  "files": {
+    "cloudflare-worker/tests/amo-users.test.ts": {
+      "name": "Firefox user-count tests",
+      "description": "Checks Firefox Add-on user counts are fetched once a day and cached safely, even when the store answer is junk."
+    },
+    "cloudflare-worker/tests/archive-trends.test.ts": {
+      "name": "Download trend tests",
+      "description": "Checks archived events roll up into correct day-by-day trend totals."
+    },
+    "cloudflare-worker/tests/auth_timing.test.ts": {
+      "name": "Password sign-in tests",
+      "description": "Checks the dashboard and danger-mode passwords accept the right one and record failed attempts."
+    },
+    "cloudflare-worker/tests/cache.test.ts": {
+      "name": "Quota shield tests",
+      "description": "Checks saved-copy shields spare the daily request allowance on repeat lookups and popular pages."
+    },
+    "cloudflare-worker/tests/changelog-lifecycle.test.ts": {
+      "name": "Changelog lifecycle tests",
+      "description": "Checks the extension changelog's whole life: drafting, publishing, syncing from GitHub, and rejecting unsafe sync answers."
+    },
+    "cloudflare-worker/tests/d1-query-guard.test.ts": {
+      "name": "Archive query guard tests",
+      "description": "Checks the admin archive lookup only allows read-only searches and caps result sizes."
+    },
+    "cloudflare-worker/tests/dashboard-live.test.ts": {
+      "name": "Live stats tests",
+      "description": "Checks the live-updates feed: who may connect, throttled pushes, and the dashboard's Go live toggle."
+    },
+    "cloudflare-worker/tests/dashboard-token-hardening.test.ts": {
+      "name": "Token hardening tests",
+      "description": "Checks sign-in passes can't cross between normal and danger mode, die on password change, and tables escape injected text."
+    },
+    "cloudflare-worker/tests/dashboard-world-map.test.ts": {
+      "name": "World map tests",
+      "description": "Checks downloads record each visitor's country, totals stay capped, and the world map card renders right."
+    },
+    "cloudflare-worker/tests/dashboard.test.ts": {
+      "name": "Dashboard page tests",
+      "description": "Checks the dashboard's rendered page: tabs, cards, notifications, escaping of injected content and login screen."
+    },
+    "cloudflare-worker/tests/do-flush-hardening.test.ts": {
+      "name": "Flush hardening tests",
+      "description": "Checks the counter's scheduled save survives late alarms, dead-letters stuck batches, and migrates old health thresholds."
+    },
+    "cloudflare-worker/tests/do-rpc-origin.test.ts": {
+      "name": "Internal route pinning tests",
+      "description": "Checks calls to the counter always target one fixed internal address, never one a visitor could choose."
+    },
+    "cloudflare-worker/tests/download-count-report.test.ts": {
+      "name": "Count report tests",
+      "description": "Checks per-install download-count reports: one change per batch id, replays never lower counts, totals split by browser."
+    },
+    "cloudflare-worker/tests/downloads-do-helpers.test.ts": {
+      "name": "Counter header tests",
+      "description": "Checks the counter's reply headers stay tight, never opening wide cross-site access by default."
+    },
+    "cloudflare-worker/tests/edge-config.test.ts": {
+      "name": "Config snapshot tests",
+      "description": "Checks the extension's config is served from a fast saved copy, with a safe fallback and refresh on schedule."
+    },
+    "cloudflare-worker/tests/error-rollup.test.ts": {
+      "name": "Error rollup tests",
+      "description": "Checks failure events are grouped into a bounded top-errors summary for the admin screens."
+    },
+    "cloudflare-worker/tests/event-archive-cap.test.ts": {
+      "name": "Archive size cap tests",
+      "description": "Checks oversized event batches are refused rather than stored half-broken."
+    },
+    "cloudflare-worker/tests/fixtures/store-reviews/amo-reviews.html": {
+      "name": "Sample Firefox reviews",
+      "description": "A saved copy of a Firefox Add-ons reviews page, used as sample data for checks."
+    },
+    "cloudflare-worker/tests/fixtures/store-reviews/cws-reviews.html": {
+      "name": "Sample Chrome reviews",
+      "description": "A saved copy of a Chrome Web Store reviews page, used as sample data for checks."
+    },
+    "cloudflare-worker/tests/functional.test.ts": {
+      "name": "Website event intake tests",
+      "description": "Checks the website's visit events arrive, pass the origin checks, and reach the counter intact."
+    },
+    "cloudflare-worker/tests/fuzz.test.ts": {
+      "name": "Junk input tests",
+      "description": "Throws random malformed payloads at the website event intake and expects tidy, controlled rejections."
+    },
+    "cloudflare-worker/tests/headers.test.ts": {
+      "name": "Security header tests",
+      "description": "Checks every page ships the protective browser headers that block spoofing and framing."
+    },
+    "cloudflare-worker/tests/helpers/dummy-secrets.ts": {
+      "name": "Test passwords",
+      "description": "Holds the fake passwords and secrets the checks use instead of real ones."
+    },
+    "cloudflare-worker/tests/helpers/license-fake.ts": {
+      "name": "Fake license store",
+      "description": "A pretend license store with an in-memory database, so license checks run without touching the real one."
+    },
+    "cloudflare-worker/tests/index-auth-config.test.ts": {
+      "name": "Sign-in config tests",
+      "description": "Checks the front door's sign-in defences: password rules, failed-attempt handling and IP allowlists."
+    },
+    "cloudflare-worker/tests/licensing-routes.test.ts": {
+      "name": "License request tests",
+      "description": "Checks the license requests end to end: public checks, admin queries, and store alerts verified with real signatures."
+    },
+    "cloudflare-worker/tests/licensing-service.test.ts": {
+      "name": "License rule tests",
+      "description": "Checks the license rulebook: grace-window math, key hashing, signing, database setup and alert handling that's safe to replay."
+    },
+    "cloudflare-worker/tests/load-stress.test.ts": {
+      "name": "Burst load tests",
+      "description": "Fires 180 website events at once and expects every one answered successfully."
+    },
+    "cloudflare-worker/tests/notifications.test.ts": {
+      "name": "Notifications tests",
+      "description": "Checks the alert list builds, dismissals stick, and the dashboard's notifications tab renders."
+    },
+    "cloudflare-worker/tests/oracle-severance.guard.test.ts": {
+      "name": "Retired-server guard tests",
+      "description": "Guards against the retired stats server sneaking back: no hard-coded address may appear in live code."
+    },
+    "cloudflare-worker/tests/quota-guard.test.ts": {
+      "name": "Daily quota tests",
+      "description": "Checks the counter counts every request and cuts itself off at the daily emergency threshold."
+    },
+    "cloudflare-worker/tests/regression.test.ts": {
+      "name": "Method rule tests",
+      "description": "Checks the website event intake rejects wrong methods and answers browser cross-site questions correctly."
+    },
+    "cloudflare-worker/tests/release-notes.test.ts": {
+      "name": "Release note cleanup tests",
+      "description": "Checks release note entries are cleaned: bad rows dropped, fields defaulted, sorted newest first."
+    },
+    "cloudflare-worker/tests/reliability-metric.test.ts": {
+      "name": "Reliability score tests",
+      "description": "Checks the reliability score math over success and failure counts."
+    },
+    "cloudflare-worker/tests/reliability.test.ts": {
+      "name": "Service fallback tests",
+      "description": "Checks the service degrades gracefully: structured errors when the counter is down and last-good data served instead."
+    },
+    "cloudflare-worker/tests/resilience-hardening.test.ts": {
+      "name": "Self-healing tests",
+      "description": "Checks scheduled health alerts fire and stale website snapshots repair themselves."
+    },
+    "cloudflare-worker/tests/sanitization.test.ts": {
+      "name": "Version cleaning tests",
+      "description": "Checks the extension version string is scrubbed before it's stored."
+    },
+    "cloudflare-worker/tests/security.test.ts": {
+      "name": "Security tests",
+      "description": "A broad sweep of defences: sign-in helpers, the public metrics answer, and the counter's own security behaviours."
+    },
+    "cloudflare-worker/tests/session-token.massive.test.ts": {
+      "name": "Token matrix tests",
+      "description": "Pushes a huge matrix of sign-in pass variants through verification to catch acceptance mistakes."
+    }
+  }
+}

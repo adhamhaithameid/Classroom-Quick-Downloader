@@ -1,0 +1,160 @@
+{
+  "files": {
+    "extension/tests/classroom-action-label.test.ts": {
+      "name": "Classroom button wording tests",
+      "description": "Tests the single shared constant holding the classroom-wide download button's wording ('Download Classroom'): pins the adopted value and that both places showing it — the initial button text and the post-run reset — read the same constant, so a rename stays a one-line change. Cited in a comment by the label source itself."
+    },
+    "extension/tests/classroom-baseline-regression.test.ts": {
+      "name": "Classroom baseline regression tests",
+      "description": "Baseline regression tests on saved copies of real Classroom pages: exactly one download button lands on a real attachment card while loose body links are ignored, the mixed-content classwork fixture stays one post card, and the flagged stream fixture stays one card with its edited and comment text preserved. Run in CI and wired into the package scripts."
+    },
+    "extension/tests/classroom-consent-fallback.test.ts": {
+      "name": "Classroom click sign-in fallback tests",
+      "description": "Tests the fix for the classroom-wide download dying silently on installs with no saved sign-in: the click path (always a user gesture) falls back to an interactive sign-in prompt via a unit-tested wrapper around the browser's identity sign-in, so the button no longer just reports it couldn't list files until the user happened to open the right view."
+    },
+    "extension/tests/classroom-copyright-gate.test.ts": {
+      "name": "Classroom copyright notice gate tests",
+      "description": "Tests the one-time notice before the first classroom-wide download: a small in-page dialog explains the materials belong to their owners and download only what you have rights to; ticking the 'for my own study' check unlocks the run, dismissing without it ('Not now', Escape) blocks the run and writes nothing, and the acknowledgement is stored as a flat settings key. Referenced by the action-label, consent-fallback and download-controller tests."
+    },
+    "extension/tests/classroom-detail-regression.test.ts": {
+      "name": "Classroom detail page regression tests",
+      "description": "Regression tests on saved copies of real Classroom detail pages (material, assignment and announcement details): keeps the remaining detail surfaces working for the extension's detection and buttons as Classroom's markup evolves."
+    },
+    "extension/tests/classroom-dom-stress.test.ts": {
+      "name": "Classroom page stress tests",
+      "description": "Stress tests on large synthetic Classroom feeds: buttons inject only on real attachment cards (not on a flood of loose links), every stream item stays one visual card even when heavily nested, and very large nested page roots collapse to the top-level container so scanning stays bounded."
+    },
+    "extension/tests/classroom-download-controller.test.ts": {
+      "name": "Classroom download controller tests",
+      "description": "Tests the classroom-wide download controller: the button appears on classwork pages and is removed elsewhere, older extension modes stay inert, one staggered download request per inventory file is issued with completion reported, a mid-run click stops new requests from being issued, and empty courses or inventory failures are reported without throwing. Referenced by the copyright-gate tests."
+    },
+    "extension/tests/classroom-entrypoint-domport.test.ts": {
+      "name": "Classroom entrypoint shared-observer tests",
+      "description": "Tests that the three remaining Classroom page scripts (download-all and the two student-work views) ride the one shared page observer: their old repeating timers are deleted — scans fire when page-change batches arrive, plus one bounded settle scan after start — and the many per-button and per-post watchers are replaced by one fixed subscription whose count stays constant while content scales."
+    },
+    "extension/tests/classroom-fixture-manifest.test.ts": {
+      "name": "Classroom fixture manifest integrity test",
+      "description": "Integrity check for the saved Classroom page fixtures: pins a fingerprint manifest of every fixture file (size and hash) so any unannounced fixture edit fails the tests — the same tamper-guard pattern as the accuracy corpus. Run in CI and wired into the package scripts."
+    },
+    "extension/tests/classroom-link-fuzz.test.ts": {
+      "name": "Classroom link fuzz matrix tests",
+      "description": "Runs a fuzz matrix of odd and hostile link shapes through the page's link handling on a Classroom page: checks which links are recognized and which are ignored, so unusual or malformed addresses can't crash or misfire the attachment scan."
+    },
+    "extension/tests/classroom-locale-survey.test.ts": {
+      "name": "Classroom locale survey tests",
+      "description": "Compares the extension's language resolver against a live survey of real Classroom pages captured for many languages: for every requested language tag the survey records the language attribute the real page actually served, and the resolver must handle exactly those values."
+    },
+    "extension/tests/classroom-post-strings-reconcile.test.ts": {
+      "name": "Classroom keyword reconciliation tests",
+      "description": "Reconciliation gate between real Classroom wording and the keyword tables: real '(Edited)' markers, 'Add class comment' placeholders and comment-count chips from captured pages are all detected, localized composer prompts are excluded and never scored, and the keyword tables stay consistent after the live sweep."
+    },
+    "extension/tests/classroom-visual-regression.test.ts": {
+      "name": "Classroom visual structure regression tests",
+      "description": "Visual structure regression tests on saved fixtures — a mixed-links post and a right-to-left Arabic flagged post: both stay anchored to exactly one outer card so the extension's overlays never double up. Wired into the package scripts."
+    },
+    "extension/tests/cloudflare-workers-globals.d.ts": {
+      "name": "Cloudflare worker type stubs",
+      "description": "Minimal type declarations for the cloud service's runtime objects (its database-backed state and alarms), so the extension's type checks stay happy when cross-package integration tests import worker source files. Type-only — no runtime code."
+    },
+    "extension/tests/compare/compare-gating.test.ts": {
+      "name": "Compare mode gating tests",
+      "description": "Ensures the experimental engine-comparison mode is unreachable in a production build, with two independent guards: the switch constant is false outside a comparison build, and no production entrypoint imports the comparison code at all."
+    },
+    "extension/tests/compare/compare-instrumentation.test.ts": {
+      "name": "Compare summary collector tests",
+      "description": "Tests the collector that turns per-post engine comparisons into the summary a promotion decision is made from: statistics stay honest about the unavailable bucket — agreement is computed only over signals both engines actually judged, and the unavailable count is reported separately and prominently."
+    },
+    "extension/tests/compare/compare-observations.test.ts": {
+      "name": "Engine comparison tests",
+      "description": "Tests the comparison between the keyword engine and the structural engine, post by post: the load-bearing rule is that a signal the structural engine couldn't evaluate is never counted as agreement — a keyword-only verdict is a known gap, not two engines agreeing — so the structural path can't look ready to replace the current one before it is."
+    },
+    "extension/tests/compare/compare-render.test.ts": {
+      "name": "Compare display layer tests",
+      "description": "Tests the comparison display layer: it must coexist with the production badge renderer without either deleting the other's badges — that is the whole reason it exists as a separate module — covering its style injection, root marking, structural badge rendering and artifact cleanup."
+    },
+    "extension/tests/content-both-badge.test.ts": {
+      "name": "Combined 'Both' badge tests",
+      "description": "Tests the merged 'Both' badge on Classroom posts: clicking it prefers the post's details link and falls back to clicking the post; the combined badge is created and updated when both comment and edited flags are present and removed when one side goes missing; and it follows the combined-flag setting — switching off tears down a merged badge and leaves the singles intact, switching back on re-merges."
+    },
+    "extension/tests/content-button-factory.test.ts": {
+      "name": "Download button factory tests",
+      "description": "Tests the factory that builds the download buttons injected into Classroom pages: the button carries the right metadata and click behavior, cancel-state clicks route to the cancel handler, and the button lands correctly inside an attachment container."
+    },
+    "extension/tests/content-button-state.test.ts": {
+      "name": "Download button state tests",
+      "description": "Tests the download button's visual states: state is read from CSS classes and transitions applied for loading, trying, cancel, success and error with the right icons and labels, moves out of a terminal state are skipped, hovering shows the cancel style, and missing button parts make the update exit early."
+    },
+    "extension/tests/content-combined-flag-gate.test.ts": {
+      "name": "Combined badge flag gate tests",
+      "description": "Tests that the popup's 'Both' setting gates the merged combined badge end to end: both page frames read the setting at startup, the upgrade path merges while keeping the standalone badges intact, and the live toggle strips the merged badge and re-renders the singles when switched off and re-merges when switched on. Defaults render exactly as before — only the off state changes. Referenced by the badge-dedupe tests."
+    },
+    "extension/tests/content-download-handler.test.ts": {
+      "name": "Page-side download click handler tests",
+      "description": "Tests the page-side download click handling: pending buttons are found by element, starting a download reports a runtime error when messaging is unavailable and handles success and failure callbacks, a minimum loading time is respected so the button doesn't flicker, and a single download click tracks its pending request."
+    },
+    "extension/tests/content-file-meta.test.ts": {
+      "name": "Attachment name and course title tests",
+      "description": "Tests the attachment-name cleanup and course-title extraction: garbage labels and duplicated names are cleaned ('report.pdf Microsoft Word' becomes 'report.pdf', doubled extensions collapse), localized type labels glued to the extension are stripped (a real Hungarian report), and the course title is extracted for filenames. Cited in a comment by the name/type-labels source."
+    },
+    "extension/tests/content-flag-badge-dedupe.test.ts": {
+      "name": "Badge dedupe regression tests",
+      "description": "Regression guard for stacked badges: no matter how many combined-badge toggle cycles or refresh rescans run, a post ends with at most one comment pill and one edited badge — an earlier bug let each toggle cycle stack another overlapping badge with duplicate markup, click handlers and screen-reader labels on edited-only posts. Referenced by the combined-flag-gate tests."
+    },
+    "extension/tests/content-flag-initial-read-race.test.ts": {
+      "name": "Flag initial-read race regression tests (#819)",
+      "description": "Regression test for survey issue #819: the flag settings must be read through the same apply path as live toggles. The old code read the flags with a separate background read that could lose the race to the first page scan, so badges rendered with default values and nothing removed them — disabling the flags in options and reopening Classroom made them reappear. Pins the fix."
+    },
+    "extension/tests/content-flags.test.ts": {
+      "name": "Comment and edited flag tests",
+      "description": "Tests the comment and edited flag badges on Classroom posts: the script follows the stored on/off settings live (with a fallback when browser storage is unavailable) and creates the comment and edited badges with their click behavior. Wired into the package scripts."
+    },
+    "extension/tests/content-i18n.test.ts": {
+      "name": "Page translation helper tests",
+      "description": "Tests the page scripts' small translation helper: the language is detected from the page's language attribute and the right translation key is resolved for it."
+    },
+    "extension/tests/content-message-handler.test.ts": {
+      "name": "Page message handler tests",
+      "description": "Tests the page scripts' message handling: the effective on/off state combines the global switch and the page's own preference, popup queries and setting updates are answered, download status transitions drive the button's trying/success/error states, an interrupted or failed overwrite is ignored once the user has cancelled, and the script initializes itself (icon updates, state subscription, listeners) only on Classroom pages."
+    },
+    "extension/tests/content-observers.test.ts": {
+      "name": "Page scanner and observer tests",
+      "description": "Tests the Classroom page scanner and its change watcher: buttons inject for Drive links and attachment cards (including the 2026-10 card markup where the anchor itself is the card), while loose links and Forms or Sheets are ignored; scanning respects the enabled state, start and stop toggle the lifecycle and notify the background, and repeated change notifications deduplicate their page roots. Referenced by the page stress tests."
+    },
+    "extension/tests/content-post-card-utils.test.ts": {
+      "name": "Post card filtering tests",
+      "description": "Tests the filtering logic that keeps the extension's overlays off internal Classroom elements (the three-dots menu, role indicators), using fixtures extracted from real production pages."
+    },
+    "extension/tests/content-pulse-effect.test.ts": {
+      "name": "Pulse animation tests",
+      "description": "Tests the attention-grabbing pulse animation: comment and edited targets are marked for the pulse (including posts flagged as both), marker classes are removed cleanly, and the pulse triggers and clears its debounce flag so it can't stack."
+    },
+    "extension/tests/content-reduce-motion.test.ts": {
+      "name": "Reduce-motion setting tests",
+      "description": "Tests the in-app reduce-motion setting on Classroom pages: the preference is mirrored onto the page as a class that collapses the extension's own animations to a calmer style — never the host page's own motion — and the matching reduced-motion styles ship on every injected surface. Referenced by the popup pill tests."
+    },
+    "extension/tests/content-state.test.ts": {
+      "name": "Page shared state tests",
+      "description": "Tests the page scripts' shared state module: expected selectors, patterns and timing constants are exported, mutable state goes through setter helpers, request ids are unique with pending buttons tracked in a map, and the cancel-hold delay is loaded from the statistics settings on startup."
+    },
+    "extension/tests/content-styles.test.ts": {
+      "name": "Injected style tests",
+      "description": "Tests the injected styles: the style tag lands exactly once per page, and the two page builders emit the same shared declaration block for the row buttons (single source, per the de-duplication round)."
+    },
+    "extension/tests/content-tab-detector.test.ts": {
+      "name": "Classroom view detector tests",
+      "description": "Tests which Classroom view the user is on: stream, classwork and topic views are told apart from the page address, and the shared post selector distinguishes stream posts from classwork posts so each gets the right treatment."
+    },
+    "extension/tests/content-theme.test.ts": {
+      "name": "Dark mode detection tests",
+      "description": "Tests dark-mode detection on Classroom pages: a Dark Reader scheme is respected first, then the page's own dark classes, so the extension's injected pieces match whatever theme the page is in."
+    },
+    "extension/tests/content-url-utils.test.ts": {
+      "name": "Page URL helper tests",
+      "description": "Tests the page-side address helpers: the account number is extracted from query and path patterns, Drive file addresses are pulled out of attachment links and page bodies, and links are converted into download addresses. Wired into the package scripts."
+    },
+    "extension/tests/contracts/import-boundary.test.ts": {
+      "name": "Detection seam import boundary test",
+      "description": "Enforces the one-way import rule of the detection seam — detect leads to decide leads to render — with exactly one directory allowed to know about keywords or page language; a failure means someone reintroduced the coupling the seam removed. Cited in comments by the flag-scoring source and the engine-layers architecture test."
+    }
+  }
+}

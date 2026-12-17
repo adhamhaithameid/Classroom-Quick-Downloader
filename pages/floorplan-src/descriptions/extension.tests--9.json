@@ -1,0 +1,132 @@
+{
+  "files": {
+    "extension/tests/v2-selector-audit.test.ts": {
+      "name": "Selector health audit test (hash-id fallback rate)",
+      "description": "Early-warning test from the system design: when Classroom quietly changes its attachment markup, files start being identified by computed hash fallbacks instead of real page attributes, and a rising fallback rate is the alarm that something changed — days before users report it. The engine tracks how each file id was resolved and this test pins the aggregate math over a mixed sample (a half fallback rate comes out as 0.5), zeros instead of nonsense on empty input, and that every saved sample page carries zero fallback files, matching the documented rate."
+    },
+    "extension/tests/v2-selector-scorer.test.ts": {
+      "name": "Selector scorer tests (five-level page patterns)",
+      "description": "Exhaustive tests for the confidence system that keeps file finding working when Google renames its page classes: five levels of page patterns tried in priority order, single and multi-element matching, stopping early when a high-confidence hit lands, broken patterns automatically demoted as they fail, effective scores adjusted by failure penalties and recent success, debug traces kept complete, custom validation candidates at the lowest level, and reset plus suspect detection."
+    },
+    "extension/tests/v3-api-client-errors.test.ts": {
+      "name": "API client error contract tests",
+      "description": "Regression pins from a verified audit: a dead sign-in used to be swallowed into an empty file list — and that empty list got cached, so the lie stuck across clicks. Now an expired sign-in raises a proper auth error that consumers handle honestly (the inventory resolves to nothing, snapshots warn instead of publishing). Also pins that file listing no longer stops after three pages mid-collection: it follows the service's next-page markers under a raised safety cap."
+    },
+    "extension/tests/v3-api-client-mapping.test.ts": {
+      "name": "API client mapping hardening tests",
+      "description": "Written after a mutation run scored the API client the weakest file in its stack — every test here executes a named uncovered line or kills a named survivor. Pins the mapping contract: attachments normalize into downloadable/link/form shapes with trimmed ids and title fallbacks, unusable ones drop out, submissions without ids drop, a missing token short-circuits before any request is made, pagination follows next-page markers under caps, the usage budget stops collection into a partial result, and only the auth failure throws while every other failure returns a partial."
+    },
+    "extension/tests/v3-api-config-hardening.test.ts": {
+      "name": "API setup gate hardening tests",
+      "description": "Mutation-hardening round for the setup gate, where every test targets a named survivor: missing or broken browser globals answer 'not configured' without throwing, a throwing brand check reads as not-Google-Chrome, a genuine Google Chrome brand with a client id configures even on an unrecognizable user agent, Brave-style brand names route to the web sign-in flow, Edge configures with just that flow available, and the background's direct sign-in shortcut stays intact."
+    },
+    "extension/tests/v3-api-config.test.ts": {
+      "name": "API setup gate tests",
+      "description": "Tests the single yes/no probe that decides whether the API beta exists for this install: the engine registry activates the API engine only when it says yes, the popup enables the API option only when it says yes, and the documented activation rule holds exactly — the manifest must carry both the sign-in permission and a client id. Includes the extra wiring flag that lets non-Chrome browsers configure through the web sign-in flow."
+    },
+    "extension/tests/v3-api-discovery-service.test.ts": {
+      "name": "API discovery service tests",
+      "description": "Tests the service that fetches and holds API snapshots for the current page: the same route reuses its cached snapshot instead of re-fetching, and a forced refresh bypasses the cache."
+    },
+    "extension/tests/v3-api-route-context.test.ts": {
+      "name": "API route context parser tests",
+      "description": "Tests reading the course, coursework, and submission ids out of Classroom addresses: teacher by-status pages, individual student submissions, account-prefixed paths and query-parameter account numbers, and the answer of 'none' for addresses the API path doesn't apply to."
+    },
+    "extension/tests/v3-api-runtime-bridge.test.ts": {
+      "name": "API snapshot runtime bridge tests",
+      "description": "Tests the hand-off of the API's student-work snapshot to the rest of the page: normalized attachment snapshots publish and read back, snapshots past their freshness age read as nothing, and publishing nothing clears the bridge."
+    },
+    "extension/tests/v3-api-token-relay.test.ts": {
+      "name": "API token relay tests",
+      "description": "The page script can't reach the browser's sign-in helper (it exists only in the background), so token requests relay to the background — without the relay every token request would fail in a real browser. Tests both halves: the provider relays when the helper is absent and turns errors into a clean 'no token', and the background answers only senders on Classroom pages. Named in both the provider and the background handler."
+    },
+    "extension/tests/v3-course-inventory.test.ts": {
+      "name": "Course inventory service tests",
+      "description": "Tests collecting a course's drive files through the API: files come from both lists (including the odd double-nested shared-drive shape), duplicates collapse by file id with the first wins, listing stops at the page cap and keeps partial results on server errors, the usage budget is checked before every call, a denied token returns nothing, the inventory caches within its freshness window (empty ones too, so repeated clicks don't hammer the service), and client failures resolve to nothing rather than throwing."
+    },
+    "extension/tests/v3-engine-api-corroboration.test.ts": {
+      "name": "API engine corroboration wiring tests",
+      "description": "Tests how the API engine wires its corroborating detector: the real token provider and discovery service are plugged into the detector's needs, and the snapshot cache warms during startup on student-work views only — a privacy rule pins that tokens are never fetched on other views and never in the background. The corroboration pass runs over the page engine's tracked posts and leaves an explainable trace per post, and teardown drops the cache. Named in the base-files test."
+    },
+    "extension/tests/v3-engine-base-files.test.ts": {
+      "name": "V3-base file wiring tests",
+      "description": "The largest API-engine suite, pinning the flag-gated design where API truth joins page truth: when the API answers for a single submission its attachments join the tracked post's files and Download All counts them (no stray button for anchor-less synthetic files), discovery is cache-first so reconciliation adds no extra calls, and the flag off changes nothing. A dead sign-in silently keeps files page-only with no error escaping, list views and ambiguous multi-post mappings leave files untouched. Named in the engine source and the reconciler test."
+    },
+    "extension/tests/v3-engine-base.test.ts": {
+      "name": "V3-base engine flag tests",
+      "description": "Pins the engine-base flag contract: a fresh module reads the shipped default, flag off keeps exactly today's behavior for API mode (configured means the API engine; unconfigured means the old shadow pair), and flag on makes an unconfigured API mode fall back to just the newer page engine — no legacy engine in the fallback. Uses fresh module imports so the flag write and the read land on the same instance."
+    },
+    "extension/tests/v3-engine-student-work-scope.test.ts": {
+      "name": "API engine student-work scope tests",
+      "description": "Pins where the API engine is allowed to do its snapshot work: API discovery runs only on student-work views, never on other views; a full scan republishes the snapshot on student-work pages; and a page without a readable route context clears any published snapshot rather than leaving stale data behind."
+    },
+    "extension/tests/v3-file-reconciler.test.ts": {
+      "name": "File reconciler (pure merge) tests",
+      "description": "Tests the pure merge that unions API snapshot attachments into a page's tracked files — no page writes, no engine coupling. Every fallback row that ends in 'page verbatim' pins to an empty addition: no snapshot (dead sign-in, offline, quota), a stale snapshot past its age bound, list views with no student mapping, a missing submission, and link/form-only attachments that aren't drive downloads. Drive files join idempotently — the API adds, never removes. Named in the base-files test."
+    },
+    "extension/tests/v3-identity-capability-hardening.test.ts": {
+      "name": "Identity capability hardening tests",
+      "description": "Mutation-hardening round for the browser capability probe, each test written to kill a named survivor: Safari wins over any brand markers (no sign-in there at all), brand names outrank the user-agent guess for Google-Chrome-ness, each rival browser is detected by its own marker so a single marker alone routes to the web sign-in flow, a relay surface alone reaches it too, junk or blank user agents answer 'none', and an unrecognized browser never attempts the direct sign-in call."
+    },
+    "extension/tests/v3-identity-capability.test.ts": {
+      "name": "Identity capability probe tests",
+      "description": "Tests the per-browser sign-in capability probe behind the cross-browser design decision: Chrome answers with the direct sign-in call, Edge (which documents that call as unsupported) and the Chromium rivals Brave and Opera answer with the web sign-in window, Firefox exposes only that window, Safari on Mac and iOS exposes no sign-in at all — and 'none' means the engine quietly stays on the page-only path with no error shown."
+    },
+    "extension/tests/v3-mutation-killers.test.ts": {
+      "name": "Mutation killers, round 1",
+      "description": "First round of mutation-test killers for the API files. A mutation test tweaks one line of the real code at a time and checks whether any test notices; each test here names the specific survived mutation (by id) that it kills. Targets: the capability probe, the setup gate, the web sign-in flow, and the file reconciler."
+    },
+    "extension/tests/v3-mutation-killers-2.test.ts": {
+      "name": "Mutation killers, round 2",
+      "description": "Round 2, after the first review fixes: more named-mutation kills for the capability probe, the setup gate, and the web sign-in flow — for example, a Google Chrome brand label without the actual sign-in function must never claim direct sign-in is available."
+    },
+    "extension/tests/v3-mutation-killers-3.test.ts": {
+      "name": "Mutation killers, round 3",
+      "description": "Round 3, after the second review round: named-mutation kills across the capability probe, setup gate, sign-in flow, and file reconciler, plus the Download All controller — its stop-early rule and its API file list included."
+    },
+    "extension/tests/v3-mutation-killers-4.test.ts": {
+      "name": "Mutation killers, round 4",
+      "description": "Round 4, after the round-3 review fixes: named-mutation kills across the sign-in flow, capability probe, setup gate, file reconciler, and canonical file ids — the 'drive-' prefix behavior and account-number handling — with mutants proven harmless documented in the session log."
+    },
+    "extension/tests/v3-mutation-killers-5.test.ts": {
+      "name": "Mutation killers, round 5",
+      "description": "Round 5, after the round-4 review fixes: named-mutation kills for canonical file id keys (an unparsable download address still yields the canonical key; an account segment is stripped only from the start of a path, never from the middle), plus the setup gate and the sign-in flow."
+    },
+    "extension/tests/v3-mutation-killers-6.test.ts": {
+      "name": "Mutation killers, round 6",
+      "description": "Round 6, after the round-5 review fixes: named-mutation kills across the canonical file ids, setup gate, capability probe, file reconciler, and sign-in flow, with equivalent mutants documented in the session log."
+    },
+    "extension/tests/v3-rate-limiter.test.ts": {
+      "name": "API rate limiter tests",
+      "description": "Tests the API usage budget: calls are allowed up to the cap and then silently denied — the caller skips the request rather than erroring — and the budget recovers as older calls age out of the rolling time window."
+    },
+    "extension/tests/v3-token-source-hardening.test.ts": {
+      "name": "Token source hardening tests",
+      "description": "Very large hardening suite for the web sign-in token source, targeting full mutation coverage on this security-sensitive file; every test names the survivor it kills. Pins: proof-key verifiers are the standard 43-character unpadded form and never collide, the missing-client-id log names the problem, token expiry is strict (equal to now means expired), the first acquisition honors the caller's interactivity choice, an error redirect is rejected before any code exchange, a failed exchange returns nothing even if the body carries a token, junk tokens and lifetimes are rejected or defaulted to one hour, and a failed exchange never throws."
+    },
+    "extension/tests/v3-webauthflow-token-source.test.ts": {
+      "name": "Web sign-in token flow tests",
+      "description": "Tests the sign-in path for browsers without Google's direct sign-in (Edge, Brave, Opera, Firefox): the web flow uses the authorization-code exchange with the standard proof-key pair, the returned state must match or the result is rejected, user cancellation and exchange failures resolve to nothing without throwing, a missing client id resolves null with exactly one log line, an expired cached token triggers exactly one silent re-sign-in, tokens stay in memory only — never written to any storage — and the Chrome variant delegates to the existing relay. Named in the token source itself."
+    },
+    "extension/tests/v4-mode-gate-engine-base.test.ts": {
+      "name": "Mode gate x engine base tests",
+      "description": "Pins the mode-gate half of the engine-base flag: with the flag off, API mode keeps the legacy page stacks alive exactly as today; with the flag on, API mode's fallback is the newer engine only and the legacy stacks stay inert there too, while the newer and legacy modes keep their usual meanings. Loads fresh modules so the flag write and the gate's read share one instance."
+    },
+    "extension/tests/v4-mode-gate.test.ts": {
+      "name": "Legacy mode gate tests",
+      "description": "Tests the gate that keeps the legacy self-starting page stacks inert while the newer engine renders: they stay off in the newer mode, start normally on every other mode, and hot start and stop when the stored engine mode flips live. Uses the shared page-watcher load idiom. Named by several other test files."
+    },
+    "extension/tests/v4-orchestrator.test.ts": {
+      "name": "V4 orchestrator tests",
+      "description": "Tests the conductor of the whole page pipeline: page events (view changes, route changes, download requests) flow over the shared bus and the orchestrator drives detection, rendering, corrections, and throttling through them, and it observes the page through the one shared page watcher. The engine registry is isolated per test so behavior is pinned without real engines. Named by the debug-panel and classroom-button tests as the established idiom."
+    },
+    "extension/tests/v4-roles.test.ts": {
+      "name": "Role module tests",
+      "description": "Tests the role split from the design's 'roles behind the bus' section: the detect, compute, and render roles as standalone modules that each consume and publish over the shared event bus, one test block per role, with the real page engine used as a detection source where applicable."
+    },
+    "extension/tests/v4-single-observer.test.ts": {
+      "name": "Single page observer tests",
+      "description": "Fitness tests for the shared page watcher: one real platform page watcher per port serves any number of subscriptions, with each subscription's own filtering applied at dispatch rather than on the platform watcher — and route watching and the orchestrator ride that same port, so the page is observed once, not many times."
+    }
+  }
+}

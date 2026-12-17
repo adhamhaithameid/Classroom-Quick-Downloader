@@ -1,0 +1,20 @@
+{
+  "files": {
+    "tests/e2e/zen/zen-extension.mjs": {
+      "name": "Zen browser check",
+      "description": "Installs the extension into the Zen browser and checks its buttons inject on a faked Classroom page."
+    },
+    "verification/run_verification.sh": {
+      "name": "Popup verification runner",
+      "description": "Serves the built popup on a local address and runs the popup check against it."
+    },
+    "verification/verify_popup_focus.py": {
+      "name": "Popup focus probe",
+      "description": "Opens the locally served popup with fake browser data and screenshots each control as focus lands on it."
+    },
+    "verification/verify_popup.py": {
+      "name": "Popup render check",
+      "description": "Opens the locally served popup, waits for its title to render, and saves a screenshot as proof."
+    }
+  }
+}

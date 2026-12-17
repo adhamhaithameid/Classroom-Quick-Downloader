@@ -1,0 +1,149 @@
+{
+  "files": {
+    "extension/tests/fakes/fake-dom-port.ts": {
+      "name": "Fake page-watch port for tests",
+      "description": "A stand-in for reading the page and watching it for changes, built on the test browser's document. Page-change notices are only delivered when the test explicitly flushes them (or injects a synthetic one), so page-watching code behaves deterministically instead of racing the clock. Can also disconnect every watcher at once. Used by the port conformance tests."
+    },
+    "extension/tests/fixtures-hygiene.test.ts": {
+      "name": "Saved-page secrecy guard test",
+      "description": "Born from a real incident: a raw Classroom capture was committed with Google API keys, session tokens, and the owner's name, triggering secret-scanning alerts. This guard walks every saved sample page in the fixtures folders and fails the tests if any secret shape or owner identity appears, so only sanitized captures can land in the repo."
+    },
+    "extension/tests/fixtures.ts": {
+      "name": "Inline detection test-case library (the data warehouse)",
+      "description": "A large library of ready-made post snippets each paired with the expected answer (comment count, edited marker), covering 100+ languages including right-to-left ones, Asian and Indic scripts, and joke languages. Also ships number-normalization cases (Arabic-Indic digits, spelled-out numbers, invisible characters) and date-parsing samples in several formats. Imported by the core and dom test suites."
+    },
+    "extension/tests/fixtures/classroom/announcement-detail-en.html": {
+      "name": "Announcement detail page (saved sample)",
+      "description": "Saved, sanitized copy of an English Classroom announcement detail post. Guards that the announcement stays one visual card, nested comment boxes don't become a second bordered card, and ordinary links in the text don't get download buttons."
+    },
+    "extension/tests/fixtures/classroom/assignment-details-en.html": {
+      "name": "Assignment details page (saved sample)",
+      "description": "Saved, sanitized copy of an English assignment details page (title, due date, points, instructions). Guards that loose instruction text and action buttons don't turn into download buttons, and form or sheet links inside the assignment text stay unsupported."
+    },
+    "extension/tests/fixtures/classroom/classwork-material-post-en.html": {
+      "name": "Classwork material post (saved sample)",
+      "description": "Saved, sanitized copy of a classwork material post built on the current live attachment structure: one real attachment card, loose form and sheet links in the body, and nested wrappers. Guards that download buttons land only on the real attachment and the nested content doesn't become a second post card."
+    },
+    "extension/tests/fixtures/classroom/details-aria-cards-2026-10.html": {
+      "name": "Full-size saved details page, October 2026 (sample)",
+      "description": "A full, sanitized save of a Classroom-style details page from October 2026 — well over a thousand lines, including the extension's own injected flag-badge styles and one post. Kept as a heavyweight real-page sample; per the scan, no test file imports it directly."
+    },
+    "extension/tests/fixtures/classroom/material-details-en.html": {
+      "name": "Material details page (saved sample)",
+      "description": "Saved, sanitized copy of an English material details page. Guards that attachment cards in the details view still get exactly one download button, and comment boxes there don't get mistaken for attachment targets."
+    },
+    "extension/tests/fixtures/classroom/mixed-links-post-en.html": {
+      "name": "Post mixing attachments and plain links (saved sample)",
+      "description": "Saved, sanitized copy of a Classroom post carrying two real downloadable attachments and several unsupported links in the same body, plus a nested comment shell. Guards that only true attachments get download buttons and the comment shell doesn't become a second bordered card."
+    },
+    "extension/tests/fixtures/classroom/rtl-flagged-post-ar.html": {
+      "name": "Arabic right-to-left flagged post (saved sample)",
+      "description": "Saved, sanitized copy of an Arabic right-to-left Classroom post with an edited note and comment text. Guards that there is one outer card in right-to-left layout, the edited and comment text stays attached to that same card, and nested wrappers don't become a second bordered card."
+    },
+    "extension/tests/fixtures/classroom/stream-flagged-post-en.html": {
+      "name": "Stream post with edited marker (saved sample)",
+      "description": "Saved, sanitized copy of an English stream post showing an 'Edited Mar 10' note. Guards that the edited text stays part of the outer card and nested wrapper content doesn't become a second bordered card."
+    },
+    "extension/tests/fixtures/classroom/student-submissions-en.html": {
+      "name": "Student 'View your work' page (saved sample)",
+      "description": "Saved, sanitized copy of the student work list, where each row shows an assignment with attachment counts. Guards that each row stays its own item, repeated inner labels don't create duplicate cards, and attachment-count text doesn't get a download button."
+    },
+    "extension/tests/fixtures/classroom/student-work-teacher-en.html": {
+      "name": "Teacher submissions dashboard (saved sample)",
+      "description": "Saved, sanitized copy of the teacher's submissions view: a toolbar of admin buttons (Return, Bulk actions, Email selected, Settings) and summary counts, with no posts at all. Guards that admin action buttons don't get treated as attachments and the page scans without stray buttons."
+    },
+    "extension/tests/fixtures/fixture-regression.test.ts": {
+      "name": "Captured-page regression tests",
+      "description": "Replays a captured snapshot of a real Classroom stream into a test page and re-checks the basics after every code change: every post is still recognized as a post card, the post finder finds them all, post ids survive loading, and the edited note and comment count are still picked up. The header explains how to capture and add more snapshots."
+    },
+    "extension/tests/flag-detection-comprehensive.test.ts": {
+      "name": "Comprehensive flag detection suite",
+      "description": "Large suite for the flag detector using realistic post HTML rebuilt in a test browser: edited detection through the date sub-header (the original root-cause fix), comment detection via the label and count chip, both flags together on one post, coverage of the hand-picked 'golden' page patterns, and edge cases like deleted posts, classwork pages, and right-to-left languages."
+    },
+    "extension/tests/helpers/background-flow.ts": {
+      "name": "Background flow harness (drives the real background)",
+      "description": "Test harness that boots the extension's real background script with only the browser itself faked, and scripts each download attempt: succeed, fail with an error, or never respond (a stall). It records every status message reported back to the page, every download call, and every new tab, and gives tests helpers to fire messages and download events and to read the last reported status. The workhorse behind about ten background flow tests.",
+      "review": "new exports: EXTENSION_PAGE_BASE, POPUP_SENDER"
+    },
+    "extension/tests/history-store.test.ts": {
+      "name": "Download history store tests",
+      "description": "Tests the local, never-uploaded download history: entries append and trim to the size cap oldest-first, one settled download records exactly one row, filename search is case-insensitive, corrupted saved data is sanitized, a broken integrity fingerprint is reported, cancelled downloads are never recorded, and two results landing in the same instant both survive. Named in the background history test file."
+    },
+    "extension/tests/i18n-translations.test.ts": {
+      "name": "Translation table quality gates",
+      "description": "Per-language gates over the extension's translation table (147 languages): every visible string exists in every language, silent English leakage fails unless explicitly declared or genuinely the same word, known wrong-language defects stay fixed, scripts (Arabic, Chinese, Cyrillic and friends) pass sanity checks, and the generated per-language browser files stay in sync. Named in the translation source and completeness module as the contract behind them."
+    },
+    "extension/tests/icon-count-renderer.test.ts": {
+      "name": "Toolbar icon count renderer tests",
+      "description": "Tests the offscreen drawing that stamps a number onto the animated toolbar icon: reports unavailable when the browser lacks the needed canvas features, composites the spinner frame plus count at standard sizes, skips the number at the smallest size, shows '99+' above the cap, caches composites so each combination is drawn once, and returns nothing usable if image loading fails so the caller can fall back."
+    },
+    "extension/tests/icon-state-machine.test.ts": {
+      "name": "Toolbar icon state machine tests",
+      "description": "Tests the pure state machine behind the animated toolbar icon (idle, spinner while downloads run, success or error flash when they finish) with hand-cranked timers: spinner frames advance and wrap, a growing queue doesn't restart the spin, flashes fire on the right outcomes and are preempted by a new batch, disabling stops everything, and disposal leaves zero live timers. Named in the machine's own source file."
+    },
+    "extension/tests/integration-extension-cloudflare.test.ts": {
+      "name": "Extension-to-Cloud-service integration tests",
+      "description": "Joins the extension and its Cloudflare companion service in one test: queued usage events flush into the service's counting store exactly once with sequence markers, remote settings pulled from the service apply into extension storage, and changelog data flows through the notification rules with seen-state remembered per revision. Named in the CI workflows and excluded from the extension type-check."
+    },
+    "extension/tests/keyboard-command.test.ts": {
+      "name": "Keyboard shortcut routing tests",
+      "description": "Tests the download-all keyboard shortcut wiring: the listener registers at startup, pressing it on a Classroom tab sends the page the run-download-all message (the same handler the button uses), a non-Classroom tab instead gets a brief badge hint, and other commands or having no active tab do nothing."
+    },
+    "extension/tests/language-resolution.test.ts": {
+      "name": "Language resolution tests",
+      "description": "Tests how the extension picks its display language: full language tags are tried before bare ones, underscores and quality weights normalize, outdated browser language codes map to modern names (Hebrew, Indonesian, Filipino and others), Mac-only variants like Norwegian Bokmål and Chinese regions land on supported table keys, and the page's own language wins over the browser's list."
+    },
+    "extension/tests/locales-generated.test.ts": {
+      "name": "Generated locale files drift guards",
+      "description": "Pins the contract between the translation table (the single source of truth) and the generated per-language message folders the browser reads: key and folder naming is deterministic, the folders on disk match the table exactly in both directions, the generator's helpers round-trip correctly, runtime text still comes from the table, and the build only ships the folders when a default language is declared. Named in the generator script."
+    },
+    "extension/tests/manifest-least-privilege.guard.test.ts": {
+      "name": "Permissions least-privilege guard test",
+      "description": "Security guard from a security audit finding: pins the extension's declared permissions to the bare minimum and keeps them there — no long-removed server host, no Google-accounts sign-in host, never the all-websites permission, exactly the four needed browser API permissions, exactly the three read-only Classroom scopes, and only the hosts the extension actually talks to. Fails the tests if any of those quietly widen again."
+    },
+    "extension/tests/mode-controller-auto.test.ts": {
+      "name": "Auto engine-mode tests",
+      "description": "Tests the 'auto' download engine setting: a healthy recent record keeps the newer engine, a failure streak flips downloads back to the proven older engine, the newest engine stays out of the running unless it's configured, and choosing 'auto' resolves to a concrete engine in memory without overwriting the stored 'auto' choice."
+    },
+    "extension/tests/name-template-background.test.ts": {
+      "name": "Naming template: suggestion-path tests",
+      "description": "Tests the wrapper around suggested download filenames in the background: users without a template get byte-identical suggestions, template users get the folder shape with the course name, a missing course title collapses the folder so the file still saves, hostile course names are defused at this boundary, and the counter token increments once per file within the session."
+    },
+    "extension/tests/name-template.test.ts": {
+      "name": "Naming template renderer tests",
+      "description": "Two test families for the filename template renderer: traversal safety, where hostile course names like dot-dot-slash paths can never escape the download folder or inject illegal characters, and the render contract, where tokens fill in, empty segments collapse, folder depth is capped, unknown tokens don't crash, and rendering never throws. Also decides when a template would produce folders at all."
+    },
+    "extension/tests/options-page.test.ts": {
+      "name": "Settings page tests",
+      "description": "Renders the real settings page in a test browser with a fake settings store: every setting is present, toggles write through the shared store under flat keys, the page re-renders live when settings change elsewhere, and it opens through the standard open-settings call from the popup link. Named in the options stylesheet and the styling guard test."
+    },
+    "extension/tests/options-permissions.test.ts": {
+      "name": "Permissions explainer tests (settings page)",
+      "description": "Tests the permanent, legally approved Permissions section on the settings page: each row is a real keyboard-operable button that expands to a plain-language reason plus the exact mechanism name in faint type, rows carry the right labels for screen readers, no first-run interruption exists anywhere, and the sign-in row appears only for users who see the beta features."
+    },
+    "extension/tests/options-stillwater.test.ts": {
+      "name": "Settings page styling guard test",
+      "description": "Presentation-only guard born from a finding that the settings page originally shipped no stylesheet at all and rendered unstyled: pins that both surfaces import the shared design foundation, the settings page has its own sheet, the settings card matches the popup's quiet-card look, type sizes use the shared scale rather than raw pixels, the legal notice sits in the footer band, and reduced-motion conventions apply. Behavior is covered by the separate settings-page tests."
+    },
+    "extension/tests/popup-affil-notice.test.ts": {
+      "name": "'Not affiliated with Google' notice tests",
+      "description": "Guards the legally approved disclaimer shown in the popup and settings-page footers: the exact approved wording with its bolded lead sentence, the small legal-only type size for the treatment, and presence on both surfaces. The English text is hardcoded on purpose, matching the popup's current convention."
+    },
+    "extension/tests/popup-api-beta-confirm.test.ts": {
+      "name": "API beta confirmation card tests",
+      "description": "Tests the approved confirmation card shown the first time someone picks the beta API engine: the stored engine and the picker stay on the old choice until the user confirms, declining returns to the previous selection, confirming saves the acknowledgment and switches engines in the same action, later picks skip the card entirely, and keyboard arrow selection passes through the same gate."
+    },
+    "extension/tests/popup-coffee-shimmer.test.ts": {
+      "name": "Coffee button star shimmer tests",
+      "description": "Tests the decorative stars-and-sheen animation on the popup's support-the-developer button: five four-point stars on staggered cycles plus a sheen pass, all hidden from screen readers, with the button's own accessibility labels untouched. Both reduced-motion settings freeze the effect to a static, still-special state, and the animation's stylesheet contract is pinned too."
+    },
+    "extension/tests/popup-core-reducer.test.ts": {
+      "name": "Popup core state reducer tests",
+      "description": "Truth-table tests for the single reducer that replaced six separate popup state pieces: loading settings lands atomically with the loading flag, live syncs are ignored while the first load is still in flight, and tab detection, engine choice, and their transitions each mirror exactly one popup writer so behavior stayed identical through the migration. Named in the view-state source."
+    },
+    "extension/tests/popup-document-title.test.ts": {
+      "name": "Popup window title test",
+      "description": "Small drift guard: the popup page's title — which shows in the tab list and the inspector — must equal the extension's manifest name. It was once a placeholder, so this keeps the two from drifting apart again."
+    }
+  }
+}

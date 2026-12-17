@@ -1,0 +1,152 @@
+{
+  "files": {
+    "extension/src/adapters/bridge/runtime-bridge.ts": {
+      "name": "Page-background bridge",
+      "description": "Carries requests from the page to the background and answers back, with bookkeeping that never grows without bound.",
+      "review": "new exports: CONTEXT_LOST_DETAIL, isExtensionContextLost, PageRuntimeBridgeOptions"
+    },
+    "extension/src/adapters/clock/system-clock.ts": {
+      "name": "Real clock",
+      "description": "Provides the current time and timers from the system, the one spot allowed to touch the raw clock."
+    },
+    "extension/src/adapters/dom/mutation-observer-dom-port.ts": {
+      "name": "Page change watcher",
+      "description": "Watches the page for changes through one shared observer per page, so every engine feature sees the same events."
+    },
+    "extension/src/bus/event-bus.ts": {
+      "name": "Message hub",
+      "description": "Lets extension parts publish and subscribe to named events on the page, isolating a failing listener from the rest."
+    },
+    "extension/src/celebration/confetti.ts": {
+      "name": "Confetti burst",
+      "description": "Fires one self-contained confetti burst on a hidden canvas, only when both the device and the user allow motion."
+    },
+    "extension/src/celebration/page-celebration.ts": {
+      "name": "Milestone banner",
+      "description": "Shows a download-milestone banner and confetti on Classroom pages, reusing the popup's exact wording."
+    },
+    "extension/src/compare/compare-instrumentation.ts": {
+      "name": "Comparison scorekeeping",
+      "description": "In comparison builds, tallies per-signal results and timing per engine and prints a disagreement report on request."
+    },
+    "extension/src/compare/compare-mode.ts": {
+      "name": "Compare build switch",
+      "description": "Tells whether this build was produced for engine comparison; true only in those special builds."
+    },
+    "extension/src/compare/compare-observations.ts": {
+      "name": "Signal-by-signal compare",
+      "description": "Lays the two engines' findings for one post side by side and rules whether they agree on each signal."
+    },
+    "extension/src/compare/compare-render.ts": {
+      "name": "Compare visuals",
+      "description": "Adds the comparison styling and draws the structural engine's badge over a post, and can wipe all comparison marks."
+    },
+    "extension/src/compare/compare-runner.ts": {
+      "name": "Comparison driver",
+      "description": "Runs both engines over each post, records the comparison, draws the structural badge, and answers summary requests."
+    },
+    "extension/src/contracts/detection.ts": {
+      "name": "Detection contract",
+      "description": "Defines what a detector is told about a post and what it must report, keeping detection and deciding separate."
+    },
+    "extension/src/contracts/ports.ts": {
+      "name": "Outside-world contracts",
+      "description": "Spells out the abilities the logic may ask of the outside world — clocks, timers, logs, network, page watching, downloads."
+    },
+    "extension/src/contracts/theme.ts": {
+      "name": "Badge color themes",
+      "description": "Fixes the two badge palettes, one per engine, so each engine's marks stay readable even when both run."
+    },
+    "extension/src/contracts/topics.ts": {
+      "name": "Event vocabulary",
+      "description": "Names every event the page and background exchange, plus the plain-data shapes for files, names and download outcomes."
+    },
+    "extension/src/core/acquire/download-url.ts": {
+      "name": "Direct download links",
+      "description": "Turns Google file links into direct download addresses, pulling out the Drive id and following continue links.",
+      "review": "new exports: buildDocsExportUrlFrom"
+    },
+    "extension/src/core/acquire/failure-copy.ts": {
+      "name": "Failure wording",
+      "description": "Maps each download failure code to its user-facing title and action sentence; unknown codes leave callers to fall back.",
+      "review": "new exports: TRANSIENT_INTERRUPTS, isTransientInterrupt"
+    },
+    "extension/src/core/acquire/state-machine.ts": {
+      "name": "Download attempt machine",
+      "description": "Steps a download attempt through its states as pure data, cycling Google accounts on access trouble within a deadline."
+    },
+    "extension/src/core/detect/action-buttons.ts": {
+      "name": "Button text table",
+      "description": "Holds the one shared table of Classroom's own action-button texts, so they are never mistaken for comment evidence."
+    },
+    "extension/src/core/detect/ceilings.ts": {
+      "name": "Believability caps",
+      "description": "Sets the largest digit and comment count the extension will believe, rejecting anything bigger as nonsense."
+    },
+    "extension/src/core/detect/composer-prompts-live.ts": {
+      "name": "Captured composer prompts",
+      "description": "Holds the comment-box placeholder text captured live from Classroom in every served language, for exclusion matching."
+    },
+    "extension/src/core/detect/matching.ts": {
+      "name": "Word matching rules",
+      "description": "Decides whether cleaned text contains a keyword, with token-aware checks for scripts written without spaces."
+    },
+    "extension/src/core/detect/normalize.ts": {
+      "name": "Text cleanup rules",
+      "description": "Strips invisible characters and variant spaces from page text, with a stricter cleanup for comparisons."
+    },
+    "extension/src/core/detect/numerals.ts": {
+      "name": "Digit and count reading",
+      "description": "Reads digits in any script and parses Google's comment-count chips into a number, rejecting chips that are not one."
+    },
+    "extension/src/core/i18n/resolve.ts": {
+      "name": "Language table resolver",
+      "description": "Turns a raw language tag into the right table key, trying the full tag then its base, with aliases applied."
+    },
+    "extension/src/core/name/derive.ts": {
+      "name": "Name from link",
+      "description": "Derives a filename from the last piece of a link's path."
+    },
+    "extension/src/core/name/sanitize.ts": {
+      "name": "Attachment name cleaning",
+      "description": "Cleans attachment names: blocks path tricks, drops trailing type labels, and collapses doubled names and extensions.",
+      "review": "new exports: MAX_FILE_NAME_LENGTH, toPortableFileName"
+    },
+    "extension/src/core/name/strip.ts": {
+      "name": "Trailing label stripper",
+      "description": "Removes the trailing file-type label a Classroom attachment name may carry."
+    },
+    "extension/src/core/name/template.ts": {
+      "name": "Naming template renderer",
+      "description": "Renders the user's naming template into a download path with folders, capping how deep the folders can nest."
+    },
+    "extension/src/core/name/type-labels.ts": {
+      "name": "Type label words",
+      "description": "Supplies the file-type words per language that name cleaning strips from the end of attachment names."
+    },
+    "extension/src/core/name/verify.ts": {
+      "name": "File extension checker",
+      "description": "Reads a name's file extension, lowercase, and says whether the name ends in a plausible one."
+    },
+    "extension/src/decide/decide-flags.ts": {
+      "name": "Flag verdict decider",
+      "description": "Turns scored comment and edited evidence into one verdict per post."
+    },
+    "extension/src/decide/thresholds.ts": {
+      "name": "Flag cutoff numbers",
+      "description": "Holds the score cutoffs that decide when comment and edited badges show or count as high confidence."
+    },
+    "extension/src/diagnostics/build.ts": {
+      "name": "Support report builder",
+      "description": "Builds one copyable, versioned support report, scrubbing emails, tokens and link details out of every string."
+    },
+    "extension/src/download-all/button-controller.ts": {
+      "name": "Group download button",
+      "description": "Creates a post group's Download All button and handles its click, starting the group's downloads."
+    },
+    "extension/src/download-all/cancel-handler.ts": {
+      "name": "Cancel All handler",
+      "description": "Handles the Cancel All click: stops the group run and resets every button's look afterwards."
+    }
+  }
+}

@@ -1,0 +1,164 @@
+{
+  "files": {
+    "oracle-backend/internal/handlers/creative_hub.go": {
+      "name": "Creative hub records",
+      "description": "Stores and serves the creative hub's designs, email templates, newsletter subscribers and campaigns, behind a switch."
+    },
+    "oracle-backend/internal/handlers/dashboard_links_coverage_test.go": {
+      "name": "Quick link tests",
+      "description": "Covers tidying external addresses and the quick-links and GitHub-count handlers."
+    },
+    "oracle-backend/internal/handlers/dashboard_links_fetch_counts_test.go": {
+      "name": "GitHub count tests",
+      "description": "Checks open issue and pull request counts come from search, with fallbacks when GitHub answers oddly."
+    },
+    "oracle-backend/internal/handlers/dashboard_links_test.go": {
+      "name": "Links handler tests",
+      "description": "Checks invalid link values are cleaned and GitHub counts are cached and served stale on failure."
+    },
+    "oracle-backend/internal/handlers/dashboard_links_wrapper_test.go": {
+      "name": "Slug guard test",
+      "description": "One check that a malformed repository name fails the count request cleanly."
+    },
+    "oracle-backend/internal/handlers/dashboard_links.go": {
+      "name": "Dashboard outgoing links",
+      "description": "Serves the dashboard's outgoing links and the cached count of open GitHub issues and pull requests."
+    },
+    "oracle-backend/internal/handlers/deploy_status_test.go": {
+      "name": "Deploy status tests",
+      "description": "Checks the version report: commit detection, staleness flagging and cache behavior."
+    },
+    "oracle-backend/internal/handlers/deploy_status.go": {
+      "name": "Running version report",
+      "description": "Reports which version of the old server is running and whether it looks out of date."
+    },
+    "oracle-backend/internal/handlers/extension_changelog_test.go": {
+      "name": "Changelog handler tests",
+      "description": "Checks the public changelog feed's shape and caching, and that GitHub imports preview and skip duplicates."
+    },
+    "oracle-backend/internal/handlers/extension_changelog.go": {
+      "name": "Extension changelog",
+      "description": "Stores the changelog entries and notification rules the browser extension reads, plus import and settings controls."
+    },
+    "oracle-backend/internal/handlers/ha_storage_test.go": {
+      "name": "Storage reliability tests",
+      "description": "Covers readiness, capacity warnings, copy backlog checks, recovery drills and retention cleanups."
+    },
+    "oracle-backend/internal/handlers/ha_storage.go": {
+      "name": "Storage reliability",
+      "description": "Watches capacity and backpressure, gates readiness, reports reliability state, and runs recovery drills and cleanups."
+    },
+    "oracle-backend/internal/handlers/health_test.go": {
+      "name": "Health handler tests",
+      "description": "Checks the up-and-running answers, including failure when the records database is closed."
+    },
+    "oracle-backend/internal/handlers/health.go": {
+      "name": "Health answers",
+      "description": "Replies that the server is up, and checks the records database with a tiny lookup."
+    },
+    "oracle-backend/internal/handlers/ingest_e2e_test.go": {
+      "name": "Ingest flow tests",
+      "description": "Follows a batch from ingest through summary, timeline, export, pipeline metrics and breakdown."
+    },
+    "oracle-backend/internal/handlers/json_decode_test.go": {
+      "name": "JSON parsing tests",
+      "description": "Checks incoming message bodies are strict: no trailing text, unknown fields or empty payloads."
+    },
+    "oracle-backend/internal/handlers/json_decode.go": {
+      "name": "Strict body reader",
+      "description": "Reads an incoming message body once, refusing trailing text, unknown fields and malformed content."
+    },
+    "oracle-backend/internal/handlers/json_error_format_test.go": {
+      "name": "Error reply tests",
+      "description": "Checks error replies keep one consistent shape, including the console's special text errors."
+    },
+    "oracle-backend/internal/handlers/logging_test.go": {
+      "name": "Log line tests",
+      "description": "Checks log lines come out as structured entries with timestamps and request ids."
+    },
+    "oracle-backend/internal/handlers/logging.go": {
+      "name": "Structured logging",
+      "description": "Writes server events as structured log lines with level, message and time."
+    },
+    "oracle-backend/internal/handlers/oracle_logs_coverage_test.go": {
+      "name": "Operation log tests",
+      "description": "Covers listing with limits, pruning by age with preview, clearing everything, and writing entries."
+    },
+    "oracle-backend/internal/handlers/oracle_logs_unit_test.go": {
+      "name": "Log helper tests",
+      "description": "Checks number limits on list requests and that log entries are written when asked."
+    },
+    "oracle-backend/internal/handlers/oracle_logs.go": {
+      "name": "Operation logs",
+      "description": "Records what the old service does, and serves the list, prune-by-age and clear-all requests."
+    },
+    "oracle-backend/internal/handlers/pipeline_coverage_test.go": {
+      "name": "Pipeline metric tests",
+      "description": "Covers number limits on range requests and that internal error text never leaks into replies."
+    },
+    "oracle-backend/internal/handlers/pipeline_test.go": {
+      "name": "Pipeline tests",
+      "description": "Checks metrics and failures are recorded from ingest, unauthorized sends are logged, and old failures expire."
+    },
+    "oracle-backend/internal/handlers/pipeline.go": {
+      "name": "Pipeline metrics",
+      "description": "Summarizes delivery progress and lists recent failure reasons for the dashboard's pipeline views."
+    },
+    "oracle-backend/internal/handlers/public_website_changelog_test.go": {
+      "name": "Changelog feed tests",
+      "description": "Checks the public changelog entries are cleaned before being sent out."
+    },
+    "oracle-backend/internal/handlers/public_website_cors_test.go": {
+      "name": "Origin guard tests",
+      "description": "Checks only the public site's own addresses may ask for its data, including browser permission pre-checks."
+    },
+    "oracle-backend/internal/handlers/public_website_events_test.go": {
+      "name": "Event intake tests",
+      "description": "Checks visit events are validated, sources checked and totals updated, failing closed without a database."
+    },
+    "oracle-backend/internal/handlers/public_website_fuzz_test.go": {
+      "name": "Event fuzz tests",
+      "description": "Throws random inputs at the event cleaner to prove it can't be crashed or confused."
+    },
+    "oracle-backend/internal/handlers/public_website_internal_batch.go": {
+      "name": "Internal event handover",
+      "description": "Takes website event batches handed over by the analytics service, verifying the secret, checksum and count."
+    },
+    "oracle-backend/internal/handlers/public_website_internal_test.go": {
+      "name": "Handover tests",
+      "description": "Checks handed-over batches: secret check, schema version, checksum match, and an alert on mismatch."
+    },
+    "oracle-backend/internal/handlers/public_website_load_stress_test.go": {
+      "name": "Event load tests",
+      "description": "Sends large and simultaneous batches of visit events to confirm intake keeps up."
+    },
+    "oracle-backend/internal/handlers/public_website_map_test.go": {
+      "name": "Visitor map tests",
+      "description": "Checks the visitor map returns counts split by country."
+    },
+    "oracle-backend/internal/handlers/public_website_massive_matrix_test.go": {
+      "name": "Placement cleaner tests",
+      "description": "Runs the event fields through a wide matrix of odd values to confirm they're cleaned consistently."
+    },
+    "oracle-backend/internal/handlers/public_website_newsletter_test.go": {
+      "name": "Newsletter intake tests",
+      "description": "Checks website newsletter sign-ups are stored as subscriber records and bad requests are refused."
+    },
+    "oracle-backend/internal/handlers/public_website_reliability_test.go": {
+      "name": "Event retry tests",
+      "description": "Checks repeated event batches aren't counted twice and partial failures don't abort the rest."
+    },
+    "oracle-backend/internal/handlers/public_website_snapshot_test.go": {
+      "name": "Snapshot tests",
+      "description": "Checks the saved snapshot's versioning, reuse until the refresh window passes, and privacy pointers."
+    },
+    "oracle-backend/internal/handlers/public_website_test.go": {
+      "name": "Website data tests",
+      "description": "Checks the public payloads are cleaned, versioned and sourced from the published dataset."
+    },
+    "oracle-backend/internal/handlers/public_website_uninstall-feedback_test.go": {
+      "name": "Uninstall feedback tests",
+      "description": "Checks uninstall feedback is accepted, validated and added to totals, failing closed without a database."
+    }
+  }
+}
