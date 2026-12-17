@@ -145,9 +145,12 @@ export default defineContentScript({
       const { createPageRuntimeBridge } = await import('../src/adapters/bridge/runtime-bridge');
       const { wireBridgeRelay } = await import('../src/v2/orchestrator/bridge-relay');
       const { showContextLostNotice } = await import('../src/v2/render/context-lost-notice');
+      const { extractCourseTitle } = await import('./content/file-meta');
+      const { kindFromUrl } = await import('../src/core/acquire/resolve-target');
       wireBridgeRelay(
         orchestrator.getBus(),
         createPageRuntimeBridge({ onContextLost: () => showContextLostNotice() }),
+        { courseTitle: () => extractCourseTitle(), kindOf: kindFromUrl },
       );
 
       // 3c. Download path (z57 S1): the page-side caller for the bridge —

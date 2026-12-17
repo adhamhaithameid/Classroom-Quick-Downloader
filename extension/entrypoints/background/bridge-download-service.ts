@@ -21,7 +21,7 @@
  * as `blocked`. The mapping fires from the sendStatusToTab seam, so it works
  * for bridge-originated downloads that have no originating tab.
  */
-import type { BridgePort } from '../../src/contracts/ports';
+import type { BridgePort, BridgeRequest } from '../../src/contracts/ports';
 import type { AcquireOutcome, AcquireOutcomeStatus } from '../../src/contracts/topics';
 import type { DownloadStatus } from './types';
 import { handleDownloadRequest } from './download-handler';
@@ -70,7 +70,18 @@ export function mapStatusToOutcome(
  * Serve bridge download requests on the worker side. Returns the off fn:
  * detaches the status observer and stops serving requests.
  */
-export function startBridgeDownloadService(worker: BridgePort): () => void {
+export interface BridgeServiceOptions {
+  /**
+   * The new download engine's router: returns true when it took the request
+   * (it then answers through the same bridge). Classic handling otherwise.
+   */
+  route?: (request: BridgeRequest) => Promise<boolean>;
+}
+
+export function startBridgeDownloadService(
+  worker: BridgePort,
+  options: BridgeServiceOptions = {},
+): () => void {
   const settled = new Set<string>();
   const accepted = new Set<string>();
 
@@ -94,7 +105,20 @@ export function startBridgeDownloadService(worker: BridgePort): () => void {
     settleOnce(pending.requestId, mapStatusToOutcome(status, userMessage, errorCode));
   });
 
-  const offRequests = worker.onRequest(({ requestId, payload }) => {
+  const offRequests = worker.onRequest((request) => {
+    if (!options.route) {
+      classic(request);
+      return;
+    }
+    void options.route(request).then(
+      (taken) => {
+        if (!taken) classic(request);
+      },
+      () => classic(request),
+    );
+  });
+
+  function classic({ requestId, payload }: BridgeRequest): void {
     const { file } = (payload ?? {}) as BridgeDownloadPayload;
     accepted.add(requestId);
     // Bounded memory: requests unanswered for 500+ newer requests age out.
@@ -125,7 +149,7 @@ export function startBridgeDownloadService(worker: BridgePort): () => void {
       { tab: { id: undefined } } as chrome.runtime.MessageSender,
       respond as (response?: unknown) => void,
     );
-  });
+  }
 
   return () => {
     offRequests();

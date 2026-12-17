@@ -53,6 +53,7 @@ describe('settings store (0h4d.1.8)', () => {
       'commentsFlagEnabled',
       'copyrightReminderAcknowledged',
       'downloadAllEnabled',
+      'downloadEngine',
       'editedFlagEnabled',
       'extensionEnabled',
       'namingTemplate',
@@ -70,6 +71,7 @@ describe('settings store (0h4d.1.8)', () => {
       copyrightReminderAcknowledged: false,
       usageStatsEnabled: true,
       namingTemplate: '',
+      downloadEngine: 'classic',
     });
   });
 
@@ -133,6 +135,7 @@ describe('settings store (0h4d.1.8)', () => {
       copyrightReminderAcknowledged: true,
       usageStatsEnabled: false,
       namingTemplate: '{course}/{filename}',
+      downloadEngine: 'new',
       cqdSettingsSchemaVersion: 2,
     };
     const { settings, migrationWrites } = migrateRawSettings(full);
@@ -141,6 +144,7 @@ describe('settings store (0h4d.1.8)', () => {
     expect(settings.reducedMotionPreferred).toBe(true);
     expect(settings.apiBetaConfirmed).toBe(true);
     expect(settings.namingTemplate).toBe('{course}/{filename}');
+    expect(settings.downloadEngine).toBe('new');
     expect(settings.copyrightReminderAcknowledged).toBe(true);
     expect(migrationWrites).toBeNull();
   });
@@ -184,6 +188,19 @@ describe('settings store (0h4d.1.8)', () => {
 
     unwatch();
     expect(chrome.storage.onChanged.removeListener).toHaveBeenCalled();
+  });
+
+  it('watchSettings names the changed keys, so callers ignore defaults for the rest', () => {
+    installStorage();
+    const calls: Array<{ engine: unknown; changed: readonly string[] }> = [];
+    watchSettings((s, changed) => calls.push({ engine: s.downloadEngine, changed }));
+    const listener = (chrome.storage.onChanged.addListener as any).mock.calls[0][0];
+    listener({ extensionEnabled: { newValue: false } }, 'local');
+    listener({ downloadEngine: { newValue: 'new' } }, 'local');
+    expect(calls[0].changed).toEqual(['extensionEnabled']);
+    // Unchanged keys hold defaults: the engine shows 'classic' here, not the stored value.
+    expect(calls[0].engine).toBe('classic');
+    expect(calls[1]).toEqual({ engine: 'new', changed: ['downloadEngine'] });
   });
 
   it('loadSettings runs the migration write once when keys are missing', async () => {

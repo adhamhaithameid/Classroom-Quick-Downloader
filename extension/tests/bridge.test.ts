@@ -152,7 +152,8 @@ describe('runtime bridge adapters (chrome.runtime pair)', () => {
     // the no-tab case is dropped (see the z57 describe below), never broadcast.
     dispatch({ type: BRIDGE_REQUEST_TYPE, requestId: 'r-7', payload: { a: 1 } });
 
-    expect(seen).toEqual([{ requestId: 'r-7', payload: { a: 1 } }]);
+    // The sending tab rides along so the new download engine can answer it.
+    expect(seen).toEqual([{ requestId: 'r-7', payload: { a: 1 }, origin: { tabId: 3 } }]);
     expect(tabSent).toHaveLength(1);
     expect(tabSent[0].tabId).toBe(3);
     expect(tabSent[0].body.type).toBe(BRIDGE_RESPONSE_TYPE);

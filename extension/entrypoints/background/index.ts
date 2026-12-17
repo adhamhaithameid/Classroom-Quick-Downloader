@@ -64,7 +64,17 @@ import { buildUninstallUrl } from '../utils/analytics/flush';
 import { loadStats } from '../utils/analytics/storage';
 import { downloadSuccessCount } from '../utils/analytics/download-counts';
 import { createWorkerRuntimeBridge } from '../../src/adapters/bridge/runtime-bridge';
+import { hasDeterminingFilename } from '../../src/adapters/download/browser-save';
 import { startBridgeDownloadService } from './bridge-download-service';
+import {
+  askFromBridge,
+  askFromMessage,
+  getEngineChoice,
+  peekEngineChoice,
+  startDownloadEngine,
+  type EngineWiring,
+} from './download-engine/wire';
+import { bridgeRefusal, clickReply, routeToEngine, staysClassic, type EngineRoute } from './download-engine/route';
 import { handleApiTokenRequest } from './api-token';
 import { EXTENSION_PAGE_ONLY_MESSAGES, isExtensionPageSender } from './sender-guard';
 import { UNINSTALL_SITE_URL } from '../utils/analytics/constants';
@@ -243,7 +253,16 @@ export default defineBackground(() => {
   // active items, success/error flash on drain, fed by queue mutations,
   // terminal outcomes, and the global enable toggle.
   const iconAnimation = createIconAnimationController();
-  setQueueListener((qs) => iconAnimation.setActiveCount(qs.activeIds.length));
+  // The spinner counts both engines' live downloads.
+  let classicActive = 0;
+  let newEngine: EngineWiring | null = null;
+  const engineChangeListeners = new Set<() => void>();
+  const refreshActiveCount = (): void =>
+    iconAnimation.setActiveCount(classicActive + (newEngine?.activeCount() ?? 0));
+  setQueueListener((qs) => {
+    classicActive = qs.activeIds.length;
+    refreshActiveCount();
+  });
 
   // Update-available dot (bead 08fg.3): every update signal — live
   // /changelog check (12h-gated), browser-applied updates, and browser-
@@ -512,11 +531,57 @@ export default defineBackground(() => {
   // 0) Bridge download service (S6/G2): serves CQD_BRIDGE_REQUEST messages
   //    from the page bus over the worker runtime bridge. Inert until the page
   //    side sends one; the legacy message flow is untouched.
-  startBridgeDownloadService(createWorkerRuntimeBridge());
+  // New download engine (classic/new switch in settings, classic by
+  // default). It is built at every start so jobs from a worker that stopped
+  // mid-download finish; asks reach it only while the switch is on new.
+  void getEngineChoice();
+  const workerBridge = createWorkerRuntimeBridge();
+  const engineReady = startDownloadEngine({
+    bridge: workerBridge,
+    notifySettled: (outcome) => iconAnimation.notifySettled(outcome),
+    onChange: () => {
+      refreshActiveCount();
+      for (const listener of engineChangeListeners) listener();
+    },
+    // Set before the engine recovers saved jobs, so the naming hook below
+    // never misses a download it started.
+    onReady: (wiring) => {
+      newEngine = wiring;
+      addQueueListener(() => void wiring.engine.tick());
+    },
+  })
+    // No downloads API (tests, exotic hosts): every ask stays classic.
+    .catch(() => null);
+  const engineRoute: EngineRoute = { choice: getEngineChoice, ready: engineReady };
+  startBridgeDownloadService(workerBridge, {
+    route: async (request) => {
+      const routed = await routeToEngine(engineRoute, () =>
+        askFromBridge(request.requestId, request.payload, request.origin),
+      );
+      if (!routed) return false;
+      const refusal = bridgeRefusal(routed.result);
+      if (refusal) workerBridge.respond(request.requestId, refusal);
+      return true;
+    },
+  });
 
-  // 1) onDeterminingFilename (Chrome only)
-  if (!IS_FIREFOX && chrome.downloads && chrome.downloads.onDeterminingFilename) {
+  // 1) onDeterminingFilename: registered by feature test, not by user agent,
+  // so any browser with the hook gives the new engine its naming step.
+  if (hasDeterminingFilename(chrome.downloads)) {
     chrome.downloads.onDeterminingFilename.addListener((item, suggest) => {
+      // New engine downloads: the name was set before the start; only an
+      // extension from the response type may still be added.
+      const engineName = newEngine?.engine.nameFor(item);
+      if (engineName) {
+        suggest({ filename: engineName, conflictAction: 'uniquify' });
+        return;
+      }
+      // The classic engine names Firefox downloads in onCreated (below):
+      // leave its Firefox path as it was.
+      if (IS_FIREFOX) {
+        suggest();
+        return;
+      }
       let pending = getPendingByDownloadId(item.id);
       if (!pending) {
         pending = getUnclaimedPendingByUrl(item.url) ?? getUnclaimedPendingByUrl(item.finalUrl || item.url);
@@ -869,7 +934,17 @@ export default defineBackground(() => {
   chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (sender.id !== chrome.runtime.id) return false;
     if (!message || message.type !== 'CQD_DOWNLOAD') return false;
-    return handleDownloadRequest(message, sender, sendResponse);
+    // Classic stays synchronous. The switch is read at start-up; a click that
+    // wakes the worker carries the content script's own read of it, and only
+    // a click that says 'new' waits for the worker's read to land.
+    if (staysClassic(peekEngineChoice(), message.downloadEngine)) {
+      return handleDownloadRequest(message, sender, sendResponse);
+    }
+    void routeToEngine(engineRoute, () => askFromMessage(message, sender)).then((routed) => {
+      if (!routed) return void handleDownloadRequest(message, sender, sendResponse);
+      sendResponse(clickReply(routed.ask, routed.result));
+    });
+    return true;
   });
 
   // 5) CQD_CANCEL_DOWNLOAD handler
@@ -878,6 +953,11 @@ export default defineBackground(() => {
     if (!message || message.type !== 'CQD_CANCEL_DOWNLOAD') return false;
     const requestId = message.requestId as string | undefined;
     if (!requestId) return false;
+
+    if (newEngine?.engine.hasRequest(requestId)) {
+      void newEngine.engine.cancel(requestId);
+      return false;
+    }
 
     const pending = getPendingByRequestId(requestId);
     if (!pending) return false;
@@ -934,6 +1014,15 @@ export default defineBackground(() => {
         ext: p?.fileMeta?.ext,
       };
     });
+    // New engine jobs join the same panel.
+    for (const job of newEngine?.engine.liveJobs() ?? []) {
+      rows.push({
+        requestId: job.askers[0]?.requestId ?? job.id,
+        queued: job.phase === 'queued' || job.phase === 'waiting-retry',
+        filename: job.filename.split('/').pop() || job.filename,
+        ext: job.target.expectedExt,
+      });
+    }
     return { ok: true, paused: snap.paused, rows };
   };
   chrome.runtime.onConnect?.addListener((port) => {
@@ -947,8 +1036,10 @@ export default defineBackground(() => {
     const push = () => port.postMessage(buildQueueView());
     push();
     const unsubscribe = addQueueListener(push);
+    engineChangeListeners.add(push);
     port.onDisconnect.addListener(() => {
       unsubscribe();
+      engineChangeListeners.delete(push);
       void chrome.runtime.lastError;
     });
   });

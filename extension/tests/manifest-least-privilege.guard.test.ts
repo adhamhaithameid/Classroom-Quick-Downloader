@@ -38,6 +38,13 @@ describe('manifest least-privilege guard (S3)', () => {
     }
   });
 
+  it('keeps cookies optional, never required', () => {
+    expect(wxtConfig).toContain("optional_permissions: ['cookies']");
+    const required = wxtConfig.match(/\n {4}permissions: \[[^\]]*\]/)?.[0] ?? '';
+    expect(required).toContain("'downloads'");
+    expect(required).not.toContain('cookies');
+  });
+
   it('requests exactly the read-only Classroom scopes the API client needs', () => {
     const scopes = wxtConfig.match(/auth\/classroom\.[A-Za-z0-9.-]+/g);
     expect(scopes).toEqual([
@@ -50,6 +57,7 @@ describe('manifest least-privilege guard (S3)', () => {
   it('still allowlists the hosts the extension actually talks to', () => {
     for (const host of [
       'drive.google.com',
+      'docs.google.com',
       'classroom.google.com',
       'drive.usercontent.google.com',
       'cqd-analytics.adhamhaithameid.workers.dev',
