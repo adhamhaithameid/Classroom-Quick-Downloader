@@ -2,10 +2,27 @@
 
 commit_msg_file="${1:?commit message file required}"
 blocked_name='[c]laude|[m]istral'
+blocked_ident="${blocked_name}|[a]nthropic"
 
 if grep -Eiq "^(co-authored-by): .*(${blocked_name}|anthropic\\.com|mistral\\.ai)|noreply@anthropic\\.com|vibe@mistral\\.ai" "$commit_msg_file"; then
   echo "Blocked co-author trailers are not allowed in this repository." >&2
   exit 1
 fi
+
+if grep -Eiq "generated (with|by) \\[?(${blocked_name})" "$commit_msg_file"; then
+  echo "Blocked AI tool footers (\"Generated with/by ...\") are not allowed in this repository." >&2
+  exit 1
+fi
+
+for ident_var in GIT_AUTHOR_IDENT GIT_COMMITTER_IDENT; do
+  ident="$(git var "$ident_var" 2>/dev/null || true)"
+  if printf '%s\n' "$ident" | grep -Eiq "$blocked_ident"; then
+    echo "Blocked ${ident_var}: ${ident%%>*}>" >&2
+    echo "AI tool identities may not author or commit here." >&2
+    echo "Set your own identity: git config user.name '<name>' && git config user.email '<email>'" >&2
+    echo "(also unset GIT_AUTHOR_NAME/GIT_AUTHOR_EMAIL/GIT_COMMITTER_* if they are exported)" >&2
+    exit 1
+  fi
+done
 
 npx --no -- commitlint --edit "$commit_msg_file"
