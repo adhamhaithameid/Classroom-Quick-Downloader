@@ -119,3 +119,4 @@ tests/simulator/certs/*.srl
 
 # Local GitHub Pages hub build (tools/build_pages_hub.py)
 /_site/
+/.floorplan-ai-cache/
