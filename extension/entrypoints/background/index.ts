@@ -232,7 +232,7 @@ export default defineBackground(() => {
     onRecovered: queueRecoverActive,
     onComplete: settleReconciledComplete,
     onRequeue: restartPending,
-  });
+  }).catch((e) => console.warn('[cqd] reconcile failed', e));
 
   // Create icon update closures
   const { updateTabIcon, updateGlobalIcon } = createIconUpdaters();
