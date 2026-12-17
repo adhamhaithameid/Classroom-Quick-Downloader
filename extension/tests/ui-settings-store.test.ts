@@ -135,6 +135,7 @@ describe('settings store (0h4d.1.8)', () => {
       copyrightReminderAcknowledged: true,
       usageStatsEnabled: false,
       namingTemplate: '{course}/{filename}',
+      downloadEngine: 'new',
       cqdSettingsSchemaVersion: 2,
     };
     const { settings, migrationWrites } = migrateRawSettings(full);
@@ -143,6 +144,7 @@ describe('settings store (0h4d.1.8)', () => {
     expect(settings.reducedMotionPreferred).toBe(true);
     expect(settings.apiBetaConfirmed).toBe(true);
     expect(settings.namingTemplate).toBe('{course}/{filename}');
+    expect(settings.downloadEngine).toBe('new');
     expect(settings.copyrightReminderAcknowledged).toBe(true);
     expect(migrationWrites).toBeNull();
   });
