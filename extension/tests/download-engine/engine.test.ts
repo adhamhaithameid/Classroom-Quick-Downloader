@@ -41,9 +41,10 @@ function fakeSave(itemFor: (id: number) => SavedItemFacts | null) {
   return { port, starts, discarded };
 }
 
+// Microtasks only: tests/setup.ts turns on fake timers for every file, so a
+// setTimeout here would never fire.
 const flush = async () => {
-  for (let i = 0; i < 20; i += 1) await Promise.resolve();
-  await new Promise((resolve) => setTimeout(resolve, 0));
+  for (let i = 0; i < 200; i += 1) await Promise.resolve();
 };
 
 function setup(itemFor: (id: number) => SavedItemFacts | null, storage = memoryStorage()) {
