@@ -55,4 +55,67 @@ describe('new engine: resolveTarget', () => {
     const b = resolveTarget('https://drive.google.com/open?id=same&authuser=1');
     expect(fileKeyOf(a)).toBe(fileKeyOf(b));
   });
+
+  it('reads only a plain one- or two-digit account', () => {
+    expect(accountFromUrl('https://drive.google.com/file/d/x/view?authuser=12')).toBe(12);
+    expect(accountFromUrl('https://drive.google.com/file/d/x/view?authuser=123')).toBeNull();
+    expect(accountFromUrl('https://drive.google.com/file/d/x/view?authuser=a1')).toBeNull();
+    expect(accountFromUrl('https://drive.google.com/file/d/x/view?authuser=1a')).toBeNull();
+    expect(accountFromUrl('https://drive.google.com/file/d/x/view?authuser=me%40x.com')).toBeNull();
+    expect(accountFromUrl('https://classroom.google.com/u/12/c/abc')).toBe(12);
+    expect(accountFromUrl('https://classroom.google.com/u/123/c/abc')).toBeNull();
+    expect(accountFromUrl('https://classroom.google.com/c/u/3/abc')).toBeNull();
+  });
+
+  it("keeps a direct link's own account and strips it from the base URL", () => {
+    const target = resolveTarget('https://example.com/files/a.PDF?authuser=3&v=1', { ext: 'PDF' });
+    expect(target).toEqual({
+      source: 'direct',
+      baseUrl: 'https://example.com/files/a.PDF?v=1',
+      expectedExt: 'pdf',
+      startAccount: 3,
+    });
+    expect(attemptUrl(target, null)).toBe('https://example.com/files/a.PDF?v=1&authuser=3');
+    expect(attemptUrl(target, 5)).toBe('https://example.com/files/a.PDF?v=1&authuser=3');
+    expect(fileKeyOf(target)).toBe('url:https://example.com/files/a.PDF?v=1');
+    const plain = resolveTarget('https://example.com/files/b.pdf');
+    expect(plain.expectedExt).toBeUndefined();
+    expect(attemptUrl(plain, 2)).toBe('https://example.com/files/b.pdf');
+  });
+
+  it('adds the account to a Drive attempt, and none when there is none', () => {
+    const target = resolveTarget('https://drive.google.com/file/d/abc/view?authuser=1', { ext: '' });
+    expect(target.expectedExt).toBeUndefined();
+    expect(attemptUrl(target, null)).toBe(
+      'https://drive.usercontent.google.com/download?id=abc&export=download&confirm=t',
+    );
+    expect(attemptUrl(target, 4)).toBe(
+      'https://drive.usercontent.google.com/download?id=abc&export=download&confirm=t&authuser=4',
+    );
+    expect(fileKeyOf(target)).toBe('drive:abc');
+  });
+
+  it('exports a Doc opened under a /u/{n}/ path and skips unknown Docs kinds', () => {
+    const target = resolveTarget('https://docs.google.com/u/1/presentation/d/p7/edit');
+    expect(target).toEqual({
+      source: 'docs',
+      fileId: 'p7',
+      baseUrl: 'https://docs.google.com/presentation/d/p7/export?format=pptx',
+      expectedExt: 'pptx',
+      startAccount: 1,
+    });
+    expect(resolveTarget('https://docs.google.com/forms/d/f1/viewform').source).toBe('direct');
+    expect(resolveTarget('https://docs.google.com/x/document/d/d1/edit').source).toBe('direct');
+    expect(resolveTarget('https://example.com/document/d/d1/edit').source).toBe('direct');
+  });
+
+  it('resolves a URL it cannot parse as a direct link, as is', () => {
+    expect(resolveTarget('not a url')).toEqual({
+      source: 'direct',
+      baseUrl: 'not a url',
+      expectedExt: undefined,
+      startAccount: null,
+    });
+    expect(attemptUrl(resolveTarget('not a url'), 2)).toBe('not a url');
+  });
 });
