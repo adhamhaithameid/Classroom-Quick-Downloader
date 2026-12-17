@@ -81,7 +81,7 @@ describe('new engine: job lifecycle', () => {
       [{ type: 'page-sorted', verdict: { kind: 'virus-scan', tryNextAccount: false, retryUrl: scanUrl } }, 4],
     ]);
     expect(first.job.phase).toBe('queued');
-    expect(lastUrl(first.job)).toBe(scanUrl);
+    expect(lastUrl(first.job)).toBe(`${scanUrl}&authuser=0`);
     const second = run(first.job, [
       ...started(12),
       [{ type: 'completed', item: { downloadId: 12, state: 'complete', mime: 'text/html' } }, 6],

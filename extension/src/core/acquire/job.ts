@@ -38,7 +38,7 @@ import type {
 } from '../../contracts/download';
 import type { PageVerdict } from './page-sort';
 import { isTransientInterrupt } from './failure-copy';
-import { attemptUrl } from './resolve-target';
+import { attemptUrl, withAccountIfMissing } from './resolve-target';
 
 /** Accounts the sweep may try, in order (Google allows up to 10 sign-ins). */
 export const ACCOUNT_CANDIDATES: readonly number[] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
@@ -164,12 +164,13 @@ const VERDICT_CODE: Record<FailureKind, string> = {
 /** Requeue under the next signed-in account, or fail with the page's reason. */
 function tryNextAccountOr(job: DownloadJob, now: number, reason: FailureKind): JobStep {
   if (job.target.source === 'direct') return fail(job, now, 'sign-in', 'HTML_RESPONSE');
-  const next = nextAccount(job);
+  const tried = [...new Set([...job.triedAccounts, job.account ?? 0])];
+  const next = nextAccount({ ...job, triedAccounts: tried });
   if (next === null) return fail(job, now, reason, VERDICT_CODE[reason]);
   return step(
     job,
     now,
-    { phase: 'queued', account: next, downloadId: undefined, deadlineAt: undefined, overrideUrl: undefined },
+    { phase: 'queued', account: next, triedAccounts: tried, downloadId: undefined, deadlineAt: undefined, overrideUrl: undefined },
     [{ type: 'report', status: { kind: 'trying', note: 'account' } }],
   );
 }
@@ -259,7 +260,8 @@ function onVerdict(job: DownloadJob, now: number, verdict: PageVerdict): JobStep
     return step(
       job,
       now,
-      { phase: 'queued', overrideUrl: verdict.retryUrl, deadlineAt: undefined },
+      // Keep the scan retry on this job's account, or rotation cannot work.
+      { phase: 'queued', overrideUrl: withAccountIfMissing(verdict.retryUrl, job.target.source === 'direct' ? null : job.account), deadlineAt: undefined },
       [{ type: 'report', status: { kind: 'trying', note: 'retry' } }],
     );
   }

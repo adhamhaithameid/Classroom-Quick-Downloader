@@ -171,6 +171,14 @@ export function attemptUrl(target: ResolvedTarget, account: number | null): stri
   return withAccount(target.baseUrl, account);
 }
 
+/** Adds `authuser` for this account unless the URL already names one. */
+export function withAccountIfMissing(url: string, account: number | null | undefined): string {
+  if (account === null || account === undefined) return url;
+  const parsed = parse(url);
+  if (!parsed || parsed.searchParams.has('authuser')) return url;
+  return withAccount(url, account);
+}
+
 function withAccount(url: string, account: number): string {
   const parsed = parse(url);
   if (!parsed) return url;

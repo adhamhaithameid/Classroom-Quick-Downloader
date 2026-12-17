@@ -276,11 +276,27 @@ describe('new engine: page verdicts', () => {
     const retryUrl = 'https://drive.usercontent.google.com/download?id=f1&confirm=t';
     const verdict = { kind: 'virus-scan' as const, tryNextAccount: false, retryUrl };
     expect(nextJob(job, { type: 'page-sorted', verdict }, NOW)).toEqual({
-      job: { ...job, phase: 'queued', overrideUrl: retryUrl, deadlineAt: undefined, updatedAt: NOW },
+      job: { ...job, phase: 'queued', overrideUrl: `${retryUrl}&authuser=2`, deadlineAt: undefined, updatedAt: NOW },
       effects: [{ type: 'report', status: { kind: 'trying', note: 'retry' } }],
     });
     const again = nextJob({ ...job, overrideUrl: retryUrl }, { type: 'page-sorted', verdict }, NOW);
     expect(again.job.errorCode).toBe('DRIVE_VIRUS_SCAN');
+  });
+
+  it('keeps an authuser that the scan form already names', () => {
+    const retryUrl = 'https://drive.usercontent.google.com/download?id=f1&authuser=5';
+    const verdict = { kind: 'virus-scan' as const, tryNextAccount: false, retryUrl };
+    expect(nextJob(running(), { type: 'page-sorted', verdict }, NOW).job.overrideUrl).toBe(retryUrl);
+  });
+
+  it('moves a denied scan retry on to a new account', () => {
+    const job = running({ overrideUrl: 'https://drive.usercontent.google.com/download?id=f1&authuser=2', triedAccounts: [] });
+    const verdict = { kind: 'no-access' as const, tryNextAccount: true };
+    const result = nextJob(job, { type: 'page-sorted', verdict }, NOW).job;
+    expect(result.phase).toBe('queued');
+    expect(result.account).not.toBe(job.account);
+    expect(result.triedAccounts).toContain(job.account);
+    expect(result.overrideUrl).toBeUndefined();
   });
 
   it('retries the same account as a network failure', () => {
