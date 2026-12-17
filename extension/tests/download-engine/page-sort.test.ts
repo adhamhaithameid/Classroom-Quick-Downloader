@@ -26,6 +26,12 @@ describe('new engine: failure page sorting', () => {
     expect(scanFormUrl(SCAN_PAGE.replace('drive.usercontent.google.com', 'evil.example'))).toBeUndefined();
   });
 
+  it('decodes HTML entities in the form once, never twice', () => {
+    const page = SCAN_PAGE.replace('value="u-1"', 'value="a&amp;quot;b&amp;amp;c"');
+    const url = new URL(scanFormUrl(page)!);
+    expect(url.searchParams.get('uuid')).toBe('a&quot;b&amp;c');
+  });
+
   it('stops on quota and on a deleted file', () => {
     expect(sortFailurePage({ status: 200, body: 'Sorry, you can\'t view or download this file at this time. Too many users have viewed or downloaded this file recently.' }).kind).toBe('quota');
     expect(sortFailurePage({ status: 404 }).kind).toBe('not-found');

@@ -67,11 +67,11 @@ function hostOf(url: string | undefined): string {
   }
 }
 
+const ENTITIES: Readonly<Record<string, string>> = { '&amp;': '&', '&#39;': "'", '&quot;': '"' };
+
+/** One pass, so "&amp;quot;" decodes to "&quot;" and never further. */
 function decodeEntities(value: string): string {
-  return value
-    .replace(/&amp;/g, '&')
-    .replace(/&#39;/g, "'")
-    .replace(/&quot;/g, '"');
+  return value.replace(/&(?:amp|#39|quot);/g, (entity) => ENTITIES[entity] ?? entity);
 }
 
 /**
