@@ -40,7 +40,7 @@ describe('manifest least-privilege guard (S3)', () => {
 
   it('keeps cookies optional, never required', () => {
     expect(wxtConfig).toContain("optional_permissions: ['cookies']");
-    const required = wxtConfig.match(/\n    permissions: \[[^\]]*\]/)?.[0] ?? '';
+    const required = wxtConfig.match(/\n {4}permissions: \[[^\]]*\]/)?.[0] ?? '';
     expect(required).toContain("'downloads'");
     expect(required).not.toContain('cookies');
   });
