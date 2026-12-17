@@ -41,6 +41,9 @@ def call(url: str, key: str, body: dict | None = None) -> dict:
         raise RuntimeError(f"HTTP {error.code}: {detail}") from None
     except urllib.error.URLError as error:
         raise RuntimeError(f"cannot reach Gemini: {error.reason}") from None
+    except (TimeoutError, OSError) as error:
+        # A slow or dropped reply must skip the AI step, never fail the build.
+        raise RuntimeError(f"no reply from Gemini: {error}") from None
 
 
 def pick_model(key: str) -> str:
