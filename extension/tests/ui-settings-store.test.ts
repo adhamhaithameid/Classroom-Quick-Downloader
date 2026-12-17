@@ -53,6 +53,7 @@ describe('settings store (0h4d.1.8)', () => {
       'commentsFlagEnabled',
       'copyrightReminderAcknowledged',
       'downloadAllEnabled',
+      'downloadEngine',
       'editedFlagEnabled',
       'extensionEnabled',
       'namingTemplate',
@@ -70,6 +71,7 @@ describe('settings store (0h4d.1.8)', () => {
       copyrightReminderAcknowledged: false,
       usageStatsEnabled: true,
       namingTemplate: '',
+      downloadEngine: 'classic',
     });
   });
 

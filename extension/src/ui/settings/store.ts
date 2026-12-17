@@ -45,7 +45,15 @@ export type BooleanSettingsKey =
  * names). String key, still FLAT in storage like every other setting; the
  * migration back-fills it from the default like the boolean keys.
  */
-export type StringSettingsKey = 'namingTemplate';
+export type StringSettingsKey = 'namingTemplate' | 'downloadEngine';
+
+/**
+ * Which download engine saves files: 'classic' (the original handler) or
+ * 'new' (entrypoints/background/download-engine). Classic by default until
+ * the new engine has run a release behind this switch.
+ */
+export type DownloadEngineChoice = 'classic' | 'new';
+export const DOWNLOAD_ENGINE_CHOICES: readonly DownloadEngineChoice[] = ['classic', 'new'];
 
 export type SettingsKey = BooleanSettingsKey | StringSettingsKey;
 
@@ -62,7 +70,7 @@ export const BOOLEAN_SETTINGS_KEYS: readonly BooleanSettingsKey[] = [
   'copyrightReminderAcknowledged',
   'usageStatsEnabled',
 ];
-export const STRING_SETTINGS_KEYS: readonly StringSettingsKey[] = ['namingTemplate'];
+export const STRING_SETTINGS_KEYS: readonly StringSettingsKey[] = ['namingTemplate', 'downloadEngine'];
 export const SETTINGS_KEYS: readonly SettingsKey[] = [
   ...BOOLEAN_SETTINGS_KEYS,
   ...STRING_SETTINGS_KEYS,
@@ -85,6 +93,7 @@ export const DEFAULT_SETTINGS: Settings = {
   // Template OFF by default: files keep today's flat names until the user
   // picks one (Pro-gated in the options UI).
   namingTemplate: '',
+  downloadEngine: 'classic',
 };
 
 export const SETTINGS_SCHEMA_VERSION = 2;
@@ -100,6 +109,11 @@ export const SETTINGS_SCHEMA_KEY = 'cqdSettingsSchemaVersion';
 function coerce(key: SettingsKey, value: unknown): boolean | string {
   if (key === 'namingTemplate') {
     return typeof value === 'string' ? value : DEFAULT_SETTINGS.namingTemplate;
+  }
+  if (key === 'downloadEngine') {
+    return DOWNLOAD_ENGINE_CHOICES.includes(value as DownloadEngineChoice)
+      ? (value as string)
+      : DEFAULT_SETTINGS.downloadEngine;
   }
   if (typeof value === 'boolean') return value;
   return DEFAULT_SETTINGS[key];
@@ -117,9 +131,10 @@ export interface MigrationResult {
  * to the versioned shape.
  */
 export function migrateRawSettings(raw: Record<string, unknown>): MigrationResult {
-  const missing = SETTINGS_KEYS.filter(
-    (k) =>
-      typeof raw[k] !== (k === 'namingTemplate' ? 'string' : 'boolean'),
+  const missing = SETTINGS_KEYS.filter((k) =>
+    k === 'downloadEngine'
+      ? !DOWNLOAD_ENGINE_CHOICES.includes(raw[k] as DownloadEngineChoice)
+      : typeof raw[k] !== ((STRING_SETTINGS_KEYS as readonly string[]).includes(k) ? 'string' : 'boolean'),
   );
   const settings = {} as Settings;
   for (const k of BOOLEAN_SETTINGS_KEYS) {
