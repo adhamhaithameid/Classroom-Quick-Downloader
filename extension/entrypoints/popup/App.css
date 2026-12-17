@@ -854,7 +854,7 @@ body {
   /* Brand yellow does not flip with the theme, so its label ink does not
      either: --cqd-text-main turns near-white in dark mode (#999). */
   background: #ffdd00;
-  color: #0f1419;
+  color: var(--cqd-on-brand);
   border: none;
   border-radius: 99px;
   display: flex;

@@ -13,9 +13,14 @@
  *
  * The guards below are a static scan of the popup and options sources.
  * They cover CSS only (plus token references in the .tsx files). They do
- * not see inline style objects or computed colours. Two checks: every
- * referenced token must exist, and a fixed opaque background in a
- * stylesheet must carry a fixed text colour with it.
+ * not see inline style objects or computed colours. Three checks: every
+ * referenced token must exist, a fixed opaque background in a stylesheet
+ * must carry a fixed text colour with it, and no rule may paint a fixed
+ * light background (a white card stays white in dark mode, even when its
+ * text is pinned dark too).
+ *
+ * A token counts as fixed when the dark block does not change its value
+ * (for example --cqd-on-brand), so a rule can name it instead of a literal.
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -49,6 +54,13 @@ const DECORATIVE_FIXED_FILLS = new Set([
   '.cqd-flag-pill-both .cqd-flag-pill-badge',
 ]);
 
+/**
+ * Rules that may paint a fixed light background on purpose. Each entry
+ * needs a comment that says why the surface must not follow the theme.
+ * Empty today: every light card reads --cqd-bg or --cqd-surface.
+ */
+const FIXED_LIGHT_BACKGROUND_ALLOWLIST = new Set<string>([]);
+
 interface Rule {
   selector: string;
   decls: Map<string, string>;
@@ -68,12 +80,55 @@ function rules(css: string): Rule[] {
   return out;
 }
 
+/** Token name -> value, from the first `:root` block after `start`. */
+function rootTokens(css: string, start = 0): Map<string, string> {
+  const body = stripComments(css).slice(start).match(/:root\s*\{([^{}]*)\}/)?.[1] ?? '';
+  return new Map([...body.matchAll(/(--cqd-[a-z0-9-]+)\s*:\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]));
+}
+
+/** Tokens whose value the dark theme leaves alone: they are fixed colours. */
+const FIXED_TOKENS: Map<string, string> = (() => {
+  const sheet = stripComments(read('src/ui/stillwater.css'));
+  const darkAt = sheet.indexOf('@media (prefers-color-scheme: dark)');
+  const light = rootTokens(sheet);
+  const dark = darkAt >= 0 ? rootTokens(sheet, darkAt) : new Map<string, string>();
+  return new Map([...light].filter(([name, value]) => (dark.get(name) ?? value) === value));
+})();
+
+/** Swap a lone `var(--cqd-x)` for its value when the token is fixed. */
+const resolveFixed = (value: string): string =>
+  value.replace(/^var\(\s*(--cqd-[a-z0-9-]+)\s*\)$/, (whole, name: string) => FIXED_TOKENS.get(name) ?? whole);
+
 /** An opaque colour that never changes with the theme. */
-function isFixedOpaque(value: string): boolean {
+function isFixedOpaque(raw: string): boolean {
+  const value = resolveFixed(raw);
   if (/var\(/.test(value) || /gradient\(/.test(value)) return false;
   if (/^(white|black)$/i.test(value) || /^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test(value)) return true;
   const rgba = value.match(/^rgba\(\s*\d+\s*,\s*\d+\s*,\s*\d+\s*,\s*([\d.]+)\s*\)$/i);
   return rgba ? Number.parseFloat(rgba[1]) >= 0.5 : /^rgb\(/i.test(value);
+}
+
+/** A fixed colour light enough that dark-mode text on it, or the card itself, fails. */
+function isFixedLight(raw: string): boolean {
+  const value = resolveFixed(raw).toLowerCase();
+  if (!isFixedOpaque(value)) return false;
+  if (value === 'white') return true;
+  let rgb: number[] | undefined;
+  const hex = value.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/)?.[1];
+  if (hex) {
+    const full = hex.length === 3 ? [...hex].map((c) => c + c).join('') : hex;
+    rgb = [0, 2, 4].map((i) => Number.parseInt(full.slice(i, i + 2), 16));
+  } else {
+    rgb = value.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/)?.slice(1, 4).map(Number);
+  }
+  if (!rgb) return false;
+  // WCAG relative luminance; 0.8 catches white and near-white greys but
+  // not saturated brand fills such as the coffee yellow (about 0.73).
+  const [r, g, b] = rgb.map((c) => {
+    const s = c / 255;
+    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b >= 0.8;
 }
 
 /** Token names a sheet defines (`--cqd-x:`), ignoring commented-out text. */
@@ -114,10 +169,38 @@ describe('popup dark-mode contrast guard (#999)', () => {
     expect(offenders).toEqual([]);
   });
 
+  it('no surface paints a fixed light background outside the allowlist', () => {
+    const offenders = SURFACE_SHEETS.flatMap((f) =>
+      rules(read(f))
+        .filter(({ selector, decls }) => {
+          const bg = decls.get('background') ?? decls.get('background-color');
+          return !!bg && isFixedLight(bg) && !FIXED_LIGHT_BACKGROUND_ALLOWLIST.has(selector);
+        })
+        .map(({ selector }) => `${f}: ${selector}`),
+    );
+    expect(offenders).toEqual([]);
+  });
+
+  it('the light-background check catches white cards even with pinned text', () => {
+    for (const bg of ['#fff', '#FFFFFF', 'white', '#fafafa', 'rgb(250, 250, 250)', 'rgba(255,255,255,0.9)']) {
+      expect(isFixedLight(bg), bg).toBe(true);
+    }
+    for (const bg of ['#ffdd00', '#6e5494', 'rgba(255,255,255,0.3)', 'var(--cqd-bg)', 'var(--cqd-on-brand)']) {
+      expect(isFixedLight(bg), bg).toBe(false);
+    }
+  });
+
+  it('a token the dark theme does not change counts as a fixed colour', () => {
+    expect(FIXED_TOKENS.get('--cqd-on-brand')).toBe('#0f1419');
+    expect(FIXED_TOKENS.has('--cqd-text-main')).toBe(false);
+    expect(isFixedOpaque('var(--cqd-on-brand)')).toBe(true);
+    expect(isFixedOpaque('var(--cqd-text-main)')).toBe(false);
+  });
+
   it('the coffee label and the unseen badge keep their pinned colours', () => {
     const popup = rules(read('entrypoints/popup/App.css'));
     const find = (sel: string) => popup.find((r) => r.selector === sel)?.decls;
-    expect(find('.cqd-coffee-button')?.get('color')).toBe('#0f1419');
+    expect(find('.cqd-coffee-button')?.get('color')).toBe('var(--cqd-on-brand)');
     expect(find('.cqd-version-unseen')?.get('color')).toBe('var(--cqd-on-accent)');
   });
 });
