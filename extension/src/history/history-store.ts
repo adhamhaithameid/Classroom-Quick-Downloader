@@ -78,7 +78,9 @@ export function recordChecksum(value: unknown): string {
  */
 export function checksumMatches(stored: unknown, value: unknown): boolean {
   if (typeof stored !== 'string') return false;
-  return stored === recordChecksum(value) || stored === computeChecksum(JSON.stringify(value));
+  if (stored === recordChecksum(value)) return true;
+  const legacyJsonChecksum = computeChecksum(JSON.stringify(value));
+  return stored === legacyJsonChecksum;
 }
 
 /** Append (idempotent per id) and trim oldest-first to HISTORY_CAP. */

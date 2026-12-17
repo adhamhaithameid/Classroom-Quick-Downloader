@@ -478,7 +478,9 @@ function getFlushDecision(
  */
 export async function updateLocalStats(event: AnalyticsEvent): Promise<void> {
   // Router decisions, entitlement checks and runtime errors share this pipe
-  // but are not downloads: they stay out of the popup's download counters.
+  // but are not downloads: they stay out of all local stats (counters,
+  // attempts, speed, language, cancelled, failures, bypass), not only the
+  // popup's download counters.
   if (!isDownloadFileType(event.file_type)) return;
   const stats = await loadStats();
 

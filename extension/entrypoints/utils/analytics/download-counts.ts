@@ -25,6 +25,11 @@ export const NON_DOWNLOAD_FILE_TYPES: ReadonlySet<string> = new Set([
   'runtime_error', // entrypoints/utils/analytics/runtime-errors.ts RUNTIME_ERROR_FILE_TYPE
 ]);
 
+/** A stored counter as a safe number: anything not finite becomes 0, negatives too. */
+function finiteCount(value: unknown): number {
+  return typeof value === 'number' && Number.isFinite(value) ? Math.max(0, value) : 0;
+}
+
 export function isDownloadFileType(fileType: string | undefined): boolean {
   return !NON_DOWNLOAD_FILE_TYPES.has(fileType ?? '');
 }
@@ -42,28 +47,28 @@ export function downloadOnlyTotals(stats: Pick<LocalStats, 'total' | 'byType'> |
   const byType: Record<string, number> = {};
   let excluded = 0;
   for (const [type, value] of Object.entries(rawByType)) {
-    const count = typeof value === 'number' && Number.isFinite(value) ? value : 0;
+    const count = finiteCount(value);
     if (isDownloadFileType(type)) byType[type] = count;
     else excluded += count;
   }
-  const rawTotal = typeof stats?.total === 'number' && Number.isFinite(stats.total) ? stats.total : 0;
-  return { total: Math.max(0, rawTotal - excluded), byType };
+  return { total: Math.max(0, finiteCount(stats?.total) - excluded), byType };
 }
 
 /**
  * Successful downloads in a stored stats record, for seeding the lifetime
  * counter. Router decisions and licensed entitlement checks were counted as
  * successes before this fix; both are subtracted (their byType counts are
- * the closest record of them). Never below zero.
+ * the closest record of them). Never below zero. Failed licence checks also
+ * sit in byType but never in success, so the seed can be a few low; it is
+ * never high. The stored data cannot tell the two apart.
  */
 export function downloadSuccessCount(stats: Pick<LocalStats, 'success' | 'byType'> | undefined): number {
-  const success = typeof stats?.success === 'number' && Number.isFinite(stats.success) ? stats.success : 0;
+  const success = finiteCount(stats?.success);
   const byType = stats?.byType ?? {};
   let excluded = 0;
   for (const type of NON_DOWNLOAD_FILE_TYPES) {
     if (type === 'runtime_error') continue; // always 'fail', never a success
-    const count = byType[type];
-    if (typeof count === 'number' && Number.isFinite(count)) excluded += count;
+    excluded += finiteCount(byType[type]);
   }
   return Math.max(0, Math.floor(success - excluded));
 }

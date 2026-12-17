@@ -38,6 +38,7 @@ import {
 } from '../entrypoints/utils/analytics/download-counts';
 import { DECISION_FILE_TYPE } from '../src/engines/router/router-shadow';
 import { RUNTIME_ERROR_FILE_TYPE } from '../entrypoints/utils/analytics/runtime-errors';
+import { ENTITLEMENT_CHECK_FILE_TYPE } from '../entrypoints/background/entitlement';
 import { loadFlowHarness } from './helpers/background-flow';
 
 /** Deep copy with object keys sorted, the way Chrome's storage reads back. */
@@ -139,7 +140,7 @@ describe('only downloads count as downloads', () => {
   it('the non-download types match the constants their senders use', () => {
     expect(NON_DOWNLOAD_FILE_TYPES.has(DECISION_FILE_TYPE)).toBe(true);
     expect(NON_DOWNLOAD_FILE_TYPES.has(RUNTIME_ERROR_FILE_TYPE)).toBe(true);
-    expect(NON_DOWNLOAD_FILE_TYPES.has('entitlement_check')).toBe(true);
+    expect(NON_DOWNLOAD_FILE_TYPES.has(ENTITLEMENT_CHECK_FILE_TYPE)).toBe(true);
     expect(isDownloadFileType('jpg')).toBe(true);
     expect(isDownloadFileType(undefined)).toBe(true);
   });
@@ -164,5 +165,7 @@ describe('only downloads count as downloads', () => {
     ).toBe(1000);
     expect(downloadSuccessCount({ success: 3, byType: { entitlement_check: 9 } })).toBe(0);
     expect(downloadSuccessCount(undefined)).toBe(0);
+    // Corrupt stored values count as 0, never as negative or NaN.
+    expect(downloadSuccessCount({ success: 5, byType: { entitlement_check: -4, engine_router_decision: Number.NaN } })).toBe(5);
   });
 });

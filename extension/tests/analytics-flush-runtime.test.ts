@@ -1015,14 +1015,17 @@ describe('analytics flush runtime', () => {
       validQueue: true,
     };
     const { mod } = await loadFlushModule(state, true);
+    const untouched = structuredClone(state.stats);
     await mod.updateLocalStats(makeEvent({ status: 'success', file_type: 'engine_router_decision', source: 'router' }));
     await mod.updateLocalStats(makeEvent({ status: 'success', file_type: 'entitlement_check', source: 'entitlement' }));
-    await mod.updateLocalStats(makeEvent({ status: 'fail', file_type: 'runtime_error', error_type: 'boom' }));
-    expect(state.stats.total).toBe(0);
-    expect(state.stats.byType).toEqual({});
-    expect(state.stats.success).toBe(0);
-    expect(state.stats.fail).toBe(0);
+    await mod.updateLocalStats(makeEvent({ status: 'cancelled', file_type: 'entitlement_check', source: 'entitlement', duration_ms: 20000, bypass_used: true }));
+    await mod.updateLocalStats(makeEvent({ status: 'fail', file_type: 'runtime_error', error_type: 'boom', language: 'ar' }));
+    // The early return skips ALL local stats, not only the download counters:
+    // attempts (which feeds the uninstall URL), bySpeed, byLanguage, cancelled,
+    // failByErrorType and bypassCount stay exactly as they were.
+    expect(state.stats).toEqual(untouched);
     expect(state.stats.attempts).toBe(0);
+    expect(state.stats.bySpeed).toEqual({ fast: 0, medium: 0, slow: 0 });
 
     await mod.updateLocalStats(makeEvent({ status: 'success', file_type: 'jpg' }));
     expect(state.stats.total).toBe(1);
