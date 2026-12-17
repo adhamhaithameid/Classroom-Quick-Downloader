@@ -851,8 +851,10 @@ body {
 
 /* Coffee Button */
 .cqd-coffee-button {
+  /* Brand yellow does not flip with the theme, so its label ink does not
+     either: --cqd-text-main turns near-white in dark mode (#999). */
   background: #ffdd00;
-  color: var(--cqd-text-main);
+  color: var(--cqd-on-brand);
   border: none;
   border-radius: 99px;
   display: flex;
@@ -1535,7 +1537,9 @@ body {
 /* Red background for unseen updates */
 .cqd-version-unseen {
   background: var(--cqd-red) !important;
-  color: white !important;
+  /* Same pairing as .cqd-pill-major: white in light mode, dark ink on the
+     lighter dark-mode red, where white text was hard to read (#999). */
+  color: var(--cqd-on-accent) !important;
   border-color: rgba(255,255,255,0.4) !important;
   animation: pill-glow-red 2s infinite; 
 }
@@ -1730,9 +1734,11 @@ body {
 .cqd-cl-entry {
   padding: 18px;
   margin-bottom: 16px;
-  background: white;
+  /* Theme tokens, not a literal white: the list text is --cqd-text-main,
+     which is near-white in dark mode (#999). */
+  background: var(--cqd-bg);
   border-radius: 16px;
-  border: 1px solid rgba(var(--cqd-ink-rgb), 0.8);
+  border: 1px solid var(--cqd-border-subtle);
   box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
   transition: all 0.25s ease;
   animation: slideUpFade 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
