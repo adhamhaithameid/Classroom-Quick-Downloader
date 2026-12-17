@@ -149,6 +149,24 @@ function hasCookiesPermission(): Promise<boolean> {
   });
 }
 
+/**
+ * Read the cookies permission now and again whenever it is granted or
+ * removed (Options asks for it after start-up, issue #1005).
+ */
+async function watchCookiesPermission(): Promise<() => boolean> {
+  let granted = await hasCookiesPermission();
+  const recheck = (): void => {
+    void hasCookiesPermission().then((value) => (granted = value));
+  };
+  try {
+    chrome.permissions?.onAdded?.addListener(recheck);
+    chrome.permissions?.onRemoved?.addListener(recheck);
+  } catch {
+    // No permission events: the value is read again on the next worker start.
+  }
+  return () => granted;
+}
+
 /** Build the engine and connect it to the worker's events. */
 export async function startDownloadEngine(options: StartOptions): Promise<EngineWiring> {
   if (!chrome.downloads || !chrome.storage?.local) throw new Error('downloads API unavailable');
@@ -156,7 +174,7 @@ export async function startDownloadEngine(options: StartOptions): Promise<Engine
   const save = createBrowserSave({
     downloads: chrome.downloads as unknown as DownloadsApiLike,
     runtime: chrome.runtime,
-    useContainers: await hasCookiesPermission(),
+    useContainers: await watchCookiesPermission(),
   });
   let timer: ReturnType<typeof setTimeout> | undefined;
   let counter = 0;

@@ -65,6 +65,70 @@ describe('download engine wiring', () => {
   });
 });
 
+describe('container accounts permission', () => {
+  it('re-reads the cookies permission after Options grants it', async () => {
+    const data: Record<string, unknown> = {};
+    let granted = false;
+    const onAdded: Array<() => void> = [];
+    const sent: Array<Record<string, unknown>> = [];
+    let id = 0;
+    vi.stubGlobal('chrome', {
+      runtime: { lastError: undefined },
+      storage: {
+        local: {
+          get: (key: string, cb: (items: Record<string, unknown>) => void) => cb({ [key]: data[key] }),
+          set: (items: Record<string, unknown>, cb: () => void) => {
+            Object.assign(data, items);
+            cb();
+          },
+        },
+        onChanged: { addListener: vi.fn() },
+      },
+      permissions: {
+        contains: (_p: unknown, cb: (g: boolean) => void) => cb(granted),
+        onAdded: { addListener: (l: () => void) => onAdded.push(l) },
+        onRemoved: { addListener: vi.fn() },
+      },
+      // Gecko: no onDeterminingFilename, so containers apply.
+      downloads: {
+        onChanged: { addListener: vi.fn() },
+        download: (options: Record<string, unknown>, cb: (id?: number) => void) => {
+          sent.push(options);
+          cb((id += 1));
+        },
+        search: (_query: unknown, cb: (items: unknown[]) => void) => cb([]),
+        cancel: vi.fn(),
+        erase: vi.fn(),
+      },
+    });
+
+    const wiring = await startDownloadEngine({
+      bridge: { respond: vi.fn() } as never,
+      notifySettled: () => undefined,
+      onChange: () => undefined,
+    });
+    const ask = (requestId: string) =>
+      wiring.engine.ask({
+        requestId,
+        url: `https://drive.google.com/file/d/${requestId}/view`,
+        via: 'message',
+        cookieStoreId: 'firefox-container-2',
+      });
+
+    await ask('before');
+    await flush();
+    expect(sent[0]?.cookieStoreId).toBeUndefined();
+
+    granted = true;
+    for (const listener of onAdded) listener();
+    await flush();
+    await ask('after');
+    await vi.advanceTimersByTimeAsync(1_000);
+    await flush();
+    expect(sent[1]?.cookieStoreId).toBe('firefox-container-2');
+  });
+});
+
 describe('asks from requests', () => {
   it('maps a click message with its tab and container', () => {
     const ask = askFromMessage(

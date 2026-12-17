@@ -28,6 +28,7 @@ import {
   setFirefoxConsent,
   type FirefoxConsentState,
 } from '../../src/privacy/usage-stats-consent';
+import { ContainerAccountsRow } from './ContainerAccountsRow';
 
 interface Row {
   key: BooleanSettingsKey;
@@ -407,6 +408,8 @@ function DownloadEngineCard({
           <span className="cqd-options-knob" />
         </button>
       </div>
+      {/* Gecko only: Chromium downloads cannot take a container. */}
+      {on && isFirefoxBuild() && <ContainerAccountsRow />}
     </section>
   );
 }

@@ -57,8 +57,11 @@ export interface RuntimeLike {
 export interface BrowserSaveOptions {
   downloads: DownloadsApiLike;
   runtime: RuntimeLike;
-  /** Send cookieStoreId with starts (Gecko, cookies permission granted). */
-  useContainers: boolean;
+  /**
+   * Send cookieStoreId with starts (Gecko, cookies permission granted). A
+   * function is read at each start, so a later grant takes effect at once.
+   */
+  useContainers: boolean | (() => boolean);
 }
 
 /**
@@ -91,7 +94,16 @@ function str(value: unknown): string | undefined {
 
 export function createBrowserSave(options: BrowserSaveOptions): SavePort {
   const { downloads, runtime } = options;
-  const capabilities = probeCapabilities(downloads, options.useContainers);
+  const { useContainers } = options;
+  const wantsContainers = typeof useContainers === 'function' ? useContainers : () => useContainers;
+  const probed = probeCapabilities(downloads, true);
+  const capabilities: SaveCapabilities = {
+    determiningFilename: probed.determiningFilename,
+    resume: probed.resume,
+    get containers() {
+      return probed.containers && wantsContainers();
+    },
+  };
   const clearError = (): void => {
     void runtime.lastError;
   };

@@ -11,7 +11,8 @@
  * (dev preview) or a locale table lacks a key.
  *
  * Bead 770 scope boundary (deliberate, do not widen without a new bead):
- * ONLY the settings section headers and the Engine Mode row are wired here.
+ * ONLY the settings section headers and the Engine Mode row are wired here
+ * (plus the Options container accounts switch, issue #1005).
  * The rest of the popup (brand header, analytics card, toggle labels,
  * changelog, About/share/footer) remains literal English until its own
  * follow-up — i18n-ing the whole popup was explicitly out of 770's scope.
@@ -26,6 +27,13 @@ export const POPUP_MESSAGES = {
   popupEngineModeLegacy: { name: 'popup_engine_mode_legacy', fallback: 'Legacy' },
   popupEngineModeNew: { name: 'popup_engine_mode_new', fallback: 'New' },
   popupEngineModeApi: { name: 'popup_engine_mode_api', fallback: 'API (beta)' },
+  // Options page, new engine card (issue #1005): the container accounts switch.
+  popupUseContainers: { name: 'popup_use_containers', fallback: 'Use Firefox container accounts' },
+  popupUseContainersDescription: {
+    name: 'popup_use_containers_description',
+    fallback:
+      'Downloads from a container tab use that container\u2019s Google account. Firefox asks for the cookies permission once.',
+  },
 } as const;
 
 export type PopupMessageKey = keyof typeof POPUP_MESSAGES;
