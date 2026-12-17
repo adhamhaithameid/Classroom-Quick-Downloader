@@ -17,13 +17,12 @@
 
 import type { DownloadAsk, DownloadJob, EngineStatus, JobAsker } from '../../../src/contracts/download';
 import type { BridgePort } from '../../../src/contracts/ports';
-import type { DownloadStatus } from '../types';
 import { createBrowserSave, type DownloadsApiLike } from '../../../src/adapters/download/browser-save';
 import { createJobStore } from '../../../src/adapters/download/job-store';
 import { createDownloadEngine, type DownloadEngine } from './engine';
 import { fetchFailurePage } from './fetch-page';
 import { validateDownloadUrl } from '../../../src/v2/decision/download-validator';
-import { composeFailureMessage } from '../../../src/core/acquire/failure-copy';
+import { settlePlan, statusDelivery, type SettleOutcome } from './status';
 import { delayForMs, DEFAULT_RETRY_POLICY } from '../../../src/retry/backoff';
 import { loadSettings, watchSettings, type DownloadEngineChoice } from '../../../src/ui/settings/store';
 import { getNamingTemplateSync } from '../name-template';
@@ -39,7 +38,6 @@ import { ignoreRejection } from '../../../src/shared/ignore-rejection';
 export const ENGINE_TICK_ALARM = 'CQD_DOWNLOAD_ENGINE_TICK';
 /** chrome.alarms will not fire sooner than this (Chrome 120+). */
 const MIN_ALARM_DELAY_MS = 30_000;
-const FAILED_FALLBACK = 'The download failed. Try again.';
 
 let choice: DownloadEngineChoice | null = null;
 let choiceLoad: Promise<DownloadEngineChoice> | null = null;
@@ -72,97 +70,40 @@ export interface StartOptions {
   onChange(): void;
 }
 
-function tabStatus(job: DownloadJob, status: EngineStatus): {
-  status: DownloadStatus;
-  userMessage?: string;
-  errorCode?: string;
-  progress?: { received: number; total: number };
-} {
-  switch (status.kind) {
-    case 'queued':
-      return { status: 'trying', userMessage: 'Waiting in queue…', errorCode: 'QUEUED' };
-    case 'trying':
-      return status.note === 'account'
-        ? { status: 'trying', userMessage: 'Trying your other Google account…', errorCode: 'ACCOUNT_RETRY' }
-        : { status: 'trying', userMessage: 'Retrying…', errorCode: 'TRANSIENT_RETRY' };
-    case 'progress':
-      return { status: 'progress', progress: { received: status.received, total: status.total } };
-    case 'done':
-      return { status: 'success' };
-    case 'cancelled':
-      return { status: 'cancelled' };
-    case 'failed':
-      return {
-        status: 'error',
-        userMessage: composeFailureMessage(job.errorCode) || FAILED_FALLBACK,
-        errorCode: job.errorCode,
-      };
-  }
-}
-
 function report(bridge: BridgePort, job: DownloadJob, asker: JobAsker, status: EngineStatus): void {
-  const mapped = tabStatus(job, status);
-  if (asker.via === 'bridge') {
-    // The V2 page bus hears only the end of a job.
-    if (mapped.status === 'trying' || mapped.status === 'progress') return;
-    bridge.respond(asker.requestId, mapStatusToOutcome(mapped.status, mapped.userMessage, mapped.errorCode));
+  const delivery = statusDelivery(job, asker, status);
+  if (!delivery) return;
+  if (delivery.via === 'bridge') {
+    const mapped = delivery.status;
+    bridge.respond(delivery.requestId, mapStatusToOutcome(mapped.status, mapped.userMessage, mapped.errorCode));
     return;
   }
-  if (asker.tabId == null) return;
   try {
-    chrome.tabs.sendMessage(
-      asker.tabId,
-      {
-        type: 'CQD_DOWNLOAD_STATUS',
-        requestId: asker.requestId,
-        status: mapped.status,
-        errorCode: mapped.errorCode,
-        userMessage: mapped.userMessage,
-        ...(mapped.progress ? { progress: mapped.progress } : {}),
-      },
-      () => {
-        void chrome.runtime.lastError;
-      },
-    );
+    chrome.tabs.sendMessage(delivery.tabId, delivery.message, () => {
+      void chrome.runtime.lastError;
+    });
   } catch {
     // Tab closed.
   }
 }
 
-function settle(job: DownloadJob, outcome: 'done' | 'failed' | 'cancelled', notify: StartOptions['notifySettled']): void {
-  const ext = job.savedAs?.match(/\.([a-z0-9]{1,10})$/i)?.[1]?.toLowerCase() || job.target.expectedExt || 'unknown';
-  recordDownloadEvent({
-    pageType: job.ask.pageType,
-    engineMode: job.ask.engineMode,
-    strategy: `new-${job.target.source}`,
-    type: ext,
-    status: outcome === 'done' ? 'success' : outcome === 'failed' ? 'fail' : 'cancelled',
-    duration_ms: Date.now() - job.createdAt,
-    bypass_used: false,
-    retries: job.retries,
-    ...(outcome === 'failed' && job.errorCode ? { error_type: job.errorCode } : {}),
-  });
-  if (outcome === 'cancelled') return;
-  const historyRow = {
-    requestId: job.ask.requestId,
-    baseUrl: job.target.baseUrl,
-    originalUrl: job.ask.url,
-    fileMeta: { name: job.filename.split('/').pop(), ext },
-    totalBytes: job.totalBytes,
-  };
-  void recordDownloadHistory(historyRow, outcome === 'done' ? 'success' : 'failed', job.errorCode);
-  notify(outcome === 'done' ? 'success' : 'fail');
-  if (outcome !== 'done') return;
-  if (job.ask.name) recentDownloads.set(job.ask.name, Date.now());
-  void countCompletedDownload(job.ask.requestId).then((result) => {
+function countDownload(requestId: string): void {
+  void countCompletedDownload(requestId).then((result) => {
     if (!result.changed) return;
     if (result.crossed.length > 0 || result.stats.lifetimeCount % 100 === 0) {
-      void reportDownloadCount({
-        installId: result.stats.installId,
-        lifetimeCount: result.stats.lifetimeCount,
-      });
+      void reportDownloadCount({ installId: result.stats.installId, lifetimeCount: result.stats.lifetimeCount });
     }
   });
+}
+
+function settle(job: DownloadJob, outcome: SettleOutcome, notify: StartOptions['notifySettled']): void {
+  const now = Date.now();
+  const plan = settlePlan(job, outcome, now);
+  recordDownloadEvent(plan.event);
+  if (plan.history) void recordDownloadHistory(plan.history.row, plan.history.status, plan.history.errorCode);
+  if (plan.notify) notify(plan.notify);
+  if (plan.recentName) recentDownloads.set(plan.recentName, now);
+  if (plan.count) countDownload(job.ask.requestId);
 }
 
 function storageArea() {

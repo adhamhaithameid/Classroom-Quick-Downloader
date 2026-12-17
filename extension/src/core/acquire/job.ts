@@ -32,6 +32,7 @@ import type {
   EngineStatus,
   FailureKind,
   JobAsker,
+  JobPhase,
   ResolvedTarget,
   SavedItemFacts,
 } from '../../contracts/download';
@@ -315,79 +316,79 @@ function onTick(job: DownloadJob, now: number, retryDelayMs: number): JobStep {
   return { job, effects: [] };
 }
 
+type EventOf<T extends JobEvent['type']> = Extract<JobEvent, { type: T }>;
+type Handler<T extends JobEvent['type']> = (job: DownloadJob, event: EventOf<T>, now: number) => JobStep;
+
+const unchanged = (job: DownloadJob): JobStep => ({ job, effects: [] });
+
+/** A handler that only acts while the job is in one phase. */
+function inPhase<T extends JobEvent['type']>(phase: JobPhase, handler: Handler<T>): Handler<T> {
+  return (job, event, now) => (job.phase === phase ? handler(job, event, now) : unchanged(job));
+}
+
+function onJoin(job: DownloadJob, event: EventOf<'join'>, now: number): JobStep {
+  if (job.askers.some((a) => a.requestId === event.asker.requestId)) return unchanged(job);
+  return step(job, now, { askers: [...job.askers, event.asker] });
+}
+
+function onAdmitted(job: DownloadJob, _event: EventOf<'admitted'>, now: number): JobStep {
+  const tried =
+    job.target.source === 'direct' || job.overrideUrl
+      ? job.triedAccounts
+      : [...new Set([...job.triedAccounts, job.account ?? 0])];
+  return step(job, now, { phase: 'starting', triedAccounts: tried, deadlineAt: now + START_TIMEOUT_MS });
+}
+
+function onStarted(job: DownloadJob, event: EventOf<'started'>, now: number): JobStep {
+  // A start that lands after the job moved on is a stray: drop it.
+  if (job.phase !== 'starting') return { job, effects: [{ type: 'discard', downloadId: event.downloadId }] };
+  return step(job, now, { phase: 'running', downloadId: event.downloadId, deadlineAt: now + STALL_TIMEOUT_MS });
+}
+
+function onStartFailed(job: DownloadJob, event: EventOf<'start-failed'>, now: number): JobStep {
+  if (event.reason === 'timeout') return fail(job, now, 'start-timeout', 'DOWNLOAD_START_TIMEOUT');
+  if (job.startRetried) return fail(job, now, 'browser-refused', 'BROWSER_START_FAIL');
+  return step(
+    job,
+    now,
+    { phase: 'waiting-retry', startRetried: true, retryAt: now + REFUSED_RESTART_MS, deadlineAt: undefined },
+    [{ type: 'report', status: { kind: 'trying', note: 'retry' } }],
+  );
+}
+
+function onProgress(job: DownloadJob, event: EventOf<'progress'>, now: number): JobStep {
+  const total = event.total ?? job.totalBytes;
+  const effects: JobEffect[] =
+    total && total > 0 ? [{ type: 'report', status: { kind: 'progress', received: event.received, total } }] : [];
+  return step(job, now, { receivedBytes: event.received, totalBytes: total, deadlineAt: now + STALL_TIMEOUT_MS }, effects);
+}
+
+function onCancel(job: DownloadJob, _event: EventOf<'cancel'>, now: number): JobStep {
+  const drop: JobEffect[] = job.downloadId !== undefined ? [{ type: 'discard', downloadId: job.downloadId }] : [];
+  return step(job, now, { phase: 'cancelled', downloadId: undefined, deadlineAt: undefined, retryAt: undefined }, [
+    ...drop,
+    { type: 'report', status: { kind: 'cancelled' } },
+    { type: 'settled', outcome: 'cancelled' },
+  ]);
+}
+
+const HANDLERS: { [T in JobEvent['type']]: Handler<T> } = {
+  join: onJoin,
+  admitted: inPhase('queued', onAdmitted),
+  started: onStarted,
+  'start-failed': inPhase('starting', onStartFailed),
+  progress: inPhase('running', onProgress),
+  completed: inPhase('running', (job, event, now) => onCompleted(job, now, event.item)),
+  'page-sorted': (job, event, now) => onVerdict(job, now, event.verdict),
+  interrupted: inPhase('running', (job, event, now) => onInterrupted(job, now, event)),
+  'resume-failed': inPhase('running', (job, _event, now) => retryOrFail(job, now, 0, 'network', 'NETWORK_FAILED')),
+  tick: (job, event, now) => onTick(job, now, event.retryDelayMs),
+  cancel: onCancel,
+};
+
 /** The one transition function. Ended jobs ignore every event. */
 export function nextJob(job: DownloadJob, event: JobEvent, now: number): JobStep {
-  if (!isActive(job)) return { job, effects: [] };
-
-  switch (event.type) {
-    case 'join':
-      if (job.askers.some((a) => a.requestId === event.asker.requestId)) return { job, effects: [] };
-      return step(job, now, { askers: [...job.askers, event.asker] });
-
-    case 'admitted': {
-      if (job.phase !== 'queued') return { job, effects: [] };
-      const tried =
-        job.target.source === 'direct' || job.overrideUrl
-          ? job.triedAccounts
-          : [...new Set([...job.triedAccounts, job.account ?? 0])];
-      return step(job, now, { phase: 'starting', triedAccounts: tried, deadlineAt: now + START_TIMEOUT_MS });
-    }
-
-    case 'started':
-      if (job.phase !== 'starting') return { job, effects: [{ type: 'discard', downloadId: event.downloadId }] };
-      return step(job, now, { phase: 'running', downloadId: event.downloadId, deadlineAt: now + STALL_TIMEOUT_MS });
-
-    case 'start-failed':
-      if (job.phase !== 'starting') return { job, effects: [] };
-      if (event.reason === 'timeout') return fail(job, now, 'start-timeout', 'DOWNLOAD_START_TIMEOUT');
-      if (!job.startRetried) {
-        return step(
-          job,
-          now,
-          { phase: 'waiting-retry', startRetried: true, retryAt: now + REFUSED_RESTART_MS, deadlineAt: undefined },
-          [{ type: 'report', status: { kind: 'trying', note: 'retry' } }],
-        );
-      }
-      return fail(job, now, 'browser-refused', 'BROWSER_START_FAIL');
-
-    case 'progress': {
-      if (job.phase !== 'running') return { job, effects: [] };
-      const total = event.total ?? job.totalBytes;
-      const effects: JobEffect[] =
-        total && total > 0 ? [{ type: 'report', status: { kind: 'progress', received: event.received, total } }] : [];
-      return step(
-        job,
-        now,
-        { receivedBytes: event.received, totalBytes: total, deadlineAt: now + STALL_TIMEOUT_MS },
-        effects,
-      );
-    }
-
-    case 'completed':
-      if (job.phase !== 'running') return { job, effects: [] };
-      return onCompleted(job, now, event.item);
-
-    case 'page-sorted':
-      return onVerdict(job, now, event.verdict);
-
-    case 'interrupted':
-      if (job.phase !== 'running') return { job, effects: [] };
-      return onInterrupted(job, now, event);
-
-    case 'resume-failed':
-      if (job.phase !== 'running') return { job, effects: [] };
-      return retryOrFail(job, now, 0, 'network', 'NETWORK_FAILED');
-
-    case 'tick':
-      return onTick(job, now, event.retryDelayMs);
-
-    case 'cancel': {
-      const drop: JobEffect[] = job.downloadId !== undefined ? [{ type: 'discard', downloadId: job.downloadId }] : [];
-      return step(job, now, { phase: 'cancelled', downloadId: undefined, deadlineAt: undefined, retryAt: undefined }, [
-        ...drop,
-        { type: 'report', status: { kind: 'cancelled' } },
-        { type: 'settled', outcome: 'cancelled' },
-      ]);
-    }
-  }
+  if (!isActive(job)) return unchanged(job);
+  const handler = HANDLERS[event.type] as Handler<JobEvent['type']>;
+  return handler(job, event, now);
 }

@@ -148,4 +148,26 @@ describe('new engine: shell', () => {
     expect(t.engine.nameFor({ id: 101, mime: 'application/pdf' })).toBe('Slides.pdf');
     expect(t.engine.nameFor({ id: 999 })).toBeUndefined();
   });
+
+  it('passes on saved bytes at each tick and gives up on a stalled transfer', async () => {
+    let received = 0;
+    const t = setup(() => ({ downloadId: 101, state: 'in_progress', bytesReceived: received, totalBytes: 100 }));
+    await t.engine.ask({ requestId: 'r', url: 'https://drive.google.com/file/d/t/view', via: 'message', tabId: 1 });
+    await flush();
+    received = 40;
+    await t.engine.tick();
+    await flush();
+    expect(t.reports.at(-1)?.status).toEqual({ kind: 'progress', received: 40, total: 100 });
+
+    const before = t.reports.length;
+    await t.engine.tick();
+    await flush();
+    expect(t.reports.length).toBe(before);
+
+    t.advance(150_001);
+    await t.engine.tick();
+    await flush();
+    expect(t.save.discarded).toContain(101);
+    expect(t.engine.liveJobs()[0]?.phase).not.toBe('running');
+  });
 });

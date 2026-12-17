@@ -167,6 +167,15 @@ export function createDownloadEngine(deps: EngineDeps): DownloadEngine {
     return next;
   };
 
+  /** On a tick, pass on bytes the browser saved since the last event. */
+  const pollProgress = async (job: DownloadJob): Promise<void> => {
+    if (job.phase !== 'running' || job.downloadId === undefined) return;
+    const facts = await save.read(job.downloadId);
+    const received = facts?.bytesReceived ?? 0;
+    if (facts?.state !== 'in_progress' || received <= (job.receivedBytes ?? 0)) return;
+    await apply(job.id, { type: 'progress', received, total: facts.totalBytes });
+  };
+
   const startTransfer = async (job: DownloadJob): Promise<void> => {
     const url = lastUrl(job);
     startingUrls.set(url, job.id);
@@ -306,13 +315,7 @@ export function createDownloadEngine(deps: EngineDeps): DownloadEngine {
       await serial(async () => {
         for (const job of store.all()) {
           if (!isActive(job)) continue;
-          if (job.phase === 'running' && job.downloadId !== undefined) {
-            const facts = await save.read(job.downloadId);
-            const received = facts?.bytesReceived ?? 0;
-            if (facts?.state === 'in_progress' && received > (job.receivedBytes ?? 0)) {
-              await apply(job.id, { type: 'progress', received, total: facts.totalBytes });
-            }
-          }
+          await pollProgress(job);
           await apply(job.id, { type: 'tick', retryDelayMs: deps.retryDelay(job.retries + 1) });
         }
       });

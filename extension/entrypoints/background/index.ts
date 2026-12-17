@@ -73,6 +73,7 @@ import {
   startDownloadEngine,
   type EngineWiring,
 } from './download-engine/wire';
+import { bridgeRefusal, clickReply, routeToEngine, staysClassic, type EngineRoute } from './download-engine/route';
 import { handleApiTokenRequest } from './api-token';
 import { EXTENSION_PAGE_ONLY_MESSAGES, isExtensionPageSender } from './sender-guard';
 import { UNINSTALL_SITE_URL } from '../utils/analytics/constants';
@@ -522,19 +523,15 @@ export default defineBackground(() => {
     })
     // No downloads API (tests, exotic hosts): every ask stays classic.
     .catch(() => null);
+  const engineRoute: EngineRoute = { choice: getEngineChoice, ready: engineReady };
   startBridgeDownloadService(workerBridge, {
     route: async (request) => {
-      if ((await getEngineChoice()) !== 'new') return false;
-      const ask = askFromBridge(request.requestId, request.payload, request.origin);
-      const wiring = ask ? await engineReady : null;
-      if (!ask || !wiring) return false;
-      const result = await wiring.engine.ask(ask);
-      if (!result.accepted) {
-        workerBridge.respond(request.requestId, {
-          status: 'blocked',
-          detail: composeFailureMessage(result.errorCode) || 'Download blocked.',
-        });
-      }
+      const routed = await routeToEngine(engineRoute, () =>
+        askFromBridge(request.requestId, request.payload, request.origin),
+      );
+      if (!routed) return false;
+      const refusal = bridgeRefusal(routed.result);
+      if (refusal) workerBridge.respond(request.requestId, refusal);
       return true;
     },
   });
@@ -944,23 +941,12 @@ export default defineBackground(() => {
     // Classic stays synchronous. The switch is read at start-up; a click that
     // wakes the worker carries the content script's own read of it, and only
     // a click that says 'new' waits for the worker's read to land.
-    const known = peekEngineChoice();
-    if (known === 'classic' || (known === null && message.downloadEngine !== 'new')) {
+    if (staysClassic(peekEngineChoice(), message.downloadEngine)) {
       return handleDownloadRequest(message, sender, sendResponse);
     }
-    void getEngineChoice().then(async (choice) => {
-      const ask = choice === 'new' ? askFromMessage(message, sender) : null;
-      const wiring = ask ? await engineReady : null;
-      if (!ask || !wiring) {
-        handleDownloadRequest(message, sender, sendResponse);
-        return;
-      }
-      const result = await wiring.engine.ask(ask);
-      sendResponse(
-        result.accepted
-          ? { started: true, requestId: ask.requestId, ...(result.joined ? { joined: true } : {}) }
-          : { started: false, userMessage: composeFailureMessage(result.errorCode) || 'Download blocked.' },
-      );
+    void routeToEngine(engineRoute, () => askFromMessage(message, sender)).then((routed) => {
+      if (!routed) return void handleDownloadRequest(message, sender, sendResponse);
+      sendResponse(clickReply(routed.ask, routed.result));
     });
     return true;
   });
