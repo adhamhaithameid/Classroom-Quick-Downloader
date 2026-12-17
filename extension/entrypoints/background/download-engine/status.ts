@@ -103,8 +103,6 @@ export interface SettlePlan {
     errorCode?: string;
   };
   notify?: 'success' | 'fail';
-  /** A file name to remember as recently downloaded. */
-  recentName?: string;
   /** Count this completed download. */
   count: boolean;
 }
@@ -150,7 +148,6 @@ export function settlePlan(job: DownloadJob, outcome: SettleOutcome, now: number
       errorCode: job.errorCode,
     },
     notify: done ? 'success' : 'fail',
-    recentName: done && job.ask.name ? job.ask.name : undefined,
     count: done,
   };
 }

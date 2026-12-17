@@ -32,7 +32,6 @@ import { recordDownloadEvent } from '../../utils/analytics';
 import { recordDownloadHistory } from '../../../src/history/history-store';
 import { countCompletedDownload } from '../../../src/history/download-stats';
 import { reportDownloadCount } from '../../utils/analytics/count-reporter';
-import { recentDownloads } from '../state';
 import { ignoreRejection } from '../../../src/shared/ignore-rejection';
 
 export const ENGINE_TICK_ALARM = 'CQD_DOWNLOAD_ENGINE_TICK';
@@ -107,7 +106,6 @@ function settle(job: DownloadJob, outcome: SettleOutcome, notify: StartOptions['
   recordDownloadEvent(plan.event);
   if (plan.history) void recordDownloadHistory(plan.history.row, plan.history.status, plan.history.errorCode);
   if (plan.notify) notify(plan.notify);
-  if (plan.recentName) recentDownloads.set(plan.recentName, now);
   if (plan.count) countDownload(job.ask.requestId);
 }
 

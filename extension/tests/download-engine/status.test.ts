@@ -110,7 +110,6 @@ describe('new engine: settle bookkeeping', () => {
       errorCode: undefined,
     });
     expect(plan.notify).toBe('success');
-    expect(plan.recentName).toBe('Essay');
     expect(plan.count).toBe(true);
   });
 
@@ -119,7 +118,6 @@ describe('new engine: settle bookkeeping', () => {
     expect(plan.event).toMatchObject({ status: 'fail', error_type: 'DRIVE_QUOTA' });
     expect(plan.history?.status).toBe('failed');
     expect(plan.notify).toBe('fail');
-    expect(plan.recentName).toBeUndefined();
     expect(plan.count).toBe(false);
   });
 
