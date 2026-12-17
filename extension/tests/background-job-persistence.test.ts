@@ -48,13 +48,6 @@ function installStorageMock(data: StorageMap = {}) {
   return { data, calls };
 }
 
-/** Flush promise-chain microtasks (safe under global fake timers). */
-async function flushMicro(): Promise<void> {
-  await Promise.resolve();
-  await Promise.resolve();
-  await Promise.resolve();
-}
-
 async function loadPersistenceModule() {
   vi.resetModules();
   return import('../entrypoints/background/job-persistence');
@@ -77,14 +70,13 @@ describe('job persistence (bead 0h4d.1.1)', () => {
     const p = makePending({ requestId: 'req-1' });
     listener.onRegister?.(p);
     listener.onBind?.(makePending({ requestId: 'req-1', currentDownloadId: 7 }));
-    await flushMicro();
-    await flushMicro();
+    await mod.pendingJobsIdle();
     let stored = data.cqd_pending_jobs_v1 as Record<string, PendingDownload>;
     expect(calls.set).toBe(2);
     expect(stored['req-1'].currentDownloadId).toBe(7);
 
     listener.onUnregister?.('req-1');
-    await flushMicro();
+    await mod.pendingJobsIdle();
     stored = data.cqd_pending_jobs_v1 as Record<string, PendingDownload>;
     expect(stored['req-1']).toBeUndefined();
   });
@@ -95,7 +87,7 @@ describe('job persistence (bead 0h4d.1.1)', () => {
     calls.failSet = true;
     const listener = mod.createStoragePersistence();
     expect(() => listener.onRegister?.(makePending())).not.toThrow();
-    await flushMicro();
+    await mod.pendingJobsIdle();
     expect(calls.set).toBe(1);
   });
 
@@ -326,15 +318,15 @@ describe('job persistence (bead 0h4d.1.1)', () => {
 
     const p = makePending({ requestId: 'req-live-wire' });
     state.registerPending(p);
-    await flushMicro();
+    await mod.pendingJobsIdle();
     expect((data.cqd_pending_jobs_v1 as Record<string, unknown>)['req-live-wire']).toBeDefined();
 
     state.bindDownloadId(p, 91);
-    await flushMicro();
+    await mod.pendingJobsIdle();
     expect(((data.cqd_pending_jobs_v1 as Record<string, PendingDownload>)['req-live-wire']).currentDownloadId).toBe(91);
 
     state.unregisterPending(p);
-    await flushMicro();
+    await mod.pendingJobsIdle();
     expect((data.cqd_pending_jobs_v1 as Record<string, unknown>)['req-live-wire']).toBeUndefined();
     state.setRegistryListener(null);
   });
@@ -353,6 +345,86 @@ describe('job persistence (bead 0h4d.1.1)', () => {
     expect(onRequeue).toHaveBeenCalledTimes(1);
     expect(onRequeue.mock.calls[0][0].requestId).toBe('req-queued');
     expect(result).toEqual({ rebound: 1, dropped: 1 });
+  });
+
+  it('race: reconcile + listener + fresh click never lose rows (async storage)', async () => {
+    const mod = await loadPersistenceModule();
+    const state = await import('../entrypoints/background/state');
+    const now = Date.now();
+    const data: StorageMap = {
+      cqd_pending_jobs_v1: {
+        'req-A': makePending({ requestId: 'req-A', startTime: now }),
+        'req-B': makePending({ requestId: 'req-B', startTime: now }),
+        'req-D': makePending({ requestId: 'req-D', currentDownloadId: 5, startTime: now }),
+        'req-E': makePending({ requestId: 'req-E', currentDownloadId: 6, startTime: now }),
+      },
+    };
+    // Async chrome.storage.local: every get/set resolves after a real delay.
+    const chromeAny = (globalThis as { chrome?: unknown }).chrome as Record<string, any>;
+    const delay = (fn: () => void) => setTimeout(fn, 5);
+    vi.spyOn(chromeAny.storage.local, 'get').mockImplementation((key: any, cb: any) => {
+      delay(() => cb({ [key]: structuredClone(data[key]) }));
+    });
+    vi.spyOn(chromeAny.storage.local, 'set').mockImplementation((items: any, cb?: any) => {
+      const copy = structuredClone(items);
+      delay(() => {
+        Object.assign(data, copy);
+        cb?.();
+      });
+    });
+    state.setRegistryListener(mod.createStoragePersistence());
+
+    const reconciling = mod.reconcilePersistedJobs({
+      // D is live at once; the slow, interrupted E keeps reconcile open while the
+      // listener writes, so reconcile's final snapshot write lands last
+      search: vi.fn((q: { id?: number }, cb: (items: Array<{ id: number; state?: string }>) => void) => {
+        if (q.id === 5) cb([{ id: 5, state: 'in_progress' }]);
+        else setTimeout(() => cb([{ id: 6, state: 'interrupted' }]), 30);
+      }),
+      now: () => now,
+      // host re-registers queued records (restartPending) while reconcile runs
+      onRequeue: (pending) => state.registerPending(pending),
+    });
+    // a fresh click lands before reconcile's read resolves
+    state.registerPending(makePending({ requestId: 'req-C', startTime: now }));
+    await reconciling;
+    await new Promise((r) => setTimeout(r, 100));
+
+    expect(Object.keys(data.cqd_pending_jobs_v1 as object).sort()).toEqual(['req-A', 'req-B', 'req-C', 'req-D']);
+    state.setRegistryListener(null);
+    for (const id of ['req-A', 'req-B', 'req-C', 'req-D']) {
+      const p = state.getPendingByRequestId(id);
+      if (p) state.unregisterPending(p);
+    }
+  });
+
+  it('hang: a storage set that never calls back does not block later writes', async () => {
+    vi.useFakeTimers();
+    const mod = await loadPersistenceModule();
+    const data: StorageMap = {};
+    const chromeAny = (globalThis as { chrome?: unknown }).chrome as Record<string, any>;
+    let hangNext = true;
+    vi.spyOn(chromeAny.storage.local, 'get').mockImplementation((key: any, cb: any) => {
+      cb({ [key]: structuredClone(data[key]) });
+    });
+    vi.spyOn(chromeAny.storage.local, 'set').mockImplementation((items: any, cb?: any) => {
+      if (hangNext) {
+        hangNext = false; // the first write never calls back
+        return;
+      }
+      Object.assign(data, structuredClone(items));
+      cb?.();
+    });
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const listener = mod.createStoragePersistence();
+
+    listener.onRegister?.(makePending({ requestId: 'req-hung' }));
+    listener.onRegister?.(makePending({ requestId: 'req-after' }));
+    await vi.advanceTimersByTimeAsync(5_000);
+    await mod.pendingJobsIdle();
+
+    expect((data.cqd_pending_jobs_v1 as Record<string, unknown>)['req-after']).toBeDefined();
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('timed out'));
   });
 
   it('plan R3: a long transfer with recent activity is not dropped as stale', async () => {
