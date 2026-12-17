@@ -4,6 +4,7 @@ import { JOB_STORE_KEY } from '../../src/adapters/download/job-store';
 import { createFakeSavePort } from '../fakes/fake-save-port';
 import { createFakeJobStore, memoryStorage } from '../fakes/fake-job-store';
 import { createDownloadEngine } from '../../entrypoints/background/download-engine/engine';
+import { DEFAULT_SLOTS, DEFAULT_START_GAP_MS } from '../../src/core/acquire/schedule';
 
 // Microtasks only: tests/setup.ts turns on fake timers for every file, so a
 // setTimeout here would never fire.
@@ -184,6 +185,21 @@ describe('new engine: shell', () => {
     t.reports.length = 0;
     await t.engine.ask({ requestId: 'd', url: 'https://drive.google.com/file/d/d/view', via: 'message' });
     expect(t.reports.filter((r) => r.asker.requestId === 'd')).toEqual([]);
+  });
+
+  it('says "waiting" when DEFAULT_SLOTS running transfers fill every slot', async () => {
+    const t = setup((id) => ({ downloadId: id, state: 'in_progress' }));
+    // Move the clock past the start gap before each ask, so every job starts.
+    for (const id of ['a', 'b', 'c']) {
+      t.advance(DEFAULT_START_GAP_MS);
+      await t.engine.ask({ requestId: id, url: `https://drive.google.com/file/d/${id}/view`, via: 'message' });
+      await flush();
+    }
+    expect(t.engine.liveJobs().map((j) => j.phase)).toEqual(Array(DEFAULT_SLOTS).fill('running'));
+    t.reports.length = 0;
+    t.advance(DEFAULT_START_GAP_MS);
+    await t.engine.ask({ requestId: 'd', url: 'https://drive.google.com/file/d/d/view', via: 'message' });
+    expect(t.reports.filter((r) => r.asker.requestId === 'd').map((r) => r.status)).toEqual([{ kind: 'queued' }]);
   });
 
   it('tells a button that joins a queued job that it is waiting', async () => {
