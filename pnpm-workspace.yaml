@@ -28,7 +28,7 @@ overrides:
   "picomatch@4.0.3": "4.0.4"
   "devalue": "^5.9.2"
   "defu": "^6.1.5"
-  "vite": "^8.3.4"
+  "vite": "^8.4.4"
   # 2026-11-18: kit 3 requires cookie ^2.0.1 (parseCookie); no workspace
   # code imports cookie directly, so the kit-2-era 0.7.2 pin lifts with it.
   "cookie": "^2.0.1"
