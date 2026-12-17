@@ -5,6 +5,7 @@
 #
 # Inputs: pages/floorplan-src/ (architecture.json and descriptions/), tracked in git.
 # Tool:   the public floorplan scripts (MIT), pinned to one tag and commit.
+# Agent:  Gemini fills descriptions for new and changed files (GEMINI_API_KEY).
 # Output: one self-contained HTML file with no local paths, no assistant prompts
 #         and no health check (the export default).
 #
@@ -43,8 +44,14 @@ mkdir -p "$work"
 cp -R "$root/pages/floorplan-src/." "$work/"
 
 cd "$root"
+ai_cache="${FLOORPLAN_AI_CACHE:-}"
 FLOORPLAN_UNATTENDED=1 node "$scripts/scan.mjs" "$root" --unattended
 FLOORPLAN_UNATTENDED=1 node "$scripts/build.mjs" "$root" --unattended
+# The agent step: reuse earlier AI descriptions (CI cache), then Gemini describes
+# what is still new or changed (skipped without GEMINI_API_KEY).
+FLOORPLAN_AI_CACHE="$ai_cache" python3 tools/floorplan_ai_describe.py "$scripts/describe.mjs"
+FLOORPLAN_UNATTENDED=1 node "$scripts/build.mjs" "$root" --unattended
+if [ -n "$ai_cache" ]; then python3 tools/floorplan_ai_describe.py --save "$ai_cache"; fi
 mkdir -p "$(dirname "$out")"
 node "$work/serve.mjs" --export "$out"
 

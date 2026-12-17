@@ -15,6 +15,17 @@ Each PR uploads the built site as the `pages-preview` artifact. Download it from
 
 The page opens in dark mode. The button at the top right switches to light mode, and the browser remembers the choice. The background reuses the website's floating icons from `website/src/lib/svgCatalog/`.
 
+## The AI step
+
+Gemini is the agent for both maps, on every PR and every push to `main`. It uses the `GEMINI_API_KEY` secret.
+
+- **Knowledge graph:** Gemini adds links between docs and code. `tools/rebuild_graph.py` passes graphify a model that the key can use.
+- **Floorplan:** `tools/floorplan_ai_describe.py` sends each description worksheet to Gemini, so new and changed files get a name and a one-line description. A CI cache keeps these descriptions, so each file is described once.
+
+`tools/gemini.py` asks Gemini which models the key can use and takes the newest stable "flash" model, so a retired model cannot break the build. Set the repository variable `GEMINI_MODEL` to choose one yourself.
+
+Without the key, or when Gemini fails, both maps still build, with code-derived text. The log then shows Gemini's reason.
+
 ## Floorplan inputs
 
 CI builds the map from two tracked inputs, with the public floorplan scripts pinned to one version:
@@ -22,7 +33,7 @@ CI builds the map from two tracked inputs, with the public floorplan scripts pin
 - `pages/floorplan-src/architecture.json`: the parts of the app and the files in each part.
 - `pages/floorplan-src/descriptions/`: the plain-language descriptions.
 
-New files appear on the map at once, with descriptions taken from the code. To improve the descriptions:
+New files appear on the map at once, and the AI step describes them. The AI writes only empty descriptions and ones whose code changed. To write your own:
 
 1. Update the floorplan locally with the floorplan plugin.
 2. Copy `floorplan/architecture.json` and `floorplan/descriptions/` into `pages/floorplan-src/`.
