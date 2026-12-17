@@ -27,8 +27,9 @@ import {
 
 /** Export format the Docs endpoint serves, per native kind. */
 const EXPORT_EXT: Record<string, string> = {
-  ['doc' + 'ument']: 'docx',
-  ['spread' + 'sheets']: 'xlsx',
+  // Quoted: the purity test reads a bare `document` as the DOM global.
+  'document': 'docx',
+  spreadsheets: 'xlsx',
   presentation: 'pptx',
   drawings: 'png',
 };

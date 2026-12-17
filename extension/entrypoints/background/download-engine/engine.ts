@@ -33,6 +33,7 @@ import { fileKeyOf, resolveTarget } from '../../../src/core/acquire/resolve-targ
 import { finalFileName, withResponseExtension } from '../../../src/core/name/final-name';
 import {
   createJob,
+  holdsSlot,
   isActive,
   lastUrl,
   nextJob,
@@ -240,7 +241,12 @@ export function createDownloadEngine(deps: EngineDeps): DownloadEngine {
       const result = await serial(async (): Promise<AskResult> => {
         const same = store.all().find((job) => isActive(job) && job.fileKey === fileKey);
         if (same) {
-          await apply(same.id, { type: 'join', asker });
+          const joined = await apply(same.id, { type: 'join', asker });
+          // A job that is only waiting sends nothing until it starts: tell
+          // the new button now, so it does not look stuck.
+          if (joined && (joined.phase === 'queued' || joined.phase === 'waiting-retry')) {
+            deps.report(joined, asker, { kind: 'queued' });
+          }
           return { accepted: true, joined: true };
         }
         renderIndex += 1;
@@ -260,7 +266,7 @@ export function createDownloadEngine(deps: EngineDeps): DownloadEngine {
         deps.onChange?.();
         // Others ahead fill every slot (or the queue is paused): say so now,
         // so the button shows "waiting" instead of looking stuck.
-        const ahead = store.all().filter((j) => j.id !== job.id && isActive(j)).length;
+        const ahead = store.all().filter((j) => j.id !== job.id && holdsSlot(j)).length;
         if (deps.isPaused() || ahead >= DEFAULT_SLOTS) deps.report(job, asker, { kind: 'queued' });
         return { accepted: true };
       });
@@ -333,6 +339,16 @@ export function createDownloadEngine(deps: EngineDeps): DownloadEngine {
           }
           if (job.phase !== 'running' || job.downloadId === undefined) continue;
           const facts = await save.read(job.downloadId);
+          if (facts?.state === 'in_progress') {
+            // Still going: new bytes restart the stall clock, so the time the
+            // worker slept is not counted as a stall. A flat transfer keeps its
+            // old deadline, so repeated restarts cannot hide a real stall.
+            const received = facts.bytesReceived ?? 0;
+            if (received > (job.receivedBytes ?? 0)) {
+              await apply(job.id, { type: 'progress', received, total: facts.totalBytes });
+            }
+            continue;
+          }
           if (facts?.state === 'complete') {
             // Checked like any other completion (the old reconcile skipped it).
             await apply(job.id, { type: 'completed', item: facts });

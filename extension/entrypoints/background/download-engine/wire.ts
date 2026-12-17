@@ -68,6 +68,11 @@ export interface StartOptions {
   notifySettled(outcome: 'success' | 'fail'): void;
   /** Called whenever the set of live jobs changes. */
   onChange(): void;
+  /**
+   * Called with the wiring before recover() runs, so a job saved by an
+   * earlier worker can start without the caller missing its naming hook.
+   */
+  onReady?(wiring: EngineWiring): void;
 }
 
 function report(bridge: BridgePort, job: DownloadJob, asker: JobAsker, status: EngineStatus): void {
@@ -198,31 +203,63 @@ export async function startDownloadEngine(options: StartOptions): Promise<Engine
   } catch {
     // No storage events: the switch is read again on the next worker start.
   }
+  const wiring: EngineWiring = { engine, activeCount: () => engine.liveJobs().length };
+  // Hand over the engine first: recover() may start a saved job at once, and
+  // the naming hook must find the engine when that download is announced.
+  options.onReady?.(wiring);
   void engine.recover();
 
-  return { engine, activeCount: () => engine.liveJobs().length };
+  return wiring;
+}
+
+const text = (value: unknown): string | undefined => (typeof value === 'string' && value ? value : undefined);
+
+interface AskFields {
+  requestId: string;
+  url: unknown;
+  name?: unknown;
+  ext?: unknown;
+  kind?: unknown;
+  course?: unknown;
+}
+
+/** The one place a request becomes an ask: no URL, no ask. */
+function askFromFields(
+  fields: AskFields,
+  origin: { tabId?: number; cookieStoreId?: string } | undefined,
+  rest: Pick<DownloadAsk, 'via' | 'pageType' | 'engineMode'>,
+): DownloadAsk | null {
+  const url = typeof fields.url === 'string' ? fields.url : '';
+  if (!url) return null;
+  return {
+    requestId: fields.requestId,
+    url,
+    name: text(fields.name),
+    ext: text(fields.ext),
+    kind: text(fields.kind),
+    course: text(fields.course),
+    tabId: origin?.tabId,
+    cookieStoreId: origin?.cookieStoreId,
+    ...rest,
+  };
 }
 
 /** Turn a CQD_DOWNLOAD message into an engine ask. */
 export function askFromMessage(message: Record<string, unknown>, sender: chrome.runtime.MessageSender): DownloadAsk | null {
-  const url = typeof message.url === 'string' ? message.url : '';
-  if (!url) return null;
   const meta = (message.fileMeta ?? {}) as Record<string, unknown>;
-  const text = (value: unknown): string | undefined => (typeof value === 'string' && value ? value : undefined);
   const tab = sender.tab as (chrome.tabs.Tab & { cookieStoreId?: string }) | undefined;
-  return {
-    requestId: text(message.requestId) ?? `req-${Date.now()}`,
-    url,
-    name: text(meta.name),
-    ext: text(meta.ext),
-    kind: text(meta.kind),
-    course: text(meta.courseTitle),
-    tabId: tab?.id,
-    cookieStoreId: tab?.cookieStoreId,
-    via: 'message',
-    pageType: text(message.pageType),
-    engineMode: text(message.engineMode),
-  };
+  return askFromFields(
+    {
+      requestId: text(message.requestId) ?? `req-${Date.now()}`,
+      url: message.url,
+      name: meta.name,
+      ext: meta.ext,
+      kind: meta.kind,
+      course: meta.courseTitle,
+    },
+    { tabId: tab?.id, cookieStoreId: tab?.cookieStoreId },
+    { via: 'message', pageType: text(message.pageType), engineMode: text(message.engineMode) },
+  );
 }
 
 /** Turn a bridge request (V2 page bus) into an engine ask. */
@@ -231,19 +268,10 @@ export function askFromBridge(
   payload: unknown,
   origin: { tabId?: number; cookieStoreId?: string } | undefined,
 ): DownloadAsk | null {
-  const file = (payload as { file?: Record<string, unknown> } | undefined)?.file;
-  const url = typeof file?.url === 'string' ? file.url : '';
-  if (!url) return null;
-  const text = (value: unknown): string | undefined => (typeof value === 'string' && value ? value : undefined);
-  return {
-    requestId,
-    url,
-    name: text(file?.name),
-    ext: text(file?.ext),
-    kind: text(file?.kind),
-    course: text(file?.course),
-    tabId: origin?.tabId,
-    cookieStoreId: origin?.cookieStoreId,
-    via: 'bridge',
-  };
+  const file = ((payload as { file?: Record<string, unknown> } | undefined)?.file ?? {}) as Record<string, unknown>;
+  return askFromFields(
+    { requestId, url: file.url, name: file.name, ext: file.ext, kind: file.kind, course: file.course },
+    origin,
+    { via: 'bridge' },
+  );
 }

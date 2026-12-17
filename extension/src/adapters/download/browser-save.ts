@@ -12,7 +12,8 @@
  *
  *   Chromium (Chrome, Edge, Brave…)
  *     - has onDeterminingFilename: the engine's hook there may still add an
- *       extension from the response type (see download-engine/naming-hook).
+ *       extension from the response type (DownloadEngine.nameFor, called from
+ *       the onDeterminingFilename listener in background/index.ts).
  *   Gecko (Firefox, Zen, LibreWolf…)
  *     - no onDeterminingFilename and Content-Disposition is ignored for
  *       extension downloads (Mozilla bug 1896297): the up-front name is all
@@ -35,7 +36,8 @@ import type {
 } from '../../contracts/download';
 
 export const START_CALL_TIMEOUT_MS = 15_000;
-const DEFAULT_COOKIE_STORE = 'firefox-default';
+/** The cookie store of a normal (non-container) Firefox tab. */
+export const DEFAULT_COOKIE_STORE = 'firefox-default';
 
 /** The slice of the downloads API this adapter uses (chrome.* callback style). */
 export interface DownloadsApiLike {

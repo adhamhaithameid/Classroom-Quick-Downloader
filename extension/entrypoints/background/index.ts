@@ -515,12 +515,13 @@ export default defineBackground(() => {
       refreshActiveCount();
       for (const listener of engineChangeListeners) listener();
     },
-  })
-    .then((wiring) => {
+    // Set before the engine recovers saved jobs, so the naming hook below
+    // never misses a download it started.
+    onReady: (wiring) => {
       newEngine = wiring;
       addQueueListener(() => void wiring.engine.tick());
-      return wiring;
-    })
+    },
+  })
     // No downloads API (tests, exotic hosts): every ask stays classic.
     .catch(() => null);
   const engineRoute: EngineRoute = { choice: getEngineChoice, ready: engineReady };

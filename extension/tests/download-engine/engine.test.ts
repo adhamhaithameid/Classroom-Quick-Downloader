@@ -1,45 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
-import type {
-  DownloadJob,
-  EngineStatus,
-  JobAsker,
-  SavedItemFacts,
-  SavePort,
-  SaveRequest,
-} from '../../src/contracts/download';
-import { createJobStore, JOB_STORE_KEY } from '../../src/adapters/download/job-store';
+import type { DownloadJob, EngineStatus, JobAsker, SavedItemFacts } from '../../src/contracts/download';
+import { JOB_STORE_KEY } from '../../src/adapters/download/job-store';
+import { createFakeSavePort } from '../fakes/fake-save-port';
+import { createFakeJobStore, memoryStorage } from '../fakes/fake-job-store';
 import { createDownloadEngine } from '../../entrypoints/background/download-engine/engine';
-
-function memoryStorage(seed: Record<string, unknown> = {}) {
-  const data: Record<string, unknown> = { ...seed };
-  return {
-    data,
-    get: async (key: string) => ({ [key]: data[key] }),
-    set: async (items: Record<string, unknown>) => {
-      Object.assign(data, JSON.parse(JSON.stringify(items)));
-    },
-  };
-}
-
-function fakeSave(itemFor: (id: number) => SavedItemFacts | null) {
-  const starts: SaveRequest[] = [];
-  const discarded: number[] = [];
-  let next = 100;
-  const port: SavePort = {
-    capabilities: { determiningFilename: true, containers: false, resume: true },
-    start: async (request) => {
-      starts.push(request);
-      next += 1;
-      return { ok: true, downloadId: next };
-    },
-    read: async (id) => itemFor(id),
-    discard: async (id) => {
-      discarded.push(id);
-    },
-    resume: async () => true,
-  };
-  return { port, starts, discarded };
-}
 
 // Microtasks only: tests/setup.ts turns on fake timers for every file, so a
 // setTimeout here would never fire.
@@ -48,15 +12,16 @@ const flush = async () => {
 };
 
 function setup(itemFor: (id: number) => SavedItemFacts | null, storage = memoryStorage()) {
-  const save = fakeSave(itemFor);
+  const save = createFakeSavePort(itemFor);
   const reports: Array<{ asker: JobAsker; status: EngineStatus }> = [];
   const settled: Array<{ job: DownloadJob; outcome: string }> = [];
   let clock = 1_000;
+  let seq = 0;
   const engine = createDownloadEngine({
-    store: createJobStore(storage),
+    store: createFakeJobStore(storage),
     save: save.port,
     now: () => clock,
-    newId: () => `job-${clock}`,
+    newId: () => `job-${clock}-${(seq += 1)}`,
     template: () => '{course}/{filename}',
     isAllowedUrl: (url) => url.startsWith('https://'),
     fetchPage: vi.fn(async () => ({ status: 403 })),
@@ -169,5 +134,80 @@ describe('new engine: shell', () => {
     await flush();
     expect(t.save.discarded).toContain(101);
     expect(t.engine.liveJobs()[0]?.phase).not.toBe('running');
+  });
+
+  it('keeps a healthy transfer alive across a worker restart', async () => {
+    const first = setup(() => ({ downloadId: 101, state: 'in_progress', bytesReceived: 10, totalBytes: 100 }));
+    await first.engine.ask({ requestId: 'r', url: 'https://drive.google.com/file/d/rs/view', via: 'message', tabId: 1 });
+    await flush();
+    // The worker slept longer than the stall limit, the transfer kept going.
+    const restarted = setup(
+      () => ({ downloadId: 101, state: 'in_progress', bytesReceived: 50, totalBytes: 100 }),
+      first.storage,
+    );
+    restarted.advance(200_000);
+    await restarted.engine.recover();
+    await flush();
+    await restarted.engine.tick();
+    await flush();
+    expect(restarted.save.discarded).toEqual([]);
+    expect(restarted.engine.liveJobs()[0]?.phase).toBe('running');
+  });
+
+  it('still stalls a flat transfer after a worker restart', async () => {
+    const first = setup(() => ({ downloadId: 101, state: 'in_progress', bytesReceived: 10, totalBytes: 100 }));
+    await first.engine.ask({ requestId: 'r', url: 'https://drive.google.com/file/d/rf/view', via: 'message', tabId: 1 });
+    await flush();
+    // Same byte count after the restart: no progress, so the old deadline stands.
+    const restarted = setup(
+      () => ({ downloadId: 101, state: 'in_progress', bytesReceived: 10, totalBytes: 100 }),
+      first.storage,
+    );
+    restarted.advance(200_000);
+    await restarted.engine.recover();
+    await flush();
+    await restarted.engine.tick();
+    await flush();
+    expect(restarted.save.discarded).toContain(101);
+    expect(restarted.engine.liveJobs()[0]?.phase).not.toBe('running');
+  });
+
+  it('says "waiting" only when running transfers fill every slot', async () => {
+    const t = setup(() => ({ downloadId: 101, state: 'in_progress' }));
+    // The clock stands still, so the start gap lets one job run and keeps
+    // two queued. Queued jobs hold no slot: a fourth is not behind a full house.
+    for (const id of ['a', 'b', 'c']) {
+      await t.engine.ask({ requestId: id, url: `https://drive.google.com/file/d/${id}/view`, via: 'message' });
+      await flush();
+    }
+    expect(t.engine.liveJobs().map((j) => j.phase)).toEqual(['running', 'queued', 'queued']);
+    t.reports.length = 0;
+    await t.engine.ask({ requestId: 'd', url: 'https://drive.google.com/file/d/d/view', via: 'message' });
+    expect(t.reports.filter((r) => r.asker.requestId === 'd')).toEqual([]);
+  });
+
+  it('tells a button that joins a queued job that it is waiting', async () => {
+    const t = setup(() => null);
+    const paused = { value: true };
+    const reports: Array<{ asker: JobAsker; status: EngineStatus }> = [];
+    const engine = createDownloadEngine({
+      store: createFakeJobStore(memoryStorage()),
+      save: t.save.port,
+      now: () => 1_000,
+      newId: () => 'j1',
+      template: () => '',
+      isAllowedUrl: () => true,
+      fetchPage: vi.fn(async () => null),
+      retryDelay: () => 0,
+      isPaused: () => paused.value,
+      report: (_job, asker, status) => reports.push({ asker, status }),
+      onSettled: () => undefined,
+      wake: () => undefined,
+    });
+    await engine.ask({ requestId: 'a', url: 'https://drive.google.com/file/d/q/view', via: 'message' });
+    reports.length = 0;
+    const second = await engine.ask({ requestId: 'b', url: 'https://drive.google.com/open?id=q', via: 'bridge' });
+    expect(second.joined).toBe(true);
+    expect(reports).toEqual([{ asker: expect.objectContaining({ requestId: 'b' }), status: { kind: 'queued' } }]);
   });
 });

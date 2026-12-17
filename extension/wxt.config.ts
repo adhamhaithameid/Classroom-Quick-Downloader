@@ -76,8 +76,15 @@ export default defineConfig({
         "https://www.googleapis.com/auth/classroom.courseworkmaterials.readonly",
       ],
     },
+    // Optional, never required: a required permission would disable the
+    // extension for existing users on update. Lets the download engine
+    // read a tab's cookie store id (Firefox/Zen containers).
+    optional_permissions: ['cookies'],
     host_permissions: [
       'https://drive.google.com/*',
+      // Docs/Sheets/Slides exports: the engine's failure-page look is a
+      // background fetch and needs CORS access to this host.
+      'https://docs.google.com/*',
       'https://classroom.google.com/*',
       'https://drive.usercontent.google.com/*',
       'https://cqd-analytics.adhamhaithameid.workers.dev/*',

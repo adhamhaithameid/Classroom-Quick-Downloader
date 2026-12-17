@@ -45,6 +45,25 @@ describe('bridge relay (page side)', () => {
     ]);
   });
 
+  it('adds the page course title to the file when the sender gave none', () => {
+    const local = createInMemoryBridge();
+    wireBridgeRelay(bus, local.page, { courseTitle: () => 'Biology' });
+    const received: unknown[] = [];
+    local.worker.onRequest((r) => received.push(r.payload));
+
+    bus.publish('download:requested', { requestId: 'req-c', file: FILE, nameHint: NAME_HINT });
+    bus.publish('download:requested', {
+      requestId: 'req-d',
+      file: { ...FILE, course: 'Chemistry' },
+      nameHint: NAME_HINT,
+    });
+
+    expect(received).toEqual([
+      { file: { ...FILE, course: 'Biology' }, nameHint: NAME_HINT },
+      { file: { ...FILE, course: 'Chemistry' }, nameHint: NAME_HINT },
+    ]);
+  });
+
   it('publishes a bridge response as download:settled on the page bus', () => {
     const settled: Array<{ requestId: string; outcome: unknown }> = [];
     bus.subscribe('download:settled', (p) => settled.push(p));

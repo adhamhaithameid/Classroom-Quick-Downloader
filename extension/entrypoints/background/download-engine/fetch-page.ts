@@ -14,12 +14,12 @@
  * sweep, as before.
  */
 
+import { DEFAULT_COOKIE_STORE } from '../../../src/adapters/download/browser-save';
 import type { PageFacts } from '../../../src/core/acquire/page-sort';
 
 /** Enough for Drive's error and virus-scan pages. */
 export const PAGE_READ_LIMIT = 64 * 1024;
 export const PAGE_FETCH_TIMEOUT_MS = 10_000;
-const DEFAULT_COOKIE_STORE = 'firefox-default';
 
 async function readStart(response: Response): Promise<string> {
   const reader = response.body?.getReader();
