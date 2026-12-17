@@ -6,7 +6,6 @@ import {
   pendingByRequestId,
   pendingByUrl,
   pendingByUrlAdd,
-  recentDownloads,
   PENDING_DOWNLOAD_TTL_MS,
 } from '../entrypoints/background/state';
 import type { PendingDownload } from '../entrypoints/background/types';
@@ -32,7 +31,6 @@ describe('background cleanup', () => {
     pendingByDownloadId.clear();
     pendingByUrl.clear();
     cancelledByUs.clear();
-    recentDownloads.clear();
   });
 
   it('cleans all maps for a pending download (zero-tab: nothing to close)', () => {
@@ -50,22 +48,18 @@ describe('background cleanup', () => {
     expect(pendingByUrl.size).toBe(0);
   });
 
-  it('removes stale pending downloads and old recent-download records', () => {
+  it('removes stale pending downloads', () => {
     const staleStart = Date.now() - PENDING_DOWNLOAD_TTL_MS - 1000;
     const freshStart = Date.now() - 100;
     const stale = makePending({ requestId: 'stale', startTime: staleStart });
     const fresh = makePending({ requestId: 'fresh', startTime: freshStart });
     pendingByRequestId.set(stale.requestId, stale);
     pendingByRequestId.set(fresh.requestId, fresh);
-    recentDownloads.set('old.pdf', staleStart);
-    recentDownloads.set('new.pdf', freshStart);
 
     cleanupOrphanedPendingDownloads();
 
     expect(pendingByRequestId.has('stale')).toBe(false);
     expect(pendingByRequestId.has('fresh')).toBe(true);
-    expect(recentDownloads.has('old.pdf')).toBe(false);
-    expect(recentDownloads.has('new.pdf')).toBe(true);
   });
 
   it('bounds cancelled-by-us set size to avoid unbounded growth', () => {
@@ -84,7 +78,6 @@ describe('orphaned pending downloads with an assigned browser download id', () =
     pendingByDownloadId.clear();
     pendingByUrl.clear();
     cancelledByUs.clear();
-    recentDownloads.clear();
   });
 
   it('reclaims pendingByDownloadId and cancelledByUs when sweeping a stale entry', () => {

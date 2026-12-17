@@ -6,7 +6,7 @@
   },
   "entrypoints/background/index.ts": {
     "@typescript-eslint/no-unused-vars": {
-      "count": 4
+      "count": 3
     }
   },
   "entrypoints/comment_frame.content.ts": {

@@ -245,9 +245,6 @@ export function pendingByUrlGet(url: string): PendingDownload | undefined {
 /** Set of download IDs we cancelled (to ignore interrupted events) */
 export const cancelledByUs = new Set<number>();
 
-/** Recent downloads for Firefox file:// tab auto-close */
-export const recentDownloads = new Map<string, number>();
-
 // --- CONSTANTS ---
 
 /** Authuser values to cycle through for multi-account support */

@@ -23,7 +23,6 @@ import {
   rearmDeadline,
   hasBoundDownloads,
   cancelledByUs,
-  recentDownloads,
   CLEANUP_INTERVAL_MS,
   IS_FIREFOX,
 } from './state';
@@ -47,7 +46,7 @@ import { sanitizeFileName } from '../../src/core/name/sanitize';
 import { applyNamingTemplate, getNamingTemplateSync, startNameTemplateWatcher } from './name-template';
 import { cleanup, cleanupOrphanedPendingDownloads } from './cleanup';
 import { createProgressPoller, isTruncatedDownload } from './progress-poll';
-import { ensureAnalyticsAlarm, checkAndCloseFileTab } from './analytics-alarm';
+import { ensureAnalyticsAlarm } from './analytics-alarm';
 import { sendStatusToTab } from './message-sender';
 import { discardDownload } from './discard-download';
 import {
@@ -389,6 +388,32 @@ export default defineBackground(() => {
   }
 
   /**
+   * The response is an HTML page, not the file. Cancel and erase the
+   * download (R10: no "Canceled" row stays behind), then fail honestly.
+   * Drive: an HTML response is a forbidden/interstitial page, a
+   * forbidden-family failure. Zero-tab contract: no bypass tab; retry under
+   * the next signed-in account until the sweep exhausts. Non-Drive (sign-in
+   * page, error page): never save garbage.
+   */
+  function handleHtmlResponse(pending: PendingDownloadLike, downloadId: number): void {
+    cancelledByUs.add(downloadId);
+    discardDownload(downloadId, () => {
+      unbindDownloadId(downloadId);
+      if (pending.isDrive) {
+        handleForbiddenFailure(pending);
+      } else {
+        sendStatusToTab(
+          pending,
+          'error',
+          'This link requires signing in — open it in a browser tab and try again.',
+          'HTML_RESPONSE',
+        );
+        cleanup(pending, downloadId);
+      }
+    });
+  }
+
+  /**
    * 0h4d.1.5: the finished file's byte count does not match its declared
    * size — a truncated download. Erase already handled by the caller; retry
    * within the backoff policy (same engine as transient interrupts), then
@@ -450,7 +475,6 @@ export default defineBackground(() => {
       bypass_used: false,
       retries: pending.retryCount ?? 0,
     });
-    if (pending.fileMeta?.name) recentDownloads.set(pending.fileMeta.name, Date.now());
     // 0h4d.1.6: one history row per terminal settle.
     void recordDownloadHistory(pending, 'success');
     iconAnimation.notifySettled('success');
@@ -516,27 +540,7 @@ export default defineBackground(() => {
         expectedKind === 'html' || expectedExt === 'html' || expectedExt === 'htm';
 
       if (looksLikeHtml && !userWantedHtml) {
-        cancelledByUs.add(item.id);
-        // R10: each account the sweep tries leaves no "Canceled" row behind.
-        discardDownload(item.id, () => {
-          unbindDownloadId(item.id);
-          if (pending.isDrive) {
-            // An HTML response instead of the file is a forbidden/interstitial
-            // page — a forbidden-family failure. Zero-tab contract: no bypass
-            // tab; retry under the next signed-in account until the sweep
-            // exhausts, then the honest terminal.
-            handleForbiddenFailure(pending);
-          } else {
-            // Non-Drive HTML (sign-in page, error page): never save garbage.
-            sendStatusToTab(
-              pending,
-              'error',
-              'This link requires signing in — open it in a browser tab and try again.',
-              'HTML_RESPONSE',
-            );
-            cleanup(pending, item.id);
-          }
-        });
+        handleHtmlResponse(pending, item.id);
         return;
       }
 
@@ -619,7 +623,6 @@ export default defineBackground(() => {
       }
 
       if (!pending) return;
-      const p = pending;
 
       // Firefox has no onDeterminingFilename: an HTML "download" is Drive's
       // interstitial or an error page, not the file. Cancel + erase it and
@@ -630,26 +633,7 @@ export default defineBackground(() => {
         getFilenameExt(item.filename) === 'html' ||
         getFilenameExt(item.filename) === 'htm';
       if (looksLikeHtml) {
-        cancelledByUs.add(item.id);
-        chrome.downloads.cancel(item.id, () => {
-          const _ = chrome.runtime.lastError;
-          chrome.downloads.erase({ id: item.id }, () => {
-            const _2 = chrome.runtime.lastError;
-          });
-          unbindDownloadId(item.id);
-          if (p.isDrive) {
-            handleForbiddenFailure(p);
-          } else {
-            // Non-Drive HTML: never save garbage (Firefox branch).
-            sendStatusToTab(
-              p,
-              'error',
-              'This link requires signing in — open it in a browser tab and try again.',
-              'HTML_RESPONSE',
-            );
-            cleanup(p, item.id);
-          }
-        });
+        handleHtmlResponse(pending, item.id);
         return;
       }
 
