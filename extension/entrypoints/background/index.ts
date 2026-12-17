@@ -63,6 +63,7 @@ import { Analytics, recordDownloadEvent } from '../utils/analytics';
 import { installRuntimeErrorReporting } from '../utils/analytics/runtime-errors';
 import { buildUninstallUrl } from '../utils/analytics/flush';
 import { loadStats } from '../utils/analytics/storage';
+import { downloadSuccessCount } from '../utils/analytics/download-counts';
 import { createWorkerRuntimeBridge } from '../../src/adapters/bridge/runtime-bridge';
 import { startBridgeDownloadService } from './bridge-download-service';
 import { handleApiTokenRequest } from './api-token';
@@ -174,7 +175,9 @@ export default defineBackground(() => {
   // missing stats record (first wake after updating from pre-1.9.0) is
   // seeded from the legacy analytics success counter. Runs on every wake;
   // a valid record makes it a no-op read.
-  setLegacyLifetimeCountProvider(async () => (await loadStats()).success ?? 0);
+  // downloadSuccessCount leaves out router decisions and entitlement checks,
+  // which older versions counted as successful downloads.
+  setLegacyLifetimeCountProvider(async () => downloadSuccessCount(await loadStats()));
   void ensureDownloadStatsSeeded().catch(() => undefined);
   // Entitlement check (0h4d.2.3): cache-first and offline-tolerant; a
   // locked state never disables a free feature — it only flips isPro().
