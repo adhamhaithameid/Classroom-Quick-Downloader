@@ -31,7 +31,13 @@ def call(url: str, key: str, body: dict | None = None) -> dict:
             return json.load(response)
     except urllib.error.HTTPError as error:
         # Show Gemini's own reason (never the key), so a failure can be fixed.
-        detail = error.read().decode("utf-8", "replace")[:400]
+        raw = error.read().decode("utf-8", "replace")
+        try:
+            info = json.loads(raw)["error"]
+            reasons = [d.get("reason") for d in info.get("details", []) if d.get("reason")]
+            detail = " ".join(filter(None, [*reasons, info.get("message")]))
+        except (ValueError, KeyError, TypeError, AttributeError):
+            detail = " ".join(raw.split())[:300]
         raise RuntimeError(f"HTTP {error.code}: {detail}") from None
     except urllib.error.URLError as error:
         raise RuntimeError(f"cannot reach Gemini: {error.reason}") from None

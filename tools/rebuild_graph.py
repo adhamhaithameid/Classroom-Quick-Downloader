@@ -55,7 +55,9 @@ def main() -> int:
         os.environ["GEMINI_API_KEY"] = api_key
         # graphify's default Gemini model is a preview that Google can retire
         # (every chunk then fails with HTTP 400). Ask Gemini which models this
-        # key can use and pass one in; on failure, say why and build code-only.
+        # key can use and pass one in. On failure, say why but keep the gemini
+        # backend: graphify still reuses its cached results, so the graph keeps
+        # what earlier good runs found, and only new chunks are missing.
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         from gemini import pick_model
 
@@ -64,8 +66,7 @@ def main() -> int:
             os.environ["GRAPHIFY_GEMINI_MODEL"] = model
             print(f"[graph] gemini model: {model}")
         except RuntimeError as error:
-            print(f"::warning::[graph] Gemini unavailable, building code-only: {error}")
-            backend = None
+            print(f"::warning::[graph] Gemini unavailable, only cached semantic results are used: {error}")
 
     OUT.mkdir(exist_ok=True)
 
@@ -112,7 +113,7 @@ def main() -> int:
         )
     else:
         sem = {"nodes": [], "edges": [], "hyperedges": [], "input_tokens": 0, "output_tokens": 0}
-        print("[graph] no GEMINI_API_KEY - code-only mode (semantic extraction skipped)")
+        print("[graph] no GEMINI_API_KEY: code-only mode (semantic extraction skipped)")
 
     seen = {n["id"] for n in ast["nodes"]}
     nodes = list(ast["nodes"])
