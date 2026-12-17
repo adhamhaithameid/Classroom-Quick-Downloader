@@ -33,7 +33,14 @@ relying on them; docs can lag behind the code.
 ## Extension engine
 
 - **Engine mode / EngineMode** — the detection pipeline selector
-  (`legacy`, `new`, `api beta` pills in the popup; `EngineModeRow`).
+  (`legacy`, `new`, `api beta` pills in the popup; `EngineModeRow`). It
+  picks how attachments are found, not how they are saved; see Download
+  engine.
+- **Download engine / downloadEngine** — the save pipeline selector, a
+  separate setting from Engine mode: `classic` (default) or `new`, the
+  "New download engine (preview)" switch in Options. The new engine keeps
+  jobs under `cqd_download_jobs_v5` (`src/core/acquire/job.ts`,
+  `entrypoints/background/download-engine/`).
 - **Sidecar button** — the download button the content script injects on
   Classroom posts.
 - **Attachment classification** — deciding which Classroom attachments are
