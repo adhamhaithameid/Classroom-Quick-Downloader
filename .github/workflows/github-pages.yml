@@ -64,7 +64,7 @@ jobs:
 
       - name: Install graphify
         # Pinned: a new graphify release must not change the build without a PR.
-        run: pip install 'graphifyy[gemini]==0.9.105'
+        run: pip install 'graphifyy[gemini]==0.9.130'
 
       - name: Rebuild knowledge graph (Gemini when secret present, code-only otherwise)
         env:
