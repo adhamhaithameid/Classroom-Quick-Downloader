@@ -17,6 +17,7 @@ import {
 } from './storage';
 import { checkAndIncrementRateLimit } from './rate-limiter';
 import { bucketDuration, generateEventId } from './detection';
+import { isDownloadFileType } from './download-counts';
 
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 const OVERFLOW_QUEUE_THRESHOLD = 500;
@@ -476,6 +477,9 @@ function getFlushDecision(
  * Update local stats with an event.
  */
 export async function updateLocalStats(event: AnalyticsEvent): Promise<void> {
+  // Router decisions, entitlement checks and runtime errors share this pipe
+  // but are not downloads: they stay out of the popup's download counters.
+  if (!isDownloadFileType(event.file_type)) return;
   const stats = await loadStats();
 
   const isCountedDownload = event.status === 'success' || event.status === 'fail';

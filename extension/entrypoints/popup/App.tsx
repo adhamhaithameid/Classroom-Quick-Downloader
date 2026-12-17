@@ -51,6 +51,8 @@ import {
   type PopupEngineMode,
 } from '../../src/ui/popup/view-state';
 import { QUEUE_PORT_NAME, type QueueView } from '../../src/ui/popup/queue-port';
+import { downloadOnlyTotals } from '../utils/analytics/download-counts';
+import { HISTORY_KEY } from '../../src/history/history-store';
 
 // External Links
 const SURVEY_URL = 'https://forms.gle/wPU2b1Qxa7svHqJa6';
@@ -521,15 +523,23 @@ function App() {
     const browserApi = (globalThis as any).chrome;
     if (!browserApi?.runtime?.sendMessage) return;
     let alive = true;
-    const timer = setTimeout(() => {
+    const fetchRows = () => {
       browserApi.runtime.sendMessage({ type: 'CQD_HISTORY_GET', query: historyQuery }, (res: any) => {
         void chrome.runtime.lastError;
         if (alive && res?.ok) setHistoryRows(res.rows ?? []);
       });
-    }, 200);
+    };
+    const timer = setTimeout(fetchRows, 200);
+    // A download that finishes while the popup is open adds its row right
+    // away, like the activity ring and the lifetime card already do.
+    const onChanged = (changes: Record<string, unknown>, area: string) => {
+      if (area === 'local' && HISTORY_KEY in changes) fetchRows();
+    };
+    browserApi.storage?.onChanged?.addListener?.(onChanged);
     return () => {
       alive = false;
       clearTimeout(timer);
+      browserApi.storage?.onChanged?.removeListener?.(onChanged);
     };
   }, [historyQuery]);
 
@@ -636,11 +646,13 @@ function App() {
            });
         });
         if (isStale()) return;
-        const raw = result.local_stats || { total: 0, byType: {} };
-        const totalDownloadsNext = raw.total || 0;
+        // Downloads only: records from older versions also counted router
+        // decisions, entitlement checks and runtime errors here.
+        const raw = downloadOnlyTotals(result.local_stats);
+        const totalDownloadsNext = raw.total;
 
         // Convert byType object to sorted array
-        const entries = Object.entries(raw.byType as Record<string, number>);
+        const entries = Object.entries(raw.byType);
         
         // Sort by count descending
         entries.sort((a, b) => b[1] - a[1]);

@@ -43,6 +43,44 @@ export function computeChecksum(data: string): string {
   return Math.abs(hash).toString(36);
 }
 
+/**
+ * JSON with object keys sorted at every level. Chrome's storage API hands
+ * objects back with their keys in sorted order, not the order they were
+ * written in, so a checksum over plain JSON.stringify of the written value
+ * never matched the value read back: every read of the history and of the
+ * lifetime stats failed its integrity check and came back empty (the popup
+ * showed 0 downloads and an empty history in Chrome while Firefox, which
+ * keeps key order, worked). Hashing this form makes the checksum
+ * independent of key order.
+ */
+export function canonicalJson(value: unknown): string {
+  return JSON.stringify(value, (_key, v: unknown) => {
+    if (v && typeof v === 'object' && !Array.isArray(v)) {
+      const sorted: Record<string, unknown> = {};
+      for (const k of Object.keys(v as Record<string, unknown>).sort()) {
+        sorted[k] = (v as Record<string, unknown>)[k];
+      }
+      return sorted;
+    }
+    return v;
+  });
+}
+
+/** Checksum written next to a stored record (key-order independent). */
+export function recordChecksum(value: unknown): string {
+  return computeChecksum(canonicalJson(value));
+}
+
+/**
+ * True when a stored checksum belongs to the value read back. Accepts the
+ * key-order-independent checksum, and the older plain-JSON one so records
+ * that verified before (Firefox keeps key order) keep their data.
+ */
+export function checksumMatches(stored: unknown, value: unknown): boolean {
+  if (typeof stored !== 'string') return false;
+  return stored === recordChecksum(value) || stored === computeChecksum(JSON.stringify(value));
+}
+
 /** Append (idempotent per id) and trim oldest-first to HISTORY_CAP. */
 export function appendEntry(
   entries: HistoryEntry[],
@@ -103,8 +141,7 @@ export async function loadHistory(): Promise<{ entries: HistoryEntry[]; valid: b
   const entries = raw[HISTORY_KEY];
   const checksum = raw[HISTORY_INTEGRITY_KEY];
   if (!Array.isArray(entries)) return { entries: [], valid: false };
-  const serialized = JSON.stringify(entries);
-  if (checksum !== computeChecksum(serialized)) {
+  if (!checksumMatches(checksum, entries)) {
     return { entries: [], valid: false };
   }
   return { entries: entries as HistoryEntry[], valid: true };
@@ -113,7 +150,7 @@ export async function loadHistory(): Promise<{ entries: HistoryEntry[]; valid: b
 async function saveHistory(entries: HistoryEntry[]): Promise<void> {
   await storageSet({
     [HISTORY_KEY]: entries,
-    [HISTORY_INTEGRITY_KEY]: computeChecksum(JSON.stringify(entries)),
+    [HISTORY_INTEGRITY_KEY]: recordChecksum(entries),
   });
 }
 
