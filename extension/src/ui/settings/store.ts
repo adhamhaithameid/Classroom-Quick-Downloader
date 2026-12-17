@@ -211,7 +211,11 @@ export async function saveSetting(key: SettingsKey, value: boolean | string): Pr
  * keys only). Returns the unsubscribe fn. Fires immediately per change with
  * the normalized settings.
  */
-export function watchSettings(cb: (settings: Settings) => void): () => void {
+/**
+ * Calls `cb` with the changed keys over defaults. Keys not in `changed` hold
+ * defaults, not stored values: read only the keys listed in `changed`.
+ */
+export function watchSettings(cb: (settings: Settings, changed: readonly SettingsKey[]) => void): () => void {
   const onChanged = (
     globalThis as {
       chrome?: {
@@ -230,7 +234,7 @@ export function watchSettings(cb: (settings: Settings) => void): () => void {
     cb(relevant.reduce(
       (acc, k) => ({ ...acc, [k]: coerce(k, changes[k].newValue) }),
       { ...DEFAULT_SETTINGS },
-    ));
+    ), relevant);
   };
   onChanged.addListener(listener);
   return () => onChanged.removeListener(listener);

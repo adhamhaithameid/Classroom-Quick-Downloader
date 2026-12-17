@@ -213,8 +213,9 @@ export async function startDownloadEngine(options: StartOptions): Promise<Engine
     void engine.onDownloadChanged(delta);
   });
   try {
-    watchSettings((settings) => {
-      choice = settings.downloadEngine as DownloadEngineChoice;
+    watchSettings((settings, changed) => {
+      // Other keys arrive over defaults: only a real engine change may move it.
+      if (changed.includes('downloadEngine')) choice = settings.downloadEngine as DownloadEngineChoice;
     });
   } catch {
     // No storage events: the switch is read again on the next worker start.

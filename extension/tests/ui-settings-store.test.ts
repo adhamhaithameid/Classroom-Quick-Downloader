@@ -190,6 +190,19 @@ describe('settings store (0h4d.1.8)', () => {
     expect(chrome.storage.onChanged.removeListener).toHaveBeenCalled();
   });
 
+  it('watchSettings names the changed keys, so callers ignore defaults for the rest', () => {
+    installStorage();
+    const calls: Array<{ engine: unknown; changed: readonly string[] }> = [];
+    watchSettings((s, changed) => calls.push({ engine: s.downloadEngine, changed }));
+    const listener = (chrome.storage.onChanged.addListener as any).mock.calls[0][0];
+    listener({ extensionEnabled: { newValue: false } }, 'local');
+    listener({ downloadEngine: { newValue: 'new' } }, 'local');
+    expect(calls[0].changed).toEqual(['extensionEnabled']);
+    // Unchanged keys hold defaults: the engine shows 'classic' here, not the stored value.
+    expect(calls[0].engine).toBe('classic');
+    expect(calls[1]).toEqual({ engine: 'new', changed: ['downloadEngine'] });
+  });
+
   it('loadSettings runs the migration write once when keys are missing', async () => {
     const { setSpy } = installStorage({ commentsFlagEnabled: false });
     await loadSettings();
