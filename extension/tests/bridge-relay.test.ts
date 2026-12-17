@@ -9,6 +9,7 @@ import { createEventBus } from '../src/bus/event-bus';
 import type { PageTopicMap } from '../src/contracts/topics';
 import { createInMemoryBridge } from './fakes/fake-bridge-port';
 import { wireBridgeRelay } from '../src/v2/orchestrator/bridge-relay';
+import { kindFromUrl } from '../src/core/acquire/resolve-target';
 
 const FILE = {
   fileId: 'FILE123',
@@ -61,6 +62,25 @@ describe('bridge relay (page side)', () => {
     expect(received).toEqual([
       { file: { ...FILE, course: 'Biology' }, nameHint: NAME_HINT },
       { file: { ...FILE, course: 'Chemistry' }, nameHint: NAME_HINT },
+    ]);
+  });
+
+  it('adds a kind from the file URL when the sender gave none (#1006)', () => {
+    const local = createInMemoryBridge();
+    wireBridgeRelay(bus, local.page, { kindOf: kindFromUrl });
+    const received: unknown[] = [];
+    local.worker.onRequest((r) => received.push(r.payload));
+
+    bus.publish('download:requested', { requestId: 'req-k', file: FILE, nameHint: NAME_HINT });
+    bus.publish('download:requested', {
+      requestId: 'req-l',
+      file: { ...FILE, kind: 'gdoc' },
+      nameHint: NAME_HINT,
+    });
+
+    expect(received).toEqual([
+      { file: { ...FILE, kind: 'drive-file' }, nameHint: NAME_HINT },
+      { file: { ...FILE, kind: 'gdoc' }, nameHint: NAME_HINT },
     ]);
   });
 

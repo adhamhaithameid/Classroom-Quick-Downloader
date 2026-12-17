@@ -3,6 +3,7 @@ import {
   accountFromUrl,
   attemptUrl,
   fileKeyOf,
+  kindFromUrl,
   resolveTarget,
 } from '../../src/core/acquire/resolve-target';
 
@@ -117,5 +118,21 @@ describe('new engine: resolveTarget', () => {
       startAccount: null,
     });
     expect(attemptUrl(resolveTarget('not a url'), 2)).toBe('not a url');
+  });
+});
+
+describe('new engine: kindFromUrl ({type} for V2 page downloads, #1006)', () => {
+  it('names native Docs kinds from the Docs URL', () => {
+    expect(kindFromUrl('https://docs.google.com/document/d/d1/edit')).toBe('google-doc');
+    expect(kindFromUrl('https://docs.google.com/u/1/spreadsheets/d/s1/edit')).toBe('google-sheet');
+    expect(kindFromUrl('https://docs.google.com/presentation/d/p1/edit')).toBe('google-slides');
+    expect(kindFromUrl('https://docs.google.com/drawings/d/g1/edit')).toBe('google-drawing');
+  });
+
+  it('calls a Drive file a drive-file and anything else other', () => {
+    expect(kindFromUrl('https://drive.google.com/file/d/abc/view')).toBe('drive-file');
+    expect(kindFromUrl('https://drive.usercontent.google.com/download?id=abc&export=download')).toBe('drive-file');
+    expect(kindFromUrl('https://example.com/notes.pdf')).toBe('other');
+    expect(kindFromUrl('not a url')).toBe('other');
   });
 });

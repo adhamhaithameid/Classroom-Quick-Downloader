@@ -87,6 +87,25 @@ function docsKindOf(url: string): { kind: string; id: string } | null {
   return { kind: match[1]!, id: match[2]! };
 }
 
+/** Docs URL kind → the {type} naming token (same words as KIND_TO_DOCS). */
+const DOCS_TO_TYPE: Record<string, string> = {
+  'document': 'google-doc',
+  spreadsheets: 'google-sheet',
+  presentation: 'google-slides',
+  drawings: 'google-drawing',
+};
+
+/**
+ * The {type} token from the URL alone, for senders that know no file kind
+ * (the V2 page, #1006): a native Docs kind, a Drive file, or 'other' (the
+ * classic engine's word for a file of unknown kind).
+ */
+export function kindFromUrl(url: string): string {
+  const docs = docsKindOf(toDownloadUrlFrom(url, null)) ?? docsKindOf(url);
+  if (docs) return DOCS_TO_TYPE[docs.kind] ?? 'other';
+  return resolveTarget(url).source === 'drive' ? 'drive-file' : 'other';
+}
+
 /**
  * Resolve a page URL (plus what the page knows about the file) into the
  * engine's target. Never throws; an unparseable URL resolves as a direct

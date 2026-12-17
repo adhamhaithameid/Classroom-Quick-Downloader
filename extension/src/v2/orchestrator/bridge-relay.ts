@@ -20,6 +20,8 @@ import type { Unsubscribe } from '../../bus/event-bus';
 export interface BridgeRelayContext {
   /** The page's course title, read where the DOM is allowed (the bootstrap). */
   courseTitle?(): string;
+  /** A {type} token from the file URL (V2 detection has no file kind). */
+  kindOf?(url: string): string | undefined;
 }
 
 export function wireBridgeRelay(
@@ -37,7 +39,10 @@ export function wireBridgeRelay(
   const offRequested = bus.subscribe('download:requested', ({ requestId, file, nameHint }) => {
     // Senders do not know the course; the new engine's {course} token needs it.
     const course = file.course || context.courseTitle?.() || undefined;
-    bridge.send({ requestId, payload: { file: course ? { ...file, course } : file, nameHint } });
+    // Nor the kind; without one the {type} token renders empty (#1006).
+    const kind = file.kind || context.kindOf?.(file.url) || undefined;
+    const filled = { ...file, ...(course ? { course } : {}), ...(kind ? { kind } : {}) };
+    bridge.send({ requestId, payload: { file: course || kind ? filled : file, nameHint } });
   });
 
   return () => {
