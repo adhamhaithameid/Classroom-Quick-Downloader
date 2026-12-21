@@ -3,7 +3,19 @@
   import SeoMeta from '#lib/components/SeoMeta.svelte';
   import { magnetic } from '#lib/actions/magnetic.ts';
 
-  const sectionIcons = ['🔒', '🚫', '💡', '⚡', '🗓️', '🧩', '⚖️', '👶', '🔑', '📬'];
+  /* Keyed by section id: an index list drifted when sections were added,
+     so "Your rights" showed a puzzle piece and "Browser permissions" a baby. */
+  const sectionIcons: Record<string, string> = {
+    'what-we-collect': '🔒',
+    'what-we-do-not-collect': '🚫',
+    'why-this-data-helps': '💡',
+    'how-data-is-processed': '⚡',
+    'data-retention': '🗓️',
+    'your-rights': '⚖️',
+    'childrens-privacy': '👶',
+    'browser-permissions': '🧩',
+    'contact-and-changes': '📬'
+  };
 
   function formatDate(value: number | null): string {
     if (!value) return 'N/A';
@@ -88,7 +100,7 @@
       <div class="prv-card-grid">
         {#each privacy.sections as section, i}
           <article class="prv-card prv-reveal glass-panel glass-hover" style="animation-delay: {i * 0.06}s">
-            <div class="prv-card-icon glass-icon">{sectionIcons[i % sectionIcons.length]}</div>
+            <div class="prv-card-icon glass-icon">{sectionIcons[section.id] ?? '🔑'}</div>
             <h3>{section.title}</h3>
             <p class="prv-card-summary">{section.summary}</p>
             {#if section.bullets.length > 0}

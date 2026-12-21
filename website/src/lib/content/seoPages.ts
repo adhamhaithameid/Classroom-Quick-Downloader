@@ -71,11 +71,18 @@ const defaultSecondaryCta: SeoCta = {
   href: '/faq'
 };
 
+/* Locale pages get their default CTA labels in their own language. */
+const localizedCtaLabels = {
+  es: { primary: 'Instalar para Chrome', secondary: 'Ver preguntas frecuentes' },
+  it: { primary: 'Installa per Chrome', secondary: 'Vedi le domande frequenti' }
+} as const;
+
 function withDefaults(config: SeoPageConfig): SeoPageConfig {
+  const labels = config.language && config.language !== 'en' ? localizedCtaLabels[config.language] : null;
   return {
     ...config,
-    primaryCta: config.primaryCta ?? defaultPrimaryCta,
-    secondaryCta: config.secondaryCta ?? defaultSecondaryCta
+    primaryCta: config.primaryCta ?? (labels ? { ...defaultPrimaryCta, label: labels.primary } : defaultPrimaryCta),
+    secondaryCta: config.secondaryCta ?? (labels ? { ...defaultSecondaryCta, label: labels.secondary } : defaultSecondaryCta)
   };
 }
 
@@ -1034,7 +1041,7 @@ export const seoPages = {
     description:
       'Descarga todos los adjuntos de Google Classroom de una sola vez. Extensión gratuita para Chrome, Firefox y Edge — sin cuenta, sin registro y sin subidas.',
     eyebrow: 'Guía',
-    h1: 'Cómo Descargar Todos Los Adjuntos De Google Classroom',
+    h1: 'Cómo descargar todos los adjuntos de Google Classroom',
     intro:
       'Para descargar todos los adjuntos de Google Classroom de una sola vez, instala una extensión de descarga masiva como Classroom Quick Downloader (CQD), abre la clase y pulsa Download All: todos los archivos se guardan en tu dispositivo en una sola pasada. A mano, tendrías que abrir la vista previa de cada archivo y guardarlo uno por uno.',
     keywords:
@@ -1043,7 +1050,7 @@ export const seoPages = {
     showProductStats: true,
     sections: [
       {
-        heading: 'Por Qué Este Flujo Importa',
+        heading: 'Por qué este flujo importa',
         paragraphs: [
           'Google Classroom no tiene un botón nativo para descargar todo. Cuando un profesor publica una tarea con una hoja de trabajo, una presentación, un PDF y tres enlaces, Classroom trata cada adjunto como una tarea aparte: abrir el archivo, esperar la vista previa, buscar el botón de descarga, guardarlo y volver para repetir el proceso con el siguiente.',
           'Ese ciclo cuesta entre diez y veinte segundos por archivo. En una tarea con treinta adjuntos son de cinco a diez minutos solo pulsando y esperando. Multiplicado por seis clases en una semana de exámenes, recopilar tus propios materiales se convierte en una de las partes más lentas de estudiar.',
@@ -1051,7 +1058,7 @@ export const seoPages = {
         ]
       },
       {
-        heading: 'Paso A Paso: Descargar Todo En Un Clic',
+        heading: 'Paso a paso: descargar todo en un clic',
         paragraphs: ['Una vez instalada la extensión, todo ocurre en las páginas que ya usas:'],
         bullets: [
           'Instala CQD desde la Chrome Web Store, desde [nuestra guía de Firefox](/install/firefox) o desde [nuestra guía de Edge](/install/edge) — sin cuenta ni registro.',
@@ -1063,14 +1070,14 @@ export const seoPages = {
         ]
       },
       {
-        heading: 'Qué Pasa Por Debajo',
+        heading: 'Qué pasa por debajo',
         paragraphs: [
           'CQD lee la estructura de la página de Classroom para encontrar las tarjetas de adjuntos y dispara el mismo flujo de descarga del navegador. Los archivos van directamente de los servidores de Google a tu dispositivo: la extensión nunca sube tus archivos a ningún sitio ni los pasa por servidores de terceros.',
           'Los archivos aterrizan en tu carpeta de Descargas con sus nombres originales. Sin formatos propietarios y sin penalización si cierras la pestaña a mitad de la descarga.'
         ]
       },
       {
-        heading: 'Casos Límite Que Conviene Conocer',
+        heading: 'Casos límite que conviene conocer',
         bullets: [
           'Enlaces frente a archivos: los enlaces web no son descargables; CQD descarga adjuntos reales (PDF, Docs exportados, imágenes, vídeos, hojas de cálculo).',
           'Archivos grandes de Drive: pueden mostrar el aviso de "no se puede analizar en busca de virus"; tenemos una guía dedicada para ese aviso.',
@@ -1083,7 +1090,7 @@ export const seoPages = {
         ]
       },
       {
-        heading: 'Quién Se Beneficia Más',
+        heading: 'Quién se beneficia más',
         paragraphs: [
           'Estudiantes que preparan paquetes de estudio sin conexión antes de los exámenes, profesores que archivan sus materiales al final del curso y cualquiera con una conexión lenta o limitada que prefiera una sola pasada en lugar de pulsaciones durante todo el día.'
         ]
@@ -1134,7 +1141,7 @@ export const seoPages = {
     description:
       'Scarica tutti gli allegati di Google Classroom in un clic. Estensione gratuita per Chrome, Firefox ed Edge — senza account, senza registrazione e senza upload.',
     eyebrow: 'Guida',
-    h1: 'Come Scaricare Tutti Gli Allegati Da Google Classroom',
+    h1: 'Come scaricare tutti gli allegati da Google Classroom',
     intro:
       'Per scaricare tutti gli allegati da Google Classroom in una sola passata, installa un\'estensione di download in blocco come Classroom Quick Downloader (CQD), apri la classe e premi Download All: ogni file viene salvato sul tuo dispositivo in una volta sola. Manualmente, dovresti aprire l\'anteprima di ogni file e salvarlo uno alla volta.',
     keywords:
@@ -1143,7 +1150,7 @@ export const seoPages = {
     showProductStats: true,
     sections: [
       {
-        heading: 'Perché Questo Flusso È Importante',
+        heading: 'Perché questo flusso è importante',
         paragraphs: [
           'Google Classroom non ha un pulsante nativo per scaricare tutto. Quando un insegnante pubblica un compito con un foglio di lavoro, una presentazione, un PDF e tre link, Classroom tratta ogni allegato come un compito a sé: apri il file, aspetti l\'anteprima, trovi il pulsante di download, salvi e torni indietro per il successivo.',
           'Quel ciclo costa dai dieci ai venti secondi per file. Con trenta allegati in un compito sono dai cinque ai dieci minuti passati solo a cliccare e aspettare. Moltiplicato per sei materie in una settimana di verifiche, raccogliere i tuoi materiali diventa una delle parti più lente dello studiare.',
@@ -1151,7 +1158,7 @@ export const seoPages = {
         ]
       },
       {
-        heading: 'Passo Per Passo: Scaricare Tutto Con Un Clic',
+        heading: 'Passo per passo: scaricare tutto con un clic',
         paragraphs: ['Dopo l\'installazione, tutto avviene nelle pagine che usi già:'],
         bullets: [
           'Installa CQD dal Chrome Web Store, dalla [nostra guida Firefox](/install/firefox) o dalla [nostra guida Edge](/install/edge) — senza account.',
@@ -1163,14 +1170,14 @@ export const seoPages = {
         ]
       },
       {
-        heading: 'Cosa Succede Sotto Il Cofano',
+        heading: 'Cosa succede sotto il cofano',
         paragraphs: [
           'CQD legge la struttura della pagina di Classroom per trovare le schede degli allegati e attiva lo stesso flusso di download del browser. I file viaggiano direttamente dai server di Google al tuo dispositivo: l\'estensione non carica mai i tuoi file da nessuna parte e non li instrada tramite server di terze parti.',
           'I file arrivano nella cartella Download con i nomi originali. Nessun formato proprietario e nessuna penalità se chiudi la scheda a metà download.'
         ]
       },
       {
-        heading: 'Casi Particolari Da Conoscere',
+        heading: 'Casi particolari da conoscere',
         bullets: [
           'Link e file: i link web non sono scaricabili; CQD punta agli allegati reali (PDF, esportazioni di Docs, immagini, video, fogli di calcolo).',
           'File grandi su Drive: possono mostrare l\'avviso "non è possibile analizzare il file alla ricerca di virus"; abbiamo una guida dedicata.',
@@ -1183,7 +1190,7 @@ export const seoPages = {
         ]
       },
       {
-        heading: 'A Chi Serve Di Più',
+        heading: 'A chi serve di più',
         paragraphs: [
           'Studenti che preparano pacchetti di studio offline prima delle verifiche, insegnanti che archiviano i materiali a fine corso e chiunque abbia una connessione lenta o a consumo e preferisca una sola passata invece di clic distribuiti per tutta la giornata.'
         ]

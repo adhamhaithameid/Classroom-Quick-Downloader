@@ -299,7 +299,7 @@ describe('route render smoke coverage', () => {
     const html = squish(body);
     expect(html).toContain('Google Classroom ZIP Download');
     expect(html).toContain('Comparison At A Glance');
-    expect(html).toContain('CQD By The Numbers');
+    expect(html).toContain('CQD by the numbers');
     expect(html).toContain('Google Takeout');
   });
 
@@ -317,8 +317,8 @@ describe('route render smoke coverage', () => {
     }
     expect(es.head).toContain('og:locale" content="es_ES"');
     expect(it.head).toContain('og:locale" content="it_IT"');
-    expect(squish(es.body)).toContain('Cómo Descargar Todos Los Adjuntos');
-    expect(squish(it.body)).toContain('Come Scaricare Tutti Gli Allegati');
+    expect(squish(es.body)).toContain('Cómo descargar todos los adjuntos');
+    expect(squish(it.body)).toContain('Come scaricare tutti gli allegati');
   });
 
   it('renders trust and comparison SEO pages', () => {

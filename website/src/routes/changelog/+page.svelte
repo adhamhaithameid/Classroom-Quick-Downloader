@@ -67,12 +67,17 @@
           ? entry.fixed.filter((item) => typeof item === 'string' && item.trim())
           : [];
         if (!summary && highlights.length > 0) summary = highlights[0];
+        /* Summary-only releases carry their summary again as the one
+           change ("Summary: ..."); listing it under Highlights repeated the
+           same sentence twice on every card. */
+        const norm = (text: string) => text.replace(/^summary:\s*/i, '').trim().toLowerCase();
+        const uniqueHighlights = highlights.filter((item) => norm(item) !== norm(summary));
 
         return {
           version,
           title,
           summary: summary || 'No summary available.',
-          highlights,
+          highlights: uniqueHighlights,
           added,
           changed,
           fixed
@@ -473,7 +478,9 @@
   /* ── Layout ─────────────────────── */
   .cl-layout {
     display: grid;
-    grid-template-columns: 210px 1fr;
+    /* minmax(0, 1fr): a long non-wrapping chip row must not widen the
+       column past the viewport (mobile overflow). */
+    grid-template-columns: 210px minmax(0, 1fr);
     gap: 32px;
     align-items: start;
   }
@@ -650,7 +657,7 @@
   /* ── Responsive ────────────────── */
   @media (max-width: 900px) {
     .cl-layout {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: 20px;
     }
 
