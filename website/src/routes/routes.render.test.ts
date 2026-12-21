@@ -226,7 +226,10 @@ describe('route render smoke coverage', () => {
     expect(head).toContain('Privacy — Classroom Quick Downloader');
     expect(head).toContain('/privacy');
     // Ink headline with the last word wrapped in the green gradient span.
-    expect(html.replace(/<[^>]+>/g, "")).toContain(privacyContent.headline);
+    const words = privacyContent.headline.split(' ');
+    const last = words.pop();
+    expect(html).toContain(`${words.join(' ')} <span class="hl-em`);
+    expect(html).toContain(`>${last}</span>`);
     expect(html).toContain(privacyContent.sections[0]?.title ?? '');
     expect(html).toContain(privacyContent.sections[1]?.title ?? '');
     expect(html).toContain('Read full privacy policy');
