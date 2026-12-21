@@ -126,7 +126,6 @@ export function createUpdateDotController(deps: UpdateDotDeps = {}): UpdateDotCo
     try {
       const state = await readState();
       if (!force && state && now() - state.checkedAt < MIN_CHECK_INTERVAL_MS) return;
-      const base = state ?? { latestVersion: null, pendingVersion: null, pendingReason: null };
       let latest: string | null = null;
       let failed = false;
       try {
@@ -139,6 +138,10 @@ export function createUpdateDotController(deps: UpdateDotDeps = {}): UpdateDotCo
       } catch {
         failed = true;
       }
+      // Re-read after the fetch: onInstalled/onUpdateAvailable (or anything
+      // else) may have written while it was in flight, and a stale copy
+      // would wipe that signal.
+      const base = (await readState()) ?? { latestVersion: null, pendingVersion: null, pendingReason: null };
       // A failure keeps the previous version but still stamps checkedAt, so
       // the next try waits FAILURE_RETRY_MS instead of firing on every wake
       // (2026-12 incident: retry-on-wake exhausted the worker's daily quota).

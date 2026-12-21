@@ -145,6 +145,19 @@ describe('background update dot (08fg.3)', () => {
     expect(fetchImpl).toHaveBeenCalledTimes(1);
   });
 
+  it('keeps state written while a failing check was in flight', async () => {
+    // CI qa-09: the boot check failed slowly, then wrote the state it read
+    // before the fetch and wiped an update signal stored in the meantime.
+    const t = 1_000 * DAY_MS;
+    const fetchImpl = vi.fn(async () => {
+      env.store[UPDATE_STATE_KEY] = { latestVersion: '9.9.9', checkedAt: t, pendingVersion: '1.9.3', pendingReason: 'updated' };
+      return new Response('{}', { status: 500 });
+    });
+    const c = createUpdateDotController({ fetchImpl, now: () => t });
+    await c.checkNow(true);
+    expect(env.store[UPDATE_STATE_KEY]).toMatchObject({ latestVersion: '9.9.9', pendingVersion: '1.9.3', pendingReason: 'updated' });
+  });
+
   it('routes the update-check alarm to checkNow', async () => {
     const fetchImpl = vi.fn(async () => changelogResponse('1.9.4'));
     const c = createUpdateDotController({ fetchImpl, now: () => 1_000 * DAY_MS });
