@@ -1,8 +1,8 @@
 /* AUTO-GENERATED FILE. DO NOT EDIT DIRECTLY. */
 export const WEBSITE_MANUAL_RELEASE_VERSION = {
-  "generatedAt": 1797838492209,
-  "extension": "1.9.22",
+  "generatedAt": 1797846914602,
+  "extension": "1.9.23",
   "cloudflareWorker": "3.0.0",
   "oracleBackend": "6.0.0",
-  "websiteLabel": "v1.9.22"
+  "websiteLabel": "v1.9.23"
 } as const;

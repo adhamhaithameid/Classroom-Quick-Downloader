@@ -172,6 +172,21 @@ describe('background update dot (08fg.3)', () => {
     }
   });
 
+  it('a failed check never writes the shared update state', async () => {
+    // Production QA replay: another writer seeded the state between the
+    // re-read and the write. A failure now writes only its own back-off key.
+    const t = 1_000 * DAY_MS;
+    env.store[UPDATE_STATE_KEY] = { latestVersion: '9.9.9', checkedAt: 0, pendingVersion: null, pendingReason: null };
+    const c = createUpdateDotController({
+      fetchImpl: vi.fn(async () => new Response('{}', { status: 500 })),
+      now: () => t,
+    });
+    await c.checkNow(true);
+    const writes = (chrome.storage.local.set as ReturnType<typeof vi.fn>).mock.calls.map((call) => Object.keys(call[0]));
+    expect(writes.flat()).not.toContain(UPDATE_STATE_KEY);
+    expect(env.store[UPDATE_STATE_KEY]).toMatchObject({ latestVersion: '9.9.9', checkedAt: 0 });
+  });
+
   it('routes the update-check alarm to checkNow', async () => {
     const fetchImpl = vi.fn(async () => changelogResponse('1.9.4'));
     const c = createUpdateDotController({ fetchImpl, now: () => 1_000 * DAY_MS });

@@ -31,6 +31,7 @@ export const privacyContent: ManualPrivacyContent = {
         'Download outcomes (success, fail, cancel) as counts — never individual file details.',
         'Browser and extension version for compatibility tracking.',
         'Country-level activity trends for service quality monitoring.',
+        "Your install's total number of downloaded files, with a random install ID that is not linked to your name, email or Google account. Sent at most once a week and on download milestones; on Firefox only if you allow technical data.",
         'Aggregate page and interaction counts on the CQD website (e.g. which guides are read or which FAQ questions are opened) — no personal identifiers attached.'
       ]
     },

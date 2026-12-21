@@ -29,11 +29,12 @@ export default tseslint.config(
       globals: { ...globals.browser, ...globals.webextensions },
       parserOptions: {
         projectService: {
-          // Config files and the one test that tsconfig.json excludes.
+          // Config files, the one test that tsconfig.json excludes, and the bench.
           allowDefaultProject: [
             "*.config.ts",
             "vitest.mutation.config.ts",
             "tests/integration-extension-cloudflare.test.ts",
+            "bench/detect.bench.ts",
           ],
         },
         tsconfigRootDir: import.meta.dirname,

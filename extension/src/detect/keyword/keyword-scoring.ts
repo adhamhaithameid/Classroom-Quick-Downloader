@@ -34,7 +34,7 @@ import {
   getCommentKeywords,
   getEditedKeywords,
   preloadKeywords,
-  clearKeywordCache,
+  clearKeywordCache as clearLoaderKeywordCache,
   detectPageLanguage,
   normalizeText,
   normalizeForComparison,
@@ -766,6 +766,45 @@ function editedLayer4_Exclusion(post: HTMLElement, matchedText: string | null): 
 // PUBLIC API
 // ============================================================================
 
+// Combined deduped keyword sets are static per language, but scoreComments /
+// scoreEdited run per post per scan — memoize the Set rebuilds. Keyword
+// tables rebuild deterministically, so an entry can never go stale.
+const COMBINED_COMMENT_CACHE = new Map<string, CommentKeywords>();
+const COMBINED_EDITED_CACHE = new Map<string, string[]>();
+
+function getCombinedCommentKeywords(lang: string): CommentKeywords {
+  const cached = COMBINED_COMMENT_CACHE.get(lang);
+  if (cached) return cached;
+  const keywords = getCommentKeywords(lang);
+  const enKeywords = getCommentKeywords('en');
+  const arKeywords = getCommentKeywords('ar');
+  const combined: CommentKeywords = {
+    singular: [...new Set([...keywords.singular, ...enKeywords.singular, ...arKeywords.singular])],
+    plural: [...new Set([...keywords.plural, ...enKeywords.plural, ...arKeywords.plural])],
+    classComment: [...new Set([...keywords.classComment, ...enKeywords.classComment, ...arKeywords.classComment])],
+  };
+  COMBINED_COMMENT_CACHE.set(lang, combined);
+  return combined;
+}
+
+function getCombinedEditedKeywords(lang: string): string[] {
+  const cached = COMBINED_EDITED_CACHE.get(lang);
+  if (cached) return cached;
+  const keywords = getEditedKeywords(lang);
+  const enKeywords = getEditedKeywords('en');
+  const arKeywords = getEditedKeywords('ar');
+  const combined = [...new Set([...keywords, ...enKeywords, ...arKeywords])];
+  COMBINED_EDITED_CACHE.set(lang, combined);
+  return combined;
+}
+
+/** Clear the loader cache and the combined-set memo together. */
+function clearKeywordCache(): void {
+  clearLoaderKeywordCache();
+  COMBINED_COMMENT_CACHE.clear();
+  COMBINED_EDITED_CACHE.clear();
+}
+
 /**
  * Score comment flags for a single post.
  *
@@ -779,16 +818,7 @@ export function scoreComments(
   post: HTMLElement,
   lang: string,
 ): { score: number; count: number | null; matchedText: string | null; layers: CommentLayerResult[] } {
-  const keywords = getCommentKeywords(lang);
-  const enKeywords = getCommentKeywords('en');
-  const arKeywords = getCommentKeywords('ar');
-
-  // Combine keywords (deduped)
-  const combined: CommentKeywords = {
-    singular: [...new Set([...keywords.singular, ...enKeywords.singular, ...arKeywords.singular])],
-    plural: [...new Set([...keywords.plural, ...enKeywords.plural, ...arKeywords.plural])],
-    classComment: [...new Set([...keywords.classComment, ...enKeywords.classComment, ...arKeywords.classComment])],
-  };
+  const combined = getCombinedCommentKeywords(lang);
 
   // Layer 0: DOM Truth — if found, return immediately
   const l0 = commentLayer0_DOMTruth(post, combined);
@@ -828,10 +858,7 @@ export function scoreEdited(
   post: HTMLElement,
   lang: string,
 ): { score: number; matchedText: string | null; hasDateProximity: boolean; layers: EditedLayerResult[] } {
-  const keywords = getEditedKeywords(lang);
-  const enKeywords = getEditedKeywords('en');
-  const arKeywords = getEditedKeywords('ar');
-  const combined = [...new Set([...keywords, ...enKeywords, ...arKeywords])];
+  const combined = getCombinedEditedKeywords(lang);
 
   const l1 = editedLayer1_GoldenSelectors(post, combined);
   const l2 = editedLayer2_Semantic(post, combined);

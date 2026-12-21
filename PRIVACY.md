@@ -72,7 +72,7 @@ We want to be crystal clear about what we **never** touch:
 | **Course Names or Classroom Content** | We do not scrape page content, assignment names, course titles, or teacher comments. |
 | **Your IP Address** | While Cloudflare uses your IP to determine your country, we never see or store the IP itself. |
 | **Browsing History** | We do not track which pages you visit, which courses you're enrolled in, or your activity on Google Classroom. |
-| **Device Fingerprints** | We do not generate or store unique device identifiers. |
+| **Device Fingerprints** | We do not fingerprint your device. The only identifier is a random install ID (see "Lifetime download count" below). It is not linked to your name, email or Google account. |
 
 ---
 
@@ -98,6 +98,10 @@ Our backend stores data as **aggregate counters**, not individual user profiles.
 - We **don't** see: `"John Doe downloaded 3 PDFs at 3:45 PM"`
 
 There is no user ID, session ID, or any mechanism to link data points back to a specific person.
+
+### Lifetime download count (since extension 1.9.23)
+
+Each install has a random install ID, made on your device. The extension sends this ID with your install's total number of downloaded files and your browser name. It sends this on download milestones, on every 100th download, and at most once a week. The worker keeps one counter per install ID (the highest total it has seen) to add up the real number of downloads. The install ID is not linked to your name, email, Google account or IP address. On Firefox the extension sends it only if you allow technical data. You can turn usage stats off in the extension settings to stop it.
 
 ---
 
@@ -128,7 +132,8 @@ Your Browser → Cloudflare Worker (Edge) → Oracle Cloud Backend → Archived 
 
 - **Raw event buffers** are processed and flushed within minutes.
 - **Aggregated hourly data** is retained indefinitely for trend analysis.
-- There are no individual-level records to delete, as they were never created.
+- **Per-install download counters** (random install ID, total count, browser, last update time) are kept for trend analysis. Turning off usage stats or uninstalling the extension stops new reports. A counter holds only a random ID, a number, a browser name and a time.
+- Apart from these counters, there are no individual-level records.
 
 ---
 

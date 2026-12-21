@@ -4712,9 +4712,13 @@ export class DownloadsDurable {
     return {
       slotKey,
       snapshotAtUtc: now,
-      // Public total: real downloads plus the frozen pre-fix event count.
+      // Public total: real downloads plus the frozen pre-fix event count,
+      // or the sum of per-install lifetime counts when that is larger.
       downloads: clampInt(
-        this.d.totalDownloads + (this.d.legacyNonDownloadEvents ?? 0),
+        Math.max(
+          this.d.totalDownloads + (this.d.legacyNonDownloadEvents ?? 0),
+          computeDownloadCountAggregates(this.d.downloadCounts).total,
+        ),
         0,
         Number.MAX_SAFE_INTEGER,
         0,
@@ -5323,9 +5327,12 @@ export class DownloadsDurable {
     // Worldwide map: fold the report's server-captured country into the
     // bounded per-country totals. Unknown/junk codes land in the ZZ rest
     // bucket; the collapse keeps the map at top-N named countries plus ZZ.
+    // Reports carry cumulative totals: add only this install's increase
+    // over its previous count, or later reports count the same files again.
     const countryKey = normalizeCountryCode(country) || DOWNLOAD_COUNTS_REST_COUNTRY;
+    const increase = nextCount - (existing?.count ?? 0);
     this.d.downloadCountsByCountry[countryKey] =
-      (this.d.downloadCountsByCountry[countryKey] ?? 0) + lifetimeCount;
+      (this.d.downloadCountsByCountry[countryKey] ?? 0) + Math.max(0, increase);
     this.d.downloadCountsByCountry = collapseDownloadCountsByCountry(
       this.d.downloadCountsByCountry,
     );
