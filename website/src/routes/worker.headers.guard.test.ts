@@ -179,4 +179,23 @@ describe('Cloudflare worker duplicate home redirects', () => {
       expect(fallback).toContain(name);
     }
   });
+
+  it('answers 404 for the email template previews, never the page', async () => {
+    const { default: worker } = await loadWorkerModule();
+    const seen: string[] = [];
+    const notFoundEnv = {
+      ASSETS: {
+        fetch: async (req: Request) => {
+          seen.push(new URL(req.url).pathname);
+          return new Response('<html>not found</html>', { headers: { 'content-type': 'text/html' } });
+        }
+      }
+    };
+    for (const path of ['/emails', '/emails/', '/emails2', '/emails2/']) {
+      const response = await worker.fetch(new Request(`${ORIGIN}${path}`), notFoundEnv);
+      expect(response.status).toBe(404);
+      expect(response.headers.get('x-frame-options')).toBe('DENY');
+    }
+    expect(seen.every((p) => p === '/404.html')).toBe(true);
+  });
 });

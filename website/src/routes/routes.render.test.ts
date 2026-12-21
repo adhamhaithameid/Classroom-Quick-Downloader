@@ -180,7 +180,7 @@ describe('route render smoke coverage', () => {
 
     expect(head).toContain('Uninstall Feedback — Classroom Quick Downloader');
     expect(head).toContain('noindex, nofollow');
-    expect(html).toContain("We'd love to hear why.");
+    expect(html).toMatch(/We'd love to hear <span[^>]*>why\.<\/span>/);
     expect(html).toContain('What made you uninstall?');
 
     // Reason pills are mutually-exclusive toggle buttons. Selection was
@@ -212,7 +212,7 @@ describe('route render smoke coverage', () => {
 
     expect(head).toContain('404 — Classroom Quick Downloader');
     expect(head).toContain('noindex, nofollow');
-    expect(html).toContain('Page not found');
+    expect(html).toMatch(/Page <span[^>]*>not found\.<\/span>/);
     expect(html).toContain('Go home');
     expect(html).toContain('Browse FAQ');
     expect(html).toContain('Overview');
@@ -225,7 +225,8 @@ describe('route render smoke coverage', () => {
 
     expect(head).toContain('Privacy — Classroom Quick Downloader');
     expect(head).toContain('/privacy');
-    expect(html).toContain(privacyContent.headline);
+    // Ink headline with the last word wrapped in the green gradient span.
+    expect(html.replace(/<[^>]+>/g, "")).toContain(privacyContent.headline);
     expect(html).toContain(privacyContent.sections[0]?.title ?? '');
     expect(html).toContain(privacyContent.sections[1]?.title ?? '');
     expect(html).toContain('Read full privacy policy');
@@ -241,7 +242,7 @@ describe('route render smoke coverage', () => {
     expect(head).toContain('FAQ');
     expect(head).toContain('/faq');
     expect(head).toContain('FAQPage');
-    expect(html).toContain('Frequently Asked Questions');
+    expect(html).toMatch(/Frequently asked <span[^>]*>questions<\/span>/);
     expect(html).toContain('What is Classroom Quick Downloader?');
     expect(html).toContain('Which browsers are supported?');
     expect(html).toContain('How does');
@@ -256,7 +257,7 @@ describe('route render smoke coverage', () => {
     const html = squish(body);
 
     expect(head).toContain('/download-all-attachments-google-classroom');
-    expect(html).toContain('How To Download All Attachments From Google Classroom');
+    expect(html).toContain('How to download all attachments from Google Classroom');
     expect(html).toContain('Install for Chrome');
   });
 
@@ -290,15 +291,15 @@ describe('route render smoke coverage', () => {
     const html = squish(body);
 
     expect(head).toContain('/install/chrome');
-    expect(html).toContain('Install CQD For Chrome');
+    expect(html).toContain('Install CQD for Chrome');
     expect(html).toContain('Install from Chrome Web Store');
   });
 
   it('renders the ZIP methods page with stats block and comparison table', () => {
     const { body } = render(DownloadAsZipPage);
     const html = squish(body);
-    expect(html).toContain('Google Classroom ZIP Download');
-    expect(html).toContain('Comparison At A Glance');
+    expect(html).toContain('Google Classroom ZIP download');
+    expect(html).toContain('Comparison at a glance');
     expect(html).toContain('CQD by the numbers');
     expect(html).toContain('Google Takeout');
   });
@@ -328,7 +329,7 @@ describe('route render smoke coverage', () => {
     const compareHtml = squish(compareRendered.body);
 
     expect(securityRendered.head).toContain('/security');
-    expect(securityHtml).toContain('Security Overview');
+    expect(securityHtml).toContain('Security overview');
     expect(compareRendered.head).toContain('/compare/classroom-quick-downloader-vs-classfetch');
     expect(compareHtml).toContain('Classroom Quick Downloader vs Classfetch');
   });

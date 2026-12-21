@@ -1,4 +1,6 @@
 <script lang="ts">
+  import BrandIcon from '#lib/components/BrandIcon.svelte';
+  import BrowserIcon from '#lib/components/BrowserIcon.svelte';
   import { resolvePath } from '#lib/navigation/resolvePath.ts';
   import { onMount } from 'svelte';
   import { resolve } from '$app/paths';
@@ -9,6 +11,10 @@
   import { browserDisplayName, detectBrowserFromNavigator, type BrowserKey } from '#lib/browser/detect.ts';
   import type { OverviewResponse } from '#lib/types/public.ts';
   import logo from '#lib/assets/cqd-logo.svg';
+
+  /** Pages that end with their own install block (uninstall) hide the
+      footer CTA, so the same three buttons never show twice in a row. */
+  export let hideCta = false;
 
   type SnapshotLinks = OverviewResponse['links'];
 
@@ -71,7 +77,11 @@
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const cleanups: Array<() => void> = [];
 
-    const STEP_MS = 55; /* fixed per-step offset: the systematic beat */
+    const STEP_MS = 40; /* fixed per-step offset: the systematic beat */
+    /* A zone never waits longer than this for the zone before it. Landing
+       straight at the bottom used to chain every zone and left the footer
+       blank for over a second. */
+    const CHAIN_MAX_WAIT = 120;
     const CHAIN_GAP = 120; /* breathing room between chained zones */
     const CHAIN_CAP = 440; /* one zone's max contribution to the chain */
     const ARM_LINE = 0.92; /* arm only what sits below 92% of the viewport */
@@ -95,7 +105,7 @@
         pendingZones.delete(zone);
         const steps = zoneSteps.get(zone) ?? [];
         const now = performance.now();
-        const start = Math.max(now, chainUntil);
+        const start = Math.max(now, Math.min(chainUntil, now + CHAIN_MAX_WAIT));
         chainUntil = start + Math.min(steps.length * STEP_MS, CHAIN_CAP) + CHAIN_GAP;
         const base = Math.round(start - now);
         steps.forEach((el, i) => {
@@ -254,6 +264,12 @@
       /* How long a stationary cursor keeps pushing the field before the
          wordmark is allowed to settle (see lastPointerMoveAt). */
       const CURSOR_LIVE_MS = 600;
+      /* Bleed: the canvas extends past the glyphs on every side, so pushed
+         dots fly into open space instead of being cut off at the text box. */
+      const BLEED_X = 24;
+      const BLEED_Y = 72;
+      /* Dots farther than this from home draw in the brighter green. */
+      const LIT_DISTANCE = 6;
 
       type Dot = {
         hx: number;
@@ -301,6 +317,11 @@
       /* One pre-rendered dot, blitted per particle. Tessellating thousands
          of arcs into a fresh Path2D every frame was the hover lag. */
       let sprite: HTMLCanvasElement | null = null;
+      let litSprite: HTMLCanvasElement | null = null;
+      let entered = false;
+      /* True while the entrance pulls scattered dots home; displacement
+         counts as motion only during this phase. */
+      let assembling = false;
       /* The whole wordmark at rest, rendered once. Each frame blits it in a
          single call and repaints only the dots that have left home. */
       let rest: HTMLCanvasElement | null = null;
@@ -318,6 +339,18 @@
         sctx.arc(side / 2, side / 2, side / 2, 0, 6.2832);
         sctx.fill();
         sprite = s;
+
+        const lit = document.createElement('canvas');
+        lit.width = side;
+        lit.height = side;
+        const lctx = lit.getContext('2d');
+        if (lctx) {
+          lctx.fillStyle = '#22c55e';
+          lctx.beginPath();
+          lctx.arc(side / 2, side / 2, side / 2, 0, 6.2832);
+          lctx.fill();
+          litSprite = lctx ? lit : null;
+        }
 
         const base = document.createElement('canvas');
         base.width = cv.width;
@@ -346,7 +379,13 @@
         }
         for (const p of moved) ctx.clearRect(p.hx - r, p.hy - r, d, d);
         ctx.globalAlpha = 0.82;
-        for (const p of moved) ctx.drawImage(sprite, p.x - r, p.y - r, d, d);
+        const lit2 = LIT_DISTANCE * LIT_DISTANCE;
+        for (const p of moved) {
+          const dx = p.x - p.hx;
+          const dy = p.y - p.hy;
+          if (litSprite && dx * dx + dy * dy > lit2) ctx.drawImage(litSprite, p.x - r, p.y - r, d, d);
+          else ctx.drawImage(sprite, p.x - r, p.y - r, d, d);
+        }
         ctx.globalAlpha = 1;
       }
 
@@ -435,8 +474,11 @@
              redrawing the full wordmark canvas at 60fps forever. */
           if (Math.abs(p.vx) + Math.abs(p.vy) > 0.05) {
             energy = true;
+          } else if (assembling && Math.abs(p.x - p.hx) + Math.abs(p.y - p.hy) > 0.5) {
+            energy = true;
           }
         }
+        if (!energy) assembling = false;
         return energy;
       }
 
@@ -463,6 +505,21 @@
           lastTime = performance.now();
           raf = requestAnimationFrame(frame);
         }
+      }
+
+      /* One-time entrance: the dots start scattered around their home and
+         the springs pull them into the wordmark. Runs once, on first view. */
+      function assemble(): void {
+        for (const p of dots) {
+          const angle = Math.random() * 6.2832;
+          const dist = 30 + Math.random() * 70;
+          p.x = p.hx + Math.cos(angle) * dist;
+          p.y = p.hy + Math.sin(angle) * dist * 0.6;
+          p.vx = 0;
+          p.vy = 0;
+        }
+        assembling = true;
+        startLoop();
       }
 
       function firePulse(x: number, y: number): void {
@@ -510,7 +567,9 @@
           for (let y = 0; y < height; y += grid) {
             for (let x = 0; x < innerW; x += grid) {
               if (data[(y * innerW + x) * 4 + 3] > 120) {
-                out.push({ hx: x, hy: y, x, y, vx: 0, vy: 0, spin: Math.random() * 2 - 1 });
+                const hx = x + BLEED_X;
+                const hy = y + BLEED_Y;
+                out.push({ hx, hy, x: hx, y: hy, vx: 0, vy: 0, spin: Math.random() * 2 - 1 });
               }
             }
           }
@@ -526,11 +585,13 @@
         gridSize = grid;
         pulses = [];
 
-        cw = innerW;
-        ch = height;
-        cv.width = Math.round(innerW * dpr);
-        cv.height = Math.round(height * dpr);
-        cv.style.height = `${height}px`;
+        cw = innerW + BLEED_X * 2;
+        ch = height + BLEED_Y * 2;
+        cv.width = Math.round(cw * dpr);
+        cv.height = Math.round(ch * dpr);
+        cv.style.width = `${cw}px`;
+        cv.style.height = `${ch}px`;
+        cv.style.margin = `-${BLEED_Y}px -${BLEED_X}px`;
         ctx = cv.getContext('2d');
         if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         buildSprite();
@@ -599,8 +660,12 @@
       const visibilityObserver = new IntersectionObserver(
         (entries) => {
           megaVisible = entries.some((e) => e.isIntersecting);
+          if (!entered && entries.some((e) => e.intersectionRatio >= 0.35)) {
+            entered = true;
+            assemble();
+          }
         },
-        { threshold: 0.05 }
+        { threshold: [0.05, 0.35] }
       );
 
       if (!reducedMotion) {
@@ -639,6 +704,7 @@
 <footer class="cqd-footer" bind:this={footerEl}>
   <!-- Layer 1 — final installation CTA. data-ft-zone marks a cascade zone;
        data-ft marks its steps, which run in DOM order on reveal. -->
+  {#if !hideCta}
   <section class="ft-cta" data-ft-zone aria-labelledby="ft-cta-title">
     <div class="ft-inner ft-cta-inner">
       <p class="ft-eyebrow" data-ft>One last click</p>
@@ -678,6 +744,7 @@
       <p class="ft-cta-note" data-ft>Works with Brave, Opera, Vivaldi, Arc and more.</p>
     </div>
   </section>
+  {/if}
 
   <!-- Layer 2 — product identity + navigation grid -->
   <div class="ft-grid-wrap" data-ft-zone>
@@ -730,17 +797,17 @@
           <ul class="ft-links ft-links-install">
             <li>
               <a href={storeLink('chrome')} target="_blank" rel="noopener noreferrer" on:click={() => trackFooterInstall('chrome')}>
-                Chrome <span class="ft-arrow" aria-hidden="true">↗</span>
+                <span class="ft-link-icon ft-browser-icon"><BrowserIcon browser="chrome" /></span>Chrome <span class="ft-arrow" aria-hidden="true">↗</span>
               </a>
             </li>
             <li>
               <a href={storeLink('firefox')} target="_blank" rel="noopener noreferrer" on:click={() => trackFooterInstall('firefox')}>
-                Firefox <span class="ft-arrow" aria-hidden="true">↗</span>
+                <span class="ft-link-icon ft-browser-icon"><BrowserIcon browser="firefox" /></span>Firefox <span class="ft-arrow" aria-hidden="true">↗</span>
               </a>
             </li>
             <li>
               <a href={storeLink('edge')} target="_blank" rel="noopener noreferrer" on:click={() => trackFooterInstall('edge')}>
-                Edge <span class="ft-arrow" aria-hidden="true">↗</span>
+                <span class="ft-link-icon ft-browser-icon"><BrowserIcon browser="edge" /></span>Edge <span class="ft-arrow" aria-hidden="true">↗</span>
               </a>
             </li>
             <li><a href={resolvePath('install/chrome')}>Chrome guide</a></li>
@@ -764,10 +831,10 @@
           <h2 class="ft-label">Connect</h2>
           <ul class="ft-links">
             <li>
-              <a href={githubUrl} target="_blank" rel="noopener noreferrer">GitHub</a>
+              <a href={githubUrl} target="_blank" rel="noopener noreferrer"><span class="ft-link-icon"><BrandIcon brand="github" /></span>GitHub</a>
             </li>
             <li>
-              <a class="ft-link-bmc" href={BUY_COFFEE_URL} target="_blank" rel="noopener noreferrer nofollow">Buy Me a Coffee <span class="ft-arrow" aria-hidden="true">↗</span></a>
+              <a class="ft-link-bmc" href={BUY_COFFEE_URL} target="_blank" rel="noopener noreferrer nofollow"><span class="ft-link-icon"><BrandIcon brand="bmc" /></span>Buy Me a Coffee <span class="ft-arrow" aria-hidden="true">↗</span></a>
             </li>
             <li>
               <a href={reportIssueUrl} target="_blank" rel="noopener noreferrer">Report issue</a>
@@ -1180,6 +1247,19 @@
     transform: translate(3px, -3px);
   }
 
+  /* Logos beside product links (browsers, GitHub, Buy Me a Coffee). */
+  .ft-link-icon {
+    display: inline-flex;
+    align-items: center;
+    margin-right: 0.45em;
+    vertical-align: -0.12em;
+  }
+
+  .ft-browser-icon :global(svg) {
+    width: 1em;
+    height: 1em;
+  }
+
   /* ── Giant dot-matrix wordmark ────────────── */
 
   .ft-mega {
@@ -1192,9 +1272,11 @@
     padding: 0 24px clamp(20px, 3vw, 36px);
   }
 
+  /* Width, height and the negative bleed margins are set by the script so
+     the glyphs keep their place while dots can fly past the text box. */
   .ft-mega-canvas {
     display: block;
-    width: 100%;
+    max-width: none;
     height: auto;
     user-select: none;
     pointer-events: none;
@@ -1225,7 +1307,7 @@
   }
 
   .cqd-footer :global([data-ft].ft-go) {
-    animation: ft-click-in 0.55s var(--ft-click-ease) backwards;
+    animation: ft-click-in 0.45s var(--ft-click-ease) backwards;
   }
 
   @keyframes ft-click-in {

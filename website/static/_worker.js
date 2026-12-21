@@ -1,9 +1,8 @@
 const LEGACY_HOST = 'classroom-quick-downloader-website.pages.dev';
 const CANONICAL_HOST = 'classroom-quick-downloader.adhamhaithameid.is-a.dev';
-const EMAILS_PATH = '/emails';
 const IMMUTABLE_PREFIX = '/_app/immutable/';
 const IMMUTABLE_CACHE_CONTROL = 'public, max-age=31536000, immutable';
-const EMAILS2_PATH = '/emails2';
+const EMAIL_PREVIEW_PATHS = new Set(['/emails', '/emails2']);
 
 // Duplicate URLs of the home page. Both used to serve a noindex page whose
 // canonical pointed at `/`, which Search Console lists under "Excluded by
@@ -146,9 +145,12 @@ export default {
       return Response.redirect(url.toString(), 301);
     }
 
-    if (url.pathname === EMAILS_PATH || url.pathname === `${EMAILS_PATH}/`) {
-      url.pathname = EMAILS2_PATH;
-      return Response.redirect(url.toString(), 308);
+    // Email template previews are a local design tool, never public.
+    if (EMAIL_PREVIEW_PATHS.has(url.pathname.replace(/\/+$/, ''))) {
+      const notFound = await env.ASSETS.fetch(new Request(new URL('/404.html', url), request));
+      return withSecurityHeaders(
+        new Response(notFound.body, { status: 404, headers: notFound.headers })
+      );
     }
 
     const asset = await env.ASSETS.fetch(request);
