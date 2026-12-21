@@ -1,0 +1,161 @@
+{
+  "files": {
+    "website/src/lib/components/AnimatedNumber.svelte": {
+      "name": "Animated counting number",
+      "description": "A number display that counts up smoothly to its final value (e.g. the download totals), with optional prefix and suffix and a chosen format. It can hold still until the number scrolls into view, and always shows the final value in the pre-rendered page so search engines and no-JS visitors see complete text. Used by the globe, the country map and several pages."
+    },
+    "website/src/lib/components/AnimatedNumber.ui.test.ts": {
+      "name": "Animated number rendering tests",
+      "description": "Checks the counting number renders its final value during the server-side render — so the pre-built page's HTML is complete — and shows prefixes and suffixes around the value correctly."
+    },
+    "website/src/lib/components/AnimatedNumericText.svelte": {
+      "name": "Animated numeric text",
+      "description": "Renders a piece of text that may contain numbers and animates just the numeric parts, with control over thousands-grouping and a stable starting value. Falls back to plain text with no wrappers when the text has no numbers. Used by the overview page and its editor."
+    },
+    "website/src/lib/components/AnimatedNumericText.ui.test.ts": {
+      "name": "Animated numeric text tests",
+      "description": "Checks the numeric-text component's rendering: numbers animate as expected, and text without any numbers comes out as plain text with no extra wrappers."
+    },
+    "website/src/lib/components/BalloonsOverlay.component.test.ts": {
+      "name": "Balloons overlay tests",
+      "description": "Checks the celebration overlay draws one balloon for each particle the engine is running — and draws nothing at all while hidden."
+    },
+    "website/src/lib/components/BalloonsOverlay.svelte": {
+      "name": "Balloon celebration overlay",
+      "description": "Draws the balloon celebration on screen: one drawn balloon per particle the engine produces, layered over the page when visible. The overview page uses it to celebrate with the visitor."
+    },
+    "website/src/lib/components/BrowserIcon.svelte": {
+      "name": "Browser brand icon",
+      "description": "A tiny component that shows the Chrome, Firefox or Edge brand mark by referencing the single copy of the artwork planted once per page (see BrowserIconSprite), so every icon on the page shares one set of color definitions. Used across the pages via the layout."
+    },
+    "website/src/lib/components/BrowserIconSprite.svelte": {
+      "name": "Browser icon artwork holder",
+      "description": "Plants one hidden copy of the Chrome, Firefox and Edge brand artwork into the page, which all the individual browser icons then reference. This keeps a single set of color definitions instead of a duplicate per icon. Imported once by the root layout."
+    },
+    "website/src/lib/components/CountryHeatmap.svelte": {
+      "name": "Country usage heatmap",
+      "description": "Draws a flat world map where each country is tinted from pale green to deep green by how many people use the extension there, with a color legend and tooltips naming the country and its count. Used by the overview page and its editor."
+    },
+    "website/src/lib/components/LoadingScreen.svelte": {
+      "name": "Page-change loading screen",
+      "description": "Shows a brief branded loading overlay when a page change takes longer than a moment (150 milliseconds), then fades it out when the new page arrives. Deliberately stays out of the way on instant navigations. Part of the site's root layout."
+    },
+    "website/src/lib/components/MediaLoader.component.test.ts": {
+      "name": "Media loader tests",
+      "description": "Guard for the media component: while a lazy video hasn't been activated yet, the component must never emit a broken image tag pointing at the video file — and ordinary images must still render as images."
+    },
+    "website/src/lib/components/MediaLoader.svelte": {
+      "name": "Image/video loader",
+      "description": "One component for showing images and videos across the site: handles lazy loading, a space-reserving skeleton with the right aspect ratio, width/height attributes so the page doesn't jump while the file loads, autoplay/loop/muted settings for video, and accessible labels. Used by the overview page, its editor, and other site libraries."
+    },
+    "website/src/lib/components/RotatingGlobe.svelte": {
+      "name": "Rotating usage globe",
+      "description": "A slowly spinning 3D-style globe (built from a real world map) showing where the extension is used: countries light up by usage count, hovering shows the country and its number, and tapping a country swings the globe around to face it. Used on the overview page and its editor."
+    },
+    "website/src/lib/components/seo-inline-links.test.ts": {
+      "name": "SEO inline-link tests",
+      "description": "Checks the guide pages turn written site links inside their text — in step bullets and section paragraphs — into real clickable links, so guides cross-link to each other properly."
+    },
+    "website/src/lib/components/SeoContentPage.guard.test.ts": {
+      "name": "SEO guide page guard tests",
+      "description": "Guard tests for the guide-page template: it must render the full content structure (headings, sections, tables, steps) and turn section links into descriptive anchors for cross-linking between guides."
+    },
+    "website/src/lib/components/SeoContentPage.svelte": {
+      "name": "SEO guide page template",
+      "description": "The shared template that builds the site's how-to guide pages (14 pages use it): lays out headings, sections, step lists, comparison tables, FAQs and related links from a page's written config, and handles the search-engine metadata. The workhorse behind the site's guide content."
+    },
+    "website/src/lib/components/SeoMeta.svelte": {
+      "name": "Search-engine metadata setter",
+      "description": "Sets what search engines and chat previews see for each page: the title, description, keywords, preview image, indexing rules, and the structured summaries (in search-engine and AI-answer format) that let results show rich details. Used by all 16+ pages to keep this consistent.",
+      "review": "new exports: alternates"
+    },
+    "website/src/lib/components/SiteFooter.perf.test.ts": {
+      "name": "Footer wordmark performance guard",
+      "description": "Keeps the footer's animated logo fast: checks its animation loop avoids two known slow patterns — a costly distance formula called per dot every frame, and rebuilding the dot outlines from scratch on every draw."
+    },
+    "website/src/lib/components/SiteFooter.svelte": {
+      "name": "Site footer",
+      "description": "The website's large footer, shown on every page: download buttons for Chrome, Firefox and Edge (with the visitor's own browser moved to the primary middle spot), links built from live snapshot data where available, the animated dot-matrix logo, creator and support links, and the current year. It also reports button clicks into the visitor-event pipeline. Imported once by the root layout."
+    },
+    "website/src/lib/components/TestimonialsSection.svelte": {
+      "name": "Testimonials section",
+      "description": "Shows real user reviews from the extension stores on the overview page, in a rotating display with magnetic download buttons. Its content comes from the live store-review data the site fetches."
+    },
+    "website/src/lib/config.test.ts": {
+      "name": "Website config tests",
+      "description": "Checks the site's central settings: most importantly that the site address is the same on the server and in the browser — if it changed with the browser's address, the search-engine tags would mismatch between the two and break the pages."
+    },
+    "website/src/lib/config.ts": {
+      "name": "Website central config",
+      "description": "The site's central settings list: the canonical site address, the addresses of the data services, the app version, whether the feedback button shows, search-engine verification keys, the IndexNow key, and the store links for all three browsers. Deliberately deterministic so server and browser agree. Nearly everything depends on it: 20 pages and 10+ site libraries."
+    },
+    "website/src/lib/content/changelog.manual.generated.ts": {
+      "name": "Version history (generated manual changelog)",
+      "description": "The website's version history as a generated file: every release with its version number, date, summary and Added/Changed/Fixed lists. Kept in sync by the changelog sync tool rather than edited by hand, and the changelog loader and the data module build the version-history page from it."
+    },
+    "website/src/lib/content/faqContent.ts": {
+      "name": "FAQ content (single source)",
+      "description": "The site's frequently-asked-questions text, held in one place as sections of question/answer items — the single source of truth so the FAQ page and the structured search-engine data can't drift apart. Used by the FAQ page, its guard test and the llms-full.txt feed."
+    },
+    "website/src/lib/content/privacy.test.ts": {
+      "name": "Privacy content tests",
+      "description": "Checks the privacy-policy content keeps its required shape: top-level fields present and at least two policy sections, so the privacy page never renders empty or broken."
+    },
+    "website/src/lib/content/privacy.ts": {
+      "name": "Privacy policy content",
+      "description": "The privacy policy text for the website, written directly in this file (edit here to update the page). The privacy page, the render test and the SEO regression test all build on it."
+    },
+    "website/src/lib/content/release-version.manual.generated.ts": {
+      "name": "Release version table (generated)",
+      "description": "A tiny generated file pinning the current version numbers of the shipped parts — extension 1.9.3, worker 3.0.0, backend 6.0.0 — and the website's version label. Regenerated by the changelog sync tool; the site config imports it to show the version."
+    },
+    "website/src/lib/content/seoPages.ts": {
+      "name": "SEO guide page catalog",
+      "description": "The written catalog behind the site's 17 guide pages: each page's title, sections, step-by-step instructions, comparison tables, FAQs, download calls-to-action and related-page links. Tables are kept as real table markup so answer engines can extract them. The guide template and the SEO regression tests build every guide from this file."
+    },
+    "website/src/lib/cursor/CursorLayer.guard.test.ts": {
+      "name": "Cursor layer guard tests",
+      "description": "Guard tests for the branded cursor: the layer must be a single invisible-to-tools overlay that ignores clicks, and the browser's normal arrow must be hidden site-wide only while the branded layer is actually running — never leaving visitors cursor-less if it fails."
+    },
+    "website/src/lib/cursor/CursorLayer.svelte": {
+      "name": "Branded cursor layer",
+      "description": "The on-screen component that draws the site's branded cursor: it follows the pointer, changes appearance over buttons, text fields and cards (ring, text, pointer states), and hides the browser's normal arrow only while it's live. Part of the site's root layout, with its own guard tests."
+    },
+    "website/src/lib/cursor/cursorStates.test.ts": {
+      "name": "Cursor states tests",
+      "description": "Pins the approved cursor look and behavior: the exact cursor size and tracking lag, which page elements trigger each state, and that the seek targets cover the hero and footer download buttons."
+    },
+    "website/src/lib/cursor/cursorStates.ts": {
+      "name": "Cursor decision table",
+      "description": "The brain of the branded cursor, kept as pure decisions so it can be tested without a browser: which page elements escalate the cursor to pointer, text or ring states, which surfaces clear to glass on hover, how the cursor glides toward the pointer (frame-rate-independent easing), and the approved sizes and timing. The cursor action and layer build on it."
+    },
+    "website/src/lib/emails/sanitize.test.ts": {
+      "name": "Email cleaner tests",
+      "description": "Checks the email-preview cleaners: CSS has every < character removed so style tags can't break out, legitimate styling survives, and the body HTML keeps standard content (tables, images, links) while scripts, event handlers and javascript links are stripped."
+    },
+    "website/src/lib/emails/sanitize.ts": {
+      "name": "Email preview cleaner",
+      "description": "Makes email content safe to show on the site's email preview page: strips CSS clean of anything that could break out of the page's styling, and filters body HTML through an allowlist — tables, images, links and inline styling survive, scripts and hostile links do not. Currently only its own tests import it."
+    },
+    "website/src/lib/grid/bendField.test.ts": {
+      "name": "Grid bend math tests",
+      "description": "Tests the grid-bending math at its edges: the bend cuts off exactly at the lens radius and beyond, and the offset at the cursor itself is exactly zero rather than an infinite value."
+    },
+    "website/src/lib/grid/bendField.ts": {
+      "name": "Grid bend math",
+      "description": "The pure math behind the background grid's cursor lens: for any point on the grid, computes how far the cursor's proximity pushes that line out of place, with the approved strength, falloff and pixel-sampling constants frozen so they can't drift by accident. The grid painter and its tests use it."
+    },
+    "website/src/lib/motion/magnetic.guard.test.ts": {
+      "name": "Magnetic wiring guard tests",
+      "description": "Guards where the magnetic effect is allowed: exactly the approved page elements get it — no more, no fewer — and it must never touch the navigation bar or the footer."
+    },
+    "website/src/lib/motion/magneticField.test.ts": {
+      "name": "Magnetic math tests",
+      "description": "Tests the magnetic-effect math directly: distance to a button's edge is zero inside it and measures to the nearest edge outside, plus the pull-target and spring calculations that move the button toward the cursor."
+    },
+    "website/src/lib/motion/magneticField.ts": {
+      "name": "Magnetic motion math",
+      "description": "The pure math for the magnetic-button feel, split from the on-page action so it can be tested without a browser: where a button should sit while the cursor pulls it (smoothly fading to nothing at the effect's edge), the spring physics that carries it there, how it lifts and scales on hover, and how to tell it has fully settled. The magnetic action and its tests use it."
+    }
+  }
+}

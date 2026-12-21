@@ -205,12 +205,17 @@ export function createWorkerRuntimeBridge(): BridgePort {
   subscribe((message, sender) => {
     const m = message as Partial<RequestMessage>;
     if (m?.type !== BRIDGE_REQUEST_TYPE || typeof m.requestId !== 'string') return;
-    const tabId = (sender as { tab?: { id?: number } } | undefined)?.tab?.id;
+    const tab = (sender as { tab?: { id?: number; cookieStoreId?: string } } | undefined)?.tab;
+    const tabId = tab?.id;
     requestingTab.set(m.requestId, tabId);
     // A request whose handler never answers would pin its tab entry forever.
     capInsertionOrder(requestingTab);
     try {
-      handler?.({ requestId: m.requestId, payload: m.payload });
+      handler?.({
+        requestId: m.requestId,
+        payload: m.payload,
+        origin: { tabId, cookieStoreId: tab?.cookieStoreId },
+      });
     } catch {
       // A throwing request handler must not break the messaging channel;
       // the request goes unanswered and the page side settles on timeout.

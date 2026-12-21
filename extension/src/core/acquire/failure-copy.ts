@@ -150,6 +150,31 @@ export const FAILURE_COPY: Record<string, FailureCopy> = {
     title: 'The download arrived incomplete and retrying did not fix it.',
     action: 'Try again.',
   },
+  // ── new download engine: what the failure page said (page-sort.ts) ─────
+  DRIVE_QUOTA: {
+    title: 'Too many people downloaded this file today, so Drive paused downloads of it.',
+    action: 'Try again tomorrow, or ask the teacher for a copy.',
+  },
+  DRIVE_VIRUS_SCAN: {
+    title: 'Drive could not scan this large file and would not release it.',
+    action: 'Open it in Drive and choose Download anyway.',
+  },
+  DRIVE_SIGN_IN: {
+    title: 'None of your signed-in Google accounts could open this file.',
+    action: 'Sign in with your school account and try again.',
+  },
+  DRIVE_NO_ACCESS: {
+    title: 'Your Google accounts do not have access to this file.',
+    action: 'Open it in Drive and request access from the teacher.',
+  },
+  DRIVE_NOT_FOUND: {
+    title: 'This file was deleted or moved.',
+    action: 'Ask the teacher to share it again.',
+  },
+  DOWNLOAD_STALLED: {
+    title: 'The download stopped receiving data.',
+    action: 'Check your connection and try again.',
+  },
   AUTH_CHECK: {
     title: 'Classroom sign-in is required.',
     action: 'Sign in to Classroom and try again.',

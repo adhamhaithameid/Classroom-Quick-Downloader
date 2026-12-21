@@ -1,0 +1,164 @@
+{
+  "files": {
+    "extension/tests/accuracy/corpus/syn-en-word-number-false-positive/page.html": {
+      "name": "English 'Class comments' label with no number (negative, synthetic)",
+      "description": "Synthetic English negative control: a hidden screen-reader label says 'Class comments: unusual activity' but no number appears anywhere on the post. Checks comment wording without a count doesn't invent a flag."
+    },
+    "extension/tests/accuracy/corpus/syn-es-both-flags/page.html": {
+      "name": "Spanish post with edited marker and comment count (synthetic)",
+      "description": "Synthetic Spanish Classroom post carrying both flags at once: an edited date in the header and a comment count chip showing 2. Both should be detected together."
+    },
+    "extension/tests/accuracy/corpus/syn-es-comments-l0/page.html": {
+      "name": "Spanish post, bare count chip only (synthetic)",
+      "description": "Synthetic Spanish post whose only comment evidence is a count chip showing 2, with no comment wording anywhere in the text. Checks the count is read from the chip alone."
+    },
+    "extension/tests/accuracy/corpus/syn-es-edited-only/page.html": {
+      "name": "Spanish post, edited marker only (synthetic)",
+      "description": "Synthetic Spanish post with an edited date in the header and an empty comment area. Checks the edited flag is caught without inventing a comment count."
+    },
+    "extension/tests/accuracy/corpus/syn-es-hostile-negative/page.html": {
+      "name": "Spanish trap post mentioning comments, none exist (negative)",
+      "description": "Synthetic Spanish trap post: the text mentions a 'comentario' and shows an 'Añadir comentario' (add comment) button, but there are no actual comments. Any detected count here is a false alarm."
+    },
+    "extension/tests/accuracy/corpus/syn-es-nested-duplicate-id/page.html": {
+      "name": "Spanish post with nested duplicate ids (synthetic)",
+      "description": "Synthetic Spanish post with messy nesting: the same post id repeats in nested wrappers, including one malformed inner tag. Checks the post is counted once and the duplicates don't create extra posts or cards."
+    },
+    "extension/tests/accuracy/corpus/syn-es-plain-negative/page.html": {
+      "name": "Plain Spanish post, no flags (negative control)",
+      "description": "Synthetic plain Spanish Classroom post with no comments and no edit marker — a negative control where nothing should be flagged."
+    },
+    "extension/tests/accuracy/corpus/syn-hi-position-count-chip/page.html": {
+      "name": "Hindi count chip vs body-text mention (synthetic)",
+      "description": "Synthetic Hindi pair of posts: one carries '1 class comment' in its count chip, the other mentions class-comment counts inside the body text. Checks the count is read from the chip, not from body text."
+    },
+    "extension/tests/accuracy/corpus/syn-hi-position-edited/page.html": {
+      "name": "Hindi edited marker in header vs body wording (synthetic)",
+      "description": "Synthetic Hindi pair of posts: one shows an edited time in the header, the other merely says 'I edited the file yesterday' in the body. Checks the edited flag comes from the header note, not ordinary body wording."
+    },
+    "extension/tests/accuracy/corpus/syn-hu-both-flags/page.html": {
+      "name": "Hungarian post with edited marker and comment count (synthetic)",
+      "description": "Synthetic Hungarian Classroom post carrying both flags at once: an edited date in the header and a comment count chip showing 6. Both should be detected together."
+    },
+    "extension/tests/accuracy/corpus/syn-hu-comments-l0/page.html": {
+      "name": "Hungarian post, bare count chip only (synthetic)",
+      "description": "Synthetic Hungarian post whose only comment evidence is a count chip showing 6, with no comment wording anywhere in the text. Checks the count is read from the chip alone."
+    },
+    "extension/tests/accuracy/corpus/syn-hu-edited-only/page.html": {
+      "name": "Hungarian post, edited marker only (synthetic)",
+      "description": "Synthetic Hungarian post with an edited date in the header and an empty comment area. Checks the edited flag is caught without inventing a comment count."
+    },
+    "extension/tests/accuracy/corpus/syn-hu-hostile-negative/page.html": {
+      "name": "Hungarian trap post mentioning comments, none exist (negative)",
+      "description": "Synthetic Hungarian trap post: the text mentions a remark on the reading and shows a 'Megjegyzés hozzáadása' (add comment) button, but there are no actual comments. Any detected count here is a false alarm."
+    },
+    "extension/tests/accuracy/corpus/syn-hu-plain-negative/page.html": {
+      "name": "Plain Hungarian post, no flags (negative control)",
+      "description": "Synthetic plain Hungarian Classroom post with no comments and no edit marker — a negative control where nothing should be flagged."
+    },
+    "extension/tests/accuracy/corpus/syn-hy-both-flags/page.html": {
+      "name": "Armenian post with edited marker and hidden count label (synthetic)",
+      "description": "Synthetic Armenian post carrying both flags: an edited date in the header and a comment count of 6 that appears only in a hidden screen-reader label on an otherwise empty comment area. Both should be detected together."
+    },
+    "extension/tests/accuracy/corpus/syn-ja-both-flags/page.html": {
+      "name": "Japanese post with edited marker and comment count (synthetic)",
+      "description": "Synthetic Japanese Classroom post carrying both flags at once: an edited date in the header and a comment count chip showing 4. Both should be detected together."
+    },
+    "extension/tests/accuracy/corpus/syn-ja-comments-l0/page.html": {
+      "name": "Japanese post, bare count chip only (synthetic)",
+      "description": "Synthetic Japanese post whose only comment evidence is a count chip showing 4, with no comment wording anywhere in the text. Checks the count is read from the chip alone."
+    },
+    "extension/tests/accuracy/corpus/syn-ja-edited-only/page.html": {
+      "name": "Japanese post, edited marker only (synthetic)",
+      "description": "Synthetic Japanese post with an edited date in the header and an empty comment area. Checks the edited flag is caught without inventing a comment count."
+    },
+    "extension/tests/accuracy/corpus/syn-ja-hostile-negative/page.html": {
+      "name": "Japanese trap post mentioning comments, none exist (negative)",
+      "description": "Synthetic Japanese trap post: the text asks students to submit a comment before the next class and shows a 'コメントを追加' (add comment) button, but there are no actual comments. Any detected count here is a false alarm."
+    },
+    "extension/tests/accuracy/corpus/syn-ja-plain-negative/page.html": {
+      "name": "Plain Japanese post, no flags (negative control)",
+      "description": "Synthetic plain Japanese Classroom post with no comments and no edit marker — a negative control where nothing should be flagged."
+    },
+    "extension/tests/accuracy/corpus/syn-ja-position-count-chip/page.html": {
+      "name": "Japanese count chip vs body-text mention (synthetic)",
+      "description": "Synthetic Japanese pair of posts: one carries 'コメント3件' (3 comments) in its count chip, the other repeats that phrase inside the body text. Checks the count is read from the chip, not from body text."
+    },
+    "extension/tests/accuracy/corpus/syn-ja-position-edited/page.html": {
+      "name": "Japanese edited marker in header vs body wording (synthetic)",
+      "description": "Synthetic Japanese pair of posts: one shows a 'last edited' time in the header, the other merely says 'I edited the material yesterday' in the body. Checks the edited flag comes from the header note, not ordinary body wording."
+    },
+    "extension/tests/accuracy/corpus/syn-pt-position-count-chip/page.html": {
+      "name": "Portuguese count chip vs body-text mention (synthetic)",
+      "description": "Synthetic Portuguese pair of posts: one carries '2 comentários de turma' (2 class comments) in its count chip, the other mentions the same phrase in the body text. Checks the count is read from the chip, not from body text."
+    },
+    "extension/tests/accuracy/corpus/syn-ru-both-flags/page.html": {
+      "name": "Russian post with edited marker and comment count (synthetic)",
+      "description": "Synthetic Russian Classroom post carrying both flags at once: an edited date in the header and a comment count chip showing 7. Both should be detected together."
+    },
+    "extension/tests/accuracy/corpus/syn-ru-comments-l0/page.html": {
+      "name": "Russian post, bare count chip only (synthetic)",
+      "description": "Synthetic Russian post whose only comment evidence is a count chip showing 7, with no comment wording anywhere in the text. Checks the count is read from the chip alone."
+    },
+    "extension/tests/accuracy/corpus/syn-ru-edited-only/page.html": {
+      "name": "Russian post, edited marker only (synthetic)",
+      "description": "Synthetic Russian post with an edited date in the header and an empty comment area. Checks the edited flag is caught without inventing a comment count."
+    },
+    "extension/tests/accuracy/corpus/syn-ru-hostile-negative/page.html": {
+      "name": "Russian trap post mentioning comments, none exist (negative)",
+      "description": "Synthetic Russian trap post: the text asks for a written comment and shows a 'Добавить комментарий' (add comment) button, but there are no actual comments. Any detected count here is a false alarm."
+    },
+    "extension/tests/accuracy/corpus/syn-ru-plain-negative/page.html": {
+      "name": "Plain Russian post, no flags (negative control)",
+      "description": "Synthetic plain Russian Classroom post with no comments and no edit marker — a negative control where nothing should be flagged."
+    },
+    "extension/tests/accuracy/metrics.test.ts": {
+      "name": "Accuracy scoring tests",
+      "description": "Tests the accuracy scoring helpers: a fully correct example counts as an exact case, a wrongly claimed comment fails the case, a post the engine never saw counts as a miss rather than a pass, and the right/wrong/missed tallies and rates come out as expected."
+    },
+    "extension/tests/accuracy/metrics.ts": {
+      "name": "Accuracy scoring (tallies and rates)",
+      "description": "Pure scoring for the accuracy examples: folds each post's predictions against its human-written labels into running tallies (hits, false alarms, misses) and computes the rates the accuracy gate checks. A post the engine never produced a prediction for counts as a miss, so silence can never look like perfection. No page, file or clock access. Used by the accuracy gate and its own tests."
+    },
+    "extension/tests/accuracy/runners.test.ts": {
+      "name": "Accuracy harness runner tests",
+      "description": "Tests the two accuracy harness stages on a small page: the page splitter keeps only the outermost element per post so nested duplicates are ignored, and the stage that turns observations into predictions produces the expected comment count and edited verdicts through the extension's real decision code."
+    },
+    "extension/tests/accuracy/tier-a.ts": {
+      "name": "Accuracy harness, decision stage",
+      "description": "Second stage of the accuracy harness: takes the per-post observations and runs them through the extension's real decision logic to produce predictions (are comments visible, how many, is there an edited marker). Pure calculation with no page involved, so it runs fast over hundreds of examples whenever the decision rules change. Used by the accuracy gate, the runner tests, and the accuracy gate's sibling checks."
+    },
+    "extension/tests/accuracy/tier-b.ts": {
+      "name": "Accuracy harness, page-detection stage",
+      "description": "First stage of the accuracy harness: turns raw example page HTML into per-post observations using the extension's real page detector — the only accuracy file allowed to use a simulated browser. Also splits a page into its outermost post elements so Classroom's nested duplicate elements can't inflate the score. Used by the accuracy gate and the runner tests."
+    },
+    "extension/tests/accuracy/types.ts": {
+      "name": "Accuracy example type definitions",
+      "description": "Shared shape definitions for the accuracy examples: what a human-written answer label looks like (which posts exist, whether comments or an edited marker are visible, the exact count), what a loaded example holds, what the engine predicted, and the tallies and scores for a full run. Labels describe what a human decided is true about a page, never what the engine currently does. Used across the accuracy tests and named in the debug decision-trace viewer."
+    },
+    "extension/tests/acquire-corpus.test.ts": {
+      "name": "Download-recovery case corpus tests",
+      "description": "Exam cases for download recovery: every case encodes a real failure users have hit (stuck downloads, retry loops, permission walls), the desired end state, and the message class the user should see. Each case runs twice — once through the pure download state machine and once through the real background listeners in a scripted browser — and both sides must agree, so a dead end a user could hit can't pass one half while failing the other."
+    },
+    "extension/tests/acquire-properties.test.ts": {
+      "name": "Download state machine invariant tests (randomized)",
+      "description": "Randomized invariant checks for the download state machine, run over thousands of generated event sequences: finished or blocked downloads ignore every later event, the sweep across a Classroom account's number-suffixed variations stays inside its fixed candidate list and can't loop, a timeout settles from any in-progress state (silence is never unavoidable), finish actions carry exactly one outcome, and the pure helper functions never throw or drift."
+    },
+    "extension/tests/analytics-cancelled-accounting.integration.test.ts": {
+      "name": "Statistics cancelled-download accounting test (integration)",
+      "description": "Integration test for the download statistics bookkeeping: successful and failed downloads update the total counters and per-file-type breakdowns, while cancelled downloads stay out of those totals even across repeated writes — cancelled-only events never create a file-type entry."
+    },
+    "extension/tests/analytics-detection.test.ts": {
+      "name": "Statistics environment detection tests",
+      "description": "Tests the helpers that work out facts about the user's setup for usage statistics: which operating system and browser they're on, which language they use, the extension's own version, and the random id attached to each event — including the safe fallbacks used when the browser withholds that information."
+    },
+    "extension/tests/analytics-flush-runtime.test.ts": {
+      "name": "Statistics sending runtime tests",
+      "description": "Tests the statistics sender as it really runs: sending a batch of usage events to the extension's cloud service and handling every reply shape (success, malformed confirmations, mismatched acknowledgements), retrying with capped retries and backoff after failures, honouring rate limits and backoff windows and the once-a-day schedule, and keeping the local statistics totals correct — including that cancelled downloads never inflate the totals."
+    },
+    "extension/tests/analytics-flush.test.ts": {
+      "name": "Statistics sending helper tests",
+      "description": "Unit tests for the helpers behind sending usage statistics: how many events fit in one batch, when the daily send is due, which events are confirmed as sent and can be dropped, retry caps and commit numbering, acknowledgement checks, and reading the clock safely when the browser reports impossible times."
+    }
+  }
+}

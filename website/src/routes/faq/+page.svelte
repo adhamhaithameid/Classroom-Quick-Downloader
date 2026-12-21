@@ -1,4 +1,5 @@
 <script lang="ts">
+  import LineIcon, { type LineIconName } from '#lib/components/LineIcon.svelte';
   import { resolve } from '$app/paths';
   import { STORE_LINKS } from '#lib/config.ts';
   import SeoMeta from '#lib/components/SeoMeta.svelte';
@@ -92,7 +93,7 @@
   <section class="fq-hero">
     <div class="fq-wrap">
       <span class="fq-label">HELP CENTER</span>
-      <h1 class="fq-mega">Frequently Asked Questions</h1>
+      <h1 class="fq-mega">Frequently asked <span class="hl-em">questions</span></h1>
       <p class="fq-sub">
         Answers for students, developers, and everyone in between.
         Can't find what you need? <a href="mailto:adhamhaithameid@gmail.com" class="fq-contact-link">Get in touch</a>.
@@ -125,7 +126,7 @@
           aria-label="Search FAQ"
         />
         {#if searchQuery}
-          <button type="button" class="fq-search-clear" on:click={clearSearch} aria-label="Clear search">✕</button>
+          <button type="button" class="fq-search-clear" on:click={clearSearch} aria-label="Clear search"><LineIcon name="close" size="1em" /></button>
         {/if}
       </div>
 
@@ -138,7 +139,7 @@
     <div class="fq-wrap">
       {#if filteredSections.length === 0}
         <div class="fq-empty fq-reveal glass-panel">
-          <span class="fq-empty-icon">🔍</span>
+          <span class="fq-empty-icon"><LineIcon name="search" /></span>
           <h3>No results for "{searchQuery}"</h3>
           <p>Try different keywords or <button type="button" class="fq-clear-link" on:click={clearSearch}>clear your search</button>.</p>
         </div>
@@ -148,7 +149,7 @@
         {#each filteredSections as section, sIdx}
           <div class="fq-section fq-reveal glass-panel" style="animation-delay: {sIdx * 0.05}s">
             <header class="fq-section-head">
-              <span class="fq-section-icon">{section.icon}</span>
+              <span class="fq-section-icon"><LineIcon name={section.icon as LineIconName} /></span>
               <div>
                 <h2>{section.title}</h2>
                 <p>{section.summary}</p>
@@ -199,7 +200,7 @@
         <p>Reach out by email and we'll get back to you.</p>
         <div class="fq-cta-actions">
           <a class="fq-cta-btn fq-cta-primary" href="mailto:adhamhaithameid@gmail.com" use:magnetic>
-            ✉️ Email us
+            <LineIcon name="mail" /> Email us
           </a>
         </div>
       </div>
@@ -255,6 +256,11 @@
     font-weight: 800; line-height: 1.15;
     letter-spacing: -0.03em; margin: 0 0 20px;
     padding-bottom: 0.1em;
+    color: var(--text);
+  }
+
+  /* Landing pattern: ink headline, one word in the green gradient. */
+  .fq-mega :global(.hl-em) {
     background: linear-gradient(135deg, var(--green), var(--green-light), #10b981);
     background-size: 200% 200%;
     -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;

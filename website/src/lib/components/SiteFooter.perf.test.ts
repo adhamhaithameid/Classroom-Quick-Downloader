@@ -30,4 +30,16 @@ describe('footer wordmark hot loop (bead zp3g)', () => {
   it('rejects far dots with squared distance before taking a square root', () => {
     expect(src).toMatch(/REPEL_RADIUS \* REPEL_RADIUS/);
   });
+
+  it('keeps the physics frame-rate independent (same motion on 60Hz and 120Hz)', () => {
+    expect(src).toMatch(/const drag = Math\.pow\(DRAG, df\)/);
+    expect(src).toMatch(/const ease = 1 - Math\.pow\(1 - EASE, df\)/);
+    expect(src).toMatch(/p\.x \+= p\.vx \* df \+ \(p\.hx - p\.x\) \* ease/);
+    expect(src).not.toMatch(/p\.vx \*= DRAG;/);
+  });
+
+  it('keeps the whole-wordmark ripple off; only the local cursor circle moves dots', () => {
+    expect(src).toMatch(/const ENABLE_WATER_DROP_RIPPLE = false;/);
+    expect(src).toMatch(/const ENABLE_CURSOR_CIRCLE = true;/);
+  });
 });

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import LineIcon from '#lib/components/LineIcon.svelte';
   import { resolvePath } from '#lib/navigation/resolvePath.ts';
   import { onMount, type ComponentType } from 'svelte';
   import { fade, fly, scale } from 'svelte/transition';
@@ -2308,12 +2309,12 @@
         <p>Everything you'd expect from a modern extension — and nothing you wouldn't.</p>
       </div>
       <div class="l2-feature-grid">
-        <div class="l2-fcard glass-panel glass-hover" style="--card-i: 0"><div class="l2-fcard-icon glass-icon">⚡</div><h3>Instant</h3><p>Install → open Classroom → download. Zero configuration, zero learning curve.</p></div>
-        <div class="l2-fcard glass-panel glass-hover" style="--card-i: 1"><div class="l2-fcard-icon glass-icon">🔒</div><h3>Private</h3><p>No third-party tracking, no cookies, and no user profiles. Only aggregate operational metrics.</p></div>
-        <div class="l2-fcard glass-panel glass-hover" style="--card-i: 2"><div class="l2-fcard-icon glass-icon">🔓</div><h3>Transparent</h3><p>Clear docs, public roadmap, and predictable release notes for every update.</p></div>
-        <div class="l2-fcard glass-panel glass-hover" style="--card-i: 3"><div class="l2-fcard-icon glass-icon">🌐</div><h3>Universal</h3><p>Chrome, Firefox, Edge, Brave, Opera, Vivaldi, Arc — it just works.</p></div>
-        <div class="l2-fcard glass-panel glass-hover" style="--card-i: 4"><div class="l2-fcard-icon glass-icon">🎓</div><h3>For Students</h3><p>Built by a student who was tired of clicking. Designed for real classroom workflows.</p></div>
-        <div class="l2-fcard glass-panel glass-hover" style="--card-i: 5"><div class="l2-fcard-icon glass-icon">🌍</div><h3><AnimatedNumber value={100} format={{ useGrouping: false }} suffix="+" animated /> Languages</h3><p>Available in English, Arabic, Spanish, French, German, and over <AnimatedNumber value={100} format={{ useGrouping: false }} animated /> more languages.</p></div>
+        <div class="l2-fcard glass-panel glass-hover" style="--card-i: 0"><div class="l2-fcard-icon glass-icon"><LineIcon name="zap" /></div><h3>Instant</h3><p>Install → open Classroom → download. Zero configuration, zero learning curve.</p></div>
+        <div class="l2-fcard glass-panel glass-hover" style="--card-i: 1"><div class="l2-fcard-icon glass-icon"><LineIcon name="lock" /></div><h3>Private</h3><p>No third-party tracking, no cookies, and no user profiles. Only aggregate operational metrics.</p></div>
+        <div class="l2-fcard glass-panel glass-hover" style="--card-i: 2"><div class="l2-fcard-icon glass-icon"><LineIcon name="unlock" /></div><h3>Transparent</h3><p>Clear docs, public roadmap, and predictable release notes for every update.</p></div>
+        <div class="l2-fcard glass-panel glass-hover" style="--card-i: 3"><div class="l2-fcard-icon glass-icon"><LineIcon name="globe" /></div><h3>Universal</h3><p>Chrome, Firefox, Edge, Brave, Opera, Vivaldi, Arc — it just works.</p></div>
+        <div class="l2-fcard glass-panel glass-hover" style="--card-i: 4"><div class="l2-fcard-icon glass-icon"><LineIcon name="graduation" /></div><h3>For Students</h3><p>Built by a student who was tired of clicking. Designed for real classroom workflows.</p></div>
+        <div class="l2-fcard glass-panel glass-hover" style="--card-i: 5"><div class="l2-fcard-icon glass-icon"><LineIcon name="languages" /></div><h3><AnimatedNumber value={100} format={{ useGrouping: false }} suffix="+" animated /> Languages</h3><p>Available in English, Arabic, Spanish, French, German, and over <AnimatedNumber value={100} format={{ useGrouping: false }} animated /> more languages.</p></div>
       </div>
     </div>
   </section>
@@ -4035,7 +4036,7 @@
   .l2-fcard {
     border-radius: var(--radius); padding: 28px 24px;
   }
-  .l2-fcard-icon { font-size: 36px; margin-bottom: 14px; }
+  .l2-fcard-icon { font-size: 26px; margin-bottom: 14px; color: var(--gc-green-dark); display: inline-flex; }
   .l2-fcard h3 { font-size: 17px; font-weight: 700; margin: 0 0 8px; }
   .l2-fcard p { font-size: 14px; color: var(--text-secondary); line-height: 1.6; margin: 0; }
 

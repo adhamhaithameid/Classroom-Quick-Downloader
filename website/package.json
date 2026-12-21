@@ -35,11 +35,12 @@
 		"test:coverage": "vitest run --coverage"
 	},
 	"dependencies": {
-		"@fontsource-variable/plus-jakarta-sans": "^5.3.0",
+		"@fontsource-variable/plus-jakarta-sans": "^5.3.1",
+		"@lucide/svelte": "^1.94.0",
 		"@number-flow/svelte": "^0.4.2",
 		"balloons-js": "^0.0.3",
-		"d3-geo": "^3.1.1",
-		"d3-scale": "^4.0.2",
+		"d3-geo": "^3.1.2",
+		"d3-scale": "^4.0.3",
 		"iso-3166-1": "^2.1.1",
 		"isomorphic-dompurify": "^3.23.0",
 		"topojson-client": "^3.1.0",
@@ -47,16 +48,16 @@
 	},
 	"devDependencies": {
 		"@sveltejs/adapter-static": "^4.0.0",
-		"@sveltejs/kit": "^3.2.0",
-		"@sveltejs/vite-plugin-svelte": "^7.3.1",
+		"@sveltejs/kit": "^3.5.3",
+		"@sveltejs/vite-plugin-svelte": "^7.3.3",
 		"@types/d3-geo": "^3.1.1",
 		"@types/d3-scale": "^4.0.9",
 		"@types/topojson-client": "^3.1.5",
 		"@vitest/coverage-v8": "^4.1.12",
-		"svelte": "^5.57.2",
-		"svelte-check": "^4.7.7",
+		"svelte": "^5.61.1",
+		"svelte-check": "^4.8.1",
 		"typescript": "^6.0.3",
-		"vite": "^8.3.5",
+		"vite": "^8.4.4",
 		"vitest": "^4.1.12"
 	},
 	"imports": {

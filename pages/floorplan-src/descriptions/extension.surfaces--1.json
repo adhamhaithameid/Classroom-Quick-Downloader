@@ -1,0 +1,171 @@
+{
+  "files": {
+    "extension/entrypoints/background/analytics-alarm.ts": {
+      "name": "Analytics flush alarm",
+      "description": "Keeps the repeating alarm that sends saved usage stats, and closes the leftover download tabs Firefox leaves open.",
+      "review": "removed exports: checkAndCloseFileTab"
+    },
+    "extension/entrypoints/background/api-token.ts": {
+      "name": "Download token relay",
+      "description": "Hands the newer download engine's sign-in pass to the Classroom page when it asks, so direct downloads can start."
+    },
+    "extension/entrypoints/background/auth-utils.ts": {
+      "name": "Google link details",
+      "description": "Reads the signed-in Google account and the Drive file details out of download links."
+    },
+    "extension/entrypoints/background/bridge-download-service.ts": {
+      "name": "Bridge download side",
+      "description": "Runs the full download flow for requests that arrive over the extension's internal bridge instead of a page click.",
+      "review": "new exports: BridgeServiceOptions"
+    },
+    "extension/entrypoints/background/cleanup.ts": {
+      "name": "Download cleanup",
+      "description": "Clears the tracking behind finished or cancelled downloads, and periodically drops leftover in-flight records.",
+      "review": "new exports: OrphanSweepOptions"
+    },
+    "extension/entrypoints/background/download-handler.ts": {
+      "name": "Download flow",
+      "description": "Starts each requested download, retries Drive across the signed-in Google accounts, and settles success, failure or timeout."
+    },
+    "extension/entrypoints/background/entitlement.ts": {
+      "name": "Pro access check",
+      "description": "Checks at startup whether this install has Pro, serving the cached answer offline; today a non-Pro result changes nothing.",
+      "review": "new exports: ENTITLEMENT_CHECK_FILE_TYPE"
+    },
+    "extension/entrypoints/background/icon-animation.ts": {
+      "name": "Toolbar icon animation",
+      "description": "Animates the toolbar icon while downloads run, ending on a success or error picture."
+    },
+    "extension/entrypoints/background/icon-count-renderer.ts": {
+      "name": "Icon count drawing",
+      "description": "Draws the count of running downloads onto the toolbar icon, spinner only when digits won't fit."
+    },
+    "extension/entrypoints/background/icon-manager.ts": {
+      "name": "Toolbar icon states",
+      "description": "Switches each tab's toolbar icon between colored and gray, colored on Google Classroom pages."
+    },
+    "extension/entrypoints/background/index.ts": {
+      "name": "Background hub",
+      "description": "Wires every background listener at startup: download requests, browser download events, messages, alarms and history."
+    },
+    "extension/entrypoints/background/job-persistence.ts": {
+      "name": "Download job recovery",
+      "description": "Saves active download records to storage and re-joins them with real browser downloads after the background restarts.",
+      "review": "new exports: pendingJobsIdle"
+    },
+    "extension/entrypoints/background/message-sender.ts": {
+      "name": "Tab status updates",
+      "description": "Keeps the Classroom tab that asked for a download posted on its progress and result."
+    },
+    "extension/entrypoints/background/name-template.ts": {
+      "name": "Saved file naming",
+      "description": "Decides the saved file's name, applying the user's naming template right before the browser writes the file."
+    },
+    "extension/entrypoints/background/queue.ts": {
+      "name": "Download queue",
+      "description": "Controls how many downloads run at once, holding the rest in line until a finished one frees a slot.",
+      "review": "new exports: addQueueListener"
+    },
+    "extension/entrypoints/background/state.ts": {
+      "name": "Pending download registry",
+      "description": "Keeps the one registry of every download in flight, with a stall timer that flags ones that never start moving.",
+      "review": "new exports: hasBoundDownloads, QUEUED_REQUEST_MAX_AGE_MS; removed exports: recentDownloads"
+    },
+    "extension/entrypoints/background/types.ts": {
+      "name": "Download record shapes",
+      "description": "Defines the shared shapes of download requests, status codes and in-flight records used across the background."
+    },
+    "extension/entrypoints/background/update-dot.ts": {
+      "name": "Update check dot",
+      "description": "Checks for new extension versions on a repeating alarm and shows a dot on the toolbar icon when one exists."
+    },
+    "extension/entrypoints/background/url-helpers.ts": {
+      "name": "Download link helpers",
+      "description": "Cleans up download links, spots Drive ones, and works out file extensions and the suggested file name."
+    },
+    "extension/entrypoints/celebration.content.ts": {
+      "name": "Milestone celebration",
+      "description": "Shows a celebration banner on Classroom pages when a download milestone is reached, claiming it first so it plays once."
+    },
+    "extension/entrypoints/comment_frame.content.ts": {
+      "name": "Comment badges",
+      "description": "Scans Classroom posts for comments and pins a comment-count badge on each one."
+    },
+    "extension/entrypoints/content/both-badge.ts": {
+      "name": "Combined badge",
+      "description": "Merges a post's comment and edited badges into one pill, and opens the post when it's clicked."
+    },
+    "extension/entrypoints/content/button-factory.ts": {
+      "name": "Download buttons",
+      "description": "Builds each attachment's download button and places it into the attachment's spot on the page."
+    },
+    "extension/entrypoints/content/button-state.ts": {
+      "name": "Button states",
+      "description": "Sets each download button's look and progress pill as it moves from idle through loading to done or failed."
+    },
+    "extension/entrypoints/content/detection-keywords.ts": {
+      "name": "Keyword dictionaries",
+      "description": "Word lists in many languages that spot comments and edits, plus parsers for any script's numbers and dates."
+    },
+    "extension/entrypoints/content/download-handler.ts": {
+      "name": "Download clicks",
+      "description": "Handles download button clicks on the page: asks the background to fetch the file, then shows progress, cancel and errors."
+    },
+    "extension/entrypoints/content/file-meta.ts": {
+      "name": "Attachment details",
+      "description": "Reads a file's name and the course title off the Classroom page for downloads and folders."
+    },
+    "extension/entrypoints/content/flags.ts": {
+      "name": "Badge builders",
+      "description": "Builds the individual comment and edited badges and follows the extension's on/off switch live."
+    },
+    "extension/entrypoints/content/i18n.ts": {
+      "name": "Page translations",
+      "description": "Translates the extension's words on Classroom pages into many languages, picking the page's language automatically."
+    },
+    "extension/entrypoints/content/icons.ts": {
+      "name": "Button icons",
+      "description": "Supplies the download, success, error, cancel and badge icons used across the Classroom page."
+    },
+    "extension/entrypoints/content/index.ts": {
+      "name": "Classroom content boot",
+      "description": "Starts the extension on Classroom pages, booting the download-button machinery for attachments."
+    },
+    "extension/entrypoints/content/message-handler.ts": {
+      "name": "Page commands",
+      "description": "Receives commands and settings changes from the popup and background, and starts the page machinery."
+    },
+    "extension/entrypoints/content/mode-gate.ts": {
+      "name": "Engine mode gate",
+      "description": "Keeps the old page features idle when the newer engine owns rendering, flipping live as the mode changes."
+    },
+    "extension/entrypoints/content/observers.ts": {
+      "name": "Attachment scanner",
+      "description": "Watches Classroom pages for new attachments and puts a download button on each as it appears."
+    },
+    "extension/entrypoints/content/post-card-utils.ts": {
+      "name": "Post card finder",
+      "description": "Tells real Classroom post cards apart from Google's internal tracking elements before scanning them."
+    },
+    "extension/entrypoints/content/pulse-effect.ts": {
+      "name": "Pulse highlight",
+      "description": "Adds a short pulse and color highlight to a post when its badge appears."
+    },
+    "extension/entrypoints/content/reduce-motion.ts": {
+      "name": "Reduced motion mirror",
+      "description": "Mirrors the reduced-motion setting onto the page so every style sheet can tone animations down."
+    },
+    "extension/entrypoints/content/smart-detector-comments.ts": {
+      "name": "Comment detection",
+      "description": "Works out how many comments a Classroom post has from its page text, in any supported language."
+    },
+    "extension/entrypoints/content/smart-detector.ts": {
+      "name": "Edit detection",
+      "description": "Spots Classroom posts edited after posting and reads the post's overall state."
+    },
+    "extension/entrypoints/content/state.ts": {
+      "name": "Page constants",
+      "description": "Holds the shared page landmarks, Drive link patterns and timing values every page feature reads."
+    }
+  }
+}

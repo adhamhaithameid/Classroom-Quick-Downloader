@@ -32,7 +32,7 @@ import {
   requestMilestoneClear,
   saveDownloadStats,
 } from '../src/history/download-stats';
-import { computeChecksum } from '../src/history/history-store';
+import { checksumMatches } from '../src/history/history-store';
 
 type Store = Map<string, unknown>;
 
@@ -235,6 +235,6 @@ describe('celebration claim protocol (fix round)', () => {
     const after = store.get(DOWNLOAD_STATS_KEY) as { milestonePending: number };
     expect(after.milestonePending).toBe(1);
     // Integrity key still matches the untouched record.
-    expect(store.get(DOWNLOAD_STATS_INTEGRITY_KEY)).toBe(computeChecksum(JSON.stringify(after)));
+    expect(checksumMatches(store.get(DOWNLOAD_STATS_INTEGRITY_KEY), after)).toBe(true);
   });
 });

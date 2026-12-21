@@ -26,6 +26,8 @@ import { ignoreRejection } from '../../src/shared/ignore-rejection';
 export const UPDATE_CHECK_ALARM = 'cqd-update-check';
 const ALARM_PERIOD_MINUTES = 720;
 const MIN_CHECK_INTERVAL_MS = 12 * 60 * 60 * 1000;
+/** After a failed check, wait this long before the next try (not every wake). */
+const FAILURE_RETRY_MS = 60 * 60 * 1000;
 
 const SIZE_KEYS = [16, 32, 48, 96, 128] as const;
 
@@ -124,23 +126,36 @@ export function createUpdateDotController(deps: UpdateDotDeps = {}): UpdateDotCo
     try {
       const state = await readState();
       if (!force && state && now() - state.checkedAt < MIN_CHECK_INTERVAL_MS) return;
-      let latest: string | null;
+      let latest: string | null = null;
+      let failed = false;
       try {
         const resp = await fetchImpl(CHANGELOG_URL);
-        if (!resp.ok) return;
-        const json = (await resp.json()) as {
-          ok?: boolean;
-          entries?: Array<{ version?: string }>;
-        };
-        if (!json?.ok || !Array.isArray(json.entries)) return;
-        latest = latestVersionFrom(json.entries);
+        const json = resp.ok
+          ? ((await resp.json()) as {
+              ok?: boolean;
+              entries?: Array<{ version?: string }>;
+              meta?: { degraded?: boolean };
+            })
+          : null;
+        // An empty or degraded answer (worker could not reach its store)
+        // says nothing about releases: treat it as a failed check.
+        if (json?.ok && Array.isArray(json.entries) && json.entries.length > 0 && !json.meta?.degraded) {
+          latest = latestVersionFrom(json.entries);
+        } else failed = true;
       } catch {
-        return; // keep the previous state; the next wake retries
+        failed = true;
       }
+      // Re-read after the fetch: onInstalled/onUpdateAvailable (or anything
+      // else) may have written while it was in flight, and a stale copy
+      // would wipe that signal.
+      const base = (await readState()) ?? { latestVersion: null, pendingVersion: null, pendingReason: null };
+      // A failure keeps the previous version but still stamps checkedAt, so
+      // the next try waits FAILURE_RETRY_MS instead of firing on every wake
+      // (2026-12 incident: retry-on-wake exhausted the worker's daily quota).
       const next: UpdateState = {
-        ...(state ?? { pendingVersion: null, pendingReason: null }),
-        latestVersion: latest,
-        checkedAt: now(),
+        ...base,
+        latestVersion: failed ? base.latestVersion : latest,
+        checkedAt: failed ? now() - MIN_CHECK_INTERVAL_MS + FAILURE_RETRY_MS : now(),
       };
       await chrome.storage.local.set({ [UPDATE_STATE_KEY]: next });
       await evaluate();

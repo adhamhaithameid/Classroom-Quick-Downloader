@@ -1,0 +1,546 @@
+{
+  "files": {
+    "oracle-backend/cmd/app/acceptance_test.go": {
+      "name": "Acceptance tests",
+      "description": "Checks the old server end to end: fresh summaries, batch ingest, secret rejection, duplicate-safe batches and CSV export."
+    },
+    "oracle-backend/cmd/app/api_error.go": {
+      "name": "Error replies",
+      "description": "Gives every request one consistent error reply: a status code plus a short message."
+    },
+    "oracle-backend/cmd/app/auth.go": {
+      "name": "Sign-in and access",
+      "description": "Checks every request may enter: dashboard sessions, the archive job's stats pass, and login attempt limits."
+    },
+    "oracle-backend/cmd/app/dashboard_store_metrics_ui_test.go": {
+      "name": "Dashboard UI tests",
+      "description": "Checks the dashboard screens keep their overview counters, refresh after a sync, UTC clock toggle and standard links."
+    },
+    "oracle-backend/cmd/app/e2e_workflow_test.go": {
+      "name": "Sign-in journey tests",
+      "description": "Walks the whole dashboard journey once: sign in, read data, sign out."
+    },
+    "oracle-backend/cmd/app/functional_smoke_regression_test.go": {
+      "name": "Smoke regression tests",
+      "description": "Pings the core requests for answers, confirms duplicate batches are ignored, and checks subscriber emails are tidied."
+    },
+    "oracle-backend/cmd/app/helpers_coverage_test.go": {
+      "name": "Helper function tests",
+      "description": "Covers the server's shared helpers: settings lookup, health checks, the archive job runner and log tidying."
+    },
+    "oracle-backend/cmd/app/integration_api_db_flow_test.go": {
+      "name": "Data flow tests",
+      "description": "Confirms saved batches appear in summaries, subscriber records round-trip, and deployment sync updates overview totals."
+    },
+    "oracle-backend/cmd/app/integration_test.go": {
+      "name": "Route availability tests",
+      "description": "Asks every registered address for an answer, confirming none is missing and health, flags and alerts respond."
+    },
+    "oracle-backend/cmd/app/main_test.go": {
+      "name": "Request guard tests",
+      "description": "Checks the guards around requests: body size caps, cross-site form checks, sign-in rules and client address trust."
+    },
+    "oracle-backend/cmd/app/main.go": {
+      "name": "Legacy server entrypoint",
+      "description": "Wires up the whole old service: databases, sign-in, every request address, background loops and the dashboard pages."
+    },
+    "oracle-backend/cmd/app/middleware_csp_test.go": {
+      "name": "Security header tests",
+      "description": "Checks the safety headers on every page: script rules, no framing, no sniffing and referrer policy."
+    },
+    "oracle-backend/cmd/app/middleware.go": {
+      "name": "Request guards",
+      "description": "Caps request body sizes and blocks cross-site form posts before they reach the handlers."
+    },
+    "oracle-backend/cmd/app/nonfunctional_templates_test.go": {
+      "name": "Attack template tests",
+      "description": "Runs the standard attack checks — bad inputs, fake sign-in headers and blocked tables — against a live server."
+    },
+    "oracle-backend/cmd/app/security_extended_test.go": {
+      "name": "Extended attack probes",
+      "description": "Probes inputs for injection, sneaky file paths, wrong methods, missing secrets and odd content types."
+    },
+    "oracle-backend/cmd/app/security_test.go": {
+      "name": "Security tests",
+      "description": "Checks sign-in cookies are set securely, sessions are enforced, and the page server can't be tricked into hidden files."
+    },
+    "oracle-backend/cmd/app/session_persistence_test.go": {
+      "name": "Session storage tests",
+      "description": "Checks sign-ins and step-up approvals survive a save and load, and expired ones are cleaned away."
+    },
+    "oracle-backend/cmd/app/session.go": {
+      "name": "Sessions and lockouts",
+      "description": "Keeps dashboard sign-ins in memory: session and step-up tokens, login attempt limits, expiry and cleanup."
+    },
+    "oracle-backend/cmd/app/sheets_flush_manual_test.go": {
+      "name": "Manual archive tests",
+      "description": "Checks the archive-now request needs a configured sheet, refuses to run twice at once, and records the outcome."
+    },
+    "oracle-backend/cmd/app/sheets_flush_manual.go": {
+      "name": "Manual Sheets archive",
+      "description": "Runs the Google Sheets archive on request, one run at a time, and records how it went."
+    },
+    "oracle-backend/cmd/app/sheets_flush_test.go": {
+      "name": "Archive run record tests",
+      "description": "Checks the archive job's metadata is read correctly and each run's result, including failures, is stored."
+    },
+    "oracle-backend/cmd/app/static_assets_api_test.go": {
+      "name": "Dashboard file tests",
+      "description": "Checks the dashboard's files are served with safety headers and unknown paths fall back to the main page."
+    },
+    "oracle-backend/dashboard/api.ts": {
+      "name": "Dashboard fetch helper",
+      "description": "Fetches JSON from the old server for the dashboard, adding the required header and turning errors into friendly messages."
+    },
+    "oracle-backend/dashboard/main.ts": {
+      "name": "Dashboard bootstrap",
+      "description": "Starts the dashboard: registers its runtime bridge, loads the legacy script and stamps the build version."
+    },
+    "oracle-backend/dashboard/renderers/bootstrap.ts": {
+      "name": "Runtime bridge setup",
+      "description": "Publishes the dashboard's version and page list on the window object, unless something else already did."
+    },
+    "oracle-backend/dashboard/renderers/website.ts": {
+      "name": "Sync caption formatter",
+      "description": "Builds the small caption naming which source produced the website data and when it was generated."
+    },
+    "oracle-backend/dashboard/state.ts": {
+      "name": "Dashboard state",
+      "description": "Holds the dashboard's version stamp and its page list, shared with the legacy script."
+    },
+    "oracle-backend/dashboard/types.ts": {
+      "name": "Dashboard shared shapes",
+      "description": "Lists the dashboard's pages and the agreed shape of its build stamp, bridge and server replies."
+    },
+    "oracle-backend/deploy.sh": {
+      "name": "Deploy wrapper",
+      "description": "Hands over to the real deploy script; kept only so older muscle-memory commands don't break."
+    },
+    "oracle-backend/internal/model/counters_test.go": {
+      "name": "Batch shape tests",
+      "description": "Checks batch records survive saving and loading, including partial data, quota state and empty summaries."
+    },
+    "oracle-backend/internal/model/counters.go": {
+      "name": "Batch data shapes",
+      "description": "Describes each stored batch: time buckets, totals, delivery counts, failure rollups and the worker's state snapshot."
+    },
+    "oracle-backend/internal/observability/metrics_test.go": {
+      "name": "Metrics tests",
+      "description": "Checks the metrics output is stable and escaped, identical on every render."
+    },
+    "oracle-backend/internal/observability/metrics.go": {
+      "name": "Metrics registry",
+      "description": "Collects counters and gauges from around the server and renders them for monitoring tools to read."
+    },
+    "oracle-backend/internal/observability/request_context_test.go": {
+      "name": "Request identity tests",
+      "description": "Checks identity tags come from headers when present, are generated when missing, and malformed ones are rejected."
+    },
+    "oracle-backend/internal/observability/request_context.go": {
+      "name": "Request identity tags",
+      "description": "Attaches request, correlation, user and role tags to each request so logs and handlers know who acted."
+    },
+    "oracle-backend/internal/relay/coverage_extra_test.go": {
+      "name": "Relay edge tests",
+      "description": "Covers relay corners: doing nothing without databases, stopping on cancel, and refusing invalid targets."
+    },
+    "oracle-backend/internal/relay/sqlite_to_postgres_test.go": {
+      "name": "Relay tests",
+      "description": "Checks copied batches are marked sent, failures retry, hopeless ones park as dead letters, stale locks are reclaimed."
+    },
+    "oracle-backend/internal/relay/sqlite_to_postgres.go": {
+      "name": "SQLite to Postgres relay",
+      "description": "Every few seconds, copies queued batches from the small database into the bigger one, with retries and dead-letter parking."
+    },
+    "oracle-backend/scripts/api-matrix-smoke.sh": {
+      "name": "Request matrix smoke script",
+      "description": "Signs in to a running server and checks a matrix of its addresses, counting passes, skips and failures."
+    },
+    "oracle-backend/scripts/build-dashboard.mjs": {
+      "name": "Dashboard bundle builder",
+      "description": "Copies the legacy dashboard script into the built file the page loads, stamping in the package version."
+    }
+  },
+  "routes": {
+    "ANY /health": {
+      "name": "Health check",
+      "description": "Answers that the old server is up."
+    },
+    "ANY /health/api": {
+      "name": "Health check alias",
+      "description": "Answers the same up-and-running check at a second address."
+    },
+    "ANY /health/ready": {
+      "name": "Readiness check",
+      "description": "Says the server can take traffic: checks its databases and warns when storage is nearly full."
+    },
+    "ANY /health/db": {
+      "name": "Database health check",
+      "description": "Runs a tiny lookup to confirm the records database answers."
+    },
+    "ANY /ingest-batch": {
+      "name": "Receive stats batch",
+      "description": "Stores a batch of download stats sent by the analytics service; sending the same batch twice is safe."
+    },
+    "ANY /storeBatch": {
+      "name": "Receive stats batch alias",
+      "description": "Receives the same stats batches at the older address; both work identically."
+    },
+    "ANY /api/public/website/snapshot": {
+      "name": "Public website snapshot",
+      "description": "Returns the public site's saved stats snapshot, reused until its refresh window passes."
+    },
+    "ANY /api/public/website/overview": {
+      "name": "Website overview numbers",
+      "description": "Returns the top-line website numbers the public site shows, cleaned of anything private."
+    },
+    "ANY /api/public/website/map": {
+      "name": "Website visitor map",
+      "description": "Returns visitor counts split by country for the public site's map."
+    },
+    "ANY /api/public/website/status": {
+      "name": "Website live status",
+      "description": "Reports the current publishing status of the public site's numbers."
+    },
+    "ANY /api/public/website/changelog": {
+      "name": "Website changelog feed",
+      "description": "Returns the public site's list of user-facing changes, cleaned before sending."
+    },
+    "ANY /api/public/website/uninstall": {
+      "name": "Uninstall feedback",
+      "description": "Accepts uninstall feedback from visitors and adds it to the stored totals."
+    },
+    "ANY /api/public/website/events": {
+      "name": "Collect website events",
+      "description": "Accepts anonymous visit events, checks the sending site is allowed, and adds them to the totals."
+    },
+    "ANY /api/internal/website/events/batch": {
+      "name": "Receive event batches",
+      "description": "Takes event batches handed over by the analytics service, checking the shared secret and a checksum first."
+    },
+    "ANY /api/public/extension/changelog": {
+      "name": "Extension changelog feed",
+      "description": "Serves the changelog entries, notification rules and content checksum the browser extension reads."
+    },
+    "ANY /api/stats/summary": {
+      "name": "Download summary",
+      "description": "Aggregates download totals and top browsers, systems and countries; also read by the Sheets archive job."
+    },
+    "ANY /api/stats/timeseries": {
+      "name": "Downloads over time",
+      "description": "Returns download counts per time bucket, filterable to one extension version."
+    },
+    "ANY /api/stats/breakdown": {
+      "name": "Download breakdown",
+      "description": "Splits downloads by one chosen dimension, such as browser or country, over a date range."
+    },
+    "ANY /api/stats/comparison": {
+      "name": "Period comparison",
+      "description": "Compares download totals between two date ranges and shows the change."
+    },
+    "ANY /api/stats/visitors-timeseries": {
+      "name": "Visitors over time",
+      "description": "Returns unique visitor counts for each time bucket."
+    },
+    "ANY /api/stats/funnel": {
+      "name": "Download funnel",
+      "description": "Shows how many downloads reached each stage of the pipeline."
+    },
+    "ANY /api/stats/segments": {
+      "name": "Download segments",
+      "description": "Slices downloads into groups sharing a property, for the dashboard's segment views."
+    },
+    "ANY /api/stats/heatmap": {
+      "name": "Download heatmap",
+      "description": "Returns download intensity by hour and day for the heatmap grid."
+    },
+    "ANY /api/stats/export": {
+      "name": "Export downloads",
+      "description": "Streams the download records out as a spreadsheet file for the chosen date range."
+    },
+    "ANY /api/deploy-status": {
+      "name": "Deployment status",
+      "description": "Reports which version is deployed, from build settings, and flags when it looks stale."
+    },
+    "ANY /api/pipeline/metrics": {
+      "name": "Pipeline delivery metrics",
+      "description": "Summarizes how many stat batches made it through each delivery stage."
+    },
+    "ANY /api/pipeline/failures": {
+      "name": "Pipeline failure log",
+      "description": "Lists recent delivery failures with reasons, trimmed so replies stay small."
+    },
+    "ANY /api/admin/flags": {
+      "name": "Feature flags list",
+      "description": "Lists the server's feature switches and whether each is on."
+    },
+    "ANY /api/admin/flags/update": {
+      "name": "Flip a feature flag",
+      "description": "Turns one feature switch on or off for the whole old server."
+    },
+    "ANY /api/admin/outbox/status": {
+      "name": "Queued copy status",
+      "description": "Shows how many record copies are waiting, failed, or parked after repeated failures."
+    },
+    "ANY /api/admin/outbox/retry": {
+      "name": "Retry queued copies",
+      "description": "Puts chosen stuck copy jobs back in the waiting line to try again."
+    },
+    "ANY /api/admin/outbox/replay-dead-letter": {
+      "name": "Rescue failed copies",
+      "description": "Requeues copy jobs that gave up after repeated failures, keeping their original identity."
+    },
+    "ANY /api/admin/audit/verify-chain": {
+      "name": "Verify audit chain",
+      "description": "Re-checks the tamper-evident log of admin actions entry by entry and reports whether it holds together."
+    },
+    "ANY /api/admin/alerts": {
+      "name": "Open alerts list",
+      "description": "Lists the problems the old server has raised that are still open."
+    },
+    "ANY /api/admin/migrations/status": {
+      "name": "Database change status",
+      "description": "Reports whether planned changes to how records are stored have run in the bigger database."
+    },
+    "ANY /api/admin/ha/status": {
+      "name": "Reliability status",
+      "description": "Shows the reliability switches, copy backlog and website chain health, raising alerts when backups drift."
+    },
+    "ANY /api/admin/storage/status": {
+      "name": "Storage capacity status",
+      "description": "Shows how full the record stores are and whether growth is near the warning marks."
+    },
+    "ANY /api/admin/dr/status": {
+      "name": "Recovery readiness",
+      "description": "Reports whether the server's backup-and-restore plan is in a testable state."
+    },
+    "ANY /api/admin/dr/drill": {
+      "name": "Record recovery drill",
+      "description": "Logs a practice recovery run — the steps are simulated, nothing is actually moved — and saves the result."
+    },
+    "ANY /api/admin/retention/run": {
+      "name": "Run data retention",
+      "description": "Deletes records the retention policy has aged out; can run as a preview first."
+    },
+    "ANY /api/admin/sql/query": {
+      "name": "Read-only record query",
+      "description": "Runs a single lookup against the records and returns the rows; writes and protected tables are refused."
+    },
+    "ANY /api/admin/sql/exec": {
+      "name": "Run approved change",
+      "description": "Runs one change statement, but only on allowlisted tables and only while its switch is on."
+    },
+    "ANY /api/admin/danger/clear-data": {
+      "name": "Clear data area",
+      "description": "Empties a chosen group of records after a preview, and only while the danger switch is on."
+    },
+    "ANY /api/admin/backup/run": {
+      "name": "Run a backup now",
+      "description": "Writes a backup file of the records now, logging the attempt and alerting if it fails."
+    },
+    "ANY /api/admin/records/list": {
+      "name": "Browse records",
+      "description": "Lists stored records of one allowed type."
+    },
+    "ANY /api/admin/records/upsert": {
+      "name": "Save a record",
+      "description": "Creates or updates a record of an allowed type and queues a copy to the other database."
+    },
+    "ANY /api/admin/records/delete": {
+      "name": "Delete a record",
+      "description": "Removes a record of an allowed type and queues the change to copy across."
+    },
+    "ANY /api/admin/creative/designs": {
+      "name": "List creative designs",
+      "description": "Lists the saved creative design records while the creative switch is on."
+    },
+    "ANY /api/admin/creative/designs/upsert": {
+      "name": "Save a creative design",
+      "description": "Creates or updates one creative design record."
+    },
+    "ANY /api/admin/creative/designs/delete": {
+      "name": "Delete a creative design",
+      "description": "Removes one creative design record."
+    },
+    "ANY /api/admin/creative/emails": {
+      "name": "List creative emails",
+      "description": "Lists the saved creative email records for the creative hub."
+    },
+    "ANY /api/admin/creative/emails/upsert": {
+      "name": "Save a creative email",
+      "description": "Creates or updates one creative email record."
+    },
+    "ANY /api/admin/creative/emails/delete": {
+      "name": "Delete a creative email",
+      "description": "Removes one creative email record."
+    },
+    "ANY /api/admin/newsletter/subscribers": {
+      "name": "List subscribers",
+      "description": "Lists the newsletter's subscribers as saved in the records."
+    },
+    "ANY /api/admin/newsletter/subscribers/upsert": {
+      "name": "Save a subscriber",
+      "description": "Adds a subscriber or updates one in place, tidying the email address first."
+    },
+    "ANY /api/admin/newsletter/subscribers/delete": {
+      "name": "Remove a subscriber",
+      "description": "Deletes one newsletter subscriber."
+    },
+    "ANY /api/admin/newsletter/campaigns": {
+      "name": "List campaigns",
+      "description": "Lists the newsletter's saved campaigns."
+    },
+    "ANY /api/admin/newsletter/campaigns/upsert": {
+      "name": "Save a campaign",
+      "description": "Creates or updates one newsletter campaign."
+    },
+    "ANY /api/admin/newsletter/campaigns/delete": {
+      "name": "Delete a campaign",
+      "description": "Removes one newsletter campaign."
+    },
+    "ANY /api/admin/deployments/targets": {
+      "name": "Extension store targets",
+      "description": "Lists the extension stores the product ships to, with user counts and each store's sync state."
+    },
+    "ANY /api/admin/deployments/sync": {
+      "name": "Sync store stats now",
+      "description": "Pulls fresh user and rating numbers from the extension stores and saves them."
+    },
+    "ANY /api/admin/dashboard-links": {
+      "name": "Dashboard quick links",
+      "description": "Returns the addresses the dashboard links out to: analytics site, public site, uptime board, repo, sheet and design file."
+    },
+    "ANY /api/admin/github/open-counts": {
+      "name": "GitHub open counts",
+      "description": "Asks GitHub how many issues and pull requests are open, caching the answer and serving the last one on failure."
+    },
+    "ANY /api/admin/oracle-logs": {
+      "name": "Operation log list",
+      "description": "Lists what the old service has done, newest first, with page limits."
+    },
+    "ANY /api/admin/oracle-logs/delete-older": {
+      "name": "Prune old logs",
+      "description": "Deletes operation records older than a chosen number of days, with a preview option."
+    },
+    "ANY /api/admin/oracle-logs/clear-all": {
+      "name": "Clear operation logs",
+      "description": "Deletes every operation record at once."
+    },
+    "ANY /api/admin/sheets/flush-now": {
+      "name": "Archive to Sheets now",
+      "description": "Runs the Google Sheets archive job immediately; refuses if one is already running."
+    },
+    "ANY /api/admin/sheets/last-flush": {
+      "name": "Last archive run",
+      "description": "Reports when the Sheets archive last ran and how it went."
+    },
+    "ANY /api/admin/website/state": {
+      "name": "Website sync state",
+      "description": "Shows the website sync's current settings, schedule and last runs."
+    },
+    "ANY /api/admin/website/analytics": {
+      "name": "Website analytics",
+      "description": "Aggregates the website's visit events and traffic numbers for the analysis page."
+    },
+    "ANY /api/admin/website/traffic/refresh": {
+      "name": "Refresh traffic numbers",
+      "description": "Pulls fresh visitor traffic numbers from Cloudflare and stores them right away."
+    },
+    "ANY /api/admin/website/force-push": {
+      "name": "Force website publish",
+      "description": "Publishes the saved dataset to the public website immediately instead of waiting for the scheduled push."
+    },
+    "ANY /api/admin/website/pull-cloudflare": {
+      "name": "Pull Cloudflare dataset",
+      "description": "Fetches the website dataset back from Cloudflare and saves it into the records."
+    },
+    "ANY /api/admin/website/reconcile-totals": {
+      "name": "Reconcile website totals",
+      "description": "Compares the website's published totals against their sources and fixes mismatches."
+    },
+    "ANY /api/admin/website/override": {
+      "name": "Override published values",
+      "description": "Sets manual replacements for the values the public website shows."
+    },
+    "ANY /api/admin/website/one-am-toggle": {
+      "name": "Toggle 1am publish",
+      "description": "Turns the scheduled 1am website publish on or off."
+    },
+    "ANY /api/admin/extension-changelog/entries": {
+      "name": "List changelog entries",
+      "description": "Lists the changelog entries the browser extension can show."
+    },
+    "ANY /api/admin/extension-changelog/entries/upsert": {
+      "name": "Save changelog entry",
+      "description": "Creates or updates one changelog entry."
+    },
+    "ANY /api/admin/extension-changelog/entries/delete": {
+      "name": "Delete changelog entry",
+      "description": "Removes one changelog entry."
+    },
+    "ANY /api/admin/extension-changelog/rules": {
+      "name": "List notification rules",
+      "description": "Lists the rules deciding when the extension tells users about new changes."
+    },
+    "ANY /api/admin/extension-changelog/rules/upsert": {
+      "name": "Save notification rule",
+      "description": "Creates or updates one notification rule."
+    },
+    "ANY /api/admin/extension-changelog/rules/delete": {
+      "name": "Delete notification rule",
+      "description": "Removes one notification rule."
+    },
+    "ANY /api/admin/extension-changelog/config": {
+      "name": "Changelog settings",
+      "description": "Returns the changelog's saved settings."
+    },
+    "ANY /api/admin/extension-changelog/config/save": {
+      "name": "Save changelog setting",
+      "description": "Stores one changelog setting value under its key."
+    },
+    "ANY /api/admin/extension-changelog/import-github/preview": {
+      "name": "Preview GitHub import",
+      "description": "Shows what a GitHub changelog file would import before anything is saved."
+    },
+    "ANY /api/admin/extension-changelog/import-github": {
+      "name": "Import from GitHub",
+      "description": "Pulls changelog entries from a GitHub markdown file and saves them."
+    },
+    "ANY /api/admin/extension-changelog/bulk-import": {
+      "name": "Bulk import entries",
+      "description": "Parses one pasted changelog block and saves every entry it finds."
+    },
+    "ANY /metrics": {
+      "name": "Monitoring metrics",
+      "description": "Exposes the server's counters and gauges for monitoring tools; signed-in access only."
+    },
+    "ANY /api/auth/login": {
+      "name": "Dashboard sign-in",
+      "description": "Checks the dashboard password, hands back a session cookie, and locks out repeated wrong tries."
+    },
+    "ANY /api/auth/logout": {
+      "name": "Dashboard sign-out",
+      "description": "Ends the current dashboard session and clears its cookie."
+    },
+    "ANY /api/auth/check": {
+      "name": "Check sign-in",
+      "description": "Answers whether the current session is still valid."
+    },
+    "ANY /api/auth/stepup/start": {
+      "name": "Start extra confirmation",
+      "description": "Begins the second confirmation needed before dangerous admin actions."
+    },
+    "ANY /api/auth/stepup/verify": {
+      "name": "Confirm extra password",
+      "description": "Checks the second password against the super-admin secret and opens a short confirmation window."
+    },
+    "ANY /api/auth/stepup/check": {
+      "name": "Check confirmation",
+      "description": "Answers whether a dangerous action is currently allowed for this session."
+    },
+    "ANY /": {
+      "name": "Dashboard pages",
+      "description": "Serves the old dashboard's pages and files, falling back to the main page for unknown paths."
+    }
+  }
+}

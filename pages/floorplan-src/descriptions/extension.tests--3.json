@@ -1,0 +1,164 @@
+{
+  "files": {
+    "extension/tests/analytics-index-runtime.test.ts": {
+      "name": "Statistics runtime glue tests",
+      "description": "Tests the background script's statistics runtime glue: download events are recorded into the queue and flushed when a batch fills, the remote settings refresh applies its clamps and metadata at most once per day (retrying the next day after a failed fetch, tolerating network and payload failures), malformed download events are cleaned to safe defaults, and the cancel-hold delay follows its configured value. Referenced by the weekly-settings tests for its mocking pattern."
+    },
+    "extension/tests/analytics-max-retry.test.ts": {
+      "name": "Statistics retry-limit tests",
+      "description": "Checks the retry limit for sending usage statistics: the default cap on how often a failed batch is retried is 20 (raised from 5), and queued events still sit in the queue after many consecutive failed send attempts instead of being dropped."
+    },
+    "extension/tests/analytics-rate-limiter.test.ts": {
+      "name": "Statistics daily rate-limit tests",
+      "description": "Tests the once-a-day sending cap for usage statistics: the counter resets on a new day (still counting the previous UTC day before 1 AM UTC), increments until the daily cap stops further sends, and falls back to sane minimums when the configured cap is missing or invalid."
+    },
+    "extension/tests/analytics-storage-internals.test.ts": {
+      "name": "Statistics storage internals tests",
+      "description": "Tests the inner helpers of the statistics storage layer: opening the local events database without duplicating its store, cleaning up malformed events, counts and settings (weekly mode kept, junk values stripped, version upgrades covered), building compact per-day summaries, and falling back to in-memory state when the browser's persistent storage is unavailable or returns nothing."
+    },
+    "extension/tests/analytics-storage.test.ts": {
+      "name": "Statistics storage tests",
+      "description": "Tests the statistics storage layer end to end: the event queue lives in the browser's database with the older storage format migrated in and kept only as a fallback, malformed queues are sanitized without dropping data, oversized queues are compacted into per-day summaries, ids and timestamps are normalized on save, settings and daily statistics round-trip safely, and storage errors never crash the extension. Referenced by the background job-persistence tests."
+    },
+    "extension/tests/analytics-uninstall-url.test.ts": {
+      "name": "Uninstall feedback address tests",
+      "description": "Tests the page users land on after uninstalling the extension: pure builder functions pack the extension source, browser, version and download tallies (completed downloads and attempts) into the address, keep the whole thing under a 500-character cap by dropping only the tally figures when it overflows, and treat missing numbers as zero. The background entrypoint stays a thin caller."
+    },
+    "extension/tests/analytics-usecase-context.test.ts": {
+      "name": "Statistics use-case context tests",
+      "description": "Tests that failure and error reports carry useful context: which page the download happened on, which download mode and approach were used; hostile or malformed context values are sanitized when recorded and again at storage time, and the approach is derived from whether the file lives on Drive."
+    },
+    "extension/tests/analytics-weekly-config.test.ts": {
+      "name": "Weekly schedule settings tests",
+      "description": "Checks that a server-driven 'weekly' send schedule in the remote statistics settings is accepted and saved rather than stripped, while a genuinely invalid schedule value is still rejected before saving."
+    },
+    "extension/tests/analytics-weekly-flush.test.ts": {
+      "name": "Weekly statistics send tests",
+      "description": "Tests the once-a-week statistics send mode: the send slot is local midnight with a small random offset that stays fixed per slot, nothing sends before it is due, all other triggers are suppressed in this mode, an empty queue just records the slot without any request, a full queue drains in large batches (12,000 events in three sends), a failed send keeps the queue and starts a backoff, and a broken clock triggers no request and no writes. Referenced by the commit-planner tool tests."
+    },
+    "extension/tests/architecture/engine-layers.test.ts": {
+      "name": "Architecture rules: engine layers",
+      "description": "The architecture rule book for the new engine layers, enforced as tests: the core layer stays pure (no browser, timers, clocks or randomness), role modules talk only through the message bus and shared contracts and never import each other, dependency directions hold (adapters lean on contracts and bus; nothing imports the legacy stacks), new-layer files stay under 400 lines, page watchers may only be created by the sanctioned adapter, Classroom pages run no repeating timers, and canary snippets prove the rule scanner can't pass vacuously. Its rules are cited in comments in the retry backoff and Drive detector sources and in the UI single-source test."
+    },
+    "extension/tests/architecture/ui-single-source.test.ts": {
+      "name": "Architecture rules: single UI source",
+      "description": "Enforces the design rule that only the sanctioned rendering module (src/v2/render) may create on-page interface elements — buttons, badges, styles — across every source and entrypoint file: each allowlisted exception must name a real file with a reason, the scan set must genuinely cover the files it claims to guard, and the engine layers may create no page elements at all. Referenced by the engine-layers architecture test."
+    },
+    "extension/tests/audit-repro.test.ts": {
+      "name": "Audit defect reproductions (D1–D10)",
+      "description": "Reproductions for the ten defects found in the November 2026 download-lifecycle audit, run against the real background modules (download handler, state, queue, cleanup, message sending, job persistence, history) plus the bridge and API engine. Each case pins one defect's story — mid-transfer failures retry and settle honestly, healthy long downloads are never cancelled by the stall guard while stalled ones still time out, queue waiting doesn't count against deadlines, late cancels land and popup cancels reach the page, restarts reconcile finished and never-started downloads, duplicate in-flight requests are refused, history re-downloads keep the suggested name, the bridge settles cancels correctly, and sign-in failures surface while page listings stay capped at 20 pages."
+    },
+    "extension/tests/background-878-download-junk.test.ts": {
+      "name": "Issue #878 download-clutter regression tests",
+      "description": "Regression tests for issue #878 ('endless download junk'): a Drive response that turns out to be an HTML sign-in page or a truncated file is erased from disk, not just from the browser's download list, so no download.pdf / download (1).pdf clutter is left behind — and a retry attempt under the rotated account address still matches the pending registry so the correct filename is suggested."
+    },
+    "extension/tests/background-940-firefox-filename.test.ts": {
+      "name": "Issue #940 Firefox filename regression tests",
+      "description": "Regression tests for issue #940: Firefox lacks the hook that names a file mid-download, so Drive files used to save as bare 'download', 'download(1)', 'download(2)'… Pins that every download is started with an explicit suggested filename in the options handed to the browser's download call, exercised through the real background listeners and download handler."
+    },
+    "extension/tests/background-analytics-alarm.test.ts": {
+      "name": "Background statistics alarm tests",
+      "description": "Tests the background's scheduled statistics work on browser alarms: the flush alarm is created once and dispatches its handler, the retired daily-changelog alarm is cleared and nothing schedules remote-config or changelog alarms on the free plan, everything safely no-ops when the browser lacks alarm support, and in Firefox mode recently finished file tabs are closed while non-file addresses, old completions and other modes are ignored."
+    },
+    "extension/tests/background-auth-utils.test.ts": {
+      "name": "Background auth and file-id helper tests",
+      "description": "Tests the small address helpers used across downloads: extracting the account number from query and path forms of Google addresses (undefined for invalid values), and pulling the Drive file id out of the known URL shapes (null when missing or malformed)."
+    },
+    "extension/tests/background-bypass-flow.test.ts": {
+      "name": "Zero-tab Drive download flow tests",
+      "description": "Tests the zero-tab Drive download contract (the fix for the visible '403 Access Forbidden' window that used to hang until its timeout): downloads target the byte-serving address directly and the extension never opens a bypass tab — not on success, not on failure — on both Chromium and Firefox, with Firefox using the browser's native downloads, exercised against the real background listeners. Referenced by the background index tests."
+    },
+    "extension/tests/background-cleanup.test.ts": {
+      "name": "Background cleanup registry tests",
+      "description": "Tests the bookkeeping that keeps download tracking from leaking memory: removing a pending download clears every map it touched, the periodic sweep drops stale pending entries and old recent-download records (reclaiming their id indexes too), the cancelled-by-us set stays bounded so it can't grow forever, and pendings that never got a browser download id are swept without throwing."
+    },
+    "extension/tests/background-download-handler.test.ts": {
+      "name": "Background download handler tests",
+      "description": "The main suite for the download handler, driven through a scripted browser host: URL validation and normalization, the account (authuser) sweep, filename suggestion, Firefox versus Chromium behavior, HTML interstitial handling and retries — plus the stall-timeout contract that a download which never starts is cancelled honestly rather than hanging forever."
+    },
+    "extension/tests/background-history-ack.test.ts": {
+      "name": "History reply-channel regression tests",
+      "description": "Regression tests for the popup's History panel: the history fetch and clear messages answer asynchronously, so their listener must keep the reply channel open — if every listener returns without doing so, the browser closes the channel before the answer lands and the History panel receives nothing forever. Found by driving the real built extension."
+    },
+    "extension/tests/background-history.test.ts": {
+      "name": "Background history wiring tests",
+      "description": "Proves the background writes exactly one history row at each real settle point: a completed download records one success row, a permanently interrupted download records one failed row with its failure class, and a user cancellation records nothing. The history store's own contract is tested separately."
+    },
+    "extension/tests/background-icon-animation.test.ts": {
+      "name": "Toolbar icon animation tests",
+      "description": "Tests the toolbar icon animation controller: a spinner paints on every known tab while downloads are active, with the in-flight count composited into the frames when a renderer is available and a badge-text fallback when it is not (including when compositing fails mid-run), only the latest frame wins when ticks race, the badge clears when the queue drains into the success flash or idle, failures paint the error frame, and disabling stops timers and clears overrides."
+    },
+    "extension/tests/background-icon-manager.test.ts": {
+      "name": "Toolbar icon manager tests",
+      "description": "Tests the toolbar icon manager: recognizing Classroom addresses, setting the toolbar icon in color and gray variants, rendering the state decorations (which sit beneath animation overrides), staying graceful when the icon API or a tab is missing, updating the icon per tab from its address, and propagating the enabled/disabled switch to already-open tabs."
+    },
+    "extension/tests/background-index.test.ts": {
+      "name": "Background script wiring tests",
+      "description": "Tests the background entrypoint's wiring on a registry-faithful state mock: listeners attach and the statistics alarm initializes at startup, completion reports success even when the filename hook didn't finalize the request, unknown message types and unexpected senders are refused, student-work resolver messages relay back to the originating tab, and the filename-suggestion logic covers file metadata lookups, fallback names, URL maps, HTML responses cancelled and retried on the next account without a tab (unless the user explicitly asked for HTML), and finalizing a pending directly by download id. References the state and bypass-flow suites."
+    },
+    "extension/tests/background-job-persistence.test.ts": {
+      "name": "Background job persistence tests",
+      "description": "Tests that in-flight downloads survive a browser restart: pending jobs are mirrored into storage as they register, bind and unregister (best-effort — storage failures never throw), and on startup a reconciliation pass re-binds downloads still in progress, drops interrupted, never-started, stale, corrupt or browser-lost records, handles parallel same-address jobs, keeps the account-sweep position so it never re-sweeps from scratch, re-arms stall deadlines after a rebind, and treats empty or unwritable storage honestly."
+    },
+    "extension/tests/background-message-sender.test.ts": {
+      "name": "Background status message tests",
+      "description": "Tests how the background reports download status to the page and popup: status updates go to the originating tab, success is finalized exactly once with no duplicate updates, progress payloads ride along when present and are omitted when not, vanished tabs and send failures are swallowed quietly, and registered listeners hear user messages and error codes — while a broken listener can never break the status funnel itself."
+    },
+    "extension/tests/background-queue.test.ts": {
+      "name": "Background download queue wiring tests",
+      "description": "Proves the download queue's wiring in the background: at most three downloads run at once with each settlement admitting the next, queued requests all eventually download, a cancelled queued request never starts, a reconciled in-progress record keeps its active slot after a restart, and every queue mutation notifies the listener with a snapshot (feeding the toolbar icon). The scheduler's own rules live in the queue-engine suite."
+    },
+    "extension/tests/background-size-verification.test.ts": {
+      "name": "Download size verification tests",
+      "description": "Tests that a finished download whose received byte count doesn't match the expected size is treated as a truncated file, never a success: the partial file is erased, the download retries within the backoff policy, and when the policy runs out it settles honestly as a size mismatch — while downloads of unknown size skip verification instead of guessing."
+    },
+    "extension/tests/background-state.test.ts": {
+      "name": "Background download state registry tests",
+      "description": "Tests the background's central download state module: the pending-download registry and its per-URL index (creating and reusing buckets, one download registered under several addresses, lookups preferring unassigned entries), the expiry deadline hook, the Classroom address pattern, Firefox detection at load, and safe behavior when browser globals are missing. Referenced by the background index tests."
+    },
+    "extension/tests/background-update-dot.test.ts": {
+      "name": "Update-notification dot tests",
+      "description": "Tests the toolbar's new-version notification dot: the live changelog is fetched (at most once per 12 hours, with a force bypass) and the icon is decorated only when a newer unseen release exists, the dot dismisses once the version is marked seen, fetch failures keep the previous state, the daily check alarm routes into the check, browser-applied or browser-scheduled updates show the dot while fresh installs don't, and browser events without a version keep the last known release."
+    },
+    "extension/tests/background-url-helpers.test.ts": {
+      "name": "Background URL helper tests",
+      "description": "Tests the download address helpers: normalizing Google Drive addresses (stripping account suffixes, forcing the usercontent byte-serving form — the regression fix for the 403 hang — and rewriting legacy download forms), leaving non-Drive addresses untouched, handling invalid values safely, building rotated account addresses, and composing the suggested filename from the Classroom title plus the right file extension."
+    },
+    "extension/tests/bridge-download-service.test.ts": {
+      "name": "Bridge download service tests",
+      "description": "Tests the extension side of the page-to-background download bridge: a bridge request carrying a file id and name hint drives the existing download state machine, whose final statuses answer the page exactly once, correlated by request id, with a pure mapping from machine statuses to the outcome contract the page understands."
+    },
+    "extension/tests/bridge-relay.test.ts": {
+      "name": "Bridge page relay tests",
+      "description": "Tests the page-side half of the download bridge: a page's 'download requested' announcement crosses the bridge port to the background, and the bridge's answer comes back as a 'download settled' announcement on the same page channel. One module, one responsibility."
+    },
+    "extension/tests/bridge.test.ts": {
+      "name": "Bridge port tests",
+      "description": "Tests the single async hop between the page message bus and the background script: answers reach the page under the exact request id they were sent with, one handler at a time serves requests on the background side (replacing the previous), unsubscribing is safe to repeat, the browser runtime carries one fixed request/response message pair with the correlation id inside, responses can be directed at a specific tab, and the bounded tracking helper never grows without limit."
+    },
+    "extension/tests/bus/event-bus.test.ts": {
+      "name": "Event bus behavior tests",
+      "description": "Tests the page-side event bus against its design spec: it is synchronous and typed by a topic map, publishes reach every subscriber of that topic in order, and — per the fault model — one throwing subscriber never blocks the others or takes the page down."
+    },
+    "extension/tests/cancel.test.ts": {
+      "name": "Cancel download tests",
+      "description": "Tests the cancel-download feature end to end: the toolbar button's state transitions into and out of cancelling, the cancel message reaching the background script, the browser's cancel and erase calls being made, the cancelled styling being applied, and 'download all' behaviour when individual items in a batch are cancelled."
+    },
+    "extension/tests/celebration-page-overlay.test.ts": {
+      "name": "Milestone celebration overlay tests",
+      "description": "Tests the confetti-and-banner celebration on Classroom pages when a download-count milestone is reached: the page claims the milestone through the background's atomic arbiter and plays one overlay only if the claim succeeds — a claim lost to the popup plays nothing, and a claim that never answers plays nothing and writes nothing (the page never writes the stats itself). With reduced motion the celebration collapses to the small interactive banner only, which closes via its button, Escape, or auto-dismiss and never intercepts Classroom clicks."
+    },
+    "extension/tests/changelog-update-pill.test.ts": {
+      "name": "Update pill rule tests",
+      "description": "Tests the notification-pill contract on the toolbar: the pill pulses for every update reason, and falls back to the base quiet rule when the notification was dismissed, carries no change, or is unknown."
+    },
+    "extension/tests/characterization/flag-scoring-characterization.test.ts": {
+      "name": "Flag scoring characterization lock",
+      "description": "Pins the current output of the V2 comment-flag scoring path on saved example pages: this test does not assert the behavior is correct, only that it is unchanged since the baseline was captured before the detection/decision split — any difference means the refactor altered detection. Covers every saved post fixture on disk (posts found in every post-bearing page, none in the rest), and is regenerated deliberately only when a reviewed behavior change is intended."
+    },
+    "extension/tests/characterization/v1-helpers-characterization.test.ts": {
+      "name": "V1 helper characterization lock",
+      "description": "Pins the current output of the legacy V1 helpers on fixed inputs — attachment-name cleaning, download-address building, comment detection and post-card hygiene — warts included, as the safety net while the old code is wrapped and later stripped. A failure means legacy behavior drifted: investigate before changing an expectation, and any deliberate change needs a written note in the pull request."
+    }
+  }
+}

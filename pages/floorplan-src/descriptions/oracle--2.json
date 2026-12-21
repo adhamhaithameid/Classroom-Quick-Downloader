@@ -1,0 +1,24 @@
+{
+  "files": {
+    "oracle-backend/scripts/dashboard-data-smoke.sh": {
+      "name": "Dashboard data smoke script",
+      "description": "Signs in and checks the dashboard's data requests answer with usable numbers on a running server."
+    },
+    "oracle-backend/scripts/deploy_main_inplace.sh": {
+      "name": "In-place deploy script",
+      "description": "Builds and restarts the old server on its own host, keeping the previous version for rollback."
+    },
+    "oracle-backend/scripts/full-scan.sh": {
+      "name": "Full check script",
+      "description": "Runs the old service's full check suite, installing any tools it needs first."
+    },
+    "oracle-backend/tests/performance/k6_load_template.js": {
+      "name": "Load test template",
+      "description": "A load-test plan that ramps up visitors against health, summary and timeline requests and fails if answers slow down."
+    },
+    "oracle-backend/tests/performance/load_test_template_test.go": {
+      "name": "Performance benchmarks",
+      "description": "Benchmark checks for health, summary, ingest, timeline and breakdown requests."
+    }
+  }
+}

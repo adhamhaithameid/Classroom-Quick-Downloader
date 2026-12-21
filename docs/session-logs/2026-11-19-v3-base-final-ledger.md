@@ -37,7 +37,7 @@ Real Google OAuth, real Classroom data, Firefox, Edge and Safari runs, native Do
 
 ## Process notes
 
-GLM in ZCode ran chats 5 and 6 and started 7. Full-screen control timed out overnight, so later work ran as Claude subagents. Hook findings: a secret-scanner false positive on report prose (reworded, not bypassed); a flaky teardown race in `v2-bootstrap-flag-toggle.test.ts` (root cause fixed by mocking its lazy imports).
+GLM in ZCode ran chats 5 and 6 and started 7. Full-screen control timed out overnight, so later work ran as subagents. Hook findings: a secret-scanner false positive on report prose (reworded, not bypassed); a flaky teardown race in `v2-bootstrap-flag-toggle.test.ts` (root cause fixed by mocking its lazy imports).
 
 ## Rollback
 

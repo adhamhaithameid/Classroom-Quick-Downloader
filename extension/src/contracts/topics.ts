@@ -48,6 +48,10 @@ export interface FileRef {
   ext?: string;
   /** Best display name seen so far, if any. */
   name?: string;
+  /** File kind token for naming templates (new download engine). */
+  kind?: string;
+  /** Course title for naming templates (new download engine). */
+  course?: string;
 }
 
 /** Everything the name pipeline needs to derive a filename for a FileRef. */

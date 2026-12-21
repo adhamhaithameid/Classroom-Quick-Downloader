@@ -28,6 +28,7 @@ import {
   setFirefoxConsent,
   type FirefoxConsentState,
 } from '../../src/privacy/usage-stats-consent';
+import { ContainerAccountsRow } from './ContainerAccountsRow';
 
 interface Row {
   key: BooleanSettingsKey;
@@ -174,6 +175,7 @@ export function OptionsApp() {
           </div>
         ))}
       </section>
+      <DownloadEngineCard loading={loading} settings={settings} onChange={setSettings} />
       <NamingTemplateCard loading={loading} settings={settings} />
       {/* Legal round 2, surface 02 Treatment 2 (legal-round2.html): the
           standing Permissions reference — every permission the manifest asks
@@ -361,6 +363,57 @@ export function PermissionsExplainer() {
  * a live preview over sample parts. Saves are optimistic like every other
  * control here; the write lands on blur / preset tap, not per keystroke.
  */
+/**
+ * The switch between the classic download handler and the new download
+ * engine (entrypoints/background/download-engine). Off = classic, which
+ * stays the default until the new engine has shipped a release as a preview.
+ */
+function DownloadEngineCard({
+  loading,
+  settings,
+  onChange,
+}: {
+  loading: boolean;
+  settings: Settings;
+  onChange: (update: (prev: Settings) => Settings) => void;
+}) {
+  const on = settings.downloadEngine === 'new';
+  const label = 'New download engine (preview)';
+  const flip = (): void => {
+    if (loading) return;
+    const next = on ? 'classic' : 'new';
+    onChange((prev) => ({ ...prev, downloadEngine: next }));
+    void saveSetting('downloadEngine', next);
+  };
+  return (
+    <section className="cqd-options-card" aria-label="Download engine">
+      <div className="cqd-options-row">
+        <div className="cqd-options-row-text">
+          <span className="cqd-options-label">{label}</span>
+          <span className="cqd-options-description">
+            Saves files with clearer reasons when Drive refuses one, names exported Docs
+            with the right extension, and keeps downloads going if the browser pauses the
+            extension. Turn it off to go back to the classic engine.
+          </span>
+        </div>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={on}
+          aria-label={label}
+          disabled={loading}
+          className={`cqd-options-toggle ${on ? 'on' : 'off'}`}
+          onClick={flip}
+        >
+          <span className="cqd-options-knob" />
+        </button>
+      </div>
+      {/* Gecko only: Chromium downloads cannot take a container. */}
+      {on && isFirefoxBuild() && <ContainerAccountsRow />}
+    </section>
+  );
+}
+
 function NamingTemplateCard({ loading, settings }: { loading: boolean; settings: Settings }) {
   const [isPro, setIsPro] = useState(false);
   const [draft, setDraft] = useState(settings.namingTemplate);

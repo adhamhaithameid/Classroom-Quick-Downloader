@@ -1,0 +1,164 @@
+{
+  "files": {
+    "simulator/index.html": {
+      "name": "Simulator shell",
+      "description": "The simulator's bare shell page; its script fills in whichever view the address asks for."
+    },
+    "simulator/popup.html": {
+      "name": "Popup host page",
+      "description": "A bare page that hosts the real popup inside the simulator, deliberately using the production look."
+    },
+    "simulator/src/annotate/AnnotateOverlay.tsx": {
+      "name": "Notes overlay",
+      "description": "The simulator's annotate tool: pin sticky notes to spots on the fake Classroom for a fixing agent to find."
+    },
+    "simulator/src/annotate/describe.ts": {
+      "name": "Click target capture",
+      "description": "Captures exactly which element you clicked so each note points at a re-findable spot."
+    },
+    "simulator/src/annotate/export.ts": {
+      "name": "Notes export",
+      "description": "Turns the pinned notes into a Markdown report — one block per note with deep links — and copies it."
+    },
+    "simulator/src/annotate/route-info.ts": {
+      "name": "Route info",
+      "description": "Tells the notes tool which simulator view you're on, its title and deep link."
+    },
+    "simulator/src/annotate/store.ts": {
+      "name": "Notes storage",
+      "description": "Keeps the pinned notes on this machine, grouped per state id, for the export to read."
+    },
+    "simulator/src/annotate/types.ts": {
+      "name": "Note data model",
+      "description": "Describes the shape of a note and everything captured about its click target."
+    },
+    "simulator/src/fixtures/classroom-driver.ts": {
+      "name": "Classroom driver",
+      "description": "Runs the extension's real rendering code against captured Classroom pages inside the simulator's frame."
+    },
+    "simulator/src/fixtures/fixture-chrome.ts": {
+      "name": "Fake browser interface",
+      "description": "A stand-in for the browser's extension interface that serves the fake data the real popup asks for."
+    },
+    "simulator/src/fixtures/fixture-server.ts": {
+      "name": "Fixture page server",
+      "description": "Serves captured Classroom pages at the simulator's own address, so notes can read the page safely."
+    },
+    "simulator/src/fixtures/fixture-state.ts": {
+      "name": "Fake data builders",
+      "description": "Builds the data each popup scenario shows: download counts, history rows, settings and changelog answers."
+    },
+    "simulator/src/fixtures/page-html.ts": {
+      "name": "Page wrapper",
+      "description": "Wraps captured Classroom pages in the simulator's frame and carries each page's metadata."
+    },
+    "simulator/src/fixtures/pages.ts": {
+      "name": "Captured page registry",
+      "description": "The list of captured Classroom pages the fake site offers, one deep link each."
+    },
+    "simulator/src/fixtures/states.ts": {
+      "name": "Popup state registry",
+      "description": "Every popup scenario the simulator can show, each with its own deep link and data."
+    },
+    "simulator/src/hash.ts": {
+      "name": "Address router",
+      "description": "Reads the address after the # to pick the view — map, popup, classroom or options — and builds those links."
+    },
+    "simulator/src/hooks/useFixtureVersion.ts": {
+      "name": "Fixture change hook",
+      "description": "Re-renders control panels when the fake data changes underneath them."
+    },
+    "simulator/src/main.tsx": {
+      "name": "Simulator app root",
+      "description": "Starts the simulator: watches the address and shows the state map, popup, fake Classroom or options view."
+    },
+    "simulator/src/popup-main.tsx": {
+      "name": "Popup mount",
+      "description": "Mounts the real popup app inside the popup host page."
+    },
+    "simulator/src/routes/ClassroomRoute.tsx": {
+      "name": "Classroom view",
+      "description": "Shows a captured Classroom page and lets the extension's real code act on it."
+    },
+    "simulator/src/routes/MapRoute.tsx": {
+      "name": "State map view",
+      "description": "The home screen: every simulatable state, grouped, each one click away."
+    },
+    "simulator/src/routes/OptionsRoute.tsx": {
+      "name": "Options view",
+      "description": "Shows the real options page inside the simulator."
+    },
+    "simulator/src/routes/PopupRoute.tsx": {
+      "name": "Popup view",
+      "description": "Shows the real popup with the data of whichever state you picked, in user view or controls mode."
+    },
+    "simulator/src/styles.css": {
+      "name": "Simulator styling",
+      "description": "The simulator's own look; its class names stay apart from the extension's so the two never mix."
+    },
+    "simulator/src/ui/ControlPanel.tsx": {
+      "name": "Popup control panel",
+      "description": "The panel beside the popup for steering its scenario: stats, settings and download state."
+    },
+    "simulator/test/annotate-overlay.test.tsx": {
+      "name": "Notes overlay tests",
+      "description": "Checks pins from real clicks, the note editor, persistence across reloads and clearing notes."
+    },
+    "simulator/test/annotate.test.tsx": {
+      "name": "Annotate tests",
+      "description": "Checks note capture, the Markdown export, storage and the fake Classroom page server."
+    },
+    "simulator/test/classroom-driver.test.tsx": {
+      "name": "Classroom driver tests",
+      "description": "Runs the extension's real button and badge rendering against captured page markup."
+    },
+    "simulator/test/confetti-stub.ts": {
+      "name": "Confetti stand-in",
+      "description": "A stand-in for the celebration effect that counts bursts instead of drawing them."
+    },
+    "simulator/test/popup-states.test.tsx": {
+      "name": "Popup states tests",
+      "description": "Mounts the real popup app against the fake data and checks each state renders."
+    },
+    "simulator/test/setup.ts": {
+      "name": "Test wiring",
+      "description": "Shared wiring for the simulator's checks: act environment and small browser stand-ins."
+    },
+    "simulator/test/state-map.test.tsx": {
+      "name": "State map tests",
+      "description": "Checks the home map lists the full state matrix."
+    },
+    "simulator/test/user-view.test.tsx": {
+      "name": "User view tests",
+      "description": "Checks user view hides the scenario controls while controls mode keeps them, on popup and classroom views."
+    },
+    "simulator/vite.config.ts": {
+      "name": "Simulator server settings",
+      "description": "Serves the simulator app and the captured Classroom pages at a same-origin address for the notes tool."
+    },
+    "simulator/vitest.config.ts": {
+      "name": "Simulator check settings",
+      "description": "Settings for the simulator's own checks, including the celebration stand-in."
+    },
+    "tests/simulator/app.ts": {
+      "name": "Fake Classroom document",
+      "description": "Builds the fake Classroom page the QA proxy serves, one template per scenario route."
+    },
+    "tests/simulator/certs/generate.mjs": {
+      "name": "Certificate generator",
+      "description": "Regenerates the QA fake server's certificates whenever a simulated address is added."
+    },
+    "tests/simulator/origins.ts": {
+      "name": "Fake response resolver",
+      "description": "Decides what the browser receives for every request in a QA run, including fake Drive files."
+    },
+    "tests/simulator/pages/builder.ts": {
+      "name": "Scenario page builder",
+      "description": "Builds the page pieces — posts, attachments, submissions — for each scenario route."
+    },
+    "tests/simulator/proxy.ts": {
+      "name": "QA fake internet proxy",
+      "description": "A local fake internet for the QA browser: serves fake Classroom and Drive so real downloads flow offline."
+    }
+  }
+}

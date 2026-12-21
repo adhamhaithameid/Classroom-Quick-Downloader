@@ -71,11 +71,18 @@ const defaultSecondaryCta: SeoCta = {
   href: '/faq'
 };
 
+/* Locale pages get their default CTA labels in their own language. */
+const localizedCtaLabels = {
+  es: { primary: 'Instalar para Chrome', secondary: 'Ver preguntas frecuentes' },
+  it: { primary: 'Installa per Chrome', secondary: 'Vedi le domande frequenti' }
+} as const;
+
 function withDefaults(config: SeoPageConfig): SeoPageConfig {
+  const labels = config.language && config.language !== 'en' ? localizedCtaLabels[config.language] : null;
   return {
     ...config,
-    primaryCta: config.primaryCta ?? defaultPrimaryCta,
-    secondaryCta: config.secondaryCta ?? defaultSecondaryCta
+    primaryCta: config.primaryCta ?? (labels ? { ...defaultPrimaryCta, label: labels.primary } : defaultPrimaryCta),
+    secondaryCta: config.secondaryCta ?? (labels ? { ...defaultSecondaryCta, label: labels.secondary } : defaultSecondaryCta)
   };
 }
 
@@ -86,7 +93,7 @@ export const seoPages = {
     description:
       'Download every attachment from a Google Classroom assignment in one click. Free extension for Chrome, Firefox, and Edge — no account, no file upload.',
     eyebrow: 'Use Case',
-    h1: 'How To Download All Attachments From Google Classroom',
+    h1: 'How to download all attachments from Google Classroom',
     intro:
       'To download all attachments from Google Classroom in one pass, install a bulk-download extension such as Classroom Quick Downloader (CQD), open the assignment or class, and click Download All — every attached file saves to your device in one queued run. Manually, you would open each file\'s preview and save it one at a time.',
     keywords:
@@ -104,7 +111,7 @@ export const seoPages = {
     },
     sections: [
       {
-        heading: 'Why This Workflow Matters',
+        heading: 'Why this workflow matters',
         paragraphs: [
           'Google Classroom was not built for high-volume attachment downloading. When a teacher posts an assignment with a worksheet, a slide deck, a PDF, and three reference links, Classroom treats each attachment as its own mini-task: click the file, wait for the preview to load, find the download control, save it, go back, and find your place again for the next one.',
           'That loop costs roughly ten to twenty seconds per file depending on preview load times. Across thirty attachments in one assignment, you have spent five to ten minutes doing nothing but clicking and waiting. Multiply that across six classes and a full exam-prep week, and collecting your own materials becomes one of the most time-expensive parts of studying.',
@@ -112,7 +119,7 @@ export const seoPages = {
         ]
       },
       {
-        heading: 'Step-By-Step: Download Every Attachment In One Click',
+        heading: 'Step-by-step: download every attachment in one click',
         paragraphs: ['Once the extension is installed, the whole workflow happens on pages you already use:'],
         bullets: [
           'Install CQD from the Chrome Web Store, from [our Firefox install guide](/install/firefox), or from [our Edge install guide](/install/edge) — no account or sign-up is required.',
@@ -128,14 +135,14 @@ export const seoPages = {
         ]
       },
       {
-        heading: 'What Happens Under The Hood',
+        heading: 'What happens under the hood',
         paragraphs: [
           'CQD reads the Classroom page structure to find attachment cards, then triggers the same browser download flow you would get from manual clicks. Files travel directly from Google\'s servers to your device — the extension never uploads your files anywhere and never routes them through a third-party server.',
           'Because downloads are queued through the browser itself, saved files land in your normal Downloads folder with their original names. There is no proprietary archive format and no re-download tax if you close the tab mid-run.'
         ]
       },
       {
-        heading: 'Edge Cases Worth Knowing',
+        heading: 'Edge cases worth knowing',
         bullets: [
           'Links vs files: web links posted in Classroom are not downloadable files, so CQD targets actual file attachments (PDFs, Docs exports, images, videos, spreadsheets) and skips plain URLs.',
           'Drive-only large files: very large files may show Google\'s "can\'t scan for viruses" interstitial when opened manually; see our dedicated guide for handling that warning.',
@@ -148,7 +155,7 @@ export const seoPages = {
         ]
       },
       {
-        heading: 'Who Benefits Most',
+        heading: 'Who benefits most',
         paragraphs: [
           'Students preparing offline study packs before exams, teachers archiving their own course materials at the end of a term, and anyone on a slow or metered connection who wants to grab everything in one scheduled pass instead of drip-feeding clicks all day.'
         ]
@@ -189,21 +196,21 @@ export const seoPages = {
     description:
       'Bulk download every Google Classroom assignment file at once with one-click queueing and browser-native downloads. Free extension, no sign-up needed.',
     eyebrow: 'Use Case',
-    h1: 'Bulk Download Google Classroom Assignments',
+    h1: 'Bulk download Google Classroom assignments',
     intro:
       'When one class has dozens of files, manual downloads waste time. CQD provides a practical bulk-download workflow built for students.',
     keywords: 'bulk download google classroom assignments, classroom assignment downloader, download class materials fast',
     showProductStats: true,
     sections: [
       {
-        heading: 'The Bulk Problem, Quantified',
+        heading: 'The bulk problem, quantified',
         paragraphs: [
           'A single term of a typical course load produces a surprising amount of file traffic: syllabi, weekly worksheets, lecture slides, reading PDFs, lab handouts, rubrics, and reference material. It is common for one class to accumulate fifty or more downloadable files by midterm.',
           'At manual-click pace, pulling all of that down means well over an hour of pure clicking, waiting on previews, and re-navigating. Worse, it is error-prone: lose concentration halfway through assignment 14 of 30 and you will not notice the missing file until you are offline with no access to it.'
         ]
       },
       {
-        heading: 'How CQD Handles Bulk Downloads',
+        heading: 'How CQD handles bulk downloads',
         paragraphs: ['CQD makes bulk downloads predictable by handling discovery and queueing inside the Classroom page you are already using:'],
         bullets: [
           'No account creation — install from your browser\'s store and you are done.',
@@ -213,14 +220,14 @@ export const seoPages = {
         ]
       },
       {
-        heading: 'A Weekly Routine That Works',
+        heading: 'A weekly routine that works',
         paragraphs: [
           'Students who get the most out of bulk downloading tend to settle into the same rhythm: once a week, open each class, run Download All on anything new, then sort the fresh files into per-class folders while context is still fresh. The whole pass takes minutes instead of evenings.',
           'Because CQD preserves original filenames, sorting afterward stays simple — no renaming archaeology to figure out which worksheet belongs to which week.'
         ]
       },
       {
-        heading: 'A Folder System That Survives The Semester',
+        heading: 'A folder system that survives the semester',
         paragraphs: [
           'Bulk downloading only pays off if files stay findable afterward. A structure that scales well with Classroom\'s own hierarchy:',
         ],
@@ -232,21 +239,21 @@ export const seoPages = {
         ]
       },
       {
-        heading: 'Term-End Archiving',
+        heading: 'Term-end archiving',
         paragraphs: [
           'Classroom access often ends when the term does — and with it, every attachment you never saved. The last week of term is the highest-value moment for a bulk pass: sweep all classes once, copy the folders to an external drive or secondary cloud location, and future-you inherits a complete offline record of every handout and slide deck.',
           'Students who lost access to a class know exactly how much those files were worth. The archive takes minutes while it is still possible.'
         ]
       },
       {
-        heading: 'Reliability Under Load',
+        heading: 'Reliability under load',
         paragraphs: [
           'Bulk runs are exactly where naive downloader scripts fall over — duplicated buttons, missed cards, downloads stuck in pending. CQD has been hardened specifically for large pages: detection is scoped per attachment card, duplicate triggers are filtered, and stuck download states clear instead of blocking the rest of the queue.',
           'If something does go wrong mid-run, in-flight downloads can be cancelled individually from the extension\'s progress UI without losing the files already saved.'
         ]
       },
       {
-        heading: 'When Not To Bulk Download',
+        heading: 'When not to bulk download',
         paragraphs: [
           'Honest limits matter: if you only need one small file right now, clicking it directly is fine — CQD adds nothing there. The tool earns its keep when files stack up: multi-part assignments, end-of-unit review packs, archiving a class before access expires at the end of the term.'
         ]
@@ -303,7 +310,7 @@ export const seoPages = {
     },
     sections: [
       {
-        heading: 'What The Warning Actually Means',
+        heading: 'What the warning actually means',
         paragraphs: [
           'When you try to download or preview certain files from Google Drive — including files shared through Google Classroom — Google sometimes shows an interstitial reading "Google Drive can\'t scan this file for viruses."',
           'The trigger is size and type, not detection. Drive\'s inline antivirus scan has file-size limits; once a file exceeds what the scanner can process, Google cannot certify it, so it shows the warning and asks you to confirm before downloading. A two-hour lecture recording, a high-resolution lab image set, or a 200 MB dataset will all trip it while being perfectly ordinary course materials.',
@@ -311,14 +318,14 @@ export const seoPages = {
         ]
       },
       {
-        heading: 'Is The File Safe To Open?',
+        heading: 'Is the file safe to open?',
         paragraphs: [
           'That depends on the source, not the warning. If your teacher posted the file directly to Classroom, you have a trusted chain: teacher → Classroom → your account. The same caution you would apply to any email attachment applies here — unexpected executables (.exe, .bat) from anyone are worth questioning, regardless of size.',
           'The practical habit: verify the sender context first, then let your local antivirus do the deep check after download if you want belt-and-suspenders certainty. Your machine\'s scanner is not size-limited the way Drive\'s preview scan is.'
         ]
       },
       {
-        heading: 'How To Download Past The Warning',
+        heading: 'How to download past the warning',
         bullets: [
           'Manual route: click Download anyway on the interstitial — one extra confirmation per large file.',
           'Faster route: install CQD and trigger downloads straight from the Classroom post, skipping repeated preview-and-confirm loops.',
@@ -329,13 +336,13 @@ export const seoPages = {
         ]
       },
       {
-        heading: 'Why Google Shows It At All',
+        heading: 'Why Google shows it at all',
         paragraphs: [
           'The scan exists so that casual Drive preview users get a baseline safety check before running unknown files. Because scanning everything is impossible at Drive\'s scale, Google draws a size line and warns past it. The result is a warning that fires mostly on legitimate large media — an acceptable trade-off for Google, but noisy for students.'
         ]
       },
       {
-        heading: 'Safety Reminders That Still Apply',
+        heading: 'Safety reminders that still apply',
         paragraphs: [
           'CQD accelerates the workflow; it does not replace judgment or your institution\'s security policy. Keep your browser and OS updated, let school-managed antivirus tools run their scheduled scans, and treat any file you were not expecting — from any source — as worth a second look.',
           'CQD itself reads no file contents: detection happens on the Classroom page structure, and bytes flow from Google\'s servers to your disk without passing through anything of ours.'
@@ -377,20 +384,20 @@ export const seoPages = {
     description:
       'How Classroom Quick Downloader works with Google Workspace for Education accounts, school-managed browser policies, and admin extension restrictions.',
     eyebrow: 'Compatibility',
-    h1: 'Works With Google Workspace For Education Accounts',
+    h1: 'Works with Google Workspace for Education accounts',
     intro:
       'CQD is built for the Google Classroom interface used by schools and universities using Workspace for Education.',
     keywords: 'google workspace education extension, school google classroom downloader, classroom quick downloader support',
     sections: [
       {
-        heading: 'Account Compatibility',
+        heading: 'Account compatibility',
         paragraphs: [
           'CQD works with both personal Google accounts and managed Google Workspace for Education accounts. School and university Classroom tenants render the same core interface as personal ones — same Classwork tab structure, same attachment cards — which is why the extension\'s detection works identically once it is allowed to run.',
           'The practical gate is rarely the account itself; it is whether your school\'s device policy permits installing extensions in the first place.'
         ]
       },
       {
-        heading: 'If Your School Manages The Browser',
+        heading: 'If your school manages the browser',
         paragraphs: ['Managed Chromebooks and school-controlled browsers can restrict what gets installed. If CQD is blocked or missing from the store on a school device, that is policy, not a technical failure. What tends to work:'],
         bullets: [
           'Send your IT admin the official store link plus the public GitHub repository, where the manifest and code can be reviewed directly.',
@@ -400,7 +407,7 @@ export const seoPages = {
         ]
       },
       {
-        heading: 'Common Setups, Honestly Categorized',
+        heading: 'Common setups, honestly categorized',
         bullets: [
           'Personal laptop + school Classroom account: works out of the box — this is the most common configuration.',
           'School-managed Chromebook: depends entirely on your district\'s extension allowlist; many schools approve study tools through a request process.',
@@ -412,14 +419,14 @@ export const seoPages = {
         ]
       },
       {
-        heading: 'What CQD Never Touches',
+        heading: 'What CQD never touches',
         paragraphs: [
           'Even on managed accounts, CQD does not read your email, grades, docs, or file contents. It operates on the Classroom page you already have open, triggers downloads you could have triggered manually, and sends back only aggregate reliability counters (counts of detections and download outcomes) designed so no personal profile can be built from them.',
           'For the full permission-by-permission breakdown, see the security overview; for data handling details, see the privacy summary.'
         ]
       },
       {
-        heading: 'Teachers And Admins',
+        heading: 'Teachers and admins',
         paragraphs: [
           'Teachers evaluating CQD for their classes: students using it are downloading materials you already shared with them through Classroom, via their own accounts. Nothing is posted, edited, or exfiltrated. Schools that permit "download helper" style extensions generally clear CQD quickly because the repository is public and auditable.',
           'If you want a second opinion before recommending it to a class, point your IT department at the changelog — every feature and fix since v1.0 is documented there in plain language.'
@@ -461,21 +468,21 @@ export const seoPages = {
     description:
       'Download a whole week of Google Classroom materials in minutes instead of clicking file by file. Free browser extension built for students and teachers.',
     eyebrow: 'Performance',
-    h1: 'Download Google Classroom Materials Fast',
+    h1: 'Download Google Classroom materials fast',
     intro:
       'CQD is designed for speed: fewer clicks, fewer context switches, and faster access to your study files.',
     keywords: 'download google classroom materials fast, google classroom speed extension, student productivity extension',
     showProductStats: true,
     sections: [
       {
-        heading: 'Where The Time Actually Goes',
+        heading: 'Where the time actually goes',
         paragraphs: [
           'Manual downloading is not slow because your connection is slow — it is slow because of interaction overhead. Every file costs you a context switch: find the card, click the preview, wait for it to render, locate the small download control, click it, dismiss or navigate back, remember which file was next. Ten seconds each is typical, and none of those seconds involve bandwidth.',
           'That is why "just download them one by one" advice always underestimates: the cost compounds across files and across weeks.'
         ]
       },
       {
-        heading: 'Before vs After CQD',
+        heading: 'Before vs after CQD',
         bullets: [
           'Before: open preview → wait → download → back → repeat, per file, per post, per class.',
           'After: open Classwork → Download All → walk away while the browser queue drains.',
@@ -486,7 +493,7 @@ export const seoPages = {
         ]
       },
       {
-        heading: 'Speed Tactics That Stack',
+        heading: 'Speed tactics that stack',
         paragraphs: ['CQD removes clicks; you can compound that with three habits:'],
         bullets: [
           'Weekly sweep: run every class once at a fixed time instead of ad-hoc grabbing all week.',
@@ -495,7 +502,7 @@ export const seoPages = {
         ]
       },
       {
-        heading: 'Measure The Difference Yourself',
+        heading: 'Measure the difference yourself',
         paragraphs: [
           'You do not have to take our word for the numbers. Pick one class with at least ten attachments and time both flows this week.',
           'Keep the comparison honest: files download at your network\'s pace no matter what, Google throttles bursts, and huge videos take as long as they take. What CQD eliminates is the interaction tax — the waiting-on-previews and click-recovery loops that never show up in any bandwidth chart.'
@@ -507,7 +514,7 @@ export const seoPages = {
         ]
       },
       {
-        heading: 'Why It Stays Fast On Big Pages',
+        heading: 'Why it stays fast on big pages',
         paragraphs: [
           'Detection runs locally against the page structure with per-card scoping, so large Classwork pages do not turn into a laggy mess. Downloads themselves are handed to your browser\'s native manager, which already knows how to pace parallel fetches without freezing tabs.',
           'Recent releases focused specifically on throughput: scan scheduling on heavy submission boards and faster state propagation during multi-file runs both got measurable improvements in v1.5.x.',
@@ -545,7 +552,7 @@ export const seoPages = {
     description:
       'Add Classroom Quick Downloader to Chrome in under a minute and download all Google Classroom attachments in one click. Free, no account.',
     eyebrow: 'Install Guide',
-    h1: 'Install CQD For Chrome',
+    h1: 'Install CQD for Chrome',
     intro: 'Chrome is the fastest way to get started with CQD. Installation takes less than a minute.',
     keywords: 'install classroom quick downloader chrome, chrome classroom extension, classroom downloader chrome',
     howto: {
@@ -560,7 +567,7 @@ export const seoPages = {
     primaryCta: { label: 'Install from Chrome Web Store', href: STORE_LINKS.chrome, external: true },
     sections: [
       {
-        heading: 'What You Need First',
+        heading: 'What you need first',
         bullets: [
           'Chrome (or any Chromium browser: Brave, Opera, Vivaldi, Arc) on desktop or Chromebook.',
           'A Google account with Classroom access — personal or Workspace for Education.',
@@ -569,7 +576,7 @@ export const seoPages = {
         paragraphs: ['Installation takes under a minute and there is no account creation, sign-up, or configuration step afterwards.']
       },
       {
-        heading: 'Installation Steps',
+        heading: 'Installation steps',
         bullets: [
           'Open the Chrome Web Store listing via the install button on this page.',
           'Click "Add to Chrome", then confirm "Add extension" in the permission dialog.',
@@ -579,7 +586,7 @@ export const seoPages = {
         paragraphs: ['After installation, CQD appears automatically on supported Classroom pages: download controls on attachment cards and a Download All action on posts.']
       },
       {
-        heading: 'What The Permissions Are For',
+        heading: 'What the permissions are for',
         paragraphs: [
           'CQD requests only what it needs to do its one job: seeing Classroom pages so it can detect attachment cards, and triggering downloads you could have made manually. It does not read file contents, does not touch your other sites, and stores nothing personal. The full breakdown lives on the security overview page, and the source code is public on GitHub if you would rather verify than trust.'
         ]
@@ -594,7 +601,7 @@ export const seoPages = {
         ]
       },
       {
-        heading: 'Your First Download: What Success Looks Like',
+        heading: 'Your first download: what success looks like',
         bullets: [
           'Download controls appear on attachment cards inside Classroom — no toolbar detour required.',
           'One click on Download All queues every detected file through Chrome\'s native download manager.',
@@ -606,7 +613,7 @@ export const seoPages = {
         ]
       },
       {
-        heading: 'Keeping It Updated',
+        heading: 'Keeping it updated',
         paragraphs: [
           'Chrome updates extensions automatically in the background. Release notes for every version are published in the changelog, so you can always see what changed and why before it lands in your browser.'
         ]
@@ -642,7 +649,7 @@ export const seoPages = {
     description:
       'Add Classroom Quick Downloader from Firefox Add-ons and bulk download Google Classroom attachments in one click. Free, no account required.',
     eyebrow: 'Install Guide',
-    h1: 'Install CQD For Firefox',
+    h1: 'Install CQD for Firefox',
     intro: 'CQD is available on Firefox Add-ons with the same one-click download workflow.',
     keywords: 'install classroom quick downloader firefox, firefox classroom extension',
     howto: {
@@ -657,7 +664,7 @@ export const seoPages = {
     primaryCta: { label: 'Install from Firefox Add-ons', href: STORE_LINKS.firefox, external: true },
     sections: [
       {
-        heading: 'What You Need First',
+        heading: 'What you need first',
         bullets: [
           'Firefox on desktop (Windows, macOS, or Linux).',
           'A Google account with Classroom access.',
@@ -666,7 +673,7 @@ export const seoPages = {
         paragraphs: ['Firefox users get the same one-click workflow as Chrome users — detection, Download All, flags, and browser-native download queueing.']
       },
       {
-        heading: 'Installation Steps',
+        heading: 'Installation steps',
         bullets: [
           'Open the Firefox Add-ons listing via the install button above.',
           'Click "Add to Firefox", then approve the permission prompt.',
@@ -675,14 +682,14 @@ export const seoPages = {
         ]
       },
       {
-        heading: 'What Makes The Firefox Build Different',
+        heading: 'What makes the Firefox build different',
         paragraphs: [
           'Under the hood, Firefox uses the same WebExtension standard as Chrome, which is why feature parity is exact rather than approximate. Where the platforms genuinely differ — download API quirks, storage limits, private-window handling — CQD abstracts those details so your workflow never changes between browsers.',
           'One practical difference is release timing: Mozilla and Chrome Web Store review queues move at different speeds, so a given version may land in Firefox a few days after Chrome. Functionality is identical once it arrives; the changelog notes what shipped when.'
         ]
       },
       {
-        heading: 'First-Week Tips',
+        heading: 'First-week tips',
         bullets: [
           'Run one Download All on your busiest class to see queue behavior with real file sizes.',
           'Enable "Run in Private Windows" if you do study sessions in private mode.',
@@ -694,7 +701,7 @@ export const seoPages = {
         ]
       },
       {
-        heading: 'Feature Parity With Chrome',
+        heading: 'Feature parity with Chrome',
         paragraphs: [
           'The Firefox build is the same product, not a stripped port. Bulk downloads, in-flight cancellation, edited/commented post flags, Student Work support, and the privacy posture all match the Chrome version. Where browsers differ technically (download APIs, storage limits), CQD abstracts it so your workflow is identical.'
         ]
@@ -739,7 +746,7 @@ export const seoPages = {
     description:
       'Add Classroom Quick Downloader from Microsoft Edge Add-ons and download every Google Classroom attachment in one click. Free, no account.',
     eyebrow: 'Install Guide',
-    h1: 'Install CQD For Edge',
+    h1: 'Install CQD for Edge',
     intro: 'Edge users can install CQD directly from Microsoft Edge Add-ons.',
     keywords: 'install classroom quick downloader edge, edge google classroom extension',
     howto: {
@@ -754,7 +761,7 @@ export const seoPages = {
     primaryCta: { label: 'Install from Edge Add-ons', href: STORE_LINKS.edge, external: true },
     sections: [
       {
-        heading: 'What You Need First',
+        heading: 'What you need first',
         bullets: [
           'Microsoft Edge on desktop (Chromium-based — any version from the last few years).',
           'A Google account with Classroom access.',
@@ -763,7 +770,7 @@ export const seoPages = {
         paragraphs: ['Edge is Chromium under the hood, so CQD behaves exactly as it does in Chrome once installed from Microsoft\'s own store.']
       },
       {
-        heading: 'Installation Steps',
+        heading: 'Installation steps',
         bullets: [
           'Open the Edge Add-ons listing via the install button above.',
           'Click "Get", then confirm in the permission dialog.',
@@ -772,14 +779,14 @@ export const seoPages = {
         ]
       },
       {
-        heading: 'Why A Native Edge Build Matters',
+        heading: 'Why a native Edge build matters',
         paragraphs: [
           'Because Edge is Chromium-based, CQD could technically be side-loaded from the Chrome Web Store — but that path triggers "third-party store" warnings and depends on cross-store update timing. Publishing natively through Edge Add-ons means Microsoft\'s own review process, automatic updates through your browser, and no scary dialogs for students who just want their files.',
           'For schools standardized on Edge with managed extension policies, a native listing also gives IT a familiar approval target with a clean permission list rather than a workaround to evaluate.'
         ]
       },
       {
-        heading: 'Your First Download',
+        heading: 'Your first download',
         bullets: [
           'Open a class with real attachments on the Classwork tab.',
           'Confirm download controls appear on attachment cards.',
@@ -791,7 +798,7 @@ export const seoPages = {
         ]
       },
       {
-        heading: 'Edge-Specific Notes',
+        heading: 'Edge-specific notes',
         paragraphs: [
           'Edge occasionally shows "extensions from other stores" warnings for Chrome Web Store items — installing from Edge Add-ons sidesteps that entirely, which is why we publish there natively.',
           'Collections, vertical tabs, and other Edge features are unaffected; CQD only activates on Classroom pages. If your school ships Edge with managed extension policies, the same IT-approval path applies as with Chromebooks.'
@@ -836,14 +843,14 @@ export const seoPages = {
     description:
       'Exactly which permissions Classroom Quick Downloader requests, what data never leaves your browser, and how to report a security issue responsibly.',
     eyebrow: 'Trust',
-    h1: 'Security Overview',
+    h1: 'Security overview',
     intro:
       'CQD is built with minimal data collection and clear permission boundaries to keep student workflows safe and predictable.',
     keywords: 'classroom quick downloader security, browser extension security, google classroom extension privacy',
     secondaryCta: { label: 'Read Privacy Summary', href: '/privacy' },
     sections: [
       {
-        heading: 'Requested Permissions, Line By Line',
+        heading: 'Requested permissions, line by line',
         paragraphs: [
           'CQD requests three browser permissions plus scoped host access. All of it is declared in the public manifest, and nothing on this page is hidden in fine print:'
         ],
@@ -858,7 +865,7 @@ export const seoPages = {
         ]
       },
       {
-        heading: 'Data Boundaries',
+        heading: 'Data boundaries',
         paragraphs: [
           'CQD does not read or upload classroom file contents.',
           'Files travel directly from Google\'s servers to your browser — they are never proxied through a CQD server.',
@@ -866,7 +873,7 @@ export const seoPages = {
         ]
       },
       {
-        heading: 'Disclosure Process',
+        heading: 'Disclosure process',
         paragraphs: [
           'Security issues can be reported through the repository\'s security channels (see SECURITY.md) for triage and coordinated fixes.'
         ]
@@ -897,14 +904,14 @@ export const seoPages = {
     description:
       'Get help with Classroom Quick Downloader: fix missing download buttons, resolve failed downloads, report a bug, request a feature, and contact the team.',
     eyebrow: 'Help',
-    h1: 'Support And Contact',
+    h1: 'Support and contact',
     intro:
       'Need help with CQD? Use these channels to report bugs, request features, and get guidance.',
     keywords: 'classroom quick downloader support, report bug classroom extension',
     secondaryCta: { label: 'Open GitHub Issues', href: `${STORE_LINKS.github}/issues`, external: true },
     sections: [
       {
-        heading: 'Where To Ask For Help',
+        heading: 'Where to ask for help',
         bullets: [
           'GitHub Issues for reproducible bugs.',
           'Feature requests via issue templates.',
@@ -913,7 +920,7 @@ export const seoPages = {
         paragraphs: ['Include browser name, extension version, and reproducible steps to speed up diagnosis.']
       },
       {
-        heading: 'Response Guidance',
+        heading: 'Response guidance',
         paragraphs: ['Critical issues are prioritized first. Non-critical improvements are grouped into upcoming releases.']
       }
     ]
@@ -925,19 +932,19 @@ export const seoPages = {
     description:
       'Where Classroom Quick Downloader has been featured: product mentions, student community highlights, reviews, and external references, updated regularly.',
     eyebrow: 'Community',
-    h1: 'Featured Mentions',
+    h1: 'Featured mentions',
     intro: 'This page tracks notable mentions, write-ups, and community references for CQD.',
     keywords: 'classroom quick downloader reviews, mentions, featured',
     sections: [
       {
-        heading: 'How This Page Is Used',
+        heading: 'How this page is used',
         paragraphs: [
           'Featured mentions help students and educators discover trusted references before installing tools.',
           'It also acts as a transparent public changelog of where CQD has been showcased.'
         ]
       },
       {
-        heading: 'Submission Note',
+        heading: 'Submission note',
         paragraphs: ['If you wrote about CQD and want to be listed, open an issue with the article link and publication details.']
       }
     ]
@@ -949,7 +956,7 @@ export const seoPages = {
     description:
       'All the working ways to get Google Classroom files as a ZIP: Takeout, the Drive folder, paid ZIP extensions — and why CQD saves original files.',
     eyebrow: 'Use Case',
-    h1: 'Google Classroom ZIP Download: Every Working Method',
+    h1: 'Google Classroom ZIP download: every working method',
     intro:
       'There is no native "download everything as ZIP" button in Google Classroom. The working paths are Google Takeout, the Classroom folder in Drive, a paid ZIP extension, or a bulk downloader like CQD that saves original files you can zip yourself in one step.',
     keywords:
@@ -957,7 +964,7 @@ export const seoPages = {
     showProductStats: true,
     sections: [
       {
-        heading: 'Comparison At A Glance',
+        heading: 'Comparison at a glance',
         table: {
           caption: 'Every method that produces Classroom files in bulk, honestly compared.',
           columns: ['Method', 'What You Get', 'Limits'],
@@ -970,25 +977,25 @@ export const seoPages = {
         }
       },
       {
-        heading: 'The Official Route: Google Takeout',
+        heading: 'The official route: Google Takeout',
         paragraphs: [
           'Takeout is Google\'s own export tool, and it is the only method where Google does the packaging for you. Request your Classroom data, wait for the archive email, and download the resulting ZIP. For school accounts the catch is administrative: Workspace for Education admins can restrict Takeout entirely, so many students never see the option work.'
         ]
       },
       {
-        heading: 'The Drive Folder Method',
+        heading: 'The Drive folder method',
         paragraphs: [
           'Classroom stores attachment copies in a "Classroom" folder in your Drive. Select a class folder, choose Download, and Drive builds a ZIP. It works without extensions, but Drive throttles large downloads, the structure mirrors classes rather than assignments, and Drive\'s own "can\'t scan for viruses" interstitial waits for large files.'
         ]
       },
       {
-        heading: 'Why CQD Downloads Original Files Instead Of A ZIP',
+        heading: 'Why CQD downloads original files instead of a ZIP',
         paragraphs: [
           'CQD hands every file to your browser\'s native download manager under its original name — worksheet_03.pdf stays worksheet_03.pdf. That is a deliberate design choice: original names survive unzipping unchanged, you can cancel one bad file without losing the batch, and nothing waits on a server-side packaging step. When you genuinely need a single archive, run Download All, then zip the result folder once — a right-click on Windows, a Compress on macOS, or a terminal one-liner.'
         ]
       },
       {
-        heading: 'Which Method Should You Pick',
+        heading: 'Which method should you pick',
         paragraphs: [
           'Need an official archive of everything, including announcements and grades data, and your school allows it: Takeout. Need one class\'s files and dislike extensions: the Drive folder method. Need assignment-level speed with real filenames: CQD, then zip the folder if a single archive is required.'
         ]
@@ -1034,7 +1041,7 @@ export const seoPages = {
     description:
       'Descarga todos los adjuntos de Google Classroom de una sola vez. Extensión gratuita para Chrome, Firefox y Edge — sin cuenta, sin registro y sin subidas.',
     eyebrow: 'Guía',
-    h1: 'Cómo Descargar Todos Los Adjuntos De Google Classroom',
+    h1: 'Cómo descargar todos los adjuntos de Google Classroom',
     intro:
       'Para descargar todos los adjuntos de Google Classroom de una sola vez, instala una extensión de descarga masiva como Classroom Quick Downloader (CQD), abre la clase y pulsa Download All: todos los archivos se guardan en tu dispositivo en una sola pasada. A mano, tendrías que abrir la vista previa de cada archivo y guardarlo uno por uno.',
     keywords:
@@ -1043,7 +1050,7 @@ export const seoPages = {
     showProductStats: true,
     sections: [
       {
-        heading: 'Por Qué Este Flujo Importa',
+        heading: 'Por qué este flujo importa',
         paragraphs: [
           'Google Classroom no tiene un botón nativo para descargar todo. Cuando un profesor publica una tarea con una hoja de trabajo, una presentación, un PDF y tres enlaces, Classroom trata cada adjunto como una tarea aparte: abrir el archivo, esperar la vista previa, buscar el botón de descarga, guardarlo y volver para repetir el proceso con el siguiente.',
           'Ese ciclo cuesta entre diez y veinte segundos por archivo. En una tarea con treinta adjuntos son de cinco a diez minutos solo pulsando y esperando. Multiplicado por seis clases en una semana de exámenes, recopilar tus propios materiales se convierte en una de las partes más lentas de estudiar.',
@@ -1051,7 +1058,7 @@ export const seoPages = {
         ]
       },
       {
-        heading: 'Paso A Paso: Descargar Todo En Un Clic',
+        heading: 'Paso a paso: descargar todo en un clic',
         paragraphs: ['Una vez instalada la extensión, todo ocurre en las páginas que ya usas:'],
         bullets: [
           'Instala CQD desde la Chrome Web Store, desde [nuestra guía de Firefox](/install/firefox) o desde [nuestra guía de Edge](/install/edge) — sin cuenta ni registro.',
@@ -1063,14 +1070,14 @@ export const seoPages = {
         ]
       },
       {
-        heading: 'Qué Pasa Por Debajo',
+        heading: 'Qué pasa por debajo',
         paragraphs: [
           'CQD lee la estructura de la página de Classroom para encontrar las tarjetas de adjuntos y dispara el mismo flujo de descarga del navegador. Los archivos van directamente de los servidores de Google a tu dispositivo: la extensión nunca sube tus archivos a ningún sitio ni los pasa por servidores de terceros.',
           'Los archivos aterrizan en tu carpeta de Descargas con sus nombres originales. Sin formatos propietarios y sin penalización si cierras la pestaña a mitad de la descarga.'
         ]
       },
       {
-        heading: 'Casos Límite Que Conviene Conocer',
+        heading: 'Casos límite que conviene conocer',
         bullets: [
           'Enlaces frente a archivos: los enlaces web no son descargables; CQD descarga adjuntos reales (PDF, Docs exportados, imágenes, vídeos, hojas de cálculo).',
           'Archivos grandes de Drive: pueden mostrar el aviso de "no se puede analizar en busca de virus"; tenemos una guía dedicada para ese aviso.',
@@ -1083,7 +1090,7 @@ export const seoPages = {
         ]
       },
       {
-        heading: 'Quién Se Beneficia Más',
+        heading: 'Quién se beneficia más',
         paragraphs: [
           'Estudiantes que preparan paquetes de estudio sin conexión antes de los exámenes, profesores que archivan sus materiales al final del curso y cualquiera con una conexión lenta o limitada que prefiera una sola pasada en lugar de pulsaciones durante todo el día.'
         ]
@@ -1134,7 +1141,7 @@ export const seoPages = {
     description:
       'Scarica tutti gli allegati di Google Classroom in un clic. Estensione gratuita per Chrome, Firefox ed Edge — senza account, senza registrazione e senza upload.',
     eyebrow: 'Guida',
-    h1: 'Come Scaricare Tutti Gli Allegati Da Google Classroom',
+    h1: 'Come scaricare tutti gli allegati da Google Classroom',
     intro:
       'Per scaricare tutti gli allegati da Google Classroom in una sola passata, installa un\'estensione di download in blocco come Classroom Quick Downloader (CQD), apri la classe e premi Download All: ogni file viene salvato sul tuo dispositivo in una volta sola. Manualmente, dovresti aprire l\'anteprima di ogni file e salvarlo uno alla volta.',
     keywords:
@@ -1143,7 +1150,7 @@ export const seoPages = {
     showProductStats: true,
     sections: [
       {
-        heading: 'Perché Questo Flusso È Importante',
+        heading: 'Perché questo flusso è importante',
         paragraphs: [
           'Google Classroom non ha un pulsante nativo per scaricare tutto. Quando un insegnante pubblica un compito con un foglio di lavoro, una presentazione, un PDF e tre link, Classroom tratta ogni allegato come un compito a sé: apri il file, aspetti l\'anteprima, trovi il pulsante di download, salvi e torni indietro per il successivo.',
           'Quel ciclo costa dai dieci ai venti secondi per file. Con trenta allegati in un compito sono dai cinque ai dieci minuti passati solo a cliccare e aspettare. Moltiplicato per sei materie in una settimana di verifiche, raccogliere i tuoi materiali diventa una delle parti più lente dello studiare.',
@@ -1151,7 +1158,7 @@ export const seoPages = {
         ]
       },
       {
-        heading: 'Passo Per Passo: Scaricare Tutto Con Un Clic',
+        heading: 'Passo per passo: scaricare tutto con un clic',
         paragraphs: ['Dopo l\'installazione, tutto avviene nelle pagine che usi già:'],
         bullets: [
           'Installa CQD dal Chrome Web Store, dalla [nostra guida Firefox](/install/firefox) o dalla [nostra guida Edge](/install/edge) — senza account.',
@@ -1163,14 +1170,14 @@ export const seoPages = {
         ]
       },
       {
-        heading: 'Cosa Succede Sotto Il Cofano',
+        heading: 'Cosa succede sotto il cofano',
         paragraphs: [
           'CQD legge la struttura della pagina di Classroom per trovare le schede degli allegati e attiva lo stesso flusso di download del browser. I file viaggiano direttamente dai server di Google al tuo dispositivo: l\'estensione non carica mai i tuoi file da nessuna parte e non li instrada tramite server di terze parti.',
           'I file arrivano nella cartella Download con i nomi originali. Nessun formato proprietario e nessuna penalità se chiudi la scheda a metà download.'
         ]
       },
       {
-        heading: 'Casi Particolari Da Conoscere',
+        heading: 'Casi particolari da conoscere',
         bullets: [
           'Link e file: i link web non sono scaricabili; CQD punta agli allegati reali (PDF, esportazioni di Docs, immagini, video, fogli di calcolo).',
           'File grandi su Drive: possono mostrare l\'avviso "non è possibile analizzare il file alla ricerca di virus"; abbiamo una guida dedicata.',
@@ -1183,7 +1190,7 @@ export const seoPages = {
         ]
       },
       {
-        heading: 'A Chi Serve Di Più',
+        heading: 'A chi serve di più',
         paragraphs: [
           'Studenti che preparano pacchetti di studio offline prima delle verifiche, insegnanti che archiviano i materiali a fine corso e chiunque abbia una connessione lenta o a consumo e preferisca una sola passata invece di clic distribuiti per tutta la giornata.'
         ]
@@ -1240,7 +1247,7 @@ export const seoPages = {
     keywords: 'classroom quick downloader vs classroom one click downloader',
     sections: [
       {
-        heading: 'Comparison At A Glance',
+        heading: 'Comparison at a glance',
         table: {
           caption: 'Classroom Quick Downloader vs Classroom One Click Downloader at a glance.',
           columns: ['Dimension', 'Classroom Quick Downloader', 'Classroom One Click Downloader'],
@@ -1255,25 +1262,25 @@ export const seoPages = {
         }
       },
       {
-        heading: 'How To Compare These Two Extensions Fairly',
+        heading: 'How to compare these two extensions fairly',
         paragraphs: [
           'Both tools exist to solve the same problem: Classroom attachments should not require per-file clicking. Because their core promise overlaps this much, the decision lives in the details — transparency, maintenance rhythm, privacy posture, and how each behaves when a page gets big. This page gives you the evaluation axes; verify every claim against both store listings before installing either.'
         ]
       },
       {
-        heading: 'Clicks And Workflow',
+        heading: 'Clicks and workflow',
         paragraphs: [
           'CQD\'s model is detection-first: attachment cards are identified as the page loads, download controls appear in place, and Download All queues everything through your browser\'s native manager. When comparing workflow, count two things on any candidate: how many clicks from opening a class to files landing in your Downloads folder, and whether you can cancel individual items mid-run when something goes wrong.'
         ]
       },
       {
-        heading: 'Transparency And Trust',
+        heading: 'Transparency and trust',
         paragraphs: [
           'CQD\'s code is public — the repository, issue tracker, and changelog are public, so any claim on this site can be checked against the code that ships. That matters more in education than most categories: school devices, student accounts, and institutional data raise the stakes of "trust me" extensions. Whatever tool you pick, prefer one where permissions are explained line-by-line rather than buried in a wall of text.'
         ]
       },
       {
-        heading: 'Privacy Posture',
+        heading: 'Privacy posture',
         bullets: [
           'CQD reads no file contents and uploads nothing.',
           'Metrics are aggregate-only reliability counters — no personal profiles.',
@@ -1282,13 +1289,13 @@ export const seoPages = {
         paragraphs: ['Compare each extension\'s stated data practices directly; vague privacy policies are themselves signal.']
       },
       {
-        heading: 'Reliability Under Real Coursework',
+        heading: 'Reliability under real coursework',
         paragraphs: [
           'Large classes are the stress test: dozens of posts, mixed file types, Drive-only heavyweight videos. CQD\'s changelog shows a sustained focus on exactly these failure modes — duplicate-button filtering, stuck-state recovery, scan throttling on busy pages. Check any competitor\'s update history for the same pattern; extensions abandoned after their launch week are common in this niche.'
         ]
       },
       {
-        heading: 'Browser Coverage',
+        heading: 'Browser coverage',
         paragraphs: [
           'CQD ships natively for Chrome, Firefox, and Edge — plus Chromium derivatives like Brave, Opera, Vivaldi, and Arc. If you study across multiple browsers, native availability avoids the workarounds third-party stores require. Confirm equivalent coverage before committing your file-organizing habit to a single-browser tool.'
         ]
@@ -1335,7 +1342,7 @@ export const seoPages = {
     keywords: 'classroom quick downloader vs classmate, classmate classroom downloader, google classroom downloader comparison',
     sections: [
       {
-        heading: 'Comparison At A Glance',
+        heading: 'Comparison at a glance',
         table: {
           caption: 'Facts checked against ClassMate\'s site and GitHub repository in December 2026.',
           columns: ['Dimension', 'Classroom Quick Downloader', 'ClassMate'],
@@ -1351,13 +1358,13 @@ export const seoPages = {
         }
       },
       {
-        heading: 'Two Downloaders, Two Distribution Models',
+        heading: 'Two downloaders, two distribution models',
         paragraphs: [
           'Older comparisons framed these tools as different categories, and that framing is now wrong: ClassMate is a bulk downloader for Classroom content — course materials, assignments, announcements, and their attachments — exactly the problem CQD solves. The real decision is the distribution model. CQD installs from official browser stores, so updates arrive automatically and every version passes store review. ClassMate ships as a GitHub ZIP you load through Chrome\'s Developer mode, which Chrome flags as an "unverified app" and which you update by re-downloading each release.'
         ]
       },
       {
-        heading: 'Where CQD Is The Stronger Fit',
+        heading: 'Where CQD is the stronger fit',
         bullets: [
           'You need every attachment from a class on your device — offline packs, exam prep, term-end archiving.',
           'You want downloads queued natively with per-file cancellation.',
@@ -1367,13 +1374,13 @@ export const seoPages = {
         paragraphs: ['Both tools remove the clicking loop — weigh the differences below, not the category.']
       },
       {
-        heading: 'Where ClassMate Takes A Different Approach',
+        heading: 'Where ClassMate takes a different approach',
         paragraphs: [
           'ClassMate bundles two ideas CQD deliberately skips: format conversion and in-app organization. It converts Google Docs to PDF, Sheets to Excel, and Slides to PDF on the way down, then sorts files into folders by course and category with a search filter on top. If your goal is a tidy, pre-converted archive and you work exclusively in Chrome, that workflow can fit — at the cost of manual re-installs for every update.'
         ]
       },
       {
-        heading: 'Evaluation Checklist For Either Category',
+        heading: 'Evaluation checklist for either category',
         bullets: [
           'Permissions: minimal, explained, and scoped to what the tool claims to do.',
           'Data practices: explicit about what leaves the browser; aggregate-only beats profile-building.',
@@ -1383,7 +1390,7 @@ export const seoPages = {
         ]
       },
       {
-        heading: 'Questions To Ask Before Installing Either',
+        heading: 'Questions to ask before installing either',
         bullets: [
           'What exact problem did I hit this week that this tool solves?',
           'Does the permission list match the promise, feature by feature?',
@@ -1396,7 +1403,7 @@ export const seoPages = {
         ]
       },
       {
-        heading: 'Do Not Run Both At Once',
+        heading: 'Do not run both at once',
         paragraphs: [
           'Two extensions injecting download controls into the same Classroom pages cause duplicate buttons and confused detection — a failure mode CQD specifically hardens against for single-tool use. Pick the one whose distribution and file model you prefer, uninstall the other, and evaluate for a week. Switching later costs nothing: neither tool locks files into a proprietary format.'
         ]
@@ -1437,7 +1444,7 @@ export const seoPages = {
     keywords: 'classroom quick downloader vs classfetch',
     sections: [
       {
-        heading: 'Comparison At A Glance',
+        heading: 'Comparison at a glance',
         table: {
           caption: 'CQD vs Classfetch: axes you can verify yourself.',
           columns: ['Dimension', 'Classroom Quick Downloader', 'Classfetch'],
@@ -1452,19 +1459,19 @@ export const seoPages = {
         }
       },
       {
-        heading: 'The Direct Comparison Students Ask About',
+        heading: 'The direct comparison students ask about',
         paragraphs: [
           'CQD and Classfetch-style tools both promise less friction around Classroom files, so this comparison sticks to axes you can verify yourself rather than marketing claims. The honest headline: if your need is bulk-downloading attachments with a transparent, auditable tool, CQD is built precisely for that; evaluate any alternative against the same checklist.'
         ]
       },
       {
-        heading: 'Speed: What "Fast" Actually Means Here',
+        heading: 'Speed: what "fast" actually means here',
         paragraphs: [
           'Transfer speed is your network plus Google\'s servers — no extension changes physics. Where tools differ is interaction speed (clicks to start a batch) and queue management (what happens when thirty files are in flight). CQD\'s answer is one-click Download All feeding your browser\'s native manager, with cancellation per item. Time a candidate on a real ten-file post; seconds-to-first-file and total-clicks tell you everything.'
         ]
       },
       {
-        heading: 'Reliability Signals Worth Checking',
+        heading: 'Reliability signals worth checking',
         bullets: [
           'Public changelog: CQD publishes release notes for every version; v1.5.x specifically targeted scan throughput and state-propagation lag on large pages.',
           'Failure recovery: what happens when one download sticks — does the rest of the batch continue?',
@@ -1473,13 +1480,13 @@ export const seoPages = {
         ]
       },
       {
-        heading: 'Permissions And Privacy',
+        heading: 'Permissions and privacy',
         paragraphs: [
           'CQD requests only the access needed to detect attachments and trigger downloads on Classroom pages. It reads no file contents, uploads nothing, keeps no accounts, and reports only aggregate reliability counters. Whatever you compare against, put its permission list next to its promises — mismatches there are the clearest red flag in browser extensions.'
         ]
       },
       {
-        heading: 'A Five-Minute Decision Framework',
+        heading: 'A five-minute decision framework',
         bullets: [
           'List your hard requirements: browsers you actually use, school device policies, offline archiving.',
           'Open both store listings and read the permission lists side by side.',
@@ -1492,7 +1499,7 @@ export const seoPages = {
         ]
       },
       {
-        heading: 'Ecosystem Fit',
+        heading: 'Ecosystem fit',
         paragraphs: [
           'CQD ships natively through the Chrome Web Store, Firefox Add-ons, and Edge Add-ons, works with Workspace for Education wherever installs are permitted, and stays free with no tiers. If Classfetch covers browsers or platforms CQD does not — or vice versa — that alone can decide it for your device mix.'
         ]

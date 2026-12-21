@@ -1,0 +1,407 @@
+{
+  "$schema": "floorplan/architecture@1",
+  "project": {
+    "name": "Classroom Quick Downloader",
+    "summary": "Classroom Quick Downloader helps students download Google Classroom attachments in one click. A browser extension does the work; a SvelteKit website explains and distributes it; a Cloudflare Worker stores download stats; an older Go backend is kept for reference.",
+    "entrypoints": [
+      "extension/entrypoints/background/index.ts",
+      "extension/entrypoints/content/index.ts",
+      "extension/entrypoints/popup/App.tsx",
+      "cloudflare-worker/src/index.ts",
+      "website/src/routes/+layout.svelte"
+    ]
+  },
+  "audience": "everyone",
+  "nodes": [
+    {
+      "id": "extension",
+      "label": "Browser extension",
+      "kind": "ui",
+      "summary": "The browser extension students install: it watches Google Classroom pages and downloads attachments in one click.",
+      "paths": [
+        "extension/entrypoints/**",
+        "extension/src/**"
+      ]
+    },
+    {
+      "id": "extension.surfaces",
+      "parent": "extension",
+      "label": "Browser surfaces",
+      "kind": "ui",
+      "summary": "The parts that actually run in the browser: the Classroom page watcher, the toolbar button, the settings page, and a diagnostics page.",
+      "paths": [
+        "extension/entrypoints"
+      ]
+    },
+    {
+      "id": "extension.logic",
+      "parent": "extension",
+      "label": "Core logic",
+      "kind": "library",
+      "summary": "The extension's brain: pure logic with no browser hooks, so tests can run it anywhere.",
+      "paths": [
+        "extension/src"
+      ]
+    },
+    {
+      "id": "extension.v2",
+      "parent": "extension.logic",
+      "label": "Decision engine",
+      "kind": "feature",
+      "summary": "Judges each on-screen candidate: is this a real attachment, and how should it download?",
+      "paths": [
+        "extension/src/v2"
+      ]
+    },
+    {
+      "id": "extension.detect",
+      "parent": "extension.logic",
+      "label": "Attachment detection",
+      "kind": "feature",
+      "summary": "Scoring and filtering that decide what on a Classroom page looks like a real attachment.",
+      "paths": [
+        "extension/src/detect/**",
+        "extension/src/detection/**"
+      ]
+    },
+    {
+      "id": "extension.engines",
+      "parent": "extension.logic",
+      "label": "Download engines",
+      "kind": "feature",
+      "summary": "The downloaders: each one knows how to fetch a different kind of Classroom attachment.",
+      "paths": [
+        "extension/src/engines"
+      ]
+    },
+    {
+      "id": "extension.tests",
+      "parent": "extension",
+      "label": "Extension tests",
+      "kind": "test",
+      "summary": "Unit and property tests for the extension's logic and surfaces.",
+      "paths": [
+        "extension/tests"
+      ]
+    },
+    {
+      "id": "worker",
+      "label": "Cloud service",
+      "kind": "service",
+      "summary": "A small cloud service that records download stats and shows a dashboard.",
+      "paths": [
+        "cloudflare-worker"
+      ]
+    },
+    {
+      "id": "worker.dashboard",
+      "parent": "worker",
+      "label": "Dashboard",
+      "kind": "feature",
+      "summary": "The dashboard pages served by the cloud service.",
+      "paths": [
+        "cloudflare-worker/src/dashboard"
+      ]
+    },
+    {
+      "id": "worker.tests",
+      "parent": "worker",
+      "label": "Cloud service tests",
+      "kind": "test",
+      "summary": "Tests for the cloud service.",
+      "paths": [
+        "cloudflare-worker/tests"
+      ]
+    },
+    {
+      "id": "website",
+      "label": "Website",
+      "kind": "ui",
+      "summary": "The public website: explains the extension, links to the stores, and hosts guides.",
+      "paths": [
+        "website"
+      ]
+    },
+    {
+      "id": "website.pages",
+      "parent": "website",
+      "label": "Pages",
+      "kind": "feature",
+      "summary": "The site's pages, from the landing page to the help guides.",
+      "paths": [
+        "website/src/routes"
+      ]
+    },
+    {
+      "id": "website.lib",
+      "parent": "website",
+      "label": "Site libraries",
+      "kind": "library",
+      "summary": "Shared site code: catalogs, data, and helpers for the pages.",
+      "paths": [
+        "website/src/lib"
+      ]
+    },
+    {
+      "id": "oracle",
+      "label": "Legacy server",
+      "kind": "service",
+      "summary": "An older service with its own dashboard, kept for reference; docs mark it cut from the live data path since September 2026.",
+      "paths": [
+        "oracle-backend"
+      ]
+    },
+    {
+      "id": "oracle.handlers",
+      "parent": "oracle",
+      "label": "Request handlers",
+      "kind": "feature",
+      "summary": "The old service's request handling code.",
+      "paths": [
+        "oracle-backend/internal/handlers"
+      ]
+    },
+    {
+      "id": "oracle.db",
+      "parent": "oracle",
+      "label": "Database layer",
+      "kind": "data",
+      "summary": "The old service's database access code.",
+      "paths": [
+        "oracle-backend/internal/db"
+      ]
+    },
+    {
+      "id": "oracle.jobs",
+      "parent": "oracle",
+      "label": "Archive job",
+      "kind": "worker",
+      "summary": "A scheduled job that archives data.",
+      "paths": [
+        "oracle-backend/cmd/archiver"
+      ]
+    },
+    {
+      "id": "oracle.ui",
+      "parent": "oracle",
+      "label": "Old dashboard",
+      "kind": "ui",
+      "summary": "The old dashboard's web pages.",
+      "paths": [
+        "oracle-backend/static"
+      ]
+    },
+    {
+      "id": "qa",
+      "label": "Click-through checks",
+      "kind": "test",
+      "summary": "Browser-driven tests that click through the real extension, plus QA verification runs.",
+      "paths": [
+        "tests/e2e/**",
+        "verification/**"
+      ]
+    },
+    {
+      "id": "simulator",
+      "label": "Classroom simulator",
+      "kind": "test",
+      "summary": "A fake Classroom page used to test the extension without a real account.",
+      "paths": [
+        "simulator/**",
+        "tests/simulator/**"
+      ]
+    },
+    {
+      "id": "ops",
+      "label": "Build and ops scripts",
+      "kind": "script",
+      "summary": "Scripts for releases, quality gates, and everyday repo chores.",
+      "paths": [
+        "tools/**",
+        "scripts/**",
+        "workflows/**",
+        "*.{mjs,js,ts}"
+      ]
+    },
+    {
+      "id": "labs",
+      "label": "Prototypes and experiments",
+      "kind": "script",
+      "summary": "Design prototypes, spike code, and marketing drafts \u2014 experiments, not the product.",
+      "paths": [
+        "spike/**",
+        "prototypes/**",
+        "emails/**",
+        "docs/testimonials/**"
+      ]
+    },
+    {
+      "id": "google",
+      "label": "Google Classroom & Drive",
+      "kind": "external",
+      "summary": "Where assignments and attachment files live.",
+      "hosts": [
+        "classroom.google.com",
+        "drive.google.com",
+        "docs.google.com",
+        "drive.usercontent.google.com",
+        "www.googleapis.com",
+        "oauth2.googleapis.com",
+        "accounts.google.com"
+      ]
+    },
+    {
+      "id": "analytics",
+      "label": "Stats service",
+      "kind": "external",
+      "summary": "The project's own stats service: the extension and cloud service send download events here.",
+      "hosts": [
+        "cqd-analytics.adhamhaithameid.workers.dev"
+      ]
+    },
+    {
+      "id": "stores",
+      "label": "Extension stores",
+      "kind": "external",
+      "summary": "Where people install the extension: Chrome Web Store, Firefox Add-ons, and Edge Add-ons.",
+      "hosts": [
+        "chromewebstore.google.com",
+        "addons.mozilla.org",
+        "microsoftedge.microsoft.com"
+      ]
+    },
+    {
+      "id": "extension.devtools",
+      "parent": "extension",
+      "label": "Dev tools",
+      "kind": "script",
+      "summary": "Small helpers the developers run by hand: corpus tools and benchmarks.",
+      "paths": [
+        "extension/tools/**",
+        "extension/bench/**",
+        "extension/*.{mjs,js,ts}"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "extension/entrypoints/content/index.ts",
+      "to": "extension/entrypoints/background/index.ts",
+      "kind": "event",
+      "label": "runtime messages",
+      "description": "The page watcher reports found attachments to the background worker, which coordinates downloads."
+    },
+    {
+      "from": "oracle.jobs",
+      "to": "oracle",
+      "kind": "call",
+      "label": "scheduled archive run",
+      "description": "The archiver runs on a schedule against the old API."
+    }
+  ],
+  "annotations": [
+    {
+      "path": "oracle-backend/cmd/app/main.go",
+      "note": "Legacy: docs mark the Go backend severed from the live data path in September 2026. Verify before relying on its endpoints.",
+      "tags": [
+        "deprecated"
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "id": "download",
+      "title": "Download a Classroom attachment",
+      "steps": [
+        {
+          "node": "extension.surfaces",
+          "note": "A student opens a Classroom page; the page watcher finds attachment cards"
+        },
+        {
+          "node": "extension.detect",
+          "note": "Keyword scoring and filters decide what looks like a real attachment"
+        },
+        {
+          "node": "extension.v2",
+          "note": "The decision engine confirms each candidate and picks a download plan"
+        },
+        {
+          "node": "extension.engines",
+          "note": "The matching engine fetches the file"
+        },
+        {
+          "node": "google",
+          "note": "The file comes out of Google Drive"
+        }
+      ]
+    },
+    {
+      "id": "telemetry",
+      "title": "Report a download",
+      "steps": [
+        {
+          "node": "extension/entrypoints/content/index.ts",
+          "note": "The page watcher sees a download happen"
+        },
+        {
+          "node": "extension/entrypoints/background/index.ts",
+          "note": "The background worker prepares the event"
+        },
+        {
+          "node": "analytics",
+          "note": "The stats service stores the count"
+        }
+      ]
+    },
+    {
+      "id": "install",
+      "title": "Install the extension",
+      "steps": [
+        {
+          "node": "website.pages",
+          "note": "A student reads the site and clicks the store link"
+        },
+        {
+          "node": "stores",
+          "note": "The store page installs the extension"
+        },
+        {
+          "node": "extension.surfaces",
+          "note": "The extension starts watching Classroom pages"
+        }
+      ]
+    }
+  ],
+  "tour": [
+    {
+      "node": "extension.surfaces",
+      "title": "The extension",
+      "note": "This is the product: code that runs inside the browser on Classroom pages and adds a download button."
+    },
+    {
+      "node": "extension.v2",
+      "title": "The decision engine",
+      "note": "It judges whether something on screen is a real attachment. Most hard bugs in this repo start here."
+    },
+    {
+      "node": "extension.engines",
+      "title": "The downloaders",
+      "note": "Once the decision is made, these fetch the actual file bytes."
+    },
+    {
+      "node": "google",
+      "title": "Where files live",
+      "note": "Classroom attachments are Drive files; every download ends at Google."
+    },
+    {
+      "node": "worker",
+      "title": "The cloud side",
+      "note": "A small service that keeps download stats and shows a dashboard."
+    },
+    {
+      "node": "website.pages",
+      "title": "The public site",
+      "note": "Where new users learn about the extension and install it."
+    }
+  ]
+}

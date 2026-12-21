@@ -23,7 +23,6 @@ import {
   rearmDeadline,
   hasBoundDownloads,
   cancelledByUs,
-  recentDownloads,
   CLEANUP_INTERVAL_MS,
   IS_FIREFOX,
 } from './state';
@@ -47,7 +46,7 @@ import { sanitizeFileName } from '../../src/core/name/sanitize';
 import { applyNamingTemplate, getNamingTemplateSync, startNameTemplateWatcher } from './name-template';
 import { cleanup, cleanupOrphanedPendingDownloads } from './cleanup';
 import { createProgressPoller, isTruncatedDownload } from './progress-poll';
-import { ensureAnalyticsAlarm, checkAndCloseFileTab } from './analytics-alarm';
+import { ensureAnalyticsAlarm } from './analytics-alarm';
 import { sendStatusToTab } from './message-sender';
 import { discardDownload } from './discard-download';
 import {
@@ -63,8 +62,19 @@ import { Analytics, recordDownloadEvent } from '../utils/analytics';
 import { installRuntimeErrorReporting } from '../utils/analytics/runtime-errors';
 import { buildUninstallUrl } from '../utils/analytics/flush';
 import { loadStats } from '../utils/analytics/storage';
+import { downloadSuccessCount } from '../utils/analytics/download-counts';
 import { createWorkerRuntimeBridge } from '../../src/adapters/bridge/runtime-bridge';
+import { hasDeterminingFilename } from '../../src/adapters/download/browser-save';
 import { startBridgeDownloadService } from './bridge-download-service';
+import {
+  askFromBridge,
+  askFromMessage,
+  getEngineChoice,
+  peekEngineChoice,
+  startDownloadEngine,
+  type EngineWiring,
+} from './download-engine/wire';
+import { bridgeRefusal, clickReply, routeToEngine, staysClassic, type EngineRoute } from './download-engine/route';
 import { handleApiTokenRequest } from './api-token';
 import { EXTENSION_PAGE_ONLY_MESSAGES, isExtensionPageSender } from './sender-guard';
 import { UNINSTALL_SITE_URL } from '../utils/analytics/constants';
@@ -174,7 +184,9 @@ export default defineBackground(() => {
   // missing stats record (first wake after updating from pre-1.9.0) is
   // seeded from the legacy analytics success counter. Runs on every wake;
   // a valid record makes it a no-op read.
-  setLegacyLifetimeCountProvider(async () => (await loadStats()).success ?? 0);
+  // downloadSuccessCount leaves out router decisions and entitlement checks,
+  // which older versions counted as successful downloads.
+  setLegacyLifetimeCountProvider(async () => downloadSuccessCount(await loadStats()));
   void ensureDownloadStatsSeeded().catch(() => undefined);
   // Entitlement check (0h4d.2.3): cache-first and offline-tolerant; a
   // locked state never disables a free feature — it only flips isPro().
@@ -232,7 +244,7 @@ export default defineBackground(() => {
     onRecovered: queueRecoverActive,
     onComplete: settleReconciledComplete,
     onRequeue: restartPending,
-  });
+  }).catch((e) => console.warn('[cqd] reconcile failed', e));
 
   // Create icon update closures
   const { updateTabIcon, updateGlobalIcon } = createIconUpdaters();
@@ -241,7 +253,16 @@ export default defineBackground(() => {
   // active items, success/error flash on drain, fed by queue mutations,
   // terminal outcomes, and the global enable toggle.
   const iconAnimation = createIconAnimationController();
-  setQueueListener((qs) => iconAnimation.setActiveCount(qs.activeIds.length));
+  // The spinner counts both engines' live downloads.
+  let classicActive = 0;
+  let newEngine: EngineWiring | null = null;
+  const engineChangeListeners = new Set<() => void>();
+  const refreshActiveCount = (): void =>
+    iconAnimation.setActiveCount(classicActive + (newEngine?.activeCount() ?? 0));
+  setQueueListener((qs) => {
+    classicActive = qs.activeIds.length;
+    refreshActiveCount();
+  });
 
   // Update-available dot (bead 08fg.3): every update signal — live
   // /changelog check (12h-gated), browser-applied updates, and browser-
@@ -389,6 +410,32 @@ export default defineBackground(() => {
   }
 
   /**
+   * The response is an HTML page, not the file. Cancel and erase the
+   * download (R10: no "Canceled" row stays behind), then fail honestly.
+   * Drive: an HTML response is a forbidden/interstitial page, a
+   * forbidden-family failure. Zero-tab contract: no bypass tab; retry under
+   * the next signed-in account until the sweep exhausts. Non-Drive (sign-in
+   * page, error page): never save garbage.
+   */
+  function handleHtmlResponse(pending: PendingDownloadLike, downloadId: number): void {
+    cancelledByUs.add(downloadId);
+    discardDownload(downloadId, () => {
+      unbindDownloadId(downloadId);
+      if (pending.isDrive) {
+        handleForbiddenFailure(pending);
+      } else {
+        sendStatusToTab(
+          pending,
+          'error',
+          'This link requires signing in — open it in a browser tab and try again.',
+          'HTML_RESPONSE',
+        );
+        cleanup(pending, downloadId);
+      }
+    });
+  }
+
+  /**
    * 0h4d.1.5: the finished file's byte count does not match its declared
    * size — a truncated download. Erase already handled by the caller; retry
    * within the backoff policy (same engine as transient interrupts), then
@@ -450,7 +497,6 @@ export default defineBackground(() => {
       bypass_used: false,
       retries: pending.retryCount ?? 0,
     });
-    if (pending.fileMeta?.name) recentDownloads.set(pending.fileMeta.name, Date.now());
     // 0h4d.1.6: one history row per terminal settle.
     void recordDownloadHistory(pending, 'success');
     iconAnimation.notifySettled('success');
@@ -485,11 +531,57 @@ export default defineBackground(() => {
   // 0) Bridge download service (S6/G2): serves CQD_BRIDGE_REQUEST messages
   //    from the page bus over the worker runtime bridge. Inert until the page
   //    side sends one; the legacy message flow is untouched.
-  startBridgeDownloadService(createWorkerRuntimeBridge());
+  // New download engine (classic/new switch in settings, classic by
+  // default). It is built at every start so jobs from a worker that stopped
+  // mid-download finish; asks reach it only while the switch is on new.
+  void getEngineChoice();
+  const workerBridge = createWorkerRuntimeBridge();
+  const engineReady = startDownloadEngine({
+    bridge: workerBridge,
+    notifySettled: (outcome) => iconAnimation.notifySettled(outcome),
+    onChange: () => {
+      refreshActiveCount();
+      for (const listener of engineChangeListeners) listener();
+    },
+    // Set before the engine recovers saved jobs, so the naming hook below
+    // never misses a download it started.
+    onReady: (wiring) => {
+      newEngine = wiring;
+      addQueueListener(() => void wiring.engine.tick());
+    },
+  })
+    // No downloads API (tests, exotic hosts): every ask stays classic.
+    .catch(() => null);
+  const engineRoute: EngineRoute = { choice: getEngineChoice, ready: engineReady };
+  startBridgeDownloadService(workerBridge, {
+    route: async (request) => {
+      const routed = await routeToEngine(engineRoute, () =>
+        askFromBridge(request.requestId, request.payload, request.origin),
+      );
+      if (!routed) return false;
+      const refusal = bridgeRefusal(routed.result);
+      if (refusal) workerBridge.respond(request.requestId, refusal);
+      return true;
+    },
+  });
 
-  // 1) onDeterminingFilename (Chrome only)
-  if (!IS_FIREFOX && chrome.downloads && chrome.downloads.onDeterminingFilename) {
+  // 1) onDeterminingFilename: registered by feature test, not by user agent,
+  // so any browser with the hook gives the new engine its naming step.
+  if (hasDeterminingFilename(chrome.downloads)) {
     chrome.downloads.onDeterminingFilename.addListener((item, suggest) => {
+      // New engine downloads: the name was set before the start; only an
+      // extension from the response type may still be added.
+      const engineName = newEngine?.engine.nameFor(item);
+      if (engineName) {
+        suggest({ filename: engineName, conflictAction: 'uniquify' });
+        return;
+      }
+      // The classic engine names Firefox downloads in onCreated (below):
+      // leave its Firefox path as it was.
+      if (IS_FIREFOX) {
+        suggest();
+        return;
+      }
       let pending = getPendingByDownloadId(item.id);
       if (!pending) {
         pending = getUnclaimedPendingByUrl(item.url) ?? getUnclaimedPendingByUrl(item.finalUrl || item.url);
@@ -516,27 +608,7 @@ export default defineBackground(() => {
         expectedKind === 'html' || expectedExt === 'html' || expectedExt === 'htm';
 
       if (looksLikeHtml && !userWantedHtml) {
-        cancelledByUs.add(item.id);
-        // R10: each account the sweep tries leaves no "Canceled" row behind.
-        discardDownload(item.id, () => {
-          unbindDownloadId(item.id);
-          if (pending.isDrive) {
-            // An HTML response instead of the file is a forbidden/interstitial
-            // page — a forbidden-family failure. Zero-tab contract: no bypass
-            // tab; retry under the next signed-in account until the sweep
-            // exhausts, then the honest terminal.
-            handleForbiddenFailure(pending);
-          } else {
-            // Non-Drive HTML (sign-in page, error page): never save garbage.
-            sendStatusToTab(
-              pending,
-              'error',
-              'This link requires signing in — open it in a browser tab and try again.',
-              'HTML_RESPONSE',
-            );
-            cleanup(pending, item.id);
-          }
-        });
+        handleHtmlResponse(pending, item.id);
         return;
       }
 
@@ -619,7 +691,6 @@ export default defineBackground(() => {
       }
 
       if (!pending) return;
-      const p = pending;
 
       // Firefox has no onDeterminingFilename: an HTML "download" is Drive's
       // interstitial or an error page, not the file. Cancel + erase it and
@@ -630,26 +701,7 @@ export default defineBackground(() => {
         getFilenameExt(item.filename) === 'html' ||
         getFilenameExt(item.filename) === 'htm';
       if (looksLikeHtml) {
-        cancelledByUs.add(item.id);
-        chrome.downloads.cancel(item.id, () => {
-          const _ = chrome.runtime.lastError;
-          chrome.downloads.erase({ id: item.id }, () => {
-            const _2 = chrome.runtime.lastError;
-          });
-          unbindDownloadId(item.id);
-          if (p.isDrive) {
-            handleForbiddenFailure(p);
-          } else {
-            // Non-Drive HTML: never save garbage (Firefox branch).
-            sendStatusToTab(
-              p,
-              'error',
-              'This link requires signing in — open it in a browser tab and try again.',
-              'HTML_RESPONSE',
-            );
-            cleanup(p, item.id);
-          }
-        });
+        handleHtmlResponse(pending, item.id);
         return;
       }
 
@@ -882,7 +934,17 @@ export default defineBackground(() => {
   chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (sender.id !== chrome.runtime.id) return false;
     if (!message || message.type !== 'CQD_DOWNLOAD') return false;
-    return handleDownloadRequest(message, sender, sendResponse);
+    // Classic stays synchronous. The switch is read at start-up; a click that
+    // wakes the worker carries the content script's own read of it, and only
+    // a click that says 'new' waits for the worker's read to land.
+    if (staysClassic(peekEngineChoice(), message.downloadEngine)) {
+      return handleDownloadRequest(message, sender, sendResponse);
+    }
+    void routeToEngine(engineRoute, () => askFromMessage(message, sender)).then((routed) => {
+      if (!routed) return void handleDownloadRequest(message, sender, sendResponse);
+      sendResponse(clickReply(routed.ask, routed.result));
+    });
+    return true;
   });
 
   // 5) CQD_CANCEL_DOWNLOAD handler
@@ -891,6 +953,11 @@ export default defineBackground(() => {
     if (!message || message.type !== 'CQD_CANCEL_DOWNLOAD') return false;
     const requestId = message.requestId as string | undefined;
     if (!requestId) return false;
+
+    if (newEngine?.engine.hasRequest(requestId)) {
+      void newEngine.engine.cancel(requestId);
+      return false;
+    }
 
     const pending = getPendingByRequestId(requestId);
     if (!pending) return false;
@@ -947,6 +1014,15 @@ export default defineBackground(() => {
         ext: p?.fileMeta?.ext,
       };
     });
+    // New engine jobs join the same panel.
+    for (const job of newEngine?.engine.liveJobs() ?? []) {
+      rows.push({
+        requestId: job.askers[0]?.requestId ?? job.id,
+        queued: job.phase === 'queued' || job.phase === 'waiting-retry',
+        filename: job.filename.split('/').pop() || job.filename,
+        ext: job.target.expectedExt,
+      });
+    }
     return { ok: true, paused: snap.paused, rows };
   };
   chrome.runtime.onConnect?.addListener((port) => {
@@ -960,8 +1036,10 @@ export default defineBackground(() => {
     const push = () => port.postMessage(buildQueueView());
     push();
     const unsubscribe = addQueueListener(push);
+    engineChangeListeners.add(push);
     port.onDisconnect.addListener(() => {
       unsubscribe();
+      engineChangeListeners.delete(push);
       void chrome.runtime.lastError;
     });
   });

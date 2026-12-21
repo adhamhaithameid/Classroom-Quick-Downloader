@@ -1,0 +1,76 @@
+{
+  "files": {
+    "docs/testimonials/raw/amo/review-2548746.html": {
+      "name": "Store review 2548746",
+      "description": "Saved copy of Firefox add-ons store review page 2548746, kept as testimonial evidence."
+    },
+    "docs/testimonials/raw/amo/review-2548748.html": {
+      "name": "Store review 2548748",
+      "description": "Saved copy of Firefox add-ons store review page 2548748, kept as testimonial evidence."
+    },
+    "docs/testimonials/raw/amo/review-2724955.html": {
+      "name": "Store review 2724955",
+      "description": "Saved copy of Firefox add-ons store review page 2724955, kept as testimonial evidence."
+    },
+    "docs/testimonials/raw/amo/review-2727851.html": {
+      "name": "Store review 2727851",
+      "description": "Saved copy of Firefox add-ons store review page 2727851, kept as testimonial evidence."
+    },
+    "docs/testimonials/raw/amo/user-19664671.html": {
+      "name": "Reviewer profile 19664671",
+      "description": "Saved copy of reviewer 19664671's Firefox add-ons profile page, kept as testimonial evidence."
+    },
+    "docs/testimonials/raw/amo/user-19664678.html": {
+      "name": "Reviewer profile 19664678",
+      "description": "Saved copy of reviewer 19664678's Firefox add-ons profile page, kept as testimonial evidence."
+    },
+    "docs/testimonials/raw/amo/user-20012520.html": {
+      "name": "Reviewer profile 20012520",
+      "description": "Saved copy of reviewer 20012520's Firefox add-ons profile page, kept as testimonial evidence."
+    },
+    "emails/email-advertisement.html": {
+      "name": "Marketing email draft",
+      "description": "Draft email promoting the extension: a 'stop downloading one file at a time' pitch with a web fallback link."
+    },
+    "prototypes/components.html": {
+      "name": "Shared components prototype",
+      "description": "Design prototype of the 1.8.9 shared visual pieces — buttons, badges, chips — before any code."
+    },
+    "prototypes/decide.html": {
+      "name": "Decision center prototype",
+      "description": "Prototype of the 'Decision Center' page: phase 3/4 design picks for the 1.8.9 look."
+    },
+    "prototypes/effects.html": {
+      "name": "Motion studies prototype",
+      "description": "Motion studies for 1.8.9: water-fill progress and star-shimmer effects."
+    },
+    "prototypes/index.html": {
+      "name": "Prototype index",
+      "description": "Index page linking every 1.8.9 design prototype."
+    },
+    "prototypes/legal-round2.html": {
+      "name": "Legal round two prototype",
+      "description": "Round two of the legal and trust screens: five surfaces shown in two treatments."
+    },
+    "prototypes/legal.html": {
+      "name": "Legal screens prototype",
+      "description": "First prototypes of the legal and trust screens for the 1.8.9 look."
+    },
+    "prototypes/popup-direction-a.html": {
+      "name": "Popup direction A",
+      "description": "Popup redesign direction A, 'Stillwater': the calm glass look."
+    },
+    "prototypes/popup-direction-b.html": {
+      "name": "Popup direction B",
+      "description": "Popup redesign direction B, 'Gridline': the compact utility look."
+    },
+    "spike/inspect-engine.mjs": {
+      "name": "Engine switcher probe",
+      "description": "One-off probe that opens the real popup's Classroom view to inspect the engine-mode switcher."
+    },
+    "spike/spike.mjs": {
+      "name": "Conductor spike",
+      "description": "Early experiment driving the real extension in a browser to prove or disprove the conductor architecture."
+    }
+  }
+}

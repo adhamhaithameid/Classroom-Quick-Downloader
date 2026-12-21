@@ -1,0 +1,164 @@
+{
+  "files": {
+    "website/src/lib/actions/brandedCursor.ts": {
+      "name": "Branded cursor engine",
+      "description": "The site's own cursor pointer engine (documented in docs/CURSOR.md): replaces the ordinary mouse arrow with the site's branded pointer while a page is showing, marking the page with a live class while it runs. Used by the site's cursor overlay component and its guard test; the cursor-states helper names it too."
+    },
+    "website/src/lib/actions/gridBend.ts": {
+      "name": "Bendable background-grid painter",
+      "description": "Paints the site's 60-pixel engineering grid onto a screen-fixed canvas and gently bends the lines around the pointer as it moves. The site's ambient background uses it; the magnetic-button prototype, the magnetic action and the style-consistency guard test all name it."
+    },
+    "website/src/lib/actions/magnetic.ts": {
+      "name": "Magnetic buttons action",
+      "description": "Makes page elements (buttons, links) pull toward the pointer like a magnet when it comes near — attachable to any element, or switched on only when a check passes: on the hero's download loops only the green variant pulls, and the uninstall form's button goes inert while the form is sending. Used by seven pages and several shared sections, including the SEO content pages, testimonials, the error page and the 404 page."
+    },
+    "website/src/lib/actions/portalToBody.ts": {
+      "name": "Move overlays to the page's top level",
+      "description": "Moves a floating element (a modal, or the balloon celebration) so it hangs directly off the page's root instead of inside the page content. Needed because the layout's footer-reveal effect shifts the main content, which otherwise drags floating elements to the top of the document. Used by the balloons overlay and the overview page."
+    },
+    "website/src/lib/analytics/contentEvents.test.ts": {
+      "name": "Content engagement tracker tests",
+      "description": "Checks the content trackers queue the right visitor events: a guide download-button click, a question expanding in the FAQ, and a guide reaching its 75%-read threshold each produce an event with the right details, and nothing is queued outside a real browser session."
+    },
+    "website/src/lib/analytics/uninstallParams.test.ts": {
+      "name": "Uninstall stats parsing tests",
+      "description": "Checks the compact uninstall numbers are read safely: the d/a values become downloads and attempts, missing values default to zero, and non-numeric, negative or fractional input is coerced to safe whole numbers."
+    },
+    "website/src/lib/analytics/uninstallParams.ts": {
+      "name": "Uninstall URL stats parser",
+      "description": "Reads the compact totals the extension appends to its uninstall page address (d = downloads, a = attempts) so usage counts the user accumulated survive even the uninstall itself. The uninstall page uses it to show and forward those numbers."
+    },
+    "website/src/lib/analytics/uninstallViewEvent.test.ts": {
+      "name": "Uninstall view event tests",
+      "description": "Checks the uninstall visit report: the event payload carries the piggybacked stats and context, falls back to unknown context and zero stats when the link carries none, and every event gets its own unique id."
+    },
+    "website/src/lib/analytics/uninstallViewEvent.ts": {
+      "name": "Uninstall visit reporter",
+      "description": "Builds the one report the uninstall page sends when it opens, so the usage numbers piggybacked on the uninstall link reach the stats store even if the visitor never clicks reinstall. The uninstall page and its test use it."
+    },
+    "website/src/lib/analytics/websiteEvents.fuzz.test.ts": {
+      "name": "Website events fuzz tests",
+      "description": "Feeds randomized, hostile event payloads through the website-events queue and checks it never throws and never grows past its cap — a robustness drill for the visitor-event pipeline."
+    },
+    "website/src/lib/analytics/websiteEvents.reliability.test.ts": {
+      "name": "Website events reliability tests",
+      "description": "Checks the visitor-event pipeline survives trouble: a failed send is retried and the queue drains on the next success, and the periodic send timer starts exactly once and is fully cleaned up afterwards."
+    },
+    "website/src/lib/analytics/websiteEvents.test.ts": {
+      "name": "Website events queue tests",
+      "description": "The main tests for the site's visitor-event queue: events are recorded and sent in batches, error reports are deduplicated, capped per session and scrubbed of sensitive content, and the queue is kept for retry when the receiving service is down."
+    },
+    "website/src/lib/analytics/websiteEvents.ts": {
+      "name": "Visitor event pipeline",
+      "description": "The site's own visitor counter for actions on the page: records guide download-button clicks, FAQ expansions, guide reading progress and page errors into a queue kept in the browser's storage, then batches and sends them to the stats service every 15 seconds. Carefully capped (240 queued events, 24 per batch, a per-session cap on error reports) with details trimmed and sanitized. Used by six site libraries and six pages; its own test files cover queueing, reliability and fuzzing."
+    },
+    "website/src/lib/api/changelog.test.ts": {
+      "name": "Changelog loader tests",
+      "description": "Checks the site's version-history list: it comes from the manual, source-controlled changelog with a stable format, each entry carries its normalized version, date and Added/Changed/Fixed lists, and the metadata says the content is manual."
+    },
+    "website/src/lib/api/changelog.ts": {
+      "name": "Changelog loader (manual content)",
+      "description": "Returns the extension's version history for the changelog page. Fetching it from a remote service is deliberately switched off (the code marks this explicitly): the list now comes from a manual, source-controlled file, which this loader normalizes into entries with version, date, summary and Added/Changed/Fixed lists. The changelog page and its test use it."
+    },
+    "website/src/lib/api/publicSite.acceptance.test.ts": {
+      "name": "Public site acceptance tests",
+      "description": "Contract tests checking the site accepts complete, well-formed payloads from the snapshot service: a full overview payload and the manual user changelog each load end to end."
+    },
+    "website/src/lib/api/publicSite.coercion.test.ts": {
+      "name": "Public site coercion edge-case tests",
+      "description": "Deep edge-case tests for the site's data cleaners: odd shapes, wrong types and hostile values in payloads must come out sanitized and sane rather than crash the pages."
+    },
+    "website/src/lib/api/publicSite.integration.test.ts": {
+      "name": "Public site integration tests",
+      "description": "Exercises the site's data plumbing together: the downloads overview, the visitor map, uninstall stats, uninstall feedback and the changelog, each against mock replies, checking the pieces cooperate correctly."
+    },
+    "website/src/lib/api/publicSite.load-stress.test.ts": {
+      "name": "Public site load-stress tests",
+      "description": "Stress drill for the site's data cleaners: a 10,000-country visitor map and large snapshot fetches must be handled deterministically under load without slowing to a crawl."
+    },
+    "website/src/lib/api/publicSite.massive.test.ts": {
+      "name": "Public site massive-payload tests",
+      "description": "Runs 420 generated overview cases — every combination of download counts, service health and odd value types — through the site's data cleaners and checks each converts to the expected result."
+    },
+    "website/src/lib/api/publicSite.regression.test.ts": {
+      "name": "Public site regression tests",
+      "description": "Guard against old bugs returning: confirms the version-history list keeps its newest-first order and loads with no network dependency at all."
+    },
+    "website/src/lib/api/publicSite.security.test.ts": {
+      "name": "Public site security tests",
+      "description": "Security drills for the site's data handling: malformed country values are filtered to strict two-letter uppercase codes, and the outgoing visitor-event and uninstall-feedback submissions can't smuggle hostile content through."
+    },
+    "website/src/lib/api/publicSite.smoke.test.ts": {
+      "name": "Public site smoke tests",
+      "description": "Quick sanity pass: the downloads overview, the visitor map and the snapshot fetch all load their payloads through the canonical snapshot path with basic mock replies."
+    },
+    "website/src/lib/api/publicSite.snapshot.test.ts": {
+      "name": "Snapshot cache tests",
+      "description": "Tests the browser-side snapshot cache rules: a newer staged snapshot beats a stale pinned one, fetched snapshots are cached for six hours, and a session's shown snapshot stays stable until a forced refresh."
+    },
+    "website/src/lib/api/publicSite.test.ts": {
+      "name": "Public site main tests",
+      "description": "The main test suite for the site's data module: every payload cleaner and every fetcher — overview, map, changelog, uninstall stats and feedback, visitor events — is checked against good and bad inputs."
+    },
+    "website/src/lib/api/publicSite.ts": {
+      "name": "Site data fetcher and cleaner",
+      "description": "The website's central data module: fetches the homepage numbers (download totals, visitor map, downloads-over-time trends, live store reviews), the version history, and uninstall stats, and sends uninstall feedback and visitor events. Everything arriving from outside is passed through sanitizing cleaners before use, and the big snapshot is cached in the visitor's browser for six hours with a staged refresh so long-open tabs self-heal without flicker. The most-used file in the site: 13 site libraries and the pages depend on it."
+    },
+    "website/src/lib/browser/detect.test.ts": {
+      "name": "Browser detector tests",
+      "description": "Checks the visitor-browser guesser: Edge is recognized ahead of Chrome's signature, Firefox is recognized, anything else defaults to Chrome, and display names come out right."
+    },
+    "website/src/lib/browser/detect.ts": {
+      "name": "Visitor browser detector",
+      "description": "Works out which browser the visitor is using — Chrome, Firefox or Edge — from the browser's own signature text, defaulting to Chrome when in doubt, and provides the friendly display name. The footer, the root layout and several pages use it to highlight the right store button."
+    },
+    "website/src/lib/celebration/balloons/balloons.integration.test.ts": {
+      "name": "Balloons integration tests",
+      "description": "Tests the balloon celebration's pieces working together: a celebration can't be started twice while running, the cooldown and once-per-session gates hold, and pausing while the tab is hidden resumes smoothly without a jump of accumulated motion."
+    },
+    "website/src/lib/celebration/balloons/color.ts": {
+      "name": "Balloon color mixer",
+      "description": "Turns one base color into a full balloon look: mixes it toward white for the highlight, toward black for the shading, and toward slate for the string, so every balloon is a coherent set of shades. Used by the balloon engine and the celebration's front door."
+    },
+    "website/src/lib/celebration/balloons/config.test.ts": {
+      "name": "Balloons config tests",
+      "description": "Checks the celebration's settings builder: weak devices are classified as the low tier, desktop gets the full 40-balloon preset, and mobile gets a reduced count."
+    },
+    "website/src/lib/celebration/balloons/config.ts": {
+      "name": "Balloons settings builder",
+      "description": "Builds the balloon celebration's settings: it first classifies how powerful the visitor's device is, then hands back a matching preset — full-size waves of balloons on desktops, a lighter batch on phones — so the animation stays smooth everywhere. Four other celebration files use it."
+    },
+    "website/src/lib/celebration/balloons/controller.ts": {
+      "name": "Celebration gatekeeper",
+      "description": "Decides whether the balloon celebration may start at all: it must be off when the visitor prefers reduced motion, while another celebration is running, more than once per browser session, and while the cooldown timer still has time left; it also computes when the next cooldown expires."
+    },
+    "website/src/lib/celebration/balloons/engine.test.ts": {
+      "name": "Balloon engine tests",
+      "description": "Checks the balloon simulator's math: the same seed gives the same animation, physics values stay inside their bounds, waves launch with exact counts and delays, the run finishes cleanly and clears its particles, and reduced-motion mode produces no balloons at all."
+    },
+    "website/src/lib/celebration/balloons/engine.ts": {
+      "name": "Balloon animation engine",
+      "description": "The simulator behind the celebration: spawns balloons in timed waves with seeded randomness (same seed, same show), gives each a size, depth and launch delay, then moves them every frame until the run is done and the screen clears. Used by the celebration's front door and its tests."
+    },
+    "website/src/lib/celebration/balloons/index.ts": {
+      "name": "Balloons front door",
+      "description": "The single entry point for the balloon celebration code: gathers the shape definitions, settings, colors, engine and gatekeeper into one place so pages and components import them all from here. Used by the balloons overlay and the overview pages."
+    },
+    "website/src/lib/celebration/balloons/types.ts": {
+      "name": "Balloons shape definitions",
+      "description": "The vocabulary of the balloon celebration: what a balloon particle is, the viewport it flies in, the physics, timing and visual settings, the run state, and the engine's controls. Pure definitions, no behavior; the config, engine and front door all build on it."
+    },
+    "website/src/lib/components/AmbientBackground.svelte": {
+      "name": "Ambient page background",
+      "description": "The site's decorative backdrop: soft green orbs drifting slowly over the engineering grid, with an optional lens that follows the cursor and bends the grid lines (lens off for copies that must stay plain). It can also be told it's hidden — behind a sheet or the footer window — so the drifting freezes and the lens canvas switches off entirely instead of burning battery. Imported once by the site's root layout."
+    },
+    "website/src/lib/components/animated-number/in-view.test.ts": {
+      "name": "In-view watcher tests",
+      "description": "Tests the scroll-into-view watcher for the animated counters: fires immediately for a counter partly visible (working around a browser quirk where the observer misses it), waits for the observer otherwise, ignores hidden zero-size elements, uses a timed fallback when the observer never fires, and still fires exactly once when both paths trigger."
+    },
+    "website/src/lib/components/animated-number/in-view.ts": {
+      "name": "Scroll-into-view watcher",
+      "description": "Starts the animated number counters the first time they scroll into view, instead of animating before anyone can see them. Handles the edge cases: partly visible elements, hidden elements, a fallback timer when the browser's visibility signal never arrives, and firing only once. Used by the AnimatedNumber component."
+    }
+  }
+}

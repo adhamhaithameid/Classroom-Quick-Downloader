@@ -1,0 +1,16 @@
+{
+  "files": {
+    "extension/src/detect/keyword/keyword-detector.ts": {
+      "name": "Language-aware detector",
+      "description": "Reads a post's words in the page's language to judge whether it shows comment counts or an edited mark."
+    },
+    "extension/src/detect/keyword/keyword-scoring.ts": {
+      "name": "Keyword scoring layers",
+      "description": "Scores a post's text for comment-count and edited signs, layer by layer, and re-exports the helpers sibling detectors need."
+    },
+    "extension/src/detect/structural/structural-detector.ts": {
+      "name": "Language-free detector",
+      "description": "Detects comment counts from page structure and digits alone, in any language; it never guesses about edited posts."
+    }
+  }
+}

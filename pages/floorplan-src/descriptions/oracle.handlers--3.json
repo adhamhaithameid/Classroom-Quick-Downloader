@@ -1,0 +1,92 @@
+{
+  "files": {
+    "oracle-backend/internal/handlers/public_website.go": {
+      "name": "Public website payloads",
+      "description": "Serves the public site's data and intake: overview, map, status, changelog, snapshot, visit events, sign-ups and feedback."
+    },
+    "oracle-backend/internal/handlers/sheets_flush_test.go": {
+      "name": "Last flush tests",
+      "description": "Checks the last-archive-run answer on an empty and used database, and rejects wrong methods."
+    },
+    "oracle-backend/internal/handlers/sheets_flush.go": {
+      "name": "Archive run records",
+      "description": "Stores each Sheets archive run's outcome and answers when the last one ran."
+    },
+    "oracle-backend/internal/handlers/stats_coverage_test.go": {
+      "name": "Stats range tests",
+      "description": "Covers date-range resolution, change math and empty databases across the stats handlers."
+    },
+    "oracle-backend/internal/handlers/stats_test.go": {
+      "name": "Stats handler tests",
+      "description": "Checks summary totals, timeline filters, per-dimension breakdowns and export ranges behave as expected."
+    },
+    "oracle-backend/internal/handlers/stats.go": {
+      "name": "Download statistics",
+      "description": "Computes the dashboard's download numbers: totals, timelines, breakdowns, funnels, segments, heatmaps and exports."
+    },
+    "oracle-backend/internal/handlers/store_batch_batch_ips_test.go": {
+      "name": "Batch address tests",
+      "description": "Checks visitor addresses stored with a batch are valid, tidied and capped in number."
+    },
+    "oracle-backend/internal/handlers/store_batch_do_state_snapshot_test.go": {
+      "name": "Worker state tests",
+      "description": "Checks the analytics service's state snapshot is stored with and without quota details."
+    },
+    "oracle-backend/internal/handlers/store_batch_ingest_handler_test.go": {
+      "name": "Batch intake tests",
+      "description": "Checks batch intake: secret required, strict format, duplicate batches ignored, empty batches still recorded."
+    },
+    "oracle-backend/internal/handlers/store_batch_json_utils_test.go": {
+      "name": "Batch JSON helpers tests",
+      "description": "Covers date formatting and walking nested payloads to collect paths."
+    },
+    "oracle-backend/internal/handlers/store_batch_outbox_enqueue_test.go": {
+      "name": "Queue entry tests",
+      "description": "Checks the same batch doesn't queue twice, but different ones do."
+    },
+    "oracle-backend/internal/handlers/store_batch_postgres_coverage_test.go": {
+      "name": "Big database guard test",
+      "description": "One check that ingest refuses a wrongly configured bigger database."
+    },
+    "oracle-backend/internal/handlers/store_batch_postgres_mode_test.go": {
+      "name": "Ingest database choice tests",
+      "description": "Checks ingest writes to the bigger database when its switch is on, mirroring stats back and surviving mirror failure."
+    },
+    "oracle-backend/internal/handlers/store_batch_sanitize_failure_test.go": {
+      "name": "Failure text tests",
+      "description": "Checks failure reasons are trimmed and empties fall back to safe text."
+    },
+    "oracle-backend/internal/handlers/store_batch_schema_registry_test.go": {
+      "name": "Schema path tests",
+      "description": "Checks payload paths are registered once each and old failure logs are cleaned away."
+    },
+    "oracle-backend/internal/handlers/store_batch_snapshot_redaction_test.go": {
+      "name": "Snapshot redaction tests",
+      "description": "Checks raw snapshots are stored with addresses and sensitive keys hidden, keeping harmless text."
+    },
+    "oracle-backend/internal/handlers/store_batch_unit_test.go": {
+      "name": "Batch test helper",
+      "description": "A tiny number-to-text helper used only by nearby batch tests."
+    },
+    "oracle-backend/internal/handlers/store_batch.go": {
+      "name": "Batch intake",
+      "description": "Stores incoming download-stat batches from the analytics service, in either database, hiding addresses and failures."
+    },
+    "oracle-backend/internal/handlers/website_ops_test.go": {
+      "name": "Website ops tests",
+      "description": "Checks publishing, pulling, overrides, reconciliation and the traffic refresh for the website controls."
+    },
+    "oracle-backend/internal/handlers/website_ops.go": {
+      "name": "Website publishing controls",
+      "description": "Publishes the saved dataset to the public site, pulls it back from Cloudflare, and runs the scheduled and slot loops."
+    },
+    "oracle-backend/internal/handlers/website_traffic_sync_test.go": {
+      "name": "Traffic sync tests",
+      "description": "Checks traffic numbers are fetched from Cloudflare, hour by hour, with fallbacks when a query fails."
+    },
+    "oracle-backend/internal/handlers/website_traffic_sync.go": {
+      "name": "Website traffic sync",
+      "description": "Pulls visitor traffic from Cloudflare on a loop and stores it per hour for the dashboard."
+    }
+  }
+}

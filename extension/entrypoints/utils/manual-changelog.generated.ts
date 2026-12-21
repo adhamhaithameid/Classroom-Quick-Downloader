@@ -5,9 +5,22 @@ export const EXTENSION_MANUAL_CHANGELOG = {
   "source": "manual",
   "entries": [
     {
-      "id": "manual-1.9.21-1",
+      "id": "manual-1.9.22-1",
+      "version": "1.9.22",
+      "date": "2026-12-21T07:34:52.209Z",
+      "summary": "The update check uses far less network: after a failed check it waits an hour instead of retrying on every wake.",
+      "changes": [
+        "Summary: The update check uses far less network: after a failed check it waits an hour instead of retrying on every wake."
+      ],
+      "added": [],
+      "changed": [],
+      "fixed": [],
+      "isImportant": false
+    },
+    {
+      "id": "manual-1.9.21-2",
       "version": "1.9.21",
-      "date": "2026-12-14T17:31:25.008Z",
+      "date": "2026-12-20T07:34:52.209Z",
       "summary": "Works everywhere in Classroom now — every page, in your language, including right-to-left layouts.",
       "changes": [
         "Summary: Works everywhere in Classroom now — every page, in your language, including right-to-left layouts."
@@ -18,9 +31,9 @@ export const EXTENSION_MANUAL_CHANGELOG = {
       "isImportant": false
     },
     {
-      "id": "manual-1.9.20-2",
+      "id": "manual-1.9.20-3",
       "version": "1.9.20",
-      "date": "2026-12-13T17:31:25.008Z",
+      "date": "2026-12-19T07:34:52.209Z",
       "summary": "Downloads are far more reliable: automatic retries and resume, Office-file exports for Docs, Sheets and Slides, clean file names on every system, and a retry button when a group download fails.",
       "changes": [
         "Summary: Downloads are far more reliable: automatic retries and resume, Office-file exports for Docs, Sheets and Slides, clean file names on every system, and a retry button when a group download fails."
@@ -31,9 +44,9 @@ export const EXTENSION_MANUAL_CHANGELOG = {
       "isImportant": false
     },
     {
-      "id": "manual-1.9.19-3",
+      "id": "manual-1.9.19-4",
       "version": "1.9.19",
-      "date": "2026-12-12T17:31:25.008Z",
+      "date": "2026-12-18T07:34:52.209Z",
       "summary": "Fixes for several broken behaviors (batch 1).",
       "changes": [
         "Summary: Fixes for several broken behaviors (batch 1)."
@@ -44,9 +57,9 @@ export const EXTENSION_MANUAL_CHANGELOG = {
       "isImportant": false
     },
     {
-      "id": "manual-1.9.18-4",
+      "id": "manual-1.9.18-5",
       "version": "1.9.18",
-      "date": "2026-12-11T17:31:25.008Z",
+      "date": "2026-12-17T07:34:52.209Z",
       "summary": "A much smaller download and a lighter background — better battery life.",
       "changes": [
         "Summary: A much smaller download and a lighter background — better battery life."
@@ -57,9 +70,9 @@ export const EXTENSION_MANUAL_CHANGELOG = {
       "isImportant": false
     },
     {
-      "id": "manual-1.9.17-5",
+      "id": "manual-1.9.17-6",
       "version": "1.9.17",
-      "date": "2026-12-10T17:31:25.008Z",
+      "date": "2026-12-16T07:34:52.209Z",
       "summary": "Comment badges no longer show wrong numbers.",
       "changes": [
         "Summary: Comment badges no longer show wrong numbers."
@@ -70,9 +83,9 @@ export const EXTENSION_MANUAL_CHANGELOG = {
       "isImportant": false
     },
     {
-      "id": "manual-1.9.16-6",
+      "id": "manual-1.9.16-7",
       "version": "1.9.16",
-      "date": "2026-12-09T17:31:25.008Z",
+      "date": "2026-12-15T07:34:52.209Z",
       "summary": "Internal cleanup; no behavior change.",
       "changes": [
         "Summary: Internal cleanup; no behavior change."
@@ -83,9 +96,9 @@ export const EXTENSION_MANUAL_CHANGELOG = {
       "isImportant": false
     },
     {
-      "id": "manual-1.9.15-7",
+      "id": "manual-1.9.15-8",
       "version": "1.9.15",
-      "date": "2026-12-08T17:31:25.008Z",
+      "date": "2026-12-14T07:34:52.209Z",
       "summary": "Safer file names for downloaded files.",
       "changes": [
         "Summary: Safer file names for downloaded files."
@@ -96,9 +109,9 @@ export const EXTENSION_MANUAL_CHANGELOG = {
       "isImportant": false
     },
     {
-      "id": "manual-1.9.14-8",
+      "id": "manual-1.9.14-9",
       "version": "1.9.14",
-      "date": "2026-12-07T17:31:25.008Z",
+      "date": "2026-12-13T07:34:52.209Z",
       "summary": "Security hardening around internal messaging.",
       "changes": [
         "Summary: Security hardening around internal messaging."
@@ -109,9 +122,9 @@ export const EXTENSION_MANUAL_CHANGELOG = {
       "isImportant": false
     },
     {
-      "id": "manual-1.9.13-9",
+      "id": "manual-1.9.13-10",
       "version": "1.9.13",
-      "date": "2026-12-06T17:31:25.008Z",
+      "date": "2026-12-12T07:34:52.209Z",
       "summary": "Security hardening around file download links.",
       "changes": [
         "Summary: Security hardening around file download links."
@@ -122,9 +135,9 @@ export const EXTENSION_MANUAL_CHANGELOG = {
       "isImportant": false
     },
     {
-      "id": "manual-1.9.12-10",
+      "id": "manual-1.9.12-11",
       "version": "1.9.12",
-      "date": "2026-12-05T17:31:25.008Z",
+      "date": "2026-12-11T07:34:52.209Z",
       "summary": "A refreshed look for the popup, options page, and the buttons inside Classroom.",
       "changes": [
         "Summary: A refreshed look for the popup, options page, and the buttons inside Classroom."
@@ -135,9 +148,9 @@ export const EXTENSION_MANUAL_CHANGELOG = {
       "isImportant": false
     },
     {
-      "id": "manual-1.9.11-11",
+      "id": "manual-1.9.11-12",
       "version": "1.9.11",
-      "date": "2026-12-04T17:31:25.008Z",
+      "date": "2026-12-10T07:34:52.209Z",
       "summary": "On Firefox we now ask before sending anonymous usage stats, and you can turn them off completely.",
       "changes": [
         "Summary: On Firefox we now ask before sending anonymous usage stats, and you can turn them off completely."
@@ -148,9 +161,9 @@ export const EXTENSION_MANUAL_CHANGELOG = {
       "isImportant": false
     },
     {
-      "id": "manual-1.9.10-12",
+      "id": "manual-1.9.10-13",
       "version": "1.9.10",
-      "date": "2026-12-03T17:31:25.008Z",
+      "date": "2026-12-09T07:34:52.209Z",
       "summary": "Badges and download buttons now work with the keyboard alone.",
       "changes": [
         "Summary: Badges and download buttons now work with the keyboard alone."
@@ -161,9 +174,9 @@ export const EXTENSION_MANUAL_CHANGELOG = {
       "isImportant": false
     },
     {
-      "id": "manual-1.9.9-13",
+      "id": "manual-1.9.9-14",
       "version": "1.9.9",
-      "date": "2026-12-02T17:31:25.008Z",
+      "date": "2026-12-08T07:34:52.209Z",
       "summary": "Buttons appear faster on busy class pages.",
       "changes": [
         "Summary: Buttons appear faster on busy class pages."
@@ -174,9 +187,9 @@ export const EXTENSION_MANUAL_CHANGELOG = {
       "isImportant": false
     },
     {
-      "id": "manual-1.9.8-14",
+      "id": "manual-1.9.8-15",
       "version": "1.9.8",
-      "date": "2026-12-01T17:31:25.008Z",
+      "date": "2026-12-07T07:34:52.209Z",
       "summary": "Highlight overlays look right on right-to-left pages, and the page layout is left alone.",
       "changes": [
         "Summary: Highlight overlays look right on right-to-left pages, and the page layout is left alone."
@@ -187,9 +200,9 @@ export const EXTENSION_MANUAL_CHANGELOG = {
       "isImportant": false
     },
     {
-      "id": "manual-1.9.7-15",
+      "id": "manual-1.9.7-16",
       "version": "1.9.7",
-      "date": "2026-11-30T17:31:25.008Z",
+      "date": "2026-12-06T07:34:52.209Z",
       "summary": "Internal quality work; no behavior change.",
       "changes": [
         "Summary: Internal quality work; no behavior change."
@@ -200,9 +213,9 @@ export const EXTENSION_MANUAL_CHANGELOG = {
       "isImportant": false
     },
     {
-      "id": "manual-1.9.6-16",
+      "id": "manual-1.9.6-17",
       "version": "1.9.6",
-      "date": "2026-11-29T17:31:25.008Z",
+      "date": "2026-12-05T07:34:52.209Z",
       "summary": "Snappier detection on long Classroom pages.",
       "changes": [
         "Summary: Snappier detection on long Classroom pages."
@@ -213,9 +226,9 @@ export const EXTENSION_MANUAL_CHANGELOG = {
       "isImportant": false
     },
     {
-      "id": "manual-1.9.5-17",
+      "id": "manual-1.9.5-18",
       "version": "1.9.5",
-      "date": "2026-11-28T17:31:25.008Z",
+      "date": "2026-12-04T07:34:52.209Z",
       "summary": "Several behind-the-scenes download bugs fixed.",
       "changes": [
         "Summary: Several behind-the-scenes download bugs fixed."
@@ -226,9 +239,9 @@ export const EXTENSION_MANUAL_CHANGELOG = {
       "isImportant": false
     },
     {
-      "id": "manual-1.9.4-18",
+      "id": "manual-1.9.4-19",
       "version": "1.9.4",
-      "date": "2026-11-27T17:31:25.008Z",
+      "date": "2026-12-03T07:34:52.209Z",
       "summary": "Brave is detected correctly again.",
       "changes": [
         "Summary: Brave is detected correctly again."
@@ -239,9 +252,9 @@ export const EXTENSION_MANUAL_CHANGELOG = {
       "isImportant": false
     },
     {
-      "id": "manual-1.9.2-19",
+      "id": "manual-1.9.2-20",
       "version": "1.9.2",
-      "date": "2026-11-26T17:31:25.008Z",
+      "date": "2026-12-02T07:34:52.209Z",
       "summary": "A fixes release: downloaded files always keep their file extension, turned-off highlights stay off, and the extension checks in with our servers far less often.",
       "changes": [
         "Summary: A fixes release: downloaded files always keep their file extension, turned-off highlights stay off, and the extension checks in with our servers far less often.",
@@ -262,9 +275,9 @@ export const EXTENSION_MANUAL_CHANGELOG = {
       "isImportant": false
     },
     {
-      "id": "manual-1.9.1-20",
+      "id": "manual-1.9.1-21",
       "version": "1.9.1",
-      "date": "2026-11-25T17:31:25.008Z",
+      "date": "2026-12-01T07:34:52.209Z",
       "summary": "Your downloads now celebrate with you: confetti at 18 lifetime milestones and a live download counter in the popup.",
       "changes": [
         "Summary: Your downloads now celebrate with you: confetti at 18 lifetime milestones and a live download counter in the popup.",
@@ -292,9 +305,9 @@ export const EXTENSION_MANUAL_CHANGELOG = {
       "isImportant": false
     },
     {
-      "id": "manual-1.8.9-21",
+      "id": "manual-1.8.9-22",
       "version": "1.8.9",
-      "date": "2026-11-24T17:31:25.008Z",
+      "date": "2026-11-30T07:34:52.209Z",
       "summary": "The New engine grows up: post-level and classroom-wide downloads work, highlights ring the right post, and the popup gains history, settings, and diagnostics.",
       "changes": [
         "Summary: The New engine grows up: post-level and classroom-wide downloads work, highlights ring the right post, and the popup gains history, settings, and diagnostics.",
@@ -334,9 +347,9 @@ export const EXTENSION_MANUAL_CHANGELOG = {
       "isImportant": false
     },
     {
-      "id": "manual-1.8.7-22",
+      "id": "manual-1.8.7-23",
       "version": "1.8.7",
-      "date": "2026-11-23T17:31:25.008Z",
+      "date": "2026-11-29T07:34:52.209Z",
       "summary": "Downloads survive browser service-worker restarts — nothing gets stuck or lost mid-download.",
       "changes": [
         "Summary: Downloads survive browser service-worker restarts — nothing gets stuck or lost mid-download.",
@@ -350,9 +363,9 @@ export const EXTENSION_MANUAL_CHANGELOG = {
       "isImportant": false
     },
     {
-      "id": "manual-1.8.6-23",
+      "id": "manual-1.8.6-24",
       "version": "1.8.6",
-      "date": "2026-11-22T17:31:25.008Z",
+      "date": "2026-11-28T07:34:52.209Z",
       "summary": "A dedicated security-hardening release: filenames are sanitized against path tricks, stalled starts time out honestly, and background messaging is fully guarded.",
       "changes": [
         "Summary: A dedicated security-hardening release: filenames are sanitized against path tricks, stalled starts time out honestly, and background messaging is fully guarded.",
@@ -366,9 +379,9 @@ export const EXTENSION_MANUAL_CHANGELOG = {
       "isImportant": false
     },
     {
-      "id": "manual-1.8.3-24",
+      "id": "manual-1.8.3-25",
       "version": "1.8.3",
-      "date": "2026-11-21T17:31:25.008Z",
+      "date": "2026-11-27T07:34:52.209Z",
       "summary": "Download All Classroom: one click collects every attachment in the class.",
       "changes": [
         "Summary: Download All Classroom: one click collects every attachment in the class.",
@@ -382,9 +395,9 @@ export const EXTENSION_MANUAL_CHANGELOG = {
       "isImportant": false
     },
     {
-      "id": "manual-1.8.1-25",
+      "id": "manual-1.8.1-26",
       "version": "1.8.1",
-      "date": "2026-11-20T17:31:25.008Z",
+      "date": "2026-11-26T07:34:52.209Z",
       "summary": "The extension now ships in 147 languages.",
       "changes": [
         "Summary: The extension now ships in 147 languages.",
@@ -398,9 +411,9 @@ export const EXTENSION_MANUAL_CHANGELOG = {
       "isImportant": false
     },
     {
-      "id": "manual-1.8.0-26",
+      "id": "manual-1.8.0-27",
       "version": "1.8.0",
-      "date": "2026-11-19T17:31:25.008Z",
+      "date": "2026-11-25T07:34:52.209Z",
       "summary": "The no-dead-ends release: every download either succeeds or tells you exactly what to do next — with automatic retries, honest timeouts, and an adversarial test program proving it.",
       "changes": [
         "Summary: The no-dead-ends release: every download either succeeds or tells you exactly what to do next — with automatic retries, honest timeouts, and an adversarial test program proving it.",
@@ -424,9 +437,9 @@ export const EXTENSION_MANUAL_CHANGELOG = {
       "isImportant": false
     },
     {
-      "id": "manual-1.7.9-27",
+      "id": "manual-1.7.9-28",
       "version": "1.7.9",
-      "date": "2026-11-18T17:31:25.008Z",
+      "date": "2026-11-24T07:34:52.209Z",
       "summary": "Firefox download reporting is now fully honest: success is only reported when the browser confirms the file finished.",
       "changes": [
         "Summary: Firefox download reporting is now fully honest: success is only reported when the browser confirms the file finished.",
@@ -440,9 +453,9 @@ export const EXTENSION_MANUAL_CHANGELOG = {
       "isImportant": false
     },
     {
-      "id": "manual-1.7.8-28",
+      "id": "manual-1.7.8-29",
       "version": "1.7.8",
-      "date": "2026-11-17T17:31:25.008Z",
+      "date": "2026-11-23T07:34:52.209Z",
       "summary": "Stalled downloads now resolve honestly, and sign-in/error pages are never saved as fake downloads.",
       "changes": [
         "Summary: Stalled downloads now resolve honestly, and sign-in/error pages are never saved as fake downloads.",
@@ -459,9 +472,9 @@ export const EXTENSION_MANUAL_CHANGELOG = {
       "isImportant": false
     },
     {
-      "id": "manual-1.7.7-29",
+      "id": "manual-1.7.7-30",
       "version": "1.7.7",
-      "date": "2026-11-16T17:31:25.008Z",
+      "date": "2026-11-22T07:34:52.209Z",
       "summary": "Every download failure now has a classified, actionable outcome.",
       "changes": [
         "Summary: Every download failure now has a classified, actionable outcome.",
@@ -480,9 +493,9 @@ export const EXTENSION_MANUAL_CHANGELOG = {
       "isImportant": false
     },
     {
-      "id": "manual-1.7.6-30",
+      "id": "manual-1.7.6-31",
       "version": "1.7.6",
-      "date": "2026-11-15T17:31:25.008Z",
+      "date": "2026-11-21T07:34:52.209Z",
       "summary": "Internal hardening: a corpus of eleven real-world download failure scenarios now runs against both the engine's brain and its implementation, and they must agree on every outcome.",
       "changes": [
         "Summary: Internal hardening: a corpus of eleven real-world download failure scenarios now runs against both the engine's brain and its implementation, and they must agree on every outcome."
@@ -493,9 +506,9 @@ export const EXTENSION_MANUAL_CHANGELOG = {
       "isImportant": false
     },
     {
-      "id": "manual-1.7.5-31",
+      "id": "manual-1.7.5-32",
       "version": "1.7.5",
-      "date": "2026-11-14T17:31:25.008Z",
+      "date": "2026-11-20T07:34:52.209Z",
       "summary": "The test simulator learned six new real-world failure shapes — server errors, sign-in redirects, mid-download connection drops, slow streams, empty files and quota pages — so the engine can be verified against them.",
       "changes": [
         "Summary: The test simulator learned six new real-world failure shapes — server errors, sign-in redirects, mid-download connection drops, slow streams, empty files and quota pages — so the engine can be verified against them."
@@ -506,9 +519,9 @@ export const EXTENSION_MANUAL_CHANGELOG = {
       "isImportant": false
     },
     {
-      "id": "manual-1.7.4-32",
+      "id": "manual-1.7.4-33",
       "version": "1.7.4",
-      "date": "2026-11-13T17:31:25.008Z",
+      "date": "2026-11-19T07:34:52.209Z",
       "summary": "Rendering groundwork for the next engine generation: all page observation now flows through one shared, throttled observer.",
       "changes": [
         "Summary: Rendering groundwork for the next engine generation: all page observation now flows through one shared, throttled observer."
@@ -519,9 +532,9 @@ export const EXTENSION_MANUAL_CHANGELOG = {
       "isImportant": false
     },
     {
-      "id": "manual-1.7.3-33",
+      "id": "manual-1.7.3-34",
       "version": "1.7.3",
-      "date": "2026-11-12T17:31:25.008Z",
+      "date": "2026-11-18T07:34:52.209Z",
       "summary": "Download All is now fully stabilized and the automated QA suite covers the entire manual runbook.",
       "changes": [
         "Summary: Download All is now fully stabilized and the automated QA suite covers the entire manual runbook.",
@@ -537,9 +550,9 @@ export const EXTENSION_MANUAL_CHANGELOG = {
       "isImportant": false
     },
     {
-      "id": "manual-1.7.2-34",
+      "id": "manual-1.7.2-35",
       "version": "1.7.2",
-      "date": "2026-11-11T17:31:25.008Z",
+      "date": "2026-11-17T07:34:52.209Z",
       "summary": "The Engine Mode switch shipped in popup settings (Legacy / New) with live switching and one-click rollback, and page detection is now wired to the download engine through one typed bridge.",
       "changes": [
         "Summary: The Engine Mode switch shipped in popup settings (Legacy / New) with live switching and one-click rollback, and page detection is now wired to the download engine through one typed bridge."
@@ -550,9 +563,9 @@ export const EXTENSION_MANUAL_CHANGELOG = {
       "isImportant": false
     },
     {
-      "id": "manual-1.7.1-35",
+      "id": "manual-1.7.1-36",
       "version": "1.7.1",
-      "date": "2026-11-10T17:31:25.008Z",
+      "date": "2026-11-16T07:34:52.209Z",
       "summary": "The engine's internals now communicate through a typed event bus — the architectural groundwork that lets every later change be measured and rolled back independently.",
       "changes": [
         "Summary: The engine's internals now communicate through a typed event bus — the architectural groundwork that lets every later change be measured and rolled back independently."
@@ -563,9 +576,9 @@ export const EXTENSION_MANUAL_CHANGELOG = {
       "isImportant": false
     },
     {
-      "id": "manual-1.7.0-36",
+      "id": "manual-1.7.0-37",
       "version": "1.7.0",
-      "date": "2026-11-09T17:31:25.008Z",
+      "date": "2026-11-15T07:34:52.209Z",
       "summary": "Zero-window downloads verified end-to-end: the old background-tab workaround is fully removed, and a locked test file proves the invisible account fallback completes real downloads.",
       "changes": [
         "Summary: Zero-window downloads verified end-to-end: the old background-tab workaround is fully removed, and a locked test file proves the invisible account fallback completes real downloads."
@@ -576,9 +589,9 @@ export const EXTENSION_MANUAL_CHANGELOG = {
       "isImportant": false
     },
     {
-      "id": "manual-1.6.9-37",
+      "id": "manual-1.6.9-38",
       "version": "1.6.9",
-      "date": "2026-11-08T17:31:25.008Z",
+      "date": "2026-11-14T07:34:52.209Z",
       "summary": "The fix for the most-reported download bug: files that start but fail now quietly try your other signed-in accounts, and downloads go straight through Google's direct file endpoint.",
       "changes": [
         "Summary: The fix for the most-reported download bug: files that start but fail now quietly try your other signed-in accounts, and downloads go straight through Google's direct file endpoint.",
@@ -594,9 +607,9 @@ export const EXTENSION_MANUAL_CHANGELOG = {
       "isImportant": false
     },
     {
-      "id": "manual-1.6.8-38",
+      "id": "manual-1.6.8-39",
       "version": "1.6.8",
-      "date": "2026-11-07T17:31:25.008Z",
+      "date": "2026-11-13T07:34:52.209Z",
       "summary": "The automated QA pipeline now replays the entire manual test runbook in real browsers — including real downloads verified byte-for-byte.",
       "changes": [
         "Summary: The automated QA pipeline now replays the entire manual test runbook in real browsers — including real downloads verified byte-for-byte."
@@ -607,9 +620,9 @@ export const EXTENSION_MANUAL_CHANGELOG = {
       "isImportant": false
     },
     {
-      "id": "manual-1.6.7-39",
+      "id": "manual-1.6.7-40",
       "version": "1.6.7",
-      "date": "2026-11-06T17:31:25.008Z",
+      "date": "2026-11-12T07:34:52.209Z",
       "summary": "Foundation for the automated QA program: a local, deterministic Google Classroom simulator that serves real downloadable files under the real Classroom origins.",
       "changes": [
         "Summary: Foundation for the automated QA program: a local, deterministic Google Classroom simulator that serves real downloadable files under the real Classroom origins."
@@ -620,9 +633,9 @@ export const EXTENSION_MANUAL_CHANGELOG = {
       "isImportant": false
     },
     {
-      "id": "manual-1.6.6-40",
+      "id": "manual-1.6.6-41",
       "version": "1.6.6",
-      "date": "2026-11-05T17:31:25.008Z",
+      "date": "2026-11-11T07:34:52.209Z",
       "summary": "Detection and naming hardening: localized type labels no longer leak into filenames, download state races are fixed, and Sheets attachments get their buttons back.",
       "changes": [
         "Summary: Detection and naming hardening: localized type labels no longer leak into filenames, download state races are fixed, and Sheets attachments get their buttons back.",
@@ -640,9 +653,9 @@ export const EXTENSION_MANUAL_CHANGELOG = {
       "isImportant": false
     },
     {
-      "id": "manual-1.6.5-41",
+      "id": "manual-1.6.5-42",
       "version": "1.6.5",
-      "date": "2026-11-04T17:31:25.008Z",
+      "date": "2026-11-10T07:34:52.209Z",
       "summary": "More detection accuracy fixes: comment counts survive markup drift, exclusions match whole tokens, and localized dates parse correctly.",
       "changes": [
         "Summary: More detection accuracy fixes: comment counts survive markup drift, exclusions match whole tokens, and localized dates parse correctly."
@@ -653,9 +666,9 @@ export const EXTENSION_MANUAL_CHANGELOG = {
       "isImportant": false
     },
     {
-      "id": "manual-1.6.4-42",
+      "id": "manual-1.6.4-43",
       "version": "1.6.4",
-      "date": "2026-11-03T17:31:25.008Z",
+      "date": "2026-11-09T07:34:52.209Z",
       "summary": "Exclusion matching now operates on whole words, eliminating a family of false-positive detections.",
       "changes": [
         "Summary: Exclusion matching now operates on whole words, eliminating a family of false-positive detections."
@@ -666,9 +679,9 @@ export const EXTENSION_MANUAL_CHANGELOG = {
       "isImportant": false
     },
     {
-      "id": "manual-1.6.3-43",
+      "id": "manual-1.6.3-44",
       "version": "1.6.3",
-      "date": "2026-11-02T17:31:25.008Z",
+      "date": "2026-11-08T07:34:52.209Z",
       "summary": "Detection defenses: number extraction now sanity-checks the page before trusting it.",
       "changes": [
         "Summary: Detection defenses: number extraction now sanity-checks the page before trusting it."
@@ -679,9 +692,9 @@ export const EXTENSION_MANUAL_CHANGELOG = {
       "isImportant": false
     },
     {
-      "id": "manual-1.6.2-44",
+      "id": "manual-1.6.2-45",
       "version": "1.6.2",
-      "date": "2026-11-01T17:31:25.008Z",
+      "date": "2026-11-07T07:34:52.209Z",
       "summary": "Detection accuracy across scripts: Armenian keywords, exact word-number matching, and Arabic diacritic folding fixed.",
       "changes": [
         "Summary: Detection accuracy across scripts: Armenian keywords, exact word-number matching, and Arabic diacritic folding fixed."
@@ -692,9 +705,9 @@ export const EXTENSION_MANUAL_CHANGELOG = {
       "isImportant": false
     },
     {
-      "id": "manual-1.6.1-45",
+      "id": "manual-1.6.1-46",
       "version": "1.6.1",
-      "date": "2026-10-31T17:31:25.008Z",
+      "date": "2026-11-06T07:34:52.209Z",
       "summary": "The Engine V4 foundation: a measurable accuracy standard for the detection engine, a pure download state machine, and hardened release gates. Everything after this version is measured against a fixed corpus.",
       "changes": [
         "Summary: The Engine V4 foundation: a measurable accuracy standard for the detection engine, a pure download state machine, and hardened release gates. Everything after this version is measured against a fixed corpus.",
@@ -710,9 +723,9 @@ export const EXTENSION_MANUAL_CHANGELOG = {
       "isImportant": false
     },
     {
-      "id": "manual-1.6.0-46",
+      "id": "manual-1.6.0-47",
       "version": "1.6.0",
-      "date": "2026-10-30T17:31:25.008Z",
+      "date": "2026-11-05T07:34:52.209Z",
       "summary": "The Engine V4 foundation: a measurable accuracy standard for the detection engine, a pure download state machine, and hardened release gates — plus the security-audit roll-up that closed the 1.5 line. Everything after this version is measured against a fixed corpus.",
       "changes": [
         "Summary: The Engine V4 foundation: a measurable accuracy standard for the detection engine, a pure download state machine, and hardened release gates — plus the security-audit roll-up that closed the 1.5 line. Everything after this version is measured against a fixed corpus.",
@@ -735,9 +748,9 @@ export const EXTENSION_MANUAL_CHANGELOG = {
       "isImportant": false
     },
     {
-      "id": "manual-1.5.9-47",
+      "id": "manual-1.5.9-48",
       "version": "1.5.9",
-      "date": "2026-10-29T17:31:25.008Z",
+      "date": "2026-11-04T07:34:52.209Z",
       "summary": "A batch of reviewed, low-risk fixes and cleanups rolled into one stable release.",
       "changes": [
         "Summary: A batch of reviewed, low-risk fixes and cleanups rolled into one stable release."
@@ -748,9 +761,9 @@ export const EXTENSION_MANUAL_CHANGELOG = {
       "isImportant": false
     },
     {
-      "id": "manual-1.5.8-48",
+      "id": "manual-1.5.8-49",
       "version": "1.5.8",
-      "date": "2026-10-28T17:31:25.008Z",
+      "date": "2026-11-03T07:34:52.209Z",
       "summary": "Faster page scanning and a fully accessible popup.",
       "changes": [
         "Summary: Faster page scanning and a fully accessible popup.",
@@ -764,9 +777,9 @@ export const EXTENSION_MANUAL_CHANGELOG = {
       "isImportant": false
     },
     {
-      "id": "manual-1.5.7-49",
+      "id": "manual-1.5.7-50",
       "version": "1.5.7",
-      "date": "2026-10-27T17:31:25.008Z",
+      "date": "2026-11-02T07:34:52.209Z",
       "summary": "A security-hardening release: the developer debug surface now escapes all runtime values before rendering.",
       "changes": [
         "Summary: A security-hardening release: the developer debug surface now escapes all runtime values before rendering."
@@ -777,9 +790,9 @@ export const EXTENSION_MANUAL_CHANGELOG = {
       "isImportant": false
     },
     {
-      "id": "manual-1.5.6-50",
+      "id": "manual-1.5.6-51",
       "version": "1.5.6",
-      "date": "2026-10-26T17:31:25.008Z",
+      "date": "2026-11-01T07:34:52.209Z",
       "summary": "A security-and-accessibility release: cryptographically secure download identifiers, fully labeled controls, and deeper Student Work test coverage.",
       "changes": [
         "Summary: A security-and-accessibility release: cryptographically secure download identifiers, fully labeled controls, and deeper Student Work test coverage."
@@ -790,9 +803,9 @@ export const EXTENSION_MANUAL_CHANGELOG = {
       "isImportant": false
     },
     {
-      "id": "manual-1.5.5-51",
+      "id": "manual-1.5.5-52",
       "version": "1.5.5",
-      "date": "2026-10-25T17:31:25.008Z",
+      "date": "2026-10-31T07:34:52.209Z",
       "summary": "A leaner packaging release focused on reducing extension size while preserving the same classroom behavior.",
       "changes": [
         "Summary: A leaner packaging release focused on reducing extension size while preserving the same classroom behavior.",
@@ -812,9 +825,9 @@ export const EXTENSION_MANUAL_CHANGELOG = {
       "isImportant": false
     },
     {
-      "id": "manual-1.5.4-52",
+      "id": "manual-1.5.4-53",
       "version": "1.5.4",
-      "date": "2026-10-24T17:31:25.008Z",
+      "date": "2026-10-30T07:34:52.209Z",
       "summary": "A performance-focused release with two measurable speed upgrades in scan and download orchestration paths.",
       "changes": [
         "Summary: A performance-focused release with two measurable speed upgrades in scan and download orchestration paths.",
@@ -836,9 +849,9 @@ export const EXTENSION_MANUAL_CHANGELOG = {
       "isImportant": false
     },
     {
-      "id": "manual-1.5.3-53",
+      "id": "manual-1.5.3-54",
       "version": "1.5.3",
-      "date": "2026-10-23T17:31:25.008Z",
+      "date": "2026-10-29T07:34:52.209Z",
       "summary": "Introduced a new detection layer for flags and files to keep ownership mapping stable across complex Classroom layouts.",
       "changes": [
         "Summary: Introduced a new detection layer for flags and files to keep ownership mapping stable across complex Classroom layouts.",
@@ -858,9 +871,9 @@ export const EXTENSION_MANUAL_CHANGELOG = {
       "isImportant": false
     },
     {
-      "id": "manual-1.5.2-54",
+      "id": "manual-1.5.2-55",
       "version": "1.5.2",
-      "date": "2026-10-22T17:31:25.008Z",
+      "date": "2026-10-28T07:34:52.209Z",
       "summary": "A focused stabilization release delivering bug fixes and stronger security hardening for production classrooms.",
       "changes": [
         "Summary: A focused stabilization release delivering bug fixes and stronger security hardening for production classrooms.",
@@ -880,9 +893,9 @@ export const EXTENSION_MANUAL_CHANGELOG = {
       "isImportant": false
     },
     {
-      "id": "manual-1.5.1-55",
+      "id": "manual-1.5.1-56",
       "version": "1.5.1",
-      "date": "2026-10-21T17:31:25.008Z",
+      "date": "2026-10-27T07:34:52.209Z",
       "summary": "Expanded real-world support for the Student Work tap so teachers can download attached files and media directly from submissions.",
       "changes": [
         "Summary: Expanded real-world support for the Student Work tap so teachers can download attached files and media directly from submissions.",
@@ -902,9 +915,9 @@ export const EXTENSION_MANUAL_CHANGELOG = {
       "isImportant": false
     },
     {
-      "id": "manual-1.5.0-56",
+      "id": "manual-1.5.0-57",
       "version": "1.5.0",
-      "date": "2026-10-20T17:31:25.008Z",
+      "date": "2026-10-26T07:34:52.209Z",
       "summary": "This is the best and most reliable state the extension has reached so far. Download buttons, flag placement, and post detection are now much more accurate in real Google Classroom usage.",
       "changes": [
         "Summary: This is the best and most reliable state the extension has reached so far. Download buttons, flag placement, and post detection are now much more accurate in real Google Classroom usage.",
@@ -934,9 +947,9 @@ export const EXTENSION_MANUAL_CHANGELOG = {
       "isImportant": false
     },
     {
-      "id": "manual-1.4.0-57",
+      "id": "manual-1.4.0-58",
       "version": "1.4.0",
-      "date": "2026-10-19T17:31:25.008Z",
+      "date": "2026-10-25T07:34:52.209Z",
       "summary": "A major under-the-hood release that introduced the V2 engine foundation. It made the extension safer to improve without breaking the stable experience you already rely on.",
       "changes": [
         "Summary: A major under-the-hood release that introduced the V2 engine foundation. It made the extension safer to improve without breaking the stable experience you already rely on.",
@@ -958,9 +971,9 @@ export const EXTENSION_MANUAL_CHANGELOG = {
       "isImportant": false
     },
     {
-      "id": "manual-1.3.9-58",
+      "id": "manual-1.3.9-59",
       "version": "1.3.9",
-      "date": "2026-10-18T17:31:25.008Z",
+      "date": "2026-10-24T07:34:52.209Z",
       "summary": "Improved release consistency and user-facing clarity across the website and extension experiences.",
       "changes": [
         "Summary: Improved release consistency and user-facing clarity across the website and extension experiences.",
@@ -986,9 +999,9 @@ export const EXTENSION_MANUAL_CHANGELOG = {
       "isImportant": false
     },
     {
-      "id": "manual-1.3.8-59",
+      "id": "manual-1.3.8-60",
       "version": "1.3.8",
-      "date": "2026-10-17T17:31:25.008Z",
+      "date": "2026-10-23T07:34:52.209Z",
       "summary": "Improved changelog reliability so users always receive updates, even when the version number stays the same.",
       "changes": [
         "Summary: Improved changelog reliability so users always receive updates, even when the version number stays the same.",
@@ -1014,9 +1027,9 @@ export const EXTENSION_MANUAL_CHANGELOG = {
       "isImportant": true
     },
     {
-      "id": "manual-1.3.7-60",
+      "id": "manual-1.3.7-61",
       "version": "1.3.7",
-      "date": "2026-10-16T17:31:25.008Z",
+      "date": "2026-10-22T07:34:52.209Z",
       "summary": "Improved daily reliability and clearer release communication for normal users.",
       "changes": [
         "Summary: Improved daily reliability and clearer release communication for normal users.",
@@ -1042,9 +1055,9 @@ export const EXTENSION_MANUAL_CHANGELOG = {
       "isImportant": true
     },
     {
-      "id": "manual-1.3.6-61",
+      "id": "manual-1.3.6-62",
       "version": "1.3.6",
-      "date": "2026-10-15T17:31:25.008Z",
+      "date": "2026-10-21T07:34:52.209Z",
       "summary": "Focused on stability and compatibility hardening for heavy classroom workloads.",
       "changes": [
         "Summary: Focused on stability and compatibility hardening for heavy classroom workloads.",
@@ -1070,9 +1083,9 @@ export const EXTENSION_MANUAL_CHANGELOG = {
       "isImportant": false
     },
     {
-      "id": "manual-1.3.0-62",
+      "id": "manual-1.3.0-63",
       "version": "1.3.0",
-      "date": "2026-10-14T17:31:25.008Z",
+      "date": "2026-10-20T07:34:52.209Z",
       "summary": "Delivered major reliability, remote-config, and analytics improvements.",
       "changes": [
         "Summary: Delivered major reliability, remote-config, and analytics improvements.",
@@ -1098,9 +1111,9 @@ export const EXTENSION_MANUAL_CHANGELOG = {
       "isImportant": false
     },
     {
-      "id": "manual-1.2.7-63",
+      "id": "manual-1.2.7-64",
       "version": "1.2.7",
-      "date": "2026-10-13T17:31:25.008Z",
+      "date": "2026-10-19T07:34:52.209Z",
       "summary": "Broad security and reliability hardening across extension behavior.",
       "changes": [
         "Summary: Broad security and reliability hardening across extension behavior.",
@@ -1126,9 +1139,9 @@ export const EXTENSION_MANUAL_CHANGELOG = {
       "isImportant": false
     },
     {
-      "id": "manual-1.2.3-64",
+      "id": "manual-1.2.3-65",
       "version": "1.2.3",
-      "date": "2026-10-12T17:31:25.008Z",
+      "date": "2026-10-18T07:34:52.209Z",
       "summary": "Usability and telemetry consistency release.",
       "changes": [
         "Summary: Usability and telemetry consistency release.",
@@ -1148,9 +1161,9 @@ export const EXTENSION_MANUAL_CHANGELOG = {
       "isImportant": false
     },
     {
-      "id": "manual-1.2.2-65",
+      "id": "manual-1.2.2-66",
       "version": "1.2.2",
-      "date": "2026-10-11T17:31:25.008Z",
+      "date": "2026-10-17T07:34:52.209Z",
       "summary": "Cancel-flow polish release.",
       "changes": [
         "Summary: Cancel-flow polish release.",
@@ -1170,9 +1183,9 @@ export const EXTENSION_MANUAL_CHANGELOG = {
       "isImportant": false
     },
     {
-      "id": "manual-1.2.1-66",
+      "id": "manual-1.2.1-67",
       "version": "1.2.1",
-      "date": "2026-10-10T17:31:25.008Z",
+      "date": "2026-10-16T07:34:52.209Z",
       "summary": "Unified cancel-system iteration release.",
       "changes": [
         "Summary: Unified cancel-system iteration release.",
@@ -1192,9 +1205,9 @@ export const EXTENSION_MANUAL_CHANGELOG = {
       "isImportant": false
     },
     {
-      "id": "manual-1.2.0-67",
+      "id": "manual-1.2.0-68",
       "version": "1.2.0",
-      "date": "2026-10-09T17:31:25.008Z",
+      "date": "2026-10-15T07:34:52.209Z",
       "summary": "Cancel feature baseline release.",
       "changes": [
         "Summary: Cancel feature baseline release.",
@@ -1214,9 +1227,9 @@ export const EXTENSION_MANUAL_CHANGELOG = {
       "isImportant": false
     },
     {
-      "id": "manual-1.1.10-68",
+      "id": "manual-1.1.10-69",
       "version": "1.1.10",
-      "date": "2026-10-08T17:31:25.008Z",
+      "date": "2026-10-14T07:34:52.209Z",
       "summary": "Late 1.1 line reliability release.",
       "changes": [
         "Summary: Late 1.1 line reliability release.",
@@ -1236,9 +1249,9 @@ export const EXTENSION_MANUAL_CHANGELOG = {
       "isImportant": false
     },
     {
-      "id": "manual-1.1.5-69",
+      "id": "manual-1.1.5-70",
       "version": "1.1.5",
-      "date": "2026-10-07T17:31:25.008Z",
+      "date": "2026-10-13T07:34:52.209Z",
       "summary": "Mid 1.1 quality and compatibility release.",
       "changes": [
         "Summary: Mid 1.1 quality and compatibility release.",
@@ -1258,9 +1271,9 @@ export const EXTENSION_MANUAL_CHANGELOG = {
       "isImportant": false
     },
     {
-      "id": "manual-1.1.1-70",
+      "id": "manual-1.1.1-71",
       "version": "1.1.1",
-      "date": "2026-10-06T17:31:25.008Z",
+      "date": "2026-10-12T07:34:52.209Z",
       "summary": "Post-1.1 stabilization release.",
       "changes": [
         "Summary: Post-1.1 stabilization release.",
@@ -1280,9 +1293,9 @@ export const EXTENSION_MANUAL_CHANGELOG = {
       "isImportant": false
     },
     {
-      "id": "manual-1.1.0-71",
+      "id": "manual-1.1.0-72",
       "version": "1.1.0",
-      "date": "2026-10-05T17:31:25.008Z",
+      "date": "2026-10-11T07:34:52.209Z",
       "summary": "Feature and packaging expansion release.",
       "changes": [
         "Summary: Feature and packaging expansion release.",
@@ -1302,9 +1315,9 @@ export const EXTENSION_MANUAL_CHANGELOG = {
       "isImportant": false
     },
     {
-      "id": "manual-1.0.1-72",
+      "id": "manual-1.0.1-73",
       "version": "1.0.1",
-      "date": "2026-10-04T17:31:25.008Z",
+      "date": "2026-10-10T07:34:52.209Z",
       "summary": "Post-launch stabilization release.",
       "changes": [
         "Summary: Post-launch stabilization release.",
@@ -1324,9 +1337,9 @@ export const EXTENSION_MANUAL_CHANGELOG = {
       "isImportant": false
     },
     {
-      "id": "manual-1.0.0-73",
+      "id": "manual-1.0.0-74",
       "version": "1.0.0",
-      "date": "2026-10-03T17:31:25.008Z",
+      "date": "2026-10-09T07:34:52.209Z",
       "summary": "First stable production release.",
       "changes": [
         "Summary: First stable production release.",
@@ -1370,11 +1383,11 @@ export const EXTENSION_MANUAL_CHANGELOG = {
         "color": "default"
       }
     ],
-    "lastUpdated": 1797269485009
+    "lastUpdated": 1797838492209
   },
   "meta": {
     "applyMode": "manual",
-    "liveUpdatedAt": 1797269485009,
-    "contentChecksum": "manual-1797269485009"
+    "liveUpdatedAt": 1797838492209,
+    "contentChecksum": "manual-1797838492209"
   }
 } as const;

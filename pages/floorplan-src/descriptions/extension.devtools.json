@@ -1,0 +1,68 @@
+{
+  "files": {
+    "extension/tools/accuracy-report.mjs": {
+      "name": "Accuracy report",
+      "description": "Prints the detection accuracy table for pasting into session logs and status updates."
+    },
+    "extension/tools/capture-fixtures.ts": {
+      "name": "Fixture capture helper",
+      "description": "Captures Classroom posts into test fixtures from the page, and loads them back for testing."
+    },
+    "extension/tools/corpus-manifest.d.mts": {
+      "name": "Corpus manifest types",
+      "description": "Describes the corpus manifest helper's shape for type checking."
+    },
+    "extension/tools/corpus-manifest.mjs": {
+      "name": "Corpus checksum manifest",
+      "description": "Checksums every accuracy-corpus file and flags drift from the committed manifest."
+    },
+    "extension/tools/corpus/build-manifest.mjs": {
+      "name": "Corpus index rebuilder",
+      "description": "Rebuilds the corpus index from the cases on disk."
+    },
+    "extension/tools/corpus/capture-bookmarklet.js": {
+      "name": "Classroom capture snippet",
+      "description": "A paste-in snippet for a real Classroom page that captures a corpus case on the spot."
+    },
+    "extension/tools/corpus/generate-synthetic.mjs": {
+      "name": "Synthetic case generator",
+      "description": "Generates made-up Classroom cases whose right answer is true by construction."
+    },
+    "extension/tools/corpus/sanitize-capture.mjs": {
+      "name": "Capture sanitizer",
+      "description": "Turns a raw bookmarklet capture into clean corpus case folders."
+    },
+    "extension/tools/generate-locales.d.mts": {
+      "name": "Locale generator types",
+      "description": "Describes the locale generator's shape for type checking."
+    },
+    "extension/tools/generate-locales.mjs": {
+      "name": "Translation file generator",
+      "description": "Builds the extension's translation files from one central table and flags drift on disk."
+    },
+    "extension/tools/mutation-score-check.mjs": {
+      "name": "Mutation score gate",
+      "description": "Fails the nightly run when the checks' bug-catching score drops below the minimum."
+    },
+    "extension/tools/sign-extension.mjs": {
+      "name": "Firefox build signer",
+      "description": "Asks Mozilla to sign the Firefox build and saves the signed package for the signed-check leg."
+    },
+    "extension/tools/update-fixture-manifest.mjs": {
+      "name": "Fixture manifest updater",
+      "description": "Rewrites the captured Classroom fixture index with fresh checksums and source notes."
+    },
+    "extension/vitest.config.ts": {
+      "name": "Check suite settings",
+      "description": "Settings for the extension's automatic checks, including the full coverage bar on critical files."
+    },
+    "extension/vitest.mutation.config.ts": {
+      "name": "Mutation run settings",
+      "description": "Settings used only when measuring how well the checks catch deliberately planted bugs."
+    },
+    "extension/wxt.config.ts": {
+      "name": "Extension descriptor",
+      "description": "Describes the extension to the browser: name, permissions, Google sign-in scopes and the dev launch."
+    }
+  }
+}

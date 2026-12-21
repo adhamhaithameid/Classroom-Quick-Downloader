@@ -22,7 +22,6 @@ async function boot(opts: { storage?: Record<string, unknown>; search?: (q: any)
   }));
   vi.doMock('../entrypoints/background/analytics-alarm', () => ({
     ensureAnalyticsAlarm: vi.fn(),
-    checkAndCloseFileTab: vi.fn(),
   }));
   const recordSpy = vi.fn();
   vi.doMock('../entrypoints/utils/analytics', () => ({

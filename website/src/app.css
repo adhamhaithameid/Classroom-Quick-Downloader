@@ -332,3 +332,21 @@ select {
 .magnetic-live {
   transition-property: box-shadow, border-color, background-color, color, opacity !important;
 }
+
+/* Lucide line icons that replaced colour emoji: brand green inside their
+   icon tiles, like the landing page cards. */
+.fq-section-icon,
+.fq-empty-icon,
+.prv-card-icon,
+.prv-banner-icon,
+.nf-link-icon,
+.err-hint-icon,
+.un-pill-icon,
+.un-mini-icon {
+  color: var(--gc-green-dark);
+}
+
+.cl-state-icon,
+.un-toast-icon {
+  color: currentColor;
+}

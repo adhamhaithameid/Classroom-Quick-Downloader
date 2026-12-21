@@ -1,0 +1,20 @@
+{
+  "files": {
+    "oracle-backend/static/index.html": {
+      "name": "Dashboard page",
+      "description": "The old dashboard's single page: its frame, menu and the panels for overview, website, changelog and danger screens."
+    },
+    "oracle-backend/static/oracle-dashboard.css": {
+      "name": "Dashboard styles",
+      "description": "The dashboard's look: layout, colors, tables, badges and tooltips for every panel."
+    },
+    "oracle-backend/static/oracle-dashboard.js": {
+      "name": "Dashboard script",
+      "description": "The script the page loads: fetches stats from the old server and draws every panel."
+    },
+    "oracle-backend/static/oracle-dashboard.legacy.js": {
+      "name": "Legacy dashboard source",
+      "description": "The original dashboard script; the built copy the page loads is generated from it during the rewrite."
+    }
+  }
+}

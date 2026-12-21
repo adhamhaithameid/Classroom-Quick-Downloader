@@ -237,22 +237,38 @@ async function extractResponseErrorMessage(response: Response, fallback: string)
   }
 }
 
+/**
+ * The whole worker is out of reach: a network/CORS failure or a 429 quota
+ * answer. Other routes on the same worker would fail the same way, so
+ * fallback chains stop instead of sending more requests.
+ */
+class WorkerUnavailableError extends Error {}
+
 async function fetchJSONFromBase(baseUrl: string, pathname: string, requestLabel: string): Promise<unknown> {
   const normalizedBase = baseUrl.trim();
   if (!normalizedBase) {
     throw new Error('Public API is not configured.');
   }
-  const response = await withTimeout(
-    (signal) =>
-      fetch(`${normalizedBase}${pathname}`, {
-        cache: 'no-store',
-        headers: {
-          Accept: 'application/json'
-        },
-        signal
-      }),
-    REQUEST_TIMEOUT_MS
-  );
+  let response: Response;
+  try {
+    response = await withTimeout(
+      (signal) =>
+        fetch(`${normalizedBase}${pathname}`, {
+          cache: 'no-store',
+          headers: {
+            Accept: 'application/json'
+          },
+          signal
+        }),
+      REQUEST_TIMEOUT_MS
+    );
+  } catch (error) {
+    if (error instanceof TypeError) throw new WorkerUnavailableError(toErrorMessage(error));
+    throw error;
+  }
+  if (response.status === 429) {
+    throw new WorkerUnavailableError(buildRequestErrorMessage(response.status, requestLabel));
+  }
   if (!response.ok) {
     throw new Error(buildRequestErrorMessage(response.status, requestLabel));
   }
@@ -677,6 +693,9 @@ async function fetchEdgeSnapshot(): Promise<SnapshotResponse> {
     const payload = await fetchPublicApiJSON('/api/public/website/snapshot');
     return assertSnapshotPayloadUsable(coerceSnapshotPayload(payload), 'Public snapshot route');
   } catch (error) {
+    if (error instanceof WorkerUnavailableError && SITE_BACKEND_BASE_URL === PUBLIC_API_BASE_URL) {
+      throw new Error(`Failed to load website snapshot: ${toErrorMessage(error)}`);
+    }
     errors.push(toErrorMessage(error));
   }
 
@@ -813,7 +832,17 @@ export async function fetchWebsiteSnapshotResult(options: { force?: boolean; app
     writeNextSnapshotToStorage(snapshot);
     return buildSnapshotFetchResult(cachedSnapshot, cachedSnapshotSource, false, null);
   })()
-    .catch((error) => {
+    .catch(async (error) => {
+      // Worker unreachable: a stored snapshot can be months older than the
+      // bootstrap file shipped with the current build. Serve the newer one.
+      if (cachedSnapshot && cachedSnapshotSource !== 'bootstrap-cache') {
+        const bootstrapSnapshot = await fetchBootstrapSnapshot();
+        if (bootstrapSnapshot && bootstrapSnapshot.generatedAt > cachedSnapshot.generatedAt) {
+          cachedSnapshot = bootstrapSnapshot;
+          cachedSnapshotSource = 'bootstrap-cache';
+          writeSnapshotToStorage(bootstrapSnapshot);
+        }
+      }
       if (cachedSnapshot) {
         return buildSnapshotFetchResult(
           cachedSnapshot,
@@ -831,6 +860,9 @@ export async function fetchWebsiteSnapshotResult(options: { force?: boolean; app
 
   snapshotResultInFlight = runner;
   snapshotInFlight = runner.then((result) => result.snapshot);
+  // Callers await `runner`; this derived promise must not surface as an
+  // unhandled rejection when the worker is down and no cache exists.
+  snapshotInFlight.catch(() => undefined);
   return runner;
 }
 

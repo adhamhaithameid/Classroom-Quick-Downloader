@@ -26,7 +26,7 @@
  * idempotency blocks re-counting the same download.
  */
 
-import { computeChecksum } from './history-store';
+import { checksumMatches, recordChecksum } from './history-store';
 
 export const DOWNLOAD_STATS_KEY = 'cqd_download_stats_v1';
 export const DOWNLOAD_STATS_INTEGRITY_KEY = 'cqd_download_stats_integrity_v1';
@@ -310,8 +310,8 @@ export async function loadDownloadStats(): Promise<{
   if (raw[DOWNLOAD_STATS_KEY] === undefined) {
     return { stats: createEmptyStats(), valid: false };
   }
-  const serialized = JSON.stringify(raw[DOWNLOAD_STATS_KEY]);
-  if (checksum !== computeChecksum(serialized)) {
+  // Key-order independent: Chrome returns the record with sorted keys.
+  if (!checksumMatches(checksum, raw[DOWNLOAD_STATS_KEY])) {
     return { stats: createEmptyStats(), valid: false };
   }
   const stats = sanitizeStats(raw[DOWNLOAD_STATS_KEY]);
@@ -323,7 +323,7 @@ export async function loadDownloadStats(): Promise<{
 export async function saveDownloadStats(stats: DownloadStats): Promise<void> {
   await storageSet({
     [DOWNLOAD_STATS_KEY]: stats,
-    [DOWNLOAD_STATS_INTEGRITY_KEY]: computeChecksum(JSON.stringify(stats)),
+    [DOWNLOAD_STATS_INTEGRITY_KEY]: recordChecksum(stats),
   });
 }
 

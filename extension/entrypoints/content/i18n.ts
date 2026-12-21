@@ -59,6 +59,9 @@ export const TRANSLATIONS: Record<string, Record<string, string>> = {
     popupEngineModeLegacy: 'Legacy',
     popupEngineModeNew: 'New',
     popupEngineModeApi: 'API (beta)',
+    popupUseContainers: 'Use Firefox container accounts',
+    popupUseContainersDescription:
+      'Downloads from a container tab use that container\u2019s Google account. Firefox asks for the cookies permission once.',
   },
   ar: {
     download: 'تنزيل',

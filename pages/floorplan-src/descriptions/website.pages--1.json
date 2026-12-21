@@ -1,0 +1,164 @@
+{
+  "files": {
+    "website/src/routes/+error.svelte": {
+      "name": "Error page (site-wide)",
+      "description": "Shown whenever a page fails to load. It picks a friendly headline and explanation by the failure kind: page not found (404), access restricted (403), or a generic unexpected problem, each with a helpful hint like checking the address. Hidden from search engines. No file imports it; the framework shows it automatically."
+    },
+    "website/src/routes/+layout.svelte": {
+      "name": "Site shell (every page's wrapper)",
+      "description": "The frame around every page on the site: the top navigation menu, the footer, the ambient orbs-and-grid background, the branded cursor layer, the page-change loading screen, and the browser brand artwork. It also starts the visitor-event pipeline and the live-numbers store once per visit, sets the search-engine verification tags, and self-hosts the site font so no outside font request slows the first paint. The shell test checks its headline behaviors."
+    },
+    "website/src/routes/+layout.ts": {
+      "name": "Shell data loader",
+      "description": "Feeds the site shell the current address and whether we're on an error page (refreshed on every navigation), and turns on pre-building of all pages. Its note records a deliberate choice: the 2,500-line shell stays in the older writing style because converting it wholesale was judged too risky."
+    },
+    "website/src/routes/+page.svelte": {
+      "name": "Homepage",
+      "description": "The site's front door: a four-line wrapper that shows the overview page as the homepage, telling it to use the root address and to stay listed in search engines."
+    },
+    "website/src/routes/404/+page.svelte": {
+      "name": "404 not-found page",
+      "description": "The friendly dead-end page for mistyped or moved addresses: a big glitch-styled 404, an explanation, and a way back — a magnetic download button to the homepage plus links to explore further. Hidden from search engines. The render test covers it."
+    },
+    "website/src/routes/aeo-files.guard.test.ts": {
+      "name": "Answer-engine files guard",
+      "description": "Guards the machine-readable files aimed at AI assistants and answer engines: the full summary must list every guide page's path, heading and updated date, every FAQ question and answer, and the key facts including the current version and license — so chatbots quoting the site never quote stale facts."
+    },
+    "website/src/routes/bmc-support.guard.test.ts": {
+      "name": "Support-page artwork guard",
+      "description": "Production guard for the Buy Me a Coffee support button: the official button art must ship in the site's static files, the logo asset stays available, and every artwork reference on the site points at a file that actually exists — no broken support buttons."
+    },
+    "website/src/routes/brand/+page.svelte": {
+      "name": "Brand assets page",
+      "description": "A press-kit style page presenting the Classroom Quick Downloader brand: the exact color palette with copyable color values, the logo with its usage rules, and ready-to-copy text blocks — everything someone writing about the extension needs."
+    },
+    "website/src/routes/bulk-download-google-classroom-assignments/+page.svelte": {
+      "name": "Guide: bulk download Classroom assignments",
+      "description": "A how-to guide page teaching visitors how to download all assignments from Google Classroom at once, built from the shared guide catalog with steps, FAQs and download buttons. The render test covers it."
+    },
+    "website/src/routes/changelog/+page.svelte": {
+      "name": "Changelog page",
+      "description": "The extension's version history for visitors: lists every release with its version, date and Added/Changed/Fixed details, loaded from the manual changelog with a loading state, error handling and a refresh option. Button clicks here are reported into the visitor-event pipeline."
+    },
+    "website/src/routes/compare/classroom-quick-downloader-vs-classfetch/+page.svelte": {
+      "name": "Comparison page: vs Classfetch",
+      "description": "A side-by-side comparison guide of Classroom Quick Downloader against Classfetch — what each does, where they differ — built from the shared guide catalog with a comparison table. The render test covers it."
+    },
+    "website/src/routes/compare/classroom-quick-downloader-vs-classmate/+page.svelte": {
+      "name": "Comparison page: vs Classmate",
+      "description": "A side-by-side comparison guide of Classroom Quick Downloader against Classmate, built from the shared guide catalog with a comparison table so shoppers can decide quickly. The render test covers it."
+    },
+    "website/src/routes/compare/classroom-quick-downloader-vs-classroom-one-click-downloader/+page.svelte": {
+      "name": "Comparison page: vs Classroom One-Click Downloader",
+      "description": "A side-by-side comparison guide of Classroom Quick Downloader against the Classroom One-Click Downloader extension, built from the shared guide catalog. The render test covers it."
+    },
+    "website/src/routes/download-all-attachments-google-classroom/+page.svelte": {
+      "name": "Guide: download all attachments in Classroom",
+      "description": "A how-to guide page for downloading every attachment in a Google Classroom post or page at once, built from the shared guide catalog with steps and download buttons. The render test covers it."
+    },
+    "website/src/routes/download-google-classroom-materials-fast/+page.svelte": {
+      "name": "Guide: download Classroom materials fast",
+      "description": "A how-to guide page about fetching class materials from Google Classroom quickly, built from the shared guide catalog with steps, FAQs and store buttons. The render test covers it."
+    },
+    "website/src/routes/emails/+page.svelte": {
+      "name": "Emails redirect page",
+      "description": "A small holding page that forwards visitors from the old /emails address to /emails2 three ways at once — an instant in-page jump, a no-JavaScript fallback for browsers that never run scripts, and a visible link to click. It exists because the site is pre-built, so the real hard redirect is done by the gatekeeper worker where that runs; this page covers everywhere else."
+    },
+    "website/src/routes/emails/styles.css": {
+      "name": "Email preview styles",
+      "description": "The stylesheet for the email preview pages: the layout and look for presenting email designs on the site. Nothing imports it in code; the preview pages pull it in as a plain style file."
+    },
+    "website/src/routes/emails2/+page.svelte": {
+      "name": "Stats landing page (emails2)",
+      "description": "A self-contained landing page variant of the overview, showing the headline numbers (2K+ installs, 96+ countries, 270K+ clicks saved, 200+ hours saved) with animated counters, the feature highlights with icons, and install links — the destination the old /emails address forwards to."
+    },
+    "website/src/routes/faq/+page.svelte": {
+      "name": "FAQ page",
+      "description": "The questions-and-answers page, built from the single shared FAQ content source: questions grouped into sections, with live search, expandable answers, and the first answer opened by default. Every question a visitor opens is reported into the visitor-event pipeline."
+    },
+    "website/src/routes/featured/+page.svelte": {
+      "name": "Guide: featured page",
+      "description": "A guide page built from the shared guide catalog (the 'featured' entry) using the standard guide template. No file imports it; it's reachable by its address and covered by the site's content catalog."
+    },
+    "website/src/routes/gamification/+page.svelte": {
+      "name": "Download milestones page",
+      "description": "Explains the extension's fun side: the ladder of download milestones (first file, 50, 100, up to a million) visitors can reach, with celebratory levels. It mirrors the exact ladder the extension itself uses — the page carries a note to keep the two in sync — plus structured search-engine data."
+    },
+    "website/src/routes/gamification/gamification.guard.test.ts": {
+      "name": "Milestones page search-head guard",
+      "description": "Guard for how the milestones page appears in search results: the title must lead with the brand inside a 60-character budget, the description stays within 155 characters, and the page points at its own address on the live domain as the canonical version."
+    },
+    "website/src/routes/google-drive-cant-scan-virus-warning-download/+page.svelte": {
+      "name": "Guide: Drive 'can't scan for viruses' workaround",
+      "description": "A how-to guide page about Google Drive's 'can't scan this file for viruses' warning and how the extension handles it during bulk downloads. Built from the shared guide catalog; the render test covers it."
+    },
+    "website/src/routes/google-workspace-school-accounts-support/+page.svelte": {
+      "name": "Guide: Google Workspace school accounts",
+      "description": "A how-to guide page about using the extension with school-managed Google Workspace accounts, built from the shared guide catalog with steps and FAQs. The render test covers it."
+    },
+    "website/src/routes/indexnow-key.txt/+server.ts": {
+      "name": "IndexNow key file",
+      "description": "Serves the small proof file that search engines using the IndexNow instant-indexing protocol look for to confirm the site's identity. Pre-built at deploy time; if no key is configured it answers 'not found' instead of exposing a blank file."
+    },
+    "website/src/routes/install/chrome/+page.svelte": {
+      "name": "Guide: install for Chrome",
+      "description": "A step-by-step installation guide for Chrome users, built from the shared guide catalog with the store download buttons. The render test covers it."
+    },
+    "website/src/routes/install/edge/+page.svelte": {
+      "name": "Guide: install for Edge",
+      "description": "A step-by-step installation guide for Edge users, built from the shared guide catalog with the store download buttons. The render test covers it."
+    },
+    "website/src/routes/install/firefox/+page.svelte": {
+      "name": "Guide: install for Firefox",
+      "description": "A step-by-step installation guide for Firefox users, built from the shared guide catalog with the store download buttons. The render test covers it."
+    },
+    "website/src/routes/landing2/+page.svelte": {
+      "name": "Landing2 redirect page",
+      "description": "A small holding page that instantly forwards visitors from the /landing2 address to the overview page, with search-engine tags telling engines the real home is elsewhere (hidden from listings, with a redirect notice). The render test covers its fallback behavior."
+    },
+    "website/src/routes/layout.shell.test.ts": {
+      "name": "Site shell tests",
+      "description": "Checks the frame around every page: the search-engine verification tags appear in the page head, the navigation and footer show on the overview route, and the shared orbs-and-grid background is mounted on every route."
+    },
+    "website/src/routes/llms-full.txt/+server.ts": {
+      "name": "Full AI summary file (llms-full.txt)",
+      "description": "A machine-readable file written for AI assistants: the complete brief on the extension — every guide page with its headings and updated dates, every FAQ question and answer, and the key facts (version, license, browsers, support). Generated at build time from the same content the pages use, and guarded by a test so it can't go stale."
+    },
+    "website/src/routes/llms.txt/+server.ts": {
+      "name": "Short AI summary file (llms.txt)",
+      "description": "The short machine-readable brief for AI assistants: the one-paragraph summary and key facts about the extension, built from the same shared constants as the full version so the two can never disagree."
+    },
+    "website/src/routes/overview-editor/+page.svelte": {
+      "name": "Overview page editor (internal tool)",
+      "description": "An internal editing page for arranging the overview page's decorative artwork: pick graphics from the catalog (floating icons, doodles, 3D elements), drag them around per section, tweak positions and sizes with mobile-specific overrides, then save as a draft or publish — plus import/export of layouts as files. It's the same overview page content wrapped in editing controls."
+    },
+    "website/src/routes/overview.visual-guard.test.ts": {
+      "name": "Overview visual guardrails",
+      "description": "Keeps the overview page looking as designed: the Plus Jakarta Sans font must stay self-hosted (no Inter, no outside font service sneaking back in), the decorative containers for the floating and 3D systems must exist, the background must come from the shared layout component, and the pinned visual-identity samples must match."
+    },
+    "website/src/routes/overview/+page.svelte": {
+      "name": "Overview page (the main product page)",
+      "description": "The site's main showcase: hero with magnetic download buttons that pick the visitor's browser, animated download stats, live testimonials from the stores, the rotating globe and country heatmap of where it's used, FAQs, and the decorative artwork layer with its draft/publish system. It also runs the balloon celebration when a visitor downloads (once per session, cooldown-gated, skipped for reduced-motion visitors), and can be reused as the homepage at the root address."
+    },
+    "website/src/routes/pricing.md/+server.ts": {
+      "name": "Pricing facts file (pricing.md)",
+      "description": "A plain-markdown file stating the pricing facts for AI agents and comparison engines: there is exactly one tier, free — no paid tier, no trial, no ads, no accounts, donations optional — with feature and license details, a last-verified date, and links to related pages. Pre-built at deploy time."
+    },
+    "website/src/routes/privacy/+page.svelte": {
+      "name": "Privacy policy page",
+      "description": "The privacy policy page, rendering the policy text held in the site's content files (edited directly in content/privacy.ts) with the standard page metadata. The render test covers it."
+    },
+    "website/src/routes/robots.txt/+server.ts": {
+      "name": "Robots file (robots.txt)",
+      "description": "The instructions file search engines read: deliberately no blocked pages at all, and an explicit welcome list for AI assistants (ChatGPT, Perplexity, Gemini and others), since answer engines are a first-class way people find this extension. Pre-built at deploy time; a guard test pins the behavior."
+    },
+    "website/src/routes/routes.render.test.ts": {
+      "name": "All-pages render smoke test",
+      "description": "Renders practically every page on the site (28 routes) and checks the essentials: the homepage shows content and stays searchable, redirect pages work even without JavaScript, each guide page renders its content, and hidden pages stay hidden. The site's main safety net against a broken page shipping."
+    },
+    "website/src/routes/security/+page.svelte": {
+      "name": "Security page",
+      "description": "A guide page explaining the extension's security posture — its permission model and how it handles threats — built from the shared guide catalog. The render test covers it."
+    }
+  }
+}

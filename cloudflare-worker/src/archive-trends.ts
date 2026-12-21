@@ -4,6 +4,7 @@
  * the recent rows into a compact per-day series for the public website and
  * admin consoles.
  */
+import { isDownloadFileType } from "./download-types";
 
 export type TrendDay = {
   /** UTC date, e.g. "2026-09-21" */
@@ -32,7 +33,11 @@ function utcDateKey(ms: number): string {
 
 function extractDailyDownloads(payloadText: string, buckets: Map<string, number>): void {
   let parsed: {
-    timeBuckets?: Array<{ bucketStart?: unknown; totals?: { totalDownloads?: unknown } }>;
+    timeBuckets?: Array<{
+      bucketStart?: unknown;
+      totals?: { totalDownloads?: unknown; totalEvents?: unknown };
+      counters?: { byType?: Record<string, unknown> };
+    }>;
   };
   try {
     parsed = JSON.parse(payloadText);
@@ -42,7 +47,17 @@ function extractDailyDownloads(payloadText: string, buckets: Map<string, number>
   if (!parsed || !Array.isArray(parsed.timeBuckets)) return;
   for (const bucket of parsed.timeBuckets) {
     const start = Date.parse(String(bucket.bucketStart ?? ""));
-    const downloads = Number(bucket.totals?.totalDownloads);
+    // Buckets archived before the download-types fix counted every event;
+    // subtract the non-download types so old rows read like new ones.
+    // Only legacy buckets counted every event as a download (totalDownloads
+    // equal to totalEvents). New buckets are already download-only.
+    const legacy = Number(bucket.totals?.totalDownloads) >= Number(bucket.totals?.totalEvents);
+    let nonDownloads = 0;
+    for (const [type, count] of legacy ? Object.entries(bucket.counters?.byType ?? {}) : []) {
+      const n = Number(count);
+      if (!isDownloadFileType(type) && Number.isFinite(n) && n > 0) nonDownloads += n;
+    }
+    const downloads = Math.max(0, Number(bucket.totals?.totalDownloads) - nonDownloads);
     if (!Number.isFinite(start) || start <= 0) continue;
     if (!Number.isFinite(downloads) || downloads <= 0) continue;
     const key = utcDateKey(start);

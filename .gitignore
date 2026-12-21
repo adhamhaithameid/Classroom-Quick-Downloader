@@ -116,3 +116,7 @@ tests/simulator/certs/*.srl
 
 # opencode tool state
 .opencode/
+
+# Local GitHub Pages hub build (tools/build_pages_hub.py)
+/_site/
+/.floorplan-ai-cache/

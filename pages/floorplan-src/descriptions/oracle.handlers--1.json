@@ -1,0 +1,164 @@
+{
+  "files": {
+    "oracle-backend/internal/handlers/admin_audit_test.go": {
+      "name": "Audit chain tests",
+      "description": "Checks the tamper-evident admin log: entry order, tamper detection, and the verify request's answers."
+    },
+    "oracle-backend/internal/handlers/admin_audit.go": {
+      "name": "Tamper-evident audit log",
+      "description": "Appends each admin action to a chained log where every entry seals the last, plus the check that verifies it."
+    },
+    "oracle-backend/internal/handlers/admin_backup_test.go": {
+      "name": "Backup request tests",
+      "description": "Checks the run-a-backup request: file naming, blocked sneaky paths, audit entries and failure alerts."
+    },
+    "oracle-backend/internal/handlers/admin_backup.go": {
+      "name": "Backup runner",
+      "description": "Writes a backup file of the records on request, records the run, and alerts when it fails."
+    },
+    "oracle-backend/internal/handlers/admin_ops_audit_test.go": {
+      "name": "Audit append tests",
+      "description": "Checks admin actions land in the audit log even when written at once, and tampering is caught."
+    },
+    "oracle-backend/internal/handlers/admin_ops_backup-alerts_test.go": {
+      "name": "Backup alert tests",
+      "description": "Checks failed backups raise alerts, and unsafe file names and paths are rejected."
+    },
+    "oracle-backend/internal/handlers/admin_ops_coverage_alerts_test.go": {
+      "name": "Alert handler tests",
+      "description": "Covers the open-alerts list on an empty and busy database, and how repeat alerts merge into one."
+    },
+    "oracle-backend/internal/handlers/admin_ops_coverage_danger_test.go": {
+      "name": "Danger zone tests",
+      "description": "Covers the wipe-data request: switch guard, preview versus real run, and each clearable area."
+    },
+    "oracle-backend/internal/handlers/admin_ops_coverage_featureflags_test.go": {
+      "name": "Flag handler tests",
+      "description": "Covers listing feature switches, updating them, and reading a switch's current state."
+    },
+    "oracle-backend/internal/handlers/admin_ops_coverage_outbox_test.go": {
+      "name": "Copy queue tests",
+      "description": "Covers the queued-copy status, retry and dead-letter rescue requests across both databases."
+    },
+    "oracle-backend/internal/handlers/admin_ops_coverage_records_test.go": {
+      "name": "Record edge tests",
+      "description": "Covers record list, save and delete requests, their refusals and happy paths."
+    },
+    "oracle-backend/internal/handlers/admin_ops_coverage_sqlconsole_test.go": {
+      "name": "Console request tests",
+      "description": "Covers the lookup and change requests: size limits, forbidden statements and rejected tables."
+    },
+    "oracle-backend/internal/handlers/admin_ops_coverage_sqlpolicy_test.go": {
+      "name": "Console rules tests",
+      "description": "Covers the rules that split and inspect each statement before the console runs it."
+    },
+    "oracle-backend/internal/handlers/admin_ops_coverage_test.go": {
+      "name": "Admin ops coverage tests",
+      "description": "Mixed coverage for admin operations: backups, audit checks, storage-change state and failure recording."
+    },
+    "oracle-backend/internal/handlers/admin_ops_danger_test.go": {
+      "name": "Danger dry-run tests",
+      "description": "Checks the data wipe's preview mode and that its switch must be on before anything is deleted."
+    },
+    "oracle-backend/internal/handlers/admin_ops_featureflags_test.go": {
+      "name": "Flag flow tests",
+      "description": "Walks listing and updating a feature switch end to end."
+    },
+    "oracle-backend/internal/handlers/admin_ops_ingest_test.go": {
+      "name": "Ingest audit tests",
+      "description": "Checks incoming batches are queued for copying and raw snapshots are stored with addresses and keys hidden."
+    },
+    "oracle-backend/internal/handlers/admin_ops_migrations_test.go": {
+      "name": "Storage change tests",
+      "description": "Checks the storage-change status report across its possible states."
+    },
+    "oracle-backend/internal/handlers/admin_ops_outbox_test.go": {
+      "name": "Copy retry tests",
+      "description": "Checks retries skip already-sent rows, unknown databases are refused, and rescue keeps original identity."
+    },
+    "oracle-backend/internal/handlers/admin_ops_records_test.go": {
+      "name": "Record editor tests",
+      "description": "Walks list, save and delete for stored records end to end."
+    },
+    "oracle-backend/internal/handlers/admin_ops_sqlconsole_test.go": {
+      "name": "Console safety tests",
+      "description": "Checks the console rejects sneaky lookups: quoted tables, joins, comments and multi-part statements."
+    },
+    "oracle-backend/internal/handlers/admin_ops_test.go": {
+      "name": "Ops log tests",
+      "description": "Checks operation records can be listed, pruned and cleared, and log text is written the same way every time."
+    },
+    "oracle-backend/internal/handlers/admin_ops.go": {
+      "name": "Admin operations",
+      "description": "The old server's admin controls: feature switches, queued copies, alerts, storage-change status and the data wipe."
+    },
+    "oracle-backend/internal/handlers/admin_sql_bypass_test.go": {
+      "name": "Console bypass tests",
+      "description": "Proves the console rules can't be slipped past with quoting, comments, joins or subqueries."
+    },
+    "oracle-backend/internal/handlers/admin_sql_policy_test.go": {
+      "name": "Console policy tests",
+      "description": "Covers the statement checker in depth: name parsing, allowed reads, restricted tables and write rules."
+    },
+    "oracle-backend/internal/handlers/admin_sql.go": {
+      "name": "SQL console",
+      "description": "Runs admin-typed lookups and narrow approved changes against the records, behind a feature switch."
+    },
+    "oracle-backend/internal/handlers/audit_helpers_test.go": {
+      "name": "Audit helper tests",
+      "description": "Checks the audit helper writes entries and fails the request when the write fails."
+    },
+    "oracle-backend/internal/handlers/audit_helpers.go": {
+      "name": "Audit write helper",
+      "description": "Helper the admin requests use to add an audit entry, failing the request when the write fails."
+    },
+    "oracle-backend/internal/handlers/browser_store_sync_deployments_sync_test.go": {
+      "name": "Store sync tests",
+      "description": "Checks syncing store stats: the auto loop retries, unknown targets are refused, and switch guards hold."
+    },
+    "oracle-backend/internal/handlers/browser_store_sync_deployments_targets_test.go": {
+      "name": "Store targets tests",
+      "description": "Checks the store list shows every default target, sorts by users, and reflects synced numbers."
+    },
+    "oracle-backend/internal/handlers/browser_store_sync_store_stats_parsing_test.go": {
+      "name": "Store page parsing tests",
+      "description": "Covers reading user counts and ratings out of the Chrome, Edge and Firefox store pages and data."
+    },
+    "oracle-backend/internal/handlers/browser_store_sync_store_url_validation_test.go": {
+      "name": "Store address validation tests",
+      "description": "Checks store addresses are refused unless they point at trusted hosts over secure connections."
+    },
+    "oracle-backend/internal/handlers/browser_store_sync_test.go": {
+      "name": "Package marker",
+      "description": "Empty marker file holding the package name only; nothing else lives here."
+    },
+    "oracle-backend/internal/handlers/browser_store_sync.go": {
+      "name": "Extension store sync",
+      "description": "Pulls user and rating numbers from the extension stores, serves the target list, and keeps a refresh loop running."
+    },
+    "oracle-backend/internal/handlers/control_plane_coverage_test.go": {
+      "name": "Control plane tests",
+      "description": "Covers the newer record editor's rules: allowed types, queued copy keys and storage selection."
+    },
+    "oracle-backend/internal/handlers/control_plane_postgres_coverage_test.go": {
+      "name": "Control plane fallback tests",
+      "description": "Covers when the control plane may read from the small database and refuses wrong database handles."
+    },
+    "oracle-backend/internal/handlers/control_plane_records_test.go": {
+      "name": "Control plane record tests",
+      "description": "Checks the newer record editor: allowed types only, storage fallback, and refresh of the public snapshot."
+    },
+    "oracle-backend/internal/handlers/control_plane_records.go": {
+      "name": "Current record editor",
+      "description": "Lists, saves and deletes records of allowed types, choosing the database by switch and queuing copies."
+    },
+    "oracle-backend/internal/handlers/creative_hub_coverage_test.go": {
+      "name": "Creative hub edge tests",
+      "description": "Covers the creative hub's list, save and delete requests, their switch guard and edge cases."
+    },
+    "oracle-backend/internal/handlers/creative_hub_test.go": {
+      "name": "Creative hub tests",
+      "description": "Walks designs, email templates, subscribers and campaigns end to end, including the switch being off."
+    }
+  }
+}

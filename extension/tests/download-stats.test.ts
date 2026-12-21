@@ -22,7 +22,7 @@ import {
   sanitizeStats,
   saveDownloadStats,
 } from '../src/history/download-stats';
-import { computeChecksum } from '../src/history/history-store';
+import { computeChecksum, recordChecksum } from '../src/history/history-store';
 
 type Store = Map<string, unknown>;
 
@@ -234,8 +234,9 @@ describe('lifetime download counter (1.9.0 commit 1)', () => {
     const store = installMemoryStore();
     const stats = createEmptyStats();
     await saveDownloadStats(applyDownloadSettle(stats, 'req-1').stats);
+    // Key-order independent checksum (Chrome reads keys back sorted).
     expect(store.get(DOWNLOAD_STATS_INTEGRITY_KEY)).toBe(
-      computeChecksum(JSON.stringify(store.get(DOWNLOAD_STATS_KEY))),
+      recordChecksum(store.get(DOWNLOAD_STATS_KEY)),
     );
     const ok = await loadDownloadStats();
     expect(ok.valid).toBe(true);

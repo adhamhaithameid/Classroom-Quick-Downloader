@@ -1,4 +1,5 @@
 <script lang="ts">
+  import LineIcon from '#lib/components/LineIcon.svelte';
   import { resolvePath } from '#lib/navigation/resolvePath.ts';
   import { resolve } from '$app/paths';
   import SeoMeta from '#lib/components/SeoMeta.svelte';
@@ -68,7 +69,7 @@
         >Browse FAQ</a>
       </div>
 
-      <div class="err-hint"><span class="err-hint-icon">💡</span> {hintText}</div>
+      <div class="err-hint"><span class="err-hint-icon"><LineIcon name="bulb" /></span> {hintText}</div>
     </div>
   </section>
 </div>

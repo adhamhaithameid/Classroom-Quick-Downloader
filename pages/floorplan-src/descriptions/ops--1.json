@@ -1,0 +1,161 @@
+{
+  "files": {
+    "commitlint.config.js": {
+      "name": "Commit message rules",
+      "description": "Checks every commit message follows the repo's agreed conventional format."
+    },
+    "playwright.config.ts": {
+      "name": "Browser check settings",
+      "description": "Settings for the browser checks: which browsers run, how the extension is loaded, and how failures are captured."
+    },
+    "scripts/agent-env.sh": {
+      "name": "Quiet agent output",
+      "description": "Sets environment variables so tool output stays quiet and machine-friendly for AI agents."
+    },
+    "scripts/orient.test.mjs": {
+      "name": "Orient script tests",
+      "description": "Checks the start-of-session orient script prints its short branch, last-commit and dirty-file summary."
+    },
+    "scripts/set-amo-secrets.sh": {
+      "name": "Set AMO signing secrets",
+      "description": "Stores the Mozilla add-on signing keys on the GitHub repo so the signed-Firefox checks activate.",
+      "review": "docstring or structure changed"
+    },
+    "tools/agent-audit/audit.mjs": {
+      "name": "Agent token audit",
+      "description": "Reads the local AI-session database and writes a baseline report of how much text coding agents consumed."
+    },
+    "tools/backup-to-sheet.mjs": {
+      "name": "Backup to Google Sheet",
+      "description": "Builds the event-archive backup from a database dump and pushes it to the live Google Sheet when credentials are set."
+    },
+    "tools/capture-classroom-languages.mjs": {
+      "name": "Capture Classroom languages",
+      "description": "Renders real Classroom in each candidate language and saves its visible text into a per-language corpus."
+    },
+    "tools/capture-classroom-post-strings.mjs": {
+      "name": "Capture post strings",
+      "description": "Captures per-language post strings — posted dates, edited markers, comment prompts — from a seeded test class."
+    },
+    "tools/capture-classroom-snapshot.ts": {
+      "name": "Capture Classroom snapshots",
+      "description": "Visits each Google Classroom page type and saves its HTML and screenshots for fixtures and review."
+    },
+    "tools/check_schema_compat.sh": {
+      "name": "Schema version check",
+      "description": "Compares the shared schema version across legacy backend, download service and website; fails deploys on mismatch."
+    },
+    "tools/check-arc-support.mjs": {
+      "name": "Arc support probe",
+      "description": "Re-tests whether the Arc browser can be automated with the extension; Arc currently strips the required switches."
+    },
+    "tools/check-chrome-support.mjs": {
+      "name": "Chrome support probe",
+      "description": "Re-tests whether branded Chrome accepts the test extension again; since Chrome 137 it refuses, so checks use Chromium."
+    },
+    "tools/check-edge-support.mjs": {
+      "name": "Edge support check",
+      "description": "Confirms Microsoft Edge is installed and launchable so the Edge test leg runs, skipping cleanly when it is not."
+    },
+    "tools/check-legacy-redirect.mjs": {
+      "name": "Legacy redirect check",
+      "description": "Asserts the old website address still redirects visitors to the canonical domain."
+    },
+    "tools/commit-planner/app.js": {
+      "name": "Planner screen logic",
+      "description": "Drives the Commit Planner screen: filtering, grouping and tagging files, branches, schedule and export."
+    },
+    "tools/commit-planner/core.js": {
+      "name": "Planner core logic",
+      "description": "The planner's decision logic — grouping, tagging, commit suggestions — kept free of outside dependencies."
+    },
+    "tools/commit-planner/index.html": {
+      "name": "Commit Planner screen",
+      "description": "The planner's page: triage changed files, organize branches, schedule work and export the plan."
+    },
+    "tools/commit-planner/scan.mjs": {
+      "name": "Repo change scanner",
+      "description": "Reads the repo's staged, unstaged and untracked files for the Commit Planner to triage."
+    },
+    "tools/commit-planner/styles.css": {
+      "name": "Planner dark theme",
+      "description": "The Commit Planner's dark operational look."
+    },
+    "tools/commit-planner/tests/core.test.mjs": {
+      "name": "Planner core tests",
+      "description": "Checks the planner's decision logic against synthetic change lists."
+    },
+    "tools/cws/mint-refresh-token.mjs": {
+      "name": "Chrome store token minter",
+      "description": "One-time helper that mints the sign-in pass for Chrome Web Store releases; local only, never commit its output."
+    },
+    "tools/deploy_manual.sh": {
+      "name": "Manual deploy helper",
+      "description": "Deploys the download service and, optionally, the legacy Oracle backend by hand after merging."
+    },
+    "tools/dev-browser.cjs": {
+      "name": "Dev browser launcher",
+      "description": "Launches Chrome, Brave or Firefox with the freshly built extension loaded for everyday development."
+    },
+    "tools/enforce-pnpm.cjs": {
+      "name": "Pnpm-only guard",
+      "description": "Blocks installs with other package managers and prints the required command instead."
+    },
+    "tools/extract-fixture.ts": {
+      "name": "Fixture extractor",
+      "description": "Extracts reusable test fixtures from captured Classroom HTML snapshots."
+    },
+    "tools/generate-full-changelog.mjs": {
+      "name": "Full changelog builder",
+      "description": "Writes the complete changelog from the commit history, grouped into categories with date ranges."
+    },
+    "tools/generate-icon-frames.mjs": {
+      "name": "Icon frame generator",
+      "description": "Draws the toolbar icon's animation frames — spinner arc, success check, error cross — from the base icons."
+    },
+    "tools/generate-selector-catalog.mjs": {
+      "name": "Selector catalog generator",
+      "description": "Scans the page-facing scripts for selectors and writes a risk-rated catalog for review."
+    },
+    "tools/graph_diff.py": {
+      "name": "Graph diff reporter",
+      "description": "Compares two knowledge-graph exports and writes a Markdown summary of the differences."
+    },
+    "tools/https_smoke_matrix.sh": {
+      "name": "HTTPS smoke matrix",
+      "description": "Re-checks the public website and download service addresses over HTTPS, retrying until the expected answers arrive."
+    },
+    "tools/live-classroom-login.mjs": {
+      "name": "Live Classroom sign-in",
+      "description": "Opens a real browser window so a human signs into Classroom once on the shared test profile; later checks reuse that session."
+    },
+    "tools/mega-e2e/drift-probes.mjs": {
+      "name": "Page drift probes",
+      "description": "Checks the page markers the extension depends on still exist, catching silent Google markup changes before release."
+    },
+    "tools/mega-e2e/run.mjs": {
+      "name": "Pre-release mega run",
+      "description": "Runs the whole pre-dispatch matrix — builds, checks, browser journeys, live canary, drift probes — and writes a report."
+    },
+    "tools/phase12_verify.sh": {
+      "name": "Strict suite runner",
+      "description": "Runs the full strict check suite across website, download service and legacy backend, ending only when all pass."
+    },
+    "tools/pre-push-scope.mjs": {
+      "name": "Scoped pre-push gate",
+      "description": "Decides which check gates a push must pass based on which folders changed; full gate as the fallback."
+    },
+    "tools/pre-push-scope.test.mjs": {
+      "name": "Pre-push gate tests",
+      "description": "Unit-tests the push gate's decisions on synthetic change sets."
+    },
+    "tools/rebuild_graph.py": {
+      "name": "Knowledge graph rebuilder",
+      "description": "Rebuilds the repo's knowledge graph and stages the result into the website."
+    },
+    "tools/run-extension-phase0-baseline.mjs": {
+      "name": "Phase-0 baseline runner",
+      "description": "Runs the phase-0 baseline: test results, page captures and fixture extraction recorded under a dated folder."
+    }
+  }
+}

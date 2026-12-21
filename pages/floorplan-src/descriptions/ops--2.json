@@ -1,0 +1,76 @@
+{
+  "files": {
+    "tools/safari/build-local-safari.sh": {
+      "name": "Safari build script",
+      "description": "Safari packaging script; Safari support is switched off, so today it refuses to run and explains why."
+    },
+    "tools/safari/prepare-xcode-project.sh": {
+      "name": "Safari project converter",
+      "description": "Would prepare the Safari Xcode project; disabled with the rest of Safari support, it exits at once."
+    },
+    "tools/submit-search-indexing.mjs": {
+      "name": "Search engine submission",
+      "description": "After each website deploy, tells search engines about the pages by submitting the sitemap."
+    },
+    "tools/sync-manual-changelog.mjs": {
+      "name": "Changelog sync",
+      "description": "Turns the hand-written changelog notes into the structured release notes the website and extension show."
+    },
+    "tools/sync-versions.mjs": {
+      "name": "Version sync",
+      "description": "Copies each component's version number from its manifest into the shared release-version file."
+    },
+    "tools/test_analytics.sh": {
+      "name": "Analytics pipeline tester",
+      "description": "Drives the analytics pipeline by hand: sends test download events locally, then checks they were stored."
+    },
+    "tools/validate.sh": {
+      "name": "Deploy readiness check",
+      "description": "Checks the download service before deploy: static checks, then a local start-up and a health ping."
+    },
+    "tools/verify_oracle.sh": {
+      "name": "Oracle backend verifier",
+      "description": "Runs code checks and tests on the legacy Oracle backend and practice-builds its container image."
+    },
+    "tools/verify-analytics-contract.mjs": {
+      "name": "Analytics contract check",
+      "description": "Checks the website, download service and legacy backend agree on the shape of the analytics events they exchange."
+    },
+    "tools/verify-production.mjs": {
+      "name": "Production smoke check",
+      "description": "Checks the live website and its endpoints work, especially right after a deploy."
+    },
+    "tools/verify-production.test.mjs": {
+      "name": "Production checker tests",
+      "description": "Keeps the production checker's legacy-redirect test itself covered, so the checker stays honest."
+    },
+    "tools/version-preflight.mjs": {
+      "name": "Release preflight",
+      "description": "Before a release ships, checks each store is reachable and the new version is genuinely newer than live."
+    },
+    "tools/version-preflight.test.mjs": {
+      "name": "Release preflight tests",
+      "description": "Unit-tests the preflight's decisions: version ordering and per-store probe outcomes."
+    },
+    "tools/website-smoke-crawl.mjs": {
+      "name": "Website smoke crawl",
+      "description": "Opens every website page in a browser, failing on blank pages, console errors or dead links."
+    },
+    "tools/worktree-report.mjs": {
+      "name": "Worktree leftover report",
+      "description": "Lists leftover agent workspaces and scratch files; read-only, changes nothing."
+    },
+    "workflows/scripts/install_launchd.sh": {
+      "name": "Weekly triage installer",
+      "description": "Installs the Mac schedule entry that runs the repo triage burst each Saturday at 9am Cairo time."
+    },
+    "workflows/scripts/repo_triage.py": {
+      "name": "Repo triage burst",
+      "description": "Collects open pull requests, failing checks and ready tasks from the repo, then posts a triage brief to Telegram."
+    },
+    "workflows/scripts/test_repo_triage.py": {
+      "name": "Repo triage tests",
+      "description": "Checks the triage bot's helpers: version bumps, briefs, approvals and command dispatch."
+    }
+  }
+}

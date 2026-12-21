@@ -1,4 +1,5 @@
 <script lang="ts">
+  import LineIcon from '#lib/components/LineIcon.svelte';
   import { resolvePath } from '#lib/navigation/resolvePath.ts';
   import { resolve } from '$app/paths';
   import SeoMeta from '#lib/components/SeoMeta.svelte';
@@ -16,7 +17,7 @@
   <section class="nf-hero">
     <div class="nf-wrap">
       <div class="nf-glitch-code" aria-hidden="true">404</div>
-      <h1 class="nf-mega">Page not found</h1>
+      <h1 class="nf-mega">Page <span class="hl-em">not found.</span></h1>
       <p class="nf-sub">The page you're looking for doesn't exist or has been moved.</p>
 
       <div class="nf-actions">
@@ -58,7 +59,7 @@
           class="nf-link-card glass-panel glass-hover"
           href={resolvePath('')}
         >
-          <span class="nf-link-icon glass-icon">🏠</span>
+          <span class="nf-link-icon glass-icon"><LineIcon name="home" /></span>
           <div>
             <strong>Overview</strong>
             <p>Learn what Classroom Quick Downloader does and how it works.</p>
@@ -69,7 +70,7 @@
           class="nf-link-card glass-panel glass-hover"
           href={resolvePath('faq')}
         >
-          <span class="nf-link-icon glass-icon">❓</span>
+          <span class="nf-link-icon glass-icon"><LineIcon name="help" /></span>
           <div>
             <strong>FAQ</strong>
             <p>Find answers to commonly asked questions about the extension.</p>
@@ -80,7 +81,7 @@
           class="nf-link-card glass-panel glass-hover"
           href={resolvePath('changelog')}
         >
-          <span class="nf-link-icon glass-icon">📋</span>
+          <span class="nf-link-icon glass-icon"><LineIcon name="clipboard" /></span>
           <div>
             <strong>Changelog</strong>
             <p>See what's new in the latest releases and version history.</p>
@@ -147,6 +148,11 @@
     letter-spacing: -0.03em;
     margin: 0 0 16px;
     padding-bottom: 0.1em;
+    color: var(--text);
+  }
+
+  /* Landing pattern: ink headline, one word in the green gradient. */
+  .nf-mega :global(.hl-em) {
     background: linear-gradient(135deg, var(--green), var(--green-light), #10b981);
     background-size: 200% 200%;
     -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;

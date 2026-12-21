@@ -46,7 +46,7 @@ describe('SeoContentPage brand guard', () => {
     const html = body.replace(/\s+/g, ' ');
     expect(html).toContain('Test Heading');
     expect(html).toContain('Section One');
-    expect(html).toContain('Frequently Asked Questions');
+    expect(html).toContain('Frequently asked questions');
   });
 
   it('renders section links as descriptive anchors for cross-linking guides', () => {

@@ -46,7 +46,9 @@ const BROWSER_UA =
 
 function parseCountToken(raw: string): number {
   const normalized = raw.replace(/[,\s+]/g, "");
-  const value = Number(normalized);
+  const suffix = normalized.slice(-1).toUpperCase();
+  const multiplier = suffix === "K" ? 1_000 : suffix === "M" ? 1_000_000 : 1;
+  const value = Number(multiplier === 1 ? normalized : normalized.slice(0, -1)) * multiplier;
   return Number.isFinite(value) && value >= 0 ? Math.floor(value) : 0;
 }
 
@@ -77,7 +79,9 @@ export type ChromeStoreStats = {
 export function parseChromeStoreStats(html: string): ChromeStoreStats | null {
   if (!html) return null;
 
-  const usersMatch = html.match(/([\d,]+)\+?\s*users/);
+  // The count and the word "users" may sit in separate tags, and the store
+  // abbreviates ("3K") since 2026-12.
+  const usersMatch = html.match(/([\d.,]+[KkMm]?)\+?(?:\s*<[^>]{0,80}>){0,4}\s*users/);
   const ratingMatch = html.match(/([\d.]+)\s*out of 5/);
   const ratingCountMatch = html.match(/([\d,]+)\s*ratings?/);
   const versionMatch =

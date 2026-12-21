@@ -55,7 +55,6 @@ function makeStateModule(options: {
       return undefined;
     },
     cancelledByUs: options.cancelledByUs ?? new Set<number>(),
-    recentDownloads: new Map(),
     CLEANUP_INTERVAL_MS: options.cleanupInterval ?? 1000,
     IS_FIREFOX: options.isFirefox ?? false,
   };
@@ -110,7 +109,6 @@ describe('background/index', () => {
     }));
     vi.doMock('../entrypoints/background/analytics-alarm', () => ({
       ensureAnalyticsAlarm,
-      checkAndCloseFileTab: vi.fn(),
     }));
     vi.doMock('../entrypoints/background/message-sender', () => ({
       sendStatusToTab: vi.fn(),
@@ -216,7 +214,6 @@ describe('background/index', () => {
     }));
     vi.doMock('../entrypoints/background/analytics-alarm', () => ({
       ensureAnalyticsAlarm: vi.fn(),
-      checkAndCloseFileTab: vi.fn(),
     }));
     vi.doMock('../entrypoints/background/message-sender', () => ({
       sendStatusToTab,
@@ -293,7 +290,6 @@ describe('background/index', () => {
     }));
     vi.doMock('../entrypoints/background/analytics-alarm', () => ({
       ensureAnalyticsAlarm: vi.fn(),
-      checkAndCloseFileTab: vi.fn(),
     }));
     vi.doMock('../entrypoints/background/message-sender', () => ({
       sendStatusToTab: vi.fn(),
@@ -362,7 +358,6 @@ describe('background/index', () => {
     }));
     vi.doMock('../entrypoints/background/analytics-alarm', () => ({
       ensureAnalyticsAlarm: vi.fn(),
-      checkAndCloseFileTab: vi.fn(),
     }));
     vi.doMock('../entrypoints/background/message-sender', () => ({
       sendStatusToTab: vi.fn(),
@@ -482,6 +477,8 @@ describe('background/index', () => {
     cancelledByUs?: Set<number>;
     urlBuckets?: Array<[string, AnyPending[]]>;
     extractDriveFileId?: (url: string) => string | null;
+    /** false = the browser has no onDeterminingFilename hook. */
+    determiningFilename?: boolean;
   } = {}) {
     vi.resetModules();
 
@@ -526,7 +523,6 @@ describe('background/index', () => {
     }));
     vi.doMock('../entrypoints/background/analytics-alarm', () => ({
       ensureAnalyticsAlarm: vi.fn(),
-      checkAndCloseFileTab: vi.fn(),
     }));
     vi.doMock('../entrypoints/background/message-sender', () => ({ sendStatusToTab, setDownloadStatusListener: vi.fn() }));
     vi.doMock('../entrypoints/background/download-handler', () => ({
@@ -549,9 +545,10 @@ describe('background/index', () => {
     const downloadChangedListeners: Array<(delta: any) => void> = [];
     const onMessageListeners: Array<(msg: any, sender: any, resp?: any) => any> = [];
 
-    (chrome.downloads as any).onDeterminingFilename = {
-      addListener: vi.fn((l: any) => onDeterminingFilenameListeners.push(l)),
-    };
+    (chrome.downloads as any).onDeterminingFilename =
+      options.determiningFilename === false
+        ? undefined
+        : { addListener: vi.fn((l: any) => onDeterminingFilenameListeners.push(l)) };
     (chrome.downloads as any).onCreated = {
       addListener: vi.fn((l: any) => onCreatedListeners.push(l)),
     };
@@ -580,6 +577,28 @@ describe('background/index', () => {
   // ─────────────────────────────────────────────────────────────────────────
 
   describe('onDeterminingFilename (Chrome/Edge)', () => {
+    it('registers by feature test, not by the user agent', async () => {
+      const gecko = await loadBackground({ isFirefox: true });
+      expect(gecko.onDeterminingFilenameListeners).toHaveLength(1);
+      const noHook = await loadBackground({ isFirefox: false, determiningFilename: false });
+      expect(noHook.onDeterminingFilenameListeners).toHaveLength(0);
+    });
+
+    it('leaves the classic Firefox path to onCreated when the hook exists there', async () => {
+      const pending = makeBgPending({ fileMeta: { name: 'doc.pdf', ext: 'pdf' } });
+      const { onDeterminingFilenameListeners } = await loadBackground({
+        isFirefox: true,
+        pendingByDownloadId: new Map([[42, pending]]),
+      });
+      const suggest = vi.fn();
+      onDeterminingFilenameListeners[0](
+        { id: 42, url: 'https://x/doc', mime: 'text/html', filename: 'doc.html', finalUrl: '' },
+        suggest,
+      );
+      expect(suggest).toHaveBeenCalledWith();
+      expect(chrome.downloads.cancel).not.toHaveBeenCalled();
+    });
+
     it('suggests filename from fileMeta when found via download ID', async () => {
       const pending = makeBgPending({ fileMeta: { name: 'lecture.pdf', ext: 'pdf' } });
       const { onDeterminingFilenameListeners } = await loadBackground({

@@ -167,6 +167,12 @@ export interface BrowserPort {
 export interface BridgeRequest {
   requestId: RequestId;
   payload: unknown;
+  /**
+   * Worker side only: the tab that sent the request, and its Firefox/Zen
+   * container. The new download engine reports to that tab and downloads
+   * with that container's cookies.
+   */
+  origin?: { tabId?: number; cookieStoreId?: string };
 }
 
 export interface BridgePort {

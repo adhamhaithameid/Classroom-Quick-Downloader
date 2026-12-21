@@ -127,6 +127,19 @@ describe('renderFlagBadge', () => {
     expect(post.querySelectorAll('.cqd-overlay-container')).toHaveLength(1);
   });
 
+  it('paints the pencil white in the edited and both badges (#999)', () => {
+    // The SVG goes in through innerHTML, not a data: URL, so the fill must be
+    // a plain '#ffffff'. A URL-escaped '%23ffffff' is an invalid paint, and
+    // the pencil fell back to black fill on the teal circle.
+    for (const verdict of ['edited', 'both'] as const) {
+      const post = createPost();
+      renderFlagBadge(makeDecision({ finalVerdict: verdict, editedScore: 50, commentScore: 80 }), post);
+      const svg = post.querySelector('.cqd-edited-icon svg, .cqd-both-icon-edited svg');
+      expect(svg, verdict).not.toBeNull();
+      expect(svg!.getAttribute('fill'), verdict).toBe('#ffffff');
+    }
+  });
+
   it('does not create badge for "none" verdict', () => {
     const post = createPost();
     const decision = makeDecision({ finalVerdict: 'none' });

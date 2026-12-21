@@ -5,7 +5,6 @@
 
 import { Analytics } from '../utils/analytics';
 import { ignoreRejection } from '../../src/shared/ignore-rejection';
-import { IS_FIREFOX, recentDownloads } from './state';
 
 let analyticsAlarmInitialized = false;
 
@@ -43,25 +42,5 @@ export function ensureAnalyticsAlarm(): void {
     });
   } catch {
     // Alarms may not be available in all contexts
-  }
-}
-
-/**
- * Firefox: Check and close file:// tabs that opened after download.
- * This handles the Firefox behavior of opening downloaded files in a new tab.
- */
-export function checkAndCloseFileTab(tabId: number, url?: string): void {
-  if (!IS_FIREFOX || !url || !url.startsWith('file://')) return;
-
-  const filename = decodeURIComponent(url.split('/').pop() || '');
-  const completionTime = recentDownloads.get(filename);
-
-  if (completionTime && Date.now() - completionTime < 10000) {
-    try {
-      ignoreRejection(chrome.tabs.remove(tabId));
-      recentDownloads.delete(filename);
-    } catch {
-      // Tab may already be closed
-    }
   }
 }

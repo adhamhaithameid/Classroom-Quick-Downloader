@@ -1,0 +1,89 @@
+{
+  "files": {
+    "cloudflare-worker/eslint.config.mjs": {
+      "name": "Code check rules",
+      "description": "Sets which automatic code checks run on the cloud service, and which slips only draw warnings."
+    },
+    "cloudflare-worker/src/archive-trends.ts": {
+      "name": "Download trends",
+      "description": "Turns archived download events into day-by-day totals for the dashboard's trend charts."
+    },
+    "cloudflare-worker/src/assets.ts": {
+      "name": "Logo and favicon art",
+      "description": "Holds the dashboard's logo and favicon images, ready-made so pages can embed them directly."
+    },
+    "cloudflare-worker/src/cache.ts": {
+      "name": "Quota-saving caches",
+      "description": "Keeps short-lived saved copies of answers so busy days stay under the service's daily request allowance."
+    },
+    "cloudflare-worker/src/dashboard.ts": {
+      "name": "Dashboard pass-through",
+      "description": "Re-exports the dashboard's page builders from their new home so existing imports keep working."
+    },
+    "cloudflare-worker/src/downloads_do.ts": {
+      "name": "Live download counter",
+      "description": "One shared copy of the live stats: counts each download, tallies country totals, buffers events and pushes live updates to the dashboard."
+    },
+    "cloudflare-worker/src/downloads_do/helpers.ts": {
+      "name": "Counter helper tools",
+      "description": "Small shared tools for the counter: today's date, hour boundaries, masked IP addresses and secure random numbers.",
+      "review": "removed exports: todayUtcDate, getCurrentHourStart, getCurrentHourEnd, maskIpAddress"
+    },
+    "cloudflare-worker/src/event-archive.ts": {
+      "name": "Long-term event store",
+      "description": "Stores flushed download events in a long-term cloud archive, prunes them past the retention window, and totals them for admin screens."
+    },
+    "cloudflare-worker/src/index.ts": {
+      "name": "Cloud service front door",
+      "description": "Greets every request: checks the dashboard sign-in, hands out sign-in passes, and routes work to the counter or pages."
+    },
+    "cloudflare-worker/src/licensing/provider.ts": {
+      "name": "License store link",
+      "description": "Talks to Lemon Squeezy, the license store: checks, issues and revokes keys, and translates its alerts after checking they're genuine."
+    },
+    "cloudflare-worker/src/licensing/routes.ts": {
+      "name": "License requests",
+      "description": "Handles license traffic: key checks, activations, admin lookups, and the alert message the license store sends on changes."
+    },
+    "cloudflare-worker/src/licensing/service.ts": {
+      "name": "License rules",
+      "description": "Holds the license rules: hashes keys, caps activations, applies the 30-day grace window, and signs what the extension may do."
+    },
+    "cloudflare-worker/src/notifications.ts": {
+      "name": "Notifications center",
+      "description": "Builds the dashboard's alert list from service signals like store stats and uptime, and remembers dismissed alerts."
+    },
+    "cloudflare-worker/src/release-notes.ts": {
+      "name": "Release notes page",
+      "description": "Cleans up each release-note entry and renders the public release notes page."
+    },
+    "cloudflare-worker/src/reliability.ts": {
+      "name": "Reliability metric",
+      "description": "Turns download success and failure counts into one reliability score, broken down by browser."
+    },
+    "cloudflare-worker/src/store-reviews.ts": {
+      "name": "Extension store reviews",
+      "description": "Pulls extension reviews from the Chrome Web Store and Firefox Add-ons so the website's testimonials stay current without a redeploy."
+    },
+    "cloudflare-worker/src/store-stats.ts": {
+      "name": "Extension store numbers",
+      "description": "Gathers user counts, ratings and versions from the Chrome, Firefox and Edge stores, plus the latest GitHub release tag."
+    },
+    "cloudflare-worker/src/timing.ts": {
+      "name": "Secret-safe compare",
+      "description": "Compares two secret strings without letting reply speed hint at the right answer."
+    },
+    "cloudflare-worker/src/types.ts": {
+      "name": "Record shapes",
+      "description": "Describes the shape of every record the service passes around: stored events, counters, stats answers and settings snapshots."
+    },
+    "cloudflare-worker/src/uptime.ts": {
+      "name": "Uptime self-check",
+      "description": "Keeps a rolling log of the service's own health pings in hourly buckets for the dashboard's uptime card."
+    },
+    "cloudflare-worker/vitest.config.ts": {
+      "name": "Test runner settings",
+      "description": "Sets how the cloud service's automatic checks run and how much code they must touch to count as passing."
+    }
+  }
+}

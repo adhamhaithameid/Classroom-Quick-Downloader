@@ -1,9 +1,27 @@
 <script lang="ts">
+  import LineIcon, { type LineIconName } from '#lib/components/LineIcon.svelte';
   import { privacyContent as privacy } from '#lib/content/privacy.ts';
   import SeoMeta from '#lib/components/SeoMeta.svelte';
   import { magnetic } from '#lib/actions/magnetic.ts';
 
-  const sectionIcons = ['🔒', '🚫', '💡', '⚡', '🗓️', '🧩', '⚖️', '👶', '🔑', '📬'];
+  /* Keyed by section id: an index list drifted when sections were added,
+     so "Your rights" showed a puzzle piece and "Browser permissions" a baby. */
+  const sectionIcons: Record<string, LineIconName> = {
+    'what-we-collect': 'lock',
+    'what-we-do-not-collect': 'ban',
+    'why-this-data-helps': 'bulb',
+    'how-data-is-processed': 'zap',
+    'data-retention': 'calendar',
+    'your-rights': 'scale',
+    'childrens-privacy': 'users',
+    'browser-permissions': 'puzzle',
+    'contact-and-changes': 'mail'
+  };
+
+  /* Ink headline with its last word in the green gradient (landing look). */
+  const headlineWords = privacy.headline.trim().split(/\s+/);
+  const headlineLast = headlineWords.pop() ?? '';
+  const headlineLead = headlineWords.length ? `${headlineWords.join(' ')} ` : '';
 
   function formatDate(value: number | null): string {
     if (!value) return 'N/A';
@@ -38,7 +56,7 @@
   <section class="prv-hero">
     <div class="prv-wrap">
       <span class="prv-label">PRIVACY POLICY</span>
-      <h1 class="prv-mega">{privacy.headline}</h1>
+      <h1 class="prv-mega">{headlineLead}<span class="hl-em">{headlineLast}</span></h1>
       <p class="prv-sub">{privacy.description}</p>
     </div>
   </section>
@@ -49,7 +67,7 @@
       <div class="prv-banner prv-reveal">
         <div class="prv-banner-items">
           <div class="prv-banner-item">
-            <span class="prv-banner-icon">🍪</span>
+            <span class="prv-banner-icon"><LineIcon name="ban" /></span>
             <div>
               <strong>Zero cookies</strong>
               <p>No tracking cookies or session identifiers</p>
@@ -57,7 +75,7 @@
           </div>
           <span class="prv-banner-sep" aria-hidden="true"></span>
           <div class="prv-banner-item">
-            <span class="prv-banner-icon">📊</span>
+            <span class="prv-banner-icon"><LineIcon name="chart" /></span>
             <div>
               <strong>No third-party tracking</strong>
               <p>No ad trackers, no pixels, and no user profiling</p>
@@ -65,7 +83,7 @@
           </div>
           <span class="prv-banner-sep" aria-hidden="true"></span>
           <div class="prv-banner-item">
-            <span class="prv-banner-icon">👤</span>
+            <span class="prv-banner-icon"><LineIcon name="user" /></span>
             <div>
               <strong>Zero personal data</strong>
               <p>No names, emails, or identifiable information</p>
@@ -88,7 +106,7 @@
       <div class="prv-card-grid">
         {#each privacy.sections as section, i}
           <article class="prv-card prv-reveal glass-panel glass-hover" style="animation-delay: {i * 0.06}s">
-            <div class="prv-card-icon glass-icon">{sectionIcons[i % sectionIcons.length]}</div>
+            <div class="prv-card-icon glass-icon"><LineIcon name={sectionIcons[section.id] ?? 'key'} /></div>
             <h3>{section.title}</h3>
             <p class="prv-card-summary">{section.summary}</p>
             {#if section.bullets.length > 0}
@@ -174,6 +192,11 @@
     letter-spacing: -0.03em;
     margin: 0 0 20px;
     padding-bottom: 0.1em;
+    color: var(--text);
+  }
+
+  /* Landing pattern: ink headline, one word in the green gradient. */
+  .prv-mega :global(.hl-em) {
     background: linear-gradient(135deg, var(--green), var(--green-light), #10b981);
     background-size: 200% 200%;
     -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;

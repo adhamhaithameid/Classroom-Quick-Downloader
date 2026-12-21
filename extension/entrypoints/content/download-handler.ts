@@ -101,17 +101,21 @@ export function startBackgroundDownload(
   // the engine mode this tab runs — the background attaches them to the
   // terminal analytics events. Both are best-effort.
   const pageType = classifyRoute(window.location.href);
-  const engineModePromise: Promise<string | undefined> =
+  // The download-engine switch rides along too, so a worker that has just
+  // woken up can route the click without waiting on its own settings read.
+  const contextPromise: Promise<{ engineMode?: string; downloadEngine?: 'new' }> =
     typeof chrome !== 'undefined' && chrome.storage?.local
       ? chrome.storage.local
-          .get(MODE_STORAGE_KEY)
-          .then((res: Record<string, unknown>) =>
-            typeof res?.[MODE_STORAGE_KEY] === 'string' ? res[MODE_STORAGE_KEY] : undefined,
-          )
-          .catch(() => undefined)
-      : Promise.resolve(undefined);
-  return engineModePromise.then(
-    (engineMode) =>
+          .get([MODE_STORAGE_KEY, 'downloadEngine'])
+          .then((res: Record<string, unknown>) => ({
+            engineMode:
+              typeof res?.[MODE_STORAGE_KEY] === 'string' ? (res[MODE_STORAGE_KEY] as string) : undefined,
+            downloadEngine: res?.downloadEngine === 'new' ? ('new' as const) : undefined,
+          }))
+          .catch(() => ({}))
+      : Promise.resolve({});
+  return contextPromise.then(
+    ({ engineMode, downloadEngine }) =>
       new Promise<{ ok: boolean; userMessage?: string }>((resolve) => {
         if (typeof chrome === 'undefined' || !chrome.runtime?.sendMessage) {
           resolve({ ok: false, userMessage: t('runtimeError') || 'Runtime not available.' });
@@ -119,7 +123,15 @@ export function startBackgroundDownload(
         }
         try {
           chrome.runtime.sendMessage(
-            { type: 'CQD_DOWNLOAD', url: finalUrl, requestId, fileMeta, pageType, engineMode },
+            {
+              type: 'CQD_DOWNLOAD',
+              url: finalUrl,
+              requestId,
+              fileMeta,
+              pageType,
+              engineMode,
+              ...(downloadEngine ? { downloadEngine } : {}),
+            },
             (response: any) => {
               if (chrome.runtime.lastError || !response || response.started === false) {
                 resolve({

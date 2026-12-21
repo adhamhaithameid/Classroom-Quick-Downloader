@@ -1,0 +1,20 @@
+{
+  "files": {
+    "oracle-backend/cmd/archiver/logging_coverage_test.go": {
+      "name": "Archiver log tests",
+      "description": "Checks the archive job emits its log lines as structured entries."
+    },
+    "oracle-backend/cmd/archiver/main_test.go": {
+      "name": "Archiver helper tests",
+      "description": "Checks date resolution, the per-day summary address, and the archive row's column order."
+    },
+    "oracle-backend/cmd/archiver/main.go": {
+      "name": "Sheets archive job",
+      "description": "Fetches a day's download summary from the old server and appends it as a row in a Google Sheet."
+    },
+    "oracle-backend/cmd/archiver/url_validation_test.go": {
+      "name": "Archiver address safety tests",
+      "description": "Checks outbound addresses are validated, redirects refused, and sneaky addresses can't reach internal systems."
+    }
+  }
+}
