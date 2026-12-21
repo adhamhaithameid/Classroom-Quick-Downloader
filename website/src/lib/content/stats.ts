@@ -16,6 +16,7 @@ const snapshot = bootstrap as BootstrapSnapshot;
 const downloads = Number(snapshot.overview?.totals?.downloads ?? 0);
 const successful = Number(snapshot.overview?.totals?.success ?? 0);
 const syncedAtUtc = Number(snapshot.overview?.installs?.lastSyncedAtUtc ?? 0);
+const installs = Number(snapshot.overview?.installs?.usersTotal ?? 0);
 
 function formatCount(value: number): string {
   return value.toLocaleString('en-US');
@@ -30,5 +31,6 @@ export const PRODUCT_STATS = {
   downloadsLabel: formatCount(downloads),
   successRateLabel:
     downloads > 0 ? `${((successful / downloads) * 100).toFixed(1)}%` : 'n/a',
-  syncedLabel: formatUtcDate(syncedAtUtc)
+  syncedLabel: formatUtcDate(syncedAtUtc),
+  installsLabel: formatCount(installs)
 } as const;

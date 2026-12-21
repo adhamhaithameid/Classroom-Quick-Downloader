@@ -371,6 +371,12 @@
         /* dt in frames (clamped) so physics is frame-rate independent. */
         const df = Math.min(2, (now - lastTime) / 16.7 || 1);
         lastTime = now;
+        /* Drag and the home spring are per-60Hz-frame factors: raise them to
+           df so a 120Hz screen (df = 0.5, twice the frames) gets the same
+           motion per second as 60Hz instead of double drag and double
+           travel. */
+        const drag = Math.pow(DRAG, df);
+        const ease = 1 - Math.pow(1 - EASE, df);
         const cursorLive = pointerInside && now - lastPointerMoveAt < CURSOR_LIVE_MS;
         const maxFront = Math.hypot(cw, ch) + PULSE_BAND;
         pulses = pulses.filter((pulse) => (now - pulse.t0) * PULSE_SPEED < maxFront);
@@ -413,16 +419,16 @@
               p.vy += dy / d * PULSE_KICK * w * df;
             }
           }
-          p.vx *= DRAG;
-          p.vy *= DRAG;
+          p.vx *= drag;
+          p.vy *= drag;
           const sp2 = p.vx * p.vx + p.vy * p.vy;
           if (sp2 > MAX_SPEED * MAX_SPEED) {
             const sp = Math.sqrt(sp2);
             p.vx = (p.vx / sp) * MAX_SPEED;
             p.vy = (p.vy / sp) * MAX_SPEED;
           }
-          p.x += p.vx + (p.hx - p.x) * EASE * df;
-          p.y += p.vy + (p.hy - p.y) * EASE * df;
+          p.x += p.vx * df + (p.hx - p.x) * ease;
+          p.y += p.vy * df + (p.hy - p.y) * ease;
           /* Energy is motion only. Displacement-from-home is NOT energy: a
              parked cursor legitimately holds its circle of dots away from
              home, and counting that as motion used to keep this loop

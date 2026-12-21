@@ -47,7 +47,8 @@ describe('Cloudflare worker security headers', () => {
   });
 
   it('applies the headers to the asset fetch response, not only redirects', () => {
-    expect(workerSource).toMatch(/withContentSecurityPolicy\(request,\s*await env\.ASSETS\.fetch/);
+    expect(workerSource).toMatch(/const asset = await env\.ASSETS\.fetch\(request\)/);
+    expect(workerSource).toMatch(/return withContentSecurityPolicy\(request, asset\)/);
   });
 
   it('builds a script-src covering every executable inline script', async () => {
@@ -152,6 +153,30 @@ describe('Cloudflare worker duplicate home redirects', () => {
     for (const path of ['/', '/overview-editor']) {
       const response = await worker.fetch(new Request(`${ORIGIN}${path}`), env);
       expect(response.status).toBe(200);
+    }
+  });
+
+  it('caches hashed /_app/immutable/ assets for a year, other paths stay revalidated', async () => {
+    const { default: worker } = await loadWorkerModule();
+    const jsEnv = {
+      ASSETS: {
+        fetch: async () =>
+          new Response('x', {
+            headers: { 'content-type': 'text/javascript', 'cache-control': 'public, max-age=0, must-revalidate' }
+          })
+      }
+    };
+    const hashed = await worker.fetch(new Request(`${ORIGIN}/_app/immutable/chunks/abc.js`), jsEnv);
+    expect(hashed.headers.get('cache-control')).toBe('public, max-age=31536000, immutable');
+    expect(hashed.headers.get('x-content-type-options')).toBe('nosniff');
+    const plain = await worker.fetch(new Request(`${ORIGIN}/_app/version.json`), jsEnv);
+    expect(plain.headers.get('cache-control')).toBe('public, max-age=0, must-revalidate');
+  });
+
+  it('ships a static _headers fallback for when the worker does not run', () => {
+    const fallback = readFileSync(new URL('../../static/_headers', import.meta.url), 'utf8');
+    for (const name of ['Strict-Transport-Security', 'X-Content-Type-Options', 'X-Frame-Options: DENY', 'Referrer-Policy', 'Permissions-Policy']) {
+      expect(fallback).toContain(name);
     }
   });
 });

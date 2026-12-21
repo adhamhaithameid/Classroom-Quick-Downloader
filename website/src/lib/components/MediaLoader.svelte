@@ -214,6 +214,15 @@
 
   .ml-skeleton-out {
     opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.4s ease, visibility 0s linear 0.4s;
+  }
+
+  /* The skeleton stays in the DOM after the fade; without this its two
+     infinite animations (a background-position repaint) ran forever. */
+  .ml-skeleton-out .ml-shimmer,
+  .ml-skeleton-out .ml-skeleton-icon {
+    animation: none;
   }
 
   .ml-shimmer {

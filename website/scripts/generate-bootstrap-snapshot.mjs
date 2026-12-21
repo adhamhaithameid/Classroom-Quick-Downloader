@@ -28,7 +28,10 @@ async function fetchText(url, headers = {}) {
 }
 
 const parseCount = (raw) => {
-  const value = Number(String(raw).replace(/[,\s+]/g, ''));
+  const token = String(raw).replace(/[,\s+]/g, '');
+  const suffix = token.slice(-1).toUpperCase();
+  const multiplier = suffix === 'K' ? 1_000 : suffix === 'M' ? 1_000_000 : 1;
+  const value = Number(multiplier === 1 ? token : token.slice(0, -1)) * multiplier;
   return Number.isFinite(value) && value >= 0 ? Math.floor(value) : 0;
 };
 const normalizeVersion = (raw) => {
@@ -46,7 +49,8 @@ async function fetchChrome() {
     { accept: 'text/html', 'accept-language': 'en' }
   );
   if (!html) return null;
-  const users = html.match(/([\d,]+)\+?\s*users/);
+  // Same pattern as cloudflare-worker/src/store-stats.ts: "3K" and "users" sit in separate spans.
+  const users = html.match(/([\d.,]+[KkMm]?)\+?(?:\s*<[^>]{0,80}>){0,4}\s*users/);
   const rating = html.match(/([\d.]+)\s*out of 5/);
   const ratingCount = html.match(/([\d,]+)\s*ratings?/);
   const version =

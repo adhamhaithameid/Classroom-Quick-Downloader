@@ -1,6 +1,8 @@
 const LEGACY_HOST = 'classroom-quick-downloader-website.pages.dev';
 const CANONICAL_HOST = 'classroom-quick-downloader.adhamhaithameid.is-a.dev';
 const EMAILS_PATH = '/emails';
+const IMMUTABLE_PREFIX = '/_app/immutable/';
+const IMMUTABLE_CACHE_CONTROL = 'public, max-age=31536000, immutable';
 const EMAILS2_PATH = '/emails2';
 
 // Duplicate URLs of the home page. Both used to serve a noindex page whose
@@ -149,6 +151,14 @@ export default {
       return Response.redirect(url.toString(), 308);
     }
 
-    return withContentSecurityPolicy(request, await env.ASSETS.fetch(request));
+    const asset = await env.ASSETS.fetch(request);
+    // Hashed build output never changes under the same URL. Without this,
+    // Pages served it with max-age=0 and every visit revalidated every chunk.
+    if (url.pathname.startsWith(IMMUTABLE_PREFIX) && asset.status === 200) {
+      const headers = new Headers(asset.headers);
+      headers.set('cache-control', IMMUTABLE_CACHE_CONTROL);
+      return withSecurityHeaders(new Response(asset.body, { status: 200, statusText: asset.statusText, headers }));
+    }
+    return withContentSecurityPolicy(request, asset);
   }
 };

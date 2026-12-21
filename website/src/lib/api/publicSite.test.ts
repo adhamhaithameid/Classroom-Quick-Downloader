@@ -390,3 +390,30 @@ describe('request cancellation on timeout', () => {
     expect(seenSignals[0]?.aborted).toBe(false);
   });
 });
+
+describe('snapshot fallback chain when the worker is down', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    resetWebsiteSnapshotCacheForTests();
+  });
+
+  // 2026-12 incident: the worker hit its daily quota and answered 429 (no
+  // CORS headers, so the browser saw a network error). Each page view then
+  // tried all 4 routes on the same worker, 4x the wasted requests.
+  for (const [label, worker] of [
+    ['429', async () => new Response('error code: 1027', { status: 429 })],
+    ['network error', async () => { throw new TypeError('Failed to fetch'); }]
+  ] as const) {
+    it(`stops after the first route on a ${label}`, async () => {
+      resetWebsiteSnapshotCacheForTests();
+      const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+        if (String(input).includes('/data/bootstrap-snapshot.json')) return new Response('', { status: 404 });
+        return worker();
+      });
+      vi.stubGlobal('fetch', fetchMock);
+      await expect(fetchMapData()).rejects.toThrow();
+      const workerCalls = fetchMock.mock.calls.filter((c) => !String(c[0]).includes('/data/'));
+      expect(workerCalls).toHaveLength(1);
+    });
+  }
+});
