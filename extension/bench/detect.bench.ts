@@ -49,7 +49,6 @@ function bench(name: string, fn: () => void): number {
   const t0 = process.hrtime.bigint();
   fn();
   const ms = Number(process.hrtime.bigint() - t0) / 1e6;
-  // eslint-disable-next-line no-console
   console.log(`bench ${name}: ${ms.toFixed(1)}ms total`);
   return ms;
 }
