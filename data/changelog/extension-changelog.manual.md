@@ -1,3 +1,6 @@
+## v1.9.23
+### Summary
+Faster flag detection on busy class pages. Your install now shares its total download count (with a random install ID), so the website shows the real number of downloads.
 ## v1.9.22
 ### Summary
 The update check uses far less network: after a failed check it waits an hour instead of retrying on every wake.

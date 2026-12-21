@@ -4712,9 +4712,13 @@ export class DownloadsDurable {
     return {
       slotKey,
       snapshotAtUtc: now,
-      // Public total: real downloads plus the frozen pre-fix event count.
+      // Public total: real downloads plus the frozen pre-fix event count,
+      // or the sum of per-install lifetime counts when that is larger.
       downloads: clampInt(
-        this.d.totalDownloads + (this.d.legacyNonDownloadEvents ?? 0),
+        Math.max(
+          this.d.totalDownloads + (this.d.legacyNonDownloadEvents ?? 0),
+          computeDownloadCountAggregates(this.d.downloadCounts).total,
+        ),
         0,
         Number.MAX_SAFE_INTEGER,
         0,
