@@ -301,7 +301,7 @@
           velocityLon = 0;
           velocityLat = 0;
         }
-      } else if (!isDragging) {
+      } else if (!isDragging && !isScrolling(timestamp)) {
         rotation = normalizeAngle(rotation + autoSpinDirection * rotationSpeed * elapsed);
         changed = true;
       }
@@ -537,9 +537,53 @@
     return count === 1 ? 'Download' : 'Downloads';
   }
 
+  /* Scroll performance: every spin frame rewrites ~180 country paths and
+     repaints the whole SVG. The loop now runs only while the globe is on
+     screen and the tab is visible, and the auto-spin pauses while the page
+     scrolls (drag, inertia and focus moves still run). Measured on the
+     home page at 2x CPU slowdown: the globe alone caused about half of all
+     janky scroll frames. */
+  const SCROLL_PAUSE_MS = 180;
+  let lastScrollAt = -Infinity;
+  let onScreen = false;
+  let shellEl: HTMLDivElement | null = null;
+
+  function isScrolling(timestamp: number): boolean {
+    return timestamp - lastScrollAt < SCROLL_PAUSE_MS;
+  }
+
+  function syncLoop(): void {
+    const shouldRun = onScreen && document.visibilityState === 'visible';
+    if (shouldRun && !animationFrameId) startRotationLoop();
+    else if (!shouldRun && animationFrameId) stopRotationLoop();
+  }
+
   onMount(() => {
     buildWorldGeometry();
-    startRotationLoop();
+    applyProjection();
+    const onScroll = () => {
+      lastScrollAt = performance.now();
+    };
+    const onVisibility = () => syncLoop();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    document.addEventListener('visibilitychange', onVisibility);
+    const observer =
+      shellEl && 'IntersectionObserver' in window
+        ? new IntersectionObserver((entries) => {
+            onScreen = entries.some((entry) => entry.isIntersecting);
+            syncLoop();
+          })
+        : null;
+    if (observer && shellEl) observer.observe(shellEl);
+    else {
+      onScreen = true;
+      syncLoop();
+    }
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      document.removeEventListener('visibilitychange', onVisibility);
+      observer?.disconnect();
+    };
   });
 
   onDestroy(() => {
@@ -550,6 +594,7 @@
 
 <!-- svelte-ignore a11y_no_noninteractive_tabindex a11y_no_noninteractive_element_interactions -->
 <div
+  bind:this={shellEl}
   class={`globe-shell ${className}`.trim()}
   class:dragging={isDragging}
   role="region"

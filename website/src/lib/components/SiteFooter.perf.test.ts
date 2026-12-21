@@ -37,4 +37,9 @@ describe('footer wordmark hot loop (bead zp3g)', () => {
     expect(src).toMatch(/p\.x \+= p\.vx \* df \+ \(p\.hx - p\.x\) \* ease/);
     expect(src).not.toMatch(/p\.vx \*= DRAG;/);
   });
+
+  it('keeps the whole-wordmark ripple off; only the local cursor circle moves dots', () => {
+    expect(src).toMatch(/const ENABLE_WATER_DROP_RIPPLE = false;/);
+    expect(src).toMatch(/const ENABLE_CURSOR_CIRCLE = true;/);
+  });
 });

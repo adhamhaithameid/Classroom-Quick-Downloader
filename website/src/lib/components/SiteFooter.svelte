@@ -311,7 +311,8 @@
          pulse that ripples the whole text like a drop on a water surface.
          ENABLE_CURSOR_CIRCLE: while the pointer stays inside, the repulsion
          field pushes dots aside and holds a clear circle open around it. */
-      const ENABLE_WATER_DROP_RIPPLE = true;
+      // Off (owner, 2026-12-21): entering the footer rippled every dot at once.
+      const ENABLE_WATER_DROP_RIPPLE = false;
       const ENABLE_CURSOR_CIRCLE = true;
 
       /* One pre-rendered dot, blitted per particle. Tessellating thousands
