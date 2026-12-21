@@ -95,7 +95,7 @@ import {
   setLegacyLifetimeCountProvider,
   CQD_STATS_CLAIM_CELEBRATION,
 } from '../../src/history/download-stats';
-import { reportDownloadCount } from '../utils/analytics/count-reporter';
+import { reportDownloadCount, reportLifetimeCountIfDue } from '../utils/analytics/count-reporter';
 import { ignoreRejection } from '../../src/shared/ignore-rejection';
 import { runStartupEntitlementCheck } from './entitlement';
 import {
@@ -286,6 +286,8 @@ export default defineBackground(() => {
     }
   });
   void updateDot.checkNow();
+  // Per-install lifetime total, at most once a week (consent-gated).
+  void reportLifetimeCountIfDue();
 
   // Initial extension state check
   chrome.storage.local.get('extensionEnabled', (res) => {
@@ -504,10 +506,8 @@ export default defineBackground(() => {
     // restart-safe); milestone detection rides the same transaction.
     void countCompletedDownload(pending.requestId).then((settle) => {
       if (!settle.changed) return;
-      // Dormant count reporting: milestone crossings plus a cheap
-      // every-100 drift beacon. REMOTE_COUNTS_ENABLED (false) keeps the
-      // fetch off the wire; the call site is wired and tested for the
-      // day the switch flips.
+      // Count reporting: milestone crossings plus a cheap every-100 drift
+      // beacon (consent-gated in sendCountReport).
       if (settle.crossed.length > 0 || settle.stats.lifetimeCount % 100 === 0) {
         void reportDownloadCount({
           installId: settle.stats.installId,
