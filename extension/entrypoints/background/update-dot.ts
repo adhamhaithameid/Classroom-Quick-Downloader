@@ -28,6 +28,9 @@ const ALARM_PERIOD_MINUTES = 720;
 const MIN_CHECK_INTERVAL_MS = 12 * 60 * 60 * 1000;
 /** After a failed check, wait this long before the next try (not every wake). */
 const FAILURE_RETRY_MS = 60 * 60 * 1000;
+/** Back-off stamp for failed checks, kept apart from the shared update state
+    so a failure can never overwrite what other writers stored. */
+export const UPDATE_CHECK_FAILED_AT_KEY = 'cqd_update_check_failed_at_v1';
 
 const SIZE_KEYS = [16, 32, 48, 96, 128] as const;
 
@@ -126,6 +129,10 @@ export function createUpdateDotController(deps: UpdateDotDeps = {}): UpdateDotCo
     try {
       const state = await readState();
       if (!force && state && now() - state.checkedAt < MIN_CHECK_INTERVAL_MS) return;
+      if (!force) {
+        const failedAt = Number((await chrome.storage.local.get(UPDATE_CHECK_FAILED_AT_KEY))[UPDATE_CHECK_FAILED_AT_KEY]);
+        if (Number.isFinite(failedAt) && now() - failedAt < FAILURE_RETRY_MS) return;
+      }
       let latest: string | null = null;
       let failed = false;
       try {
@@ -145,18 +152,18 @@ export function createUpdateDotController(deps: UpdateDotDeps = {}): UpdateDotCo
       } catch {
         failed = true;
       }
-      // Re-read after the fetch: onInstalled/onUpdateAvailable (or anything
-      // else) may have written while it was in flight, and a stale copy
-      // would wipe that signal.
+      // A failure stamps only its own back-off key, so the next try waits
+      // FAILURE_RETRY_MS instead of firing on every wake (2026-12 incident:
+      // retry-on-wake exhausted the worker's daily quota). It never writes
+      // the shared update state, so it cannot overwrite another writer.
+      if (failed) {
+        await chrome.storage.local.set({ [UPDATE_CHECK_FAILED_AT_KEY]: now() });
+        return;
+      }
+      // Re-read after the fetch: onInstalled/onUpdateAvailable may have
+      // written while it was in flight.
       const base = (await readState()) ?? { latestVersion: null, pendingVersion: null, pendingReason: null };
-      // A failure keeps the previous version but still stamps checkedAt, so
-      // the next try waits FAILURE_RETRY_MS instead of firing on every wake
-      // (2026-12 incident: retry-on-wake exhausted the worker's daily quota).
-      const next: UpdateState = {
-        ...base,
-        latestVersion: failed ? base.latestVersion : latest,
-        checkedAt: failed ? now() - MIN_CHECK_INTERVAL_MS + FAILURE_RETRY_MS : now(),
-      };
+      const next: UpdateState = { ...base, latestVersion: latest, checkedAt: now() };
       await chrome.storage.local.set({ [UPDATE_STATE_KEY]: next });
       await evaluate();
     } catch {
