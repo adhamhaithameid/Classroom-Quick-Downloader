@@ -492,6 +492,12 @@ const TEXT_RULE_PATTERNS: Record<'comment' | 'edited', string[]> = {
   ).map((r) => r.pattern as string),
 };
 
+/** Patterns are static — normalize them once, not on every hot-path call. */
+const TEXT_RULE_PATTERNS_NORMALIZED: Record<'comment' | 'edited', string[]> = {
+  comment: TEXT_RULE_PATTERNS.comment.map((p) => normalizeForComparison(p)),
+  edited: TEXT_RULE_PATTERNS.edited.map((p) => normalizeForComparison(p)),
+};
+
 // ============================================================================
 // PUBLIC API
 // ============================================================================
@@ -516,8 +522,8 @@ export function isExcludedText(text: string, flagType: 'comment' | 'edited'): bo
   const regex = flagType === 'comment' ? COMMENT_EXCLUSION_REGEX : EDITED_EXCLUSION_REGEX;
   if (regex?.test(normalized)) return true;
 
-  for (const pattern of TEXT_RULE_PATTERNS[flagType]) {
-    if (matchesNormalizedKeyword(normalized, normalizeForComparison(pattern))) {
+  for (const normalizedPattern of TEXT_RULE_PATTERNS_NORMALIZED[flagType]) {
+    if (matchesNormalizedKeyword(normalized, normalizedPattern)) {
       return true;
     }
   }

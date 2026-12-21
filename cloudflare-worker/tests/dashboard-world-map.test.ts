@@ -170,6 +170,17 @@ describe("server-side country capture (commit 6)", () => {
     expect(byCountry.DE).toBe(1000);
   });
 
+  it("adds only the new downloads when one install reports a larger total", async () => {
+    // Reports carry cumulative totals: 100 then 150 from one install is
+    // 150 downloads, not 250 (Codex review on #1017).
+    const { obj } = makeDO();
+    await postReport(obj, countReport({ lifetimeCount: 100, clientBatchId: "dlc-install-1-100" }), "DE");
+    await postReport(obj, countReport({ lifetimeCount: 150, clientBatchId: "dlc-install-1-150" }), "DE");
+    await postReport(obj, countReport({ lifetimeCount: 120, clientBatchId: "dlc-install-1-120" }), "DE");
+    const byCountry = aggregatesOf(await getStats(obj)).byCountry as Record<string, number>;
+    expect(byCountry.DE).toBe(150);
+  });
+
   it("normalizes case and folds unknown/junk codes into the ZZ rest bucket", async () => {
     const { obj } = makeDO();
     await postReport(obj, countReport({ installId: "a", lifetimeCount: 10 }), "de");

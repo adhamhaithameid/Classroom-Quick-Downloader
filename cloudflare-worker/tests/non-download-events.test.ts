@@ -192,4 +192,24 @@ describe("non-download analytics events", () => {
     const stats = (await (await obj.fetch(new Request("http://do/stats"))).json()) as StatsBody;
     expect(stats.totalDownloads).toBe(350);
   });
+
+  it("public total uses the per-install lifetime sum when that is larger", async () => {
+    const state = new MockState();
+    state.storage.seed(STORAGE_KEY, {
+      totalEvents: 10,
+      totalDownloads: 10,
+      nonDownloadCorrectionV1: true,
+      counters: { byType: { pdf: 10 } },
+      downloadCounts: {
+        a: { count: 700, browser: "chrome", updatedAt: 1 },
+        b: { count: 300, browser: "edge", updatedAt: 1 },
+      },
+    });
+    const env = { DO_SHARED_SECRET: "secret", MAX_BATCH_EVENTS: "10000" } as Env;
+    const obj = new DownloadsDurable(state as unknown as DurableObjectState, env);
+    const pub = (await (await obj.fetch(new Request("http://do/public/site-metrics"))).json()) as {
+      totals: { downloads: number };
+    };
+    expect(pub.totals.downloads).toBe(1000);
+  });
 });
