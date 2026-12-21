@@ -248,6 +248,9 @@ type DurableStateShape = {
   totalCancelled: number;
   /** One-time fix applied: non-download events removed from totalDownloads. */
   nonDownloadCorrectionV1?: boolean;
+  /** Non-download events the one-time fix removed. The public total adds
+      them back (owner decision 2026-12-21) as a frozen offset. */
+  legacyNonDownloadEvents?: number;
   pendingEvents: number;
   lastEventAt: number | null;
   lastFlushAt: number | null;
@@ -2435,6 +2438,9 @@ export class DownloadsDurable {
       totalFail: stored.totalFail ?? base.totalFail,
       totalCancelled: stored.totalCancelled ?? base.totalCancelled,
       nonDownloadCorrectionV1: stored.nonDownloadCorrectionV1 === true,
+      legacyNonDownloadEvents: Number.isFinite(stored.legacyNonDownloadEvents)
+        ? Math.max(0, Number(stored.legacyNonDownloadEvents))
+        : 0,
       pendingEvents: stored.pendingEvents ?? base.pendingEvents,
       lastEventAt: stored.lastEventAt ?? base.lastEventAt,
       lastFlushAt: stored.lastFlushAt ?? base.lastFlushAt,
@@ -2913,6 +2919,7 @@ export class DownloadsDurable {
       for (const type of Object.keys(byType)) if (!isDownloadFileType(type)) nonDownloads += count(type);
       const sub = (value: number, amount: number) => Math.max(0, value - amount);
       this.data.totalDownloads = sub(this.data.totalDownloads, nonDownloads);
+      this.data.legacyNonDownloadEvents = nonDownloads;
       // Status counters by each type's fixed status: runtime errors are
       // "fail", router decisions "success", entitlement checks almost all
       // "cancelled" (unlicensed). Country counts cannot be split by type and
@@ -4705,7 +4712,13 @@ export class DownloadsDurable {
     return {
       slotKey,
       snapshotAtUtc: now,
-      downloads: clampInt(this.d.totalDownloads, 0, Number.MAX_SAFE_INTEGER, 0),
+      // Public total: real downloads plus the frozen pre-fix event count.
+      downloads: clampInt(
+        this.d.totalDownloads + (this.d.legacyNonDownloadEvents ?? 0),
+        0,
+        Number.MAX_SAFE_INTEGER,
+        0,
+      ),
       countries: normalizeCountryCountsForPublicMap(this.d.counters?.byCountry),
     };
   }

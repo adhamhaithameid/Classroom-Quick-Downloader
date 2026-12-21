@@ -8,7 +8,7 @@
     "ok": true,
     "generatedAt": 1797832857111,
     "totals": {
-      "downloads": 268347,
+      "downloads": 990331,
       "success": 256303,
       "fail": 12044
     },
@@ -68,251 +68,355 @@
     "countries": [
       {
         "countryCode": "IN",
-        "count": 59476
-      },
-      {
-        "countryCode": "ES",
-        "count": 16692
-      },
-      {
-        "countryCode": "IT",
-        "count": 16152
-      },
-      {
-        "countryCode": "EG",
-        "count": 13806
-      },
-      {
-        "countryCode": "PK",
-        "count": 11878
+        "count": 191149
       },
       {
         "countryCode": "US",
-        "count": 10879
-      },
-      {
-        "countryCode": "HK",
-        "count": 9569
-      },
-      {
-        "countryCode": "BD",
-        "count": 8676
-      },
-      {
-        "countryCode": "BE",
-        "count": 8631
-      },
-      {
-        "countryCode": "BR",
-        "count": 7591
-      },
-      {
-        "countryCode": "PE",
-        "count": 7188
+        "count": 63000
       },
       {
         "countryCode": "CA",
-        "count": 7037
+        "count": 50388
       },
       {
-        "countryCode": "GB",
-        "count": 6501
+        "countryCode": "BD",
+        "count": 45207
       },
       {
-        "countryCode": "MY",
-        "count": 5827
+        "countryCode": "EG",
+        "count": 44902
       },
       {
         "countryCode": "PH",
-        "count": 5824
+        "count": 44433
       },
       {
-        "countryCode": "AU",
-        "count": 4904
+        "countryCode": "PK",
+        "count": 40475
+      },
+      {
+        "countryCode": "IT",
+        "count": 37720
+      },
+      {
+        "countryCode": "ES",
+        "count": 35866
+      },
+      {
+        "countryCode": "MY",
+        "count": 25462
       },
       {
         "countryCode": "JP",
-        "count": 4251
-      },
-      {
-        "countryCode": "ID",
-        "count": 3774
-      },
-      {
-        "countryCode": "AR",
-        "count": 3679
-      },
-      {
-        "countryCode": "SG",
-        "count": 3479
-      },
-      {
-        "countryCode": "DE",
-        "count": 3438
-      },
-      {
-        "countryCode": "PL",
-        "count": 3371
-      },
-      {
-        "countryCode": "UA",
-        "count": 2862
-      },
-      {
-        "countryCode": "HU",
-        "count": 2211
-      },
-      {
-        "countryCode": "TN",
-        "count": 2153
-      },
-      {
-        "countryCode": "KR",
-        "count": 2069
-      },
-      {
-        "countryCode": "RO",
-        "count": 2060
-      },
-      {
-        "countryCode": "TH",
-        "count": 2023
+        "count": 23789
       },
       {
         "countryCode": "VN",
-        "count": 1726
+        "count": 23622
       },
       {
-        "countryCode": "BO",
-        "count": 1678
+        "countryCode": "ID",
+        "count": 20058
       },
       {
-        "countryCode": "FR",
-        "count": 1677
+        "countryCode": "HK",
+        "count": 19854
       },
       {
-        "countryCode": "NL",
-        "count": 1619
+        "countryCode": "BR",
+        "count": 19805
       },
       {
-        "countryCode": "MA",
-        "count": 1568
+        "countryCode": "PE",
+        "count": 19600
       },
       {
-        "countryCode": "MX",
-        "count": 1474
+        "countryCode": "TH",
+        "count": 16699
       },
       {
-        "countryCode": "GR",
-        "count": 1444
+        "countryCode": "AU",
+        "count": 16240
       },
       {
-        "countryCode": "TR",
-        "count": 1376
+        "countryCode": "GB",
+        "count": 15487
       },
       {
-        "countryCode": "CZ",
-        "count": 1320
+        "countryCode": "UA",
+        "count": 13815
       },
       {
-        "countryCode": "KW",
-        "count": 1194
-      },
-      {
-        "countryCode": "LK",
-        "count": 1184
-      },
-      {
-        "countryCode": "PT",
-        "count": 1184
-      },
-      {
-        "countryCode": "CO",
-        "count": 1177
-      },
-      {
-        "countryCode": "AE",
-        "count": 1063
-      },
-      {
-        "countryCode": "TW",
-        "count": 997
-      },
-      {
-        "countryCode": "LB",
-        "count": 962
-      },
-      {
-        "countryCode": "CH",
-        "count": 943
-      },
-      {
-        "countryCode": "QA",
-        "count": 872
-      },
-      {
-        "countryCode": "DZ",
-        "count": 872
-      },
-      {
-        "countryCode": "TT",
-        "count": 778
-      },
-      {
-        "countryCode": "DK",
-        "count": 769
-      },
-      {
-        "countryCode": "EE",
-        "count": 749
-      },
-      {
-        "countryCode": "RU",
-        "count": 749
-      },
-      {
-        "countryCode": "BG",
-        "count": 748
-      },
-      {
-        "countryCode": "NP",
-        "count": 734
-      },
-      {
-        "countryCode": "SA",
-        "count": 627
+        "countryCode": "DE",
+        "count": 12015
       },
       {
         "countryCode": "IL",
-        "count": 604
+        "count": 11596
       },
       {
-        "countryCode": "MU",
-        "count": 599
+        "countryCode": "RO",
+        "count": 10899
       },
       {
-        "countryCode": "RS",
-        "count": 593
+        "countryCode": "KR",
+        "count": 10669
       },
       {
-        "countryCode": "IQ",
-        "count": 564
+        "countryCode": "BE",
+        "count": 9023
       },
       {
-        "countryCode": "MR",
-        "count": 506
+        "countryCode": "CO",
+        "count": 7973
+      },
+      {
+        "countryCode": "AR",
+        "count": 7599
+      },
+      {
+        "countryCode": "SG",
+        "count": 6760
+      },
+      {
+        "countryCode": "AE",
+        "count": 6601
+      },
+      {
+        "countryCode": "TN",
+        "count": 6551
+      },
+      {
+        "countryCode": "EE",
+        "count": 6070
+      },
+      {
+        "countryCode": "BG",
+        "count": 5594
+      },
+      {
+        "countryCode": "MX",
+        "count": 5234
+      },
+      {
+        "countryCode": "NP",
+        "count": 5129
+      },
+      {
+        "countryCode": "TW",
+        "count": 4909
+      },
+      {
+        "countryCode": "SA",
+        "count": 4868
+      },
+      {
+        "countryCode": "KW",
+        "count": 4563
+      },
+      {
+        "countryCode": "ZW",
+        "count": 4509
+      },
+      {
+        "countryCode": "LK",
+        "count": 4474
       },
       {
         "countryCode": "BH",
-        "count": 501
+        "count": 4401
       },
       {
-        "countryCode": "NZ",
-        "count": 485
+        "countryCode": "MA",
+        "count": 4076
+      },
+      {
+        "countryCode": "NL",
+        "count": 3900
+      },
+      {
+        "countryCode": "PL",
+        "count": 3873
+      },
+      {
+        "countryCode": "ET",
+        "count": 3737
+      },
+      {
+        "countryCode": "GI",
+        "count": 3210
       },
       {
         "countryCode": "PY",
-        "count": 430
+        "count": 3201
+      },
+      {
+        "countryCode": "QA",
+        "count": 2635
+      },
+      {
+        "countryCode": "FR",
+        "count": 2421
+      },
+      {
+        "countryCode": "TR",
+        "count": 2344
+      },
+      {
+        "countryCode": "BO",
+        "count": 2322
+      },
+      {
+        "countryCode": "RS",
+        "count": 2309
+      },
+      {
+        "countryCode": "HU",
+        "count": 2280
+      },
+      {
+        "countryCode": "DZ",
+        "count": 2118
+      },
+      {
+        "countryCode": "GE",
+        "count": 1901
+      },
+      {
+        "countryCode": "PT",
+        "count": 1806
+      },
+      {
+        "countryCode": "MU",
+        "count": 1789
+      },
+      {
+        "countryCode": "TT",
+        "count": 1787
+      },
+      {
+        "countryCode": "GR",
+        "count": 1687
+      },
+      {
+        "countryCode": "KZ",
+        "count": 1663
+      },
+      {
+        "countryCode": "PA",
+        "count": 1638
+      },
+      {
+        "countryCode": "AL",
+        "count": 1480
+      },
+      {
+        "countryCode": "CZ",
+        "count": 1453
+      },
+      {
+        "countryCode": "LB",
+        "count": 1435
+      },
+      {
+        "countryCode": "RU",
+        "count": 1321
+      },
+      {
+        "countryCode": "CH",
+        "count": 1309
+      },
+      {
+        "countryCode": "KG",
+        "count": 1256
+      },
+      {
+        "countryCode": "BJ",
+        "count": 1225
+      },
+      {
+        "countryCode": "KH",
+        "count": 1206
+      },
+      {
+        "countryCode": "CL",
+        "count": 1127
+      },
+      {
+        "countryCode": "MZ",
+        "count": 1116
+      },
+      {
+        "countryCode": "BA",
+        "count": 1108
+      },
+      {
+        "countryCode": "LT",
+        "count": 927
+      },
+      {
+        "countryCode": "GH",
+        "count": 913
+      },
+      {
+        "countryCode": "DK",
+        "count": 907
+      },
+      {
+        "countryCode": "BB",
+        "count": 797
+      },
+      {
+        "countryCode": "EC",
+        "count": 694
+      },
+      {
+        "countryCode": "ZM",
+        "count": 688
+      },
+      {
+        "countryCode": "NZ",
+        "count": 682
+      },
+      {
+        "countryCode": "AZ",
+        "count": 647
+      },
+      {
+        "countryCode": "MN",
+        "count": 631
+      },
+      {
+        "countryCode": "VE",
+        "count": 596
+      },
+      {
+        "countryCode": "IQ",
+        "count": 588
+      },
+      {
+        "countryCode": "ZA",
+        "count": 586
+      },
+      {
+        "countryCode": "OM",
+        "count": 530
+      },
+      {
+        "countryCode": "SE",
+        "count": 522
+      },
+      {
+        "countryCode": "MR",
+        "count": 507
+      },
+      {
+        "countryCode": "PS",
+        "count": 499
+      },
+      {
+        "countryCode": "KE",
+        "count": 447
       },
       {
         "countryCode": "FI",
@@ -320,127 +424,87 @@
       },
       {
         "countryCode": "BY",
-        "count": 421
+        "count": 422
       },
       {
         "countryCode": "MK",
         "count": 418
       },
       {
-        "countryCode": "CL",
-        "count": 414
-      },
-      {
         "countryCode": "IM",
-        "count": 401
-      },
-      {
-        "countryCode": "SE",
-        "count": 374
-      },
-      {
-        "countryCode": "NG",
-        "count": 366
-      },
-      {
-        "countryCode": "BA",
-        "count": 362
-      },
-      {
-        "countryCode": "PG",
-        "count": 340
-      },
-      {
-        "countryCode": "PA",
-        "count": 331
-      },
-      {
-        "countryCode": "IE",
-        "count": 309
-      },
-      {
-        "countryCode": "ET",
-        "count": 291
-      },
-      {
-        "countryCode": "ZA",
-        "count": 275
-      },
-      {
-        "countryCode": "VE",
-        "count": 273
-      },
-      {
-        "countryCode": "ZW",
-        "count": 259
-      },
-      {
-        "countryCode": "AL",
-        "count": 243
-      },
-      {
-        "countryCode": "KE",
-        "count": 219
-      },
-      {
-        "countryCode": "SV",
-        "count": 216
-      },
-      {
-        "countryCode": "KZ",
-        "count": 193
-      },
-      {
-        "countryCode": "CY",
-        "count": 185
+        "count": 406
       },
       {
         "countryCode": "MV",
-        "count": 178
+        "count": 395
+      },
+      {
+        "countryCode": "MM",
+        "count": 380
+      },
+      {
+        "countryCode": "NG",
+        "count": 380
+      },
+      {
+        "countryCode": "PG",
+        "count": 351
+      },
+      {
+        "countryCode": "SV",
+        "count": 323
+      },
+      {
+        "countryCode": "IE",
+        "count": 318
+      },
+      {
+        "countryCode": "NO",
+        "count": 309
+      },
+      {
+        "countryCode": "RW",
+        "count": 263
+      },
+      {
+        "countryCode": "HR",
+        "count": 234
+      },
+      {
+        "countryCode": "NI",
+        "count": 228
+      },
+      {
+        "countryCode": "GT",
+        "count": 220
+      },
+      {
+        "countryCode": "PR",
+        "count": 209
+      },
+      {
+        "countryCode": "JM",
+        "count": 196
+      },
+      {
+        "countryCode": "CY",
+        "count": 190
       },
       {
         "countryCode": "SK",
         "count": 169
       },
       {
-        "countryCode": "JM",
-        "count": 166
-      },
-      {
         "countryCode": "MW",
-        "count": 158
-      },
-      {
-        "countryCode": "EC",
-        "count": 148
-      },
-      {
-        "countryCode": "RW",
-        "count": 148
-      },
-      {
-        "countryCode": "ZM",
-        "count": 137
-      },
-      {
-        "countryCode": "NO",
-        "count": 134
-      },
-      {
-        "countryCode": "MM",
-        "count": 123
+        "count": 159
       },
       {
         "countryCode": "LS",
-        "count": 109
+        "count": 110
       },
       {
         "countryCode": "SI",
         "count": 109
-      },
-      {
-        "countryCode": "GE",
-        "count": 108
       },
       {
         "countryCode": "BN",
@@ -455,40 +519,28 @@
         "count": 93
       },
       {
-        "countryCode": "GT",
-        "count": 90
-      },
-      {
-        "countryCode": "HR",
-        "count": 87
-      },
-      {
         "countryCode": "AO",
-        "count": 85
+        "count": 86
       },
       {
-        "countryCode": "OM",
-        "count": 82
+        "countryCode": "XK",
+        "count": 79
       },
       {
         "countryCode": "BT",
         "count": 77
       },
       {
-        "countryCode": "MZ",
-        "count": 75
+        "countryCode": "LV",
+        "count": 77
       },
       {
-        "countryCode": "BB",
-        "count": 67
+        "countryCode": "MD",
+        "count": 68
       },
       {
-        "countryCode": "PS",
-        "count": 58
-      },
-      {
-        "countryCode": "MN",
-        "count": 53
+        "countryCode": "IR",
+        "count": 54
       },
       {
         "countryCode": "LC",
@@ -499,24 +551,12 @@
         "count": 50
       },
       {
-        "countryCode": "LV",
-        "count": 48
-      },
-      {
-        "countryCode": "BJ",
-        "count": 45
-      },
-      {
         "countryCode": "IS",
         "count": 41
       },
       {
         "countryCode": "AT",
         "count": 39
-      },
-      {
-        "countryCode": "MD",
-        "count": 33
       },
       {
         "countryCode": "LR",
@@ -527,28 +567,8 @@
         "count": 29
       },
       {
-        "countryCode": "PR",
-        "count": 28
-      },
-      {
-        "countryCode": "KG",
-        "count": 26
-      },
-      {
         "countryCode": "AF",
-        "count": 22
-      },
-      {
-        "countryCode": "KH",
-        "count": 17
-      },
-      {
-        "countryCode": "GI",
-        "count": 15
-      },
-      {
-        "countryCode": "LT",
-        "count": 11
+        "count": 23
       },
       {
         "countryCode": "DO",
@@ -559,24 +579,12 @@
         "count": 8
       },
       {
-        "countryCode": "GH",
-        "count": 5
-      },
-      {
-        "countryCode": "AZ",
-        "count": 5
-      },
-      {
         "countryCode": "GG",
         "count": 5
       },
       {
         "countryCode": "RE",
         "count": 5
-      },
-      {
-        "countryCode": "XK",
-        "count": 4
       },
       {
         "countryCode": "AM",
@@ -588,6 +596,10 @@
       },
       {
         "countryCode": "HN",
+        "count": 3
+      },
+      {
+        "countryCode": "TZ",
         "count": 3
       },
       {
@@ -604,8 +616,8 @@
       }
     ],
     "totals": {
-      "countries": 134,
-      "downloads": 279274
+      "countries": 137,
+      "downloads": 990155
     },
     "privacyNote": "Country-level usage is aggregated without storing raw IP addresses."
   },

@@ -169,4 +169,27 @@ describe("non-download analytics events", () => {
       await state.drain();
     }
   });
+
+  it("public total keeps every event counted before the fix, then adds only real downloads", async () => {
+    // Owner decision 2026-12-21: the public number includes the legacy
+    // events (licence checks included) counted before the fix, frozen as an
+    // offset, so it cannot keep growing from licence checks.
+    const state = new MockState();
+    state.storage.seed(STORAGE_KEY, {
+      totalEvents: 1000,
+      totalDownloads: 1000,
+      totalSuccess: 300,
+      totalFail: 50,
+      totalCancelled: 650,
+      counters: { byType: { pdf: 300, docx: 50, entitlement_check: 640, runtime_error: 10 } },
+    });
+    const env = { DO_SHARED_SECRET: "secret", MAX_BATCH_EVENTS: "10000" } as Env;
+    const obj = new DownloadsDurable(state as unknown as DurableObjectState, env);
+    const pub = (await (await obj.fetch(new Request("http://do/public/site-metrics"))).json()) as {
+      totals: { downloads: number };
+    };
+    expect(pub.totals.downloads).toBe(1000);
+    const stats = (await (await obj.fetch(new Request("http://do/stats"))).json()) as StatsBody;
+    expect(stats.totalDownloads).toBe(350);
+  });
 });

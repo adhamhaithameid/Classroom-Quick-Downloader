@@ -15,6 +15,7 @@ const snapshot = bootstrap as BootstrapSnapshot;
 
 const downloads = Number(snapshot.overview?.totals?.downloads ?? 0);
 const successful = Number(snapshot.overview?.totals?.success ?? 0);
+const failed = Number(snapshot.overview?.totals?.fail ?? 0);
 const syncedAtUtc = Number(snapshot.overview?.installs?.lastSyncedAtUtc ?? 0);
 const installs = Number(snapshot.overview?.installs?.usersTotal ?? 0);
 
@@ -29,8 +30,10 @@ function formatUtcDate(epochMs: number): string {
 
 export const PRODUCT_STATS = {
   downloadsLabel: formatCount(downloads),
+  // Rate over finished download attempts (success + fail): the downloads
+  // total also counts other events, which would understate the rate.
   successRateLabel:
-    downloads > 0 ? `${((successful / downloads) * 100).toFixed(1)}%` : 'n/a',
+    successful + failed > 0 ? `${((successful / (successful + failed)) * 100).toFixed(1)}%` : 'n/a',
   syncedLabel: formatUtcDate(syncedAtUtc),
   installsLabel: formatCount(installs)
 } as const;
