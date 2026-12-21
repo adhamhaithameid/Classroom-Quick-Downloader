@@ -69,4 +69,13 @@ describe("GET /changelog quota shield", () => {
     expect(res.headers.get("access-control-allow-origin")).toBe("*");
     expect(await res.json()).toMatchObject({ ok: true, entries: [] });
   });
+
+  it("does not call the DO on every request while it is down and nothing is cached", async () => {
+    const doFetch = vi.fn(async () => new Response("error", { status: 500 }));
+    const env = makeEnv(doFetch);
+    await get(env);
+    const second = await get(env);
+    expect(doFetch).toHaveBeenCalledTimes(1);
+    expect(await second.json()).toMatchObject({ ok: true, entries: [], meta: { degraded: true } });
+  });
 });

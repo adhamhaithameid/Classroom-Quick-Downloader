@@ -35,7 +35,7 @@ function extractDailyDownloads(payloadText: string, buckets: Map<string, number>
   let parsed: {
     timeBuckets?: Array<{
       bucketStart?: unknown;
-      totals?: { totalDownloads?: unknown };
+      totals?: { totalDownloads?: unknown; totalEvents?: unknown };
       counters?: { byType?: Record<string, unknown> };
     }>;
   };
@@ -49,8 +49,11 @@ function extractDailyDownloads(payloadText: string, buckets: Map<string, number>
     const start = Date.parse(String(bucket.bucketStart ?? ""));
     // Buckets archived before the download-types fix counted every event;
     // subtract the non-download types so old rows read like new ones.
+    // Only legacy buckets counted every event as a download (totalDownloads
+    // equal to totalEvents). New buckets are already download-only.
+    const legacy = Number(bucket.totals?.totalDownloads) >= Number(bucket.totals?.totalEvents);
     let nonDownloads = 0;
-    for (const [type, count] of Object.entries(bucket.counters?.byType ?? {})) {
+    for (const [type, count] of legacy ? Object.entries(bucket.counters?.byType ?? {}) : []) {
       const n = Number(count);
       if (!isDownloadFileType(type) && Number.isFinite(n) && n > 0) nonDownloads += n;
     }

@@ -112,4 +112,24 @@ describe('archive trends', () => {
     });
     expect(series.daily.at(-1)).toEqual({ date: day, downloads: 30 });
   });
+
+  it('does not subtract again from buckets archived after the fix', () => {
+    // New buckets keep download-only totalDownloads but still list every
+    // event in byType (totalEvents > totalDownloads marks the new shape).
+    const day = '2026-12-22';
+    const payload = JSON.stringify({
+      timeBuckets: [
+        {
+          bucketStart: `${day}T10:00:00Z`,
+          totals: { totalEvents: 100, totalDownloads: 30, totalSuccess: 30, totalFail: 0 },
+          counters: { byType: { entitlement_check: 70, pdf: 30 } },
+        },
+      ],
+    });
+    const series = computeTrends([{ created_at_utc: Date.parse(`${day}T12:00:00Z`), payload }], {
+      now: Date.parse(`${day}T20:00:00Z`),
+      windowDays: 7,
+    });
+    expect(series.daily.at(-1)).toEqual({ date: day, downloads: 30 });
+  });
 });

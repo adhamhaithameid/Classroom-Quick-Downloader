@@ -131,10 +131,17 @@ export function createUpdateDotController(deps: UpdateDotDeps = {}): UpdateDotCo
       try {
         const resp = await fetchImpl(CHANGELOG_URL);
         const json = resp.ok
-          ? ((await resp.json()) as { ok?: boolean; entries?: Array<{ version?: string }> })
+          ? ((await resp.json()) as {
+              ok?: boolean;
+              entries?: Array<{ version?: string }>;
+              meta?: { degraded?: boolean };
+            })
           : null;
-        if (json?.ok && Array.isArray(json.entries)) latest = latestVersionFrom(json.entries);
-        else failed = true;
+        // An empty or degraded answer (worker could not reach its store)
+        // says nothing about releases: treat it as a failed check.
+        if (json?.ok && Array.isArray(json.entries) && json.entries.length > 0 && !json.meta?.degraded) {
+          latest = latestVersionFrom(json.entries);
+        } else failed = true;
       } catch {
         failed = true;
       }

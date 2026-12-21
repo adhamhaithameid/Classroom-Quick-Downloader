@@ -158,6 +158,20 @@ describe('background update dot (08fg.3)', () => {
     expect(env.store[UPDATE_STATE_KEY]).toMatchObject({ latestVersion: '9.9.9', pendingVersion: '1.9.3', pendingReason: 'updated' });
   });
 
+  it('keeps the known version when the worker answers degraded or empty', async () => {
+    const t = 1_000 * DAY_MS;
+    const ok = createUpdateDotController({ fetchImpl: vi.fn(async () => changelogResponse('1.9.4')), now: () => t });
+    await ok.checkNow();
+    for (const body of [{ ok: true, entries: [], meta: { degraded: true } }, { ok: true, entries: [] }]) {
+      const degraded = createUpdateDotController({
+        fetchImpl: vi.fn(async () => new Response(JSON.stringify(body), { status: 200 })),
+        now: () => t + DAY_MS,
+      });
+      await degraded.checkNow(true);
+      expect(env.store[UPDATE_STATE_KEY]).toMatchObject({ latestVersion: '1.9.4' });
+    }
+  });
+
   it('routes the update-check alarm to checkNow', async () => {
     const fetchImpl = vi.fn(async () => changelogResponse('1.9.4'));
     const c = createUpdateDotController({ fetchImpl, now: () => 1_000 * DAY_MS });

@@ -2274,8 +2274,13 @@ async function handleProtectedAdminEndpoint(request: Request, env: WorkerEnv): P
 const CHANGELOG_MEMO_TTL_MS = 10 * 60 * 1000;
 const CHANGELOG_BROWSER_MAX_AGE_S = 3600;
 let changelogMemo: { body: string; at: number } | null = null;
+/** After a DO failure, skip the DO until this time (one try per minute). */
+const CHANGELOG_FAILURE_BACKOFF_MS = 60 * 1000;
+let changelogDoBlockedUntil = 0;
+const DEGRADED_CHANGELOG_BODY = JSON.stringify({ ok: true, entries: [], meta: { degraded: true } });
 
 export function clearChangelogMemoForTests(opts: { keepLastGood?: boolean } = {}): void {
+  changelogDoBlockedUntil = 0;
   if (opts.keepLastGood && changelogMemo) changelogMemo = { ...changelogMemo, at: 0 };
   else changelogMemo = null;
 }
@@ -2296,6 +2301,9 @@ async function handleChangelogShielded(request: Request, env: WorkerEnv): Promis
   if (changelogMemo && now - changelogMemo.at < CHANGELOG_MEMO_TTL_MS) {
     return respond(changelogMemo.body);
   }
+  if (now < changelogDoBlockedUntil) {
+    return respond(changelogMemo?.body ?? DEGRADED_CHANGELOG_BODY);
+  }
   try {
     const res = await proxyToDO(request, env);
     if (res.ok) {
@@ -2309,8 +2317,9 @@ async function handleChangelogShielded(request: Request, env: WorkerEnv): Promis
   } catch {
     // DO over quota or unreachable: fall through to the last good body.
   }
+  changelogDoBlockedUntil = now + CHANGELOG_FAILURE_BACKOFF_MS;
   if (changelogMemo) return respond(changelogMemo.body);
-  return respond(JSON.stringify({ ok: true, entries: [], meta: { degraded: true } }));
+  return respond(DEGRADED_CHANGELOG_BODY);
 }
 
 async function proxyToDO(request: Request, env: WorkerEnv): Promise<Response> {

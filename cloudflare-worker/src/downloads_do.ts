@@ -2279,6 +2279,8 @@ export class DownloadsDurable {
       totalSuccess: 0,
       totalFail: 0,
       totalCancelled: 0,
+      // Fresh state only ever counts downloads: never run the legacy fix.
+      nonDownloadCorrectionV1: true,
       pendingEvents: 0,
       lastEventAt: null,
       lastFlushAt: null,
@@ -2902,11 +2904,22 @@ export class DownloadsDurable {
     // In memory only (load() must not write); the flag persists with the next
     // regular persist(), so the subtraction runs exactly once.
     if (this.data.nonDownloadCorrectionV1 !== true) {
+      const byType = this.data.counters.byType;
+      const count = (type: string): number => {
+        const n = byType[type];
+        return Number.isFinite(n) && n > 0 ? n : 0;
+      };
       let nonDownloads = 0;
-      for (const [type, count] of Object.entries(this.data.counters.byType)) {
-        if (!isDownloadFileType(type) && Number.isFinite(count) && count > 0) nonDownloads += count;
-      }
-      this.data.totalDownloads = Math.max(0, this.data.totalDownloads - nonDownloads);
+      for (const type of Object.keys(byType)) if (!isDownloadFileType(type)) nonDownloads += count(type);
+      const sub = (value: number, amount: number) => Math.max(0, value - amount);
+      this.data.totalDownloads = sub(this.data.totalDownloads, nonDownloads);
+      // Status counters by each type's fixed status: runtime errors are
+      // "fail", router decisions "success", entitlement checks almost all
+      // "cancelled" (unlicensed). Country counts cannot be split by type and
+      // stay as they are.
+      this.data.totalFail = sub(this.data.totalFail, count("runtime_error"));
+      this.data.totalSuccess = sub(this.data.totalSuccess, count("engine_router_decision"));
+      this.data.totalCancelled = sub(this.data.totalCancelled, count("entitlement_check"));
       this.data.nonDownloadCorrectionV1 = true;
     }
 

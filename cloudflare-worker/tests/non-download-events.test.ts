@@ -136,11 +136,37 @@ describe("non-download analytics events", () => {
     const obj = new DownloadsDurable(state as unknown as DurableObjectState, env);
     const stats = (await (await obj.fetch(new Request("http://do/stats"))).json()) as StatsBody;
     expect(stats.totalDownloads).toBe(350);
+    // Status counters: runtime errors were fails, router decisions successes,
+    // entitlement checks mostly cancelled (unlicensed).
+    expect(stats.totalFail).toBe(40);
+    expect(stats.totalCancelled).toBe(10);
     // A new entitlement event after the fix must not trigger a second subtraction.
     await track(obj, [{ ...base, id: "n1", timestamp: Date.now(), status: "cancelled", file_type: "entitlement_check" }], "b2");
     await state.drain();
     const again = new DownloadsDurable(state as unknown as DurableObjectState, env);
     const stats2 = (await (await again.fetch(new Request("http://do/stats"))).json()) as StatsBody;
     expect(stats2.totalDownloads).toBe(350);
+  });
+
+  it("never runs the correction on state created after the fix (fresh DO)", async () => {
+    const state = new MockState();
+    const env = { DO_SHARED_SECRET: "secret", MAX_BATCH_EVENTS: "10000" } as Env;
+    const obj = new DownloadsDurable(state as unknown as DurableObjectState, env);
+    await track(
+      obj,
+      [
+        { ...base, id: "f1", timestamp: Date.now(), status: "cancelled", file_type: "entitlement_check" },
+        { ...base, id: "f2", timestamp: Date.now(), status: "success", file_type: "pdf" },
+      ],
+      "fresh-1",
+    );
+    await state.drain();
+    for (let i = 0; i < 3; i++) {
+      const cold = new DownloadsDurable(state as unknown as DurableObjectState, env);
+      const stats = (await (await cold.fetch(new Request("http://do/stats"))).json()) as StatsBody;
+      expect(stats.totalDownloads).toBe(1);
+      expect(stats.totalSuccess).toBe(1);
+      await state.drain();
+    }
   });
 });
