@@ -118,6 +118,33 @@ describe('background update dot (08fg.3)', () => {
     expect(env.store[UPDATE_STATE_KEY]).toMatchObject({ latestVersion: '1.9.4' });
   });
 
+  it('backs off after a failed fetch instead of refetching on every wake', async () => {
+    // 2026-12 incident: a failing /changelog left checkedAt untouched, so every
+    // service-worker wake refetched and burned the worker's daily quota.
+    let t = 1_000 * DAY_MS;
+    const fetchImpl = vi.fn(async () => new Response('{}', { status: 500 }));
+    const c = createUpdateDotController({ fetchImpl, now: () => t });
+    await c.checkNow();
+    t += 5 * 60 * 1000; // next wake, 5 min later
+    await c.checkNow();
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+    t += 60 * 60 * 1000; // past the 1h failure back-off
+    await c.checkNow();
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+  });
+
+  it('backs off after a network error too', async () => {
+    let t = 1_000 * DAY_MS;
+    const fetchImpl = vi.fn(async (): Promise<Response> => {
+      throw new TypeError('Failed to fetch');
+    });
+    const c = createUpdateDotController({ fetchImpl, now: () => t });
+    await c.checkNow();
+    t += 60 * 1000;
+    await c.checkNow();
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+  });
+
   it('routes the update-check alarm to checkNow', async () => {
     const fetchImpl = vi.fn(async () => changelogResponse('1.9.4'));
     const c = createUpdateDotController({ fetchImpl, now: () => 1_000 * DAY_MS });

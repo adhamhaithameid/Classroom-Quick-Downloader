@@ -1,9 +1,20 @@
 {
-  "generatedAt": 1797269485009,
+  "generatedAt": 1797838492209,
   "source": "manual",
   "entries": [
     {
-      "id": "manual-1.9.21-1",
+      "id": "manual-1.9.22-1",
+      "version": "1.9.22",
+      "title": "Release 1.9.22",
+      "summary": "The update check uses far less network: after a failed check it waits an hour instead of retrying on every wake.",
+      "highlights": [],
+      "added": [],
+      "changed": [],
+      "fixed": [],
+      "releasedAtUtc": 1797838492207
+    },
+    {
+      "id": "manual-1.9.21-2",
       "version": "1.9.21",
       "title": "Release 1.9.21",
       "summary": "Works everywhere in Classroom now — every page, in your language, including right-to-left layouts.",
@@ -11,10 +22,10 @@
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1797269484998
+      "releasedAtUtc": 1797752092207
     },
     {
-      "id": "manual-1.9.20-2",
+      "id": "manual-1.9.20-3",
       "version": "1.9.20",
       "title": "Release 1.9.20",
       "summary": "Downloads are far more reliable: automatic retries and resume, Office-file exports for Docs, Sheets and Slides, clean file names on every system, and a retry button when a group download fails.",
@@ -22,10 +33,10 @@
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1797183084998
+      "releasedAtUtc": 1797665692207
     },
     {
-      "id": "manual-1.9.19-3",
+      "id": "manual-1.9.19-4",
       "version": "1.9.19",
       "title": "Release 1.9.19",
       "summary": "Fixes for several broken behaviors (batch 1).",
@@ -33,10 +44,10 @@
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1797096684998
+      "releasedAtUtc": 1797579292207
     },
     {
-      "id": "manual-1.9.18-4",
+      "id": "manual-1.9.18-5",
       "version": "1.9.18",
       "title": "Release 1.9.18",
       "summary": "A much smaller download and a lighter background — better battery life.",
@@ -44,10 +55,10 @@
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1797010284998
+      "releasedAtUtc": 1797492892207
     },
     {
-      "id": "manual-1.9.17-5",
+      "id": "manual-1.9.17-6",
       "version": "1.9.17",
       "title": "Release 1.9.17",
       "summary": "Comment badges no longer show wrong numbers.",
@@ -55,10 +66,10 @@
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1796923884998
+      "releasedAtUtc": 1797406492207
     },
     {
-      "id": "manual-1.9.16-6",
+      "id": "manual-1.9.16-7",
       "version": "1.9.16",
       "title": "Release 1.9.16",
       "summary": "Internal cleanup; no behavior change.",
@@ -66,10 +77,10 @@
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1796837484998
+      "releasedAtUtc": 1797320092207
     },
     {
-      "id": "manual-1.9.15-7",
+      "id": "manual-1.9.15-8",
       "version": "1.9.15",
       "title": "Release 1.9.15",
       "summary": "Safer file names for downloaded files.",
@@ -77,10 +88,10 @@
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1796751084998
+      "releasedAtUtc": 1797233692207
     },
     {
-      "id": "manual-1.9.14-8",
+      "id": "manual-1.9.14-9",
       "version": "1.9.14",
       "title": "Release 1.9.14",
       "summary": "Security hardening around internal messaging.",
@@ -88,10 +99,10 @@
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1796664684998
+      "releasedAtUtc": 1797147292207
     },
     {
-      "id": "manual-1.9.13-9",
+      "id": "manual-1.9.13-10",
       "version": "1.9.13",
       "title": "Release 1.9.13",
       "summary": "Security hardening around file download links.",
@@ -99,10 +110,10 @@
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1796578284998
+      "releasedAtUtc": 1797060892207
     },
     {
-      "id": "manual-1.9.12-10",
+      "id": "manual-1.9.12-11",
       "version": "1.9.12",
       "title": "Release 1.9.12",
       "summary": "A refreshed look for the popup, options page, and the buttons inside Classroom.",
@@ -110,10 +121,10 @@
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1796491884998
+      "releasedAtUtc": 1796974492207
     },
     {
-      "id": "manual-1.9.11-11",
+      "id": "manual-1.9.11-12",
       "version": "1.9.11",
       "title": "Release 1.9.11",
       "summary": "On Firefox we now ask before sending anonymous usage stats, and you can turn them off completely.",
@@ -121,10 +132,10 @@
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1796405484998
+      "releasedAtUtc": 1796888092207
     },
     {
-      "id": "manual-1.9.10-12",
+      "id": "manual-1.9.10-13",
       "version": "1.9.10",
       "title": "Release 1.9.10",
       "summary": "Badges and download buttons now work with the keyboard alone.",
@@ -132,10 +143,10 @@
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1796319084998
+      "releasedAtUtc": 1796801692207
     },
     {
-      "id": "manual-1.9.9-13",
+      "id": "manual-1.9.9-14",
       "version": "1.9.9",
       "title": "Release 1.9.9",
       "summary": "Buttons appear faster on busy class pages.",
@@ -143,10 +154,10 @@
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1796232684998
+      "releasedAtUtc": 1796715292207
     },
     {
-      "id": "manual-1.9.8-14",
+      "id": "manual-1.9.8-15",
       "version": "1.9.8",
       "title": "Release 1.9.8",
       "summary": "Highlight overlays look right on right-to-left pages, and the page layout is left alone.",
@@ -154,10 +165,10 @@
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1796146284998
+      "releasedAtUtc": 1796628892207
     },
     {
-      "id": "manual-1.9.7-15",
+      "id": "manual-1.9.7-16",
       "version": "1.9.7",
       "title": "Release 1.9.7",
       "summary": "Internal quality work; no behavior change.",
@@ -165,10 +176,10 @@
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1796059884998
+      "releasedAtUtc": 1796542492207
     },
     {
-      "id": "manual-1.9.6-16",
+      "id": "manual-1.9.6-17",
       "version": "1.9.6",
       "title": "Release 1.9.6",
       "summary": "Snappier detection on long Classroom pages.",
@@ -176,10 +187,10 @@
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1795973484998
+      "releasedAtUtc": 1796456092207
     },
     {
-      "id": "manual-1.9.5-17",
+      "id": "manual-1.9.5-18",
       "version": "1.9.5",
       "title": "Release 1.9.5",
       "summary": "Several behind-the-scenes download bugs fixed.",
@@ -187,10 +198,10 @@
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1795887084998
+      "releasedAtUtc": 1796369692207
     },
     {
-      "id": "manual-1.9.4-18",
+      "id": "manual-1.9.4-19",
       "version": "1.9.4",
       "title": "Release 1.9.4",
       "summary": "Brave is detected correctly again.",
@@ -198,10 +209,10 @@
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1795800684998
+      "releasedAtUtc": 1796283292207
     },
     {
-      "id": "manual-1.8.7-19",
+      "id": "manual-1.8.7-20",
       "version": "1.8.7",
       "title": "Release 1.8.7",
       "summary": "The site catches up with months of shipped work: a warmer look, real social proof, and live numbers — with the privacy copy now stating exactly what is true.",
@@ -223,10 +234,10 @@
       "fixed": [
         "Fixed the support button rendering as an empty image in production (the SVG asset was referenced but never committed)."
       ],
-      "releasedAtUtc": 1795714284998
+      "releasedAtUtc": 1796196892207
     },
     {
-      "id": "manual-1.8.1-20",
+      "id": "manual-1.8.1-21",
       "version": "1.8.1",
       "title": "Release 1.8.1",
       "summary": "The site gets a calmer, more personal feel: the background follows your cursor and the footer blends into the page.",
@@ -245,10 +256,10 @@
         "Fixed a duplicated static grid showing on the FAQ, Privacy, and Changelog pages.",
         "Fixed a slight horizontal scroll caused by decorative background glow bleeding past the screen edge."
       ],
-      "releasedAtUtc": 1795627884998
+      "releasedAtUtc": 1796110492207
     },
     {
-      "id": "manual-1.8.0-21",
+      "id": "manual-1.8.0-22",
       "version": "1.8.0",
       "title": "Release 1.8.0",
       "summary": "The no-dead-ends release: every download either succeeds or tells you exactly what to do next — with automatic retries, honest timeouts, and an adversarial test program proving it.",
@@ -270,10 +281,10 @@
       "fixed": [
         "Fixed Sheets attachment downloads being rejected as invalid URLs."
       ],
-      "releasedAtUtc": 1795541484998
+      "releasedAtUtc": 1796024092207
     },
     {
-      "id": "manual-1.7.9-22",
+      "id": "manual-1.7.9-23",
       "version": "1.7.9",
       "title": "Release 1.7.9",
       "summary": "Firefox download reporting is now fully honest: success is only reported when the browser confirms the file finished.",
@@ -285,10 +296,10 @@
         "Firefox downloads report success only on actual completion — no more phantom successes that later vanish."
       ],
       "fixed": [],
-      "releasedAtUtc": 1795455084998
+      "releasedAtUtc": 1795937692207
     },
     {
-      "id": "manual-1.7.8-23",
+      "id": "manual-1.7.8-24",
       "version": "1.7.8",
       "title": "Release 1.7.8",
       "summary": "Stalled downloads now resolve honestly, and sign-in/error pages are never saved as fake downloads.",
@@ -303,10 +314,10 @@
       "fixed": [
         "Fixed sign-in and error pages being saved as fake download files — they are now detected and reported as sign-in errors."
       ],
-      "releasedAtUtc": 1795368684998
+      "releasedAtUtc": 1795851292207
     },
     {
-      "id": "manual-1.7.7-24",
+      "id": "manual-1.7.7-25",
       "version": "1.7.7",
       "title": "Release 1.7.7",
       "summary": "Every download failure now has a classified, actionable outcome.",
@@ -323,10 +334,10 @@
       "fixed": [
         "Fixed cancellations made from the browser's own download panel showing as errors — they now correctly show as cancelled."
       ],
-      "releasedAtUtc": 1795282284998
+      "releasedAtUtc": 1795764892207
     },
     {
-      "id": "manual-1.7.6-25",
+      "id": "manual-1.7.6-26",
       "version": "1.7.6",
       "title": "Release 1.7.6",
       "summary": "Internal hardening: a corpus of eleven real-world download failure scenarios now runs against both the engine's brain and its implementation, and they must agree on every outcome.",
@@ -334,10 +345,10 @@
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1795195884998
+      "releasedAtUtc": 1795678492207
     },
     {
-      "id": "manual-1.7.5-26",
+      "id": "manual-1.7.5-27",
       "version": "1.7.5",
       "title": "Release 1.7.5",
       "summary": "The test simulator learned six new real-world failure shapes — server errors, sign-in redirects, mid-download connection drops, slow streams, empty files and quota pages — so the engine can be verified against them.",
@@ -345,10 +356,10 @@
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1795109484998
+      "releasedAtUtc": 1795592092207
     },
     {
-      "id": "manual-1.7.4-27",
+      "id": "manual-1.7.4-28",
       "version": "1.7.4",
       "title": "Release 1.7.4",
       "summary": "Rendering groundwork for the next engine generation: all page observation now flows through one shared, throttled observer.",
@@ -356,10 +367,10 @@
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1795023084998
+      "releasedAtUtc": 1795505692207
     },
     {
-      "id": "manual-1.7.3-28",
+      "id": "manual-1.7.3-29",
       "version": "1.7.3",
       "title": "Release 1.7.3",
       "summary": "Download All is now fully stabilized and the automated QA suite covers the entire manual runbook.",
@@ -373,10 +384,10 @@
         "Fixed the root cause of Download All groups hanging on \"Downloading…\" forever.",
         "Fixed Download All progress not updating when the Classroom tab was in the background."
       ],
-      "releasedAtUtc": 1794936684998
+      "releasedAtUtc": 1795419292207
     },
     {
-      "id": "manual-1.7.2-29",
+      "id": "manual-1.7.2-30",
       "version": "1.7.2",
       "title": "Release 1.7.2",
       "summary": "The Engine Mode switch shipped in popup settings (Legacy / New) with live switching and one-click rollback, and page detection is now wired to the download engine through one typed bridge.",
@@ -384,10 +395,10 @@
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1794850284998
+      "releasedAtUtc": 1795332892207
     },
     {
-      "id": "manual-1.7.1-30",
+      "id": "manual-1.7.1-31",
       "version": "1.7.1",
       "title": "Release 1.7.1",
       "summary": "The engine's internals now communicate through a typed event bus — the architectural groundwork that lets every later change be measured and rolled back independently.",
@@ -395,10 +406,10 @@
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1794763884998
+      "releasedAtUtc": 1795246492207
     },
     {
-      "id": "manual-1.7.0-31",
+      "id": "manual-1.7.0-32",
       "version": "1.7.0",
       "title": "Release 1.7.0",
       "summary": "Zero-window downloads verified end-to-end: the old background-tab workaround is fully removed, and a locked test file proves the invisible account fallback completes real downloads.",
@@ -406,10 +417,10 @@
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1794677484998
+      "releasedAtUtc": 1795160092207
     },
     {
-      "id": "manual-1.6.9-32",
+      "id": "manual-1.6.9-33",
       "version": "1.6.9",
       "title": "Release 1.6.9",
       "summary": "The fix for the most-reported download bug: files that start but fail now quietly try your other signed-in accounts, and downloads go straight through Google's direct file endpoint.",
@@ -423,10 +434,10 @@
         "Fixed \"files start but fail\" reports on Firefox-family browsers (zen) and Brave.",
         "Fixed Download All groups with one broken file hanging instead of settling."
       ],
-      "releasedAtUtc": 1794591084998
+      "releasedAtUtc": 1795073692207
     },
     {
-      "id": "manual-1.6.8-33",
+      "id": "manual-1.6.8-34",
       "version": "1.6.8",
       "title": "Release 1.6.8",
       "summary": "The automated QA pipeline now replays the entire manual test runbook in real browsers — including real downloads verified byte-for-byte.",
@@ -434,10 +445,10 @@
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1794504684998
+      "releasedAtUtc": 1794987292207
     },
     {
-      "id": "manual-1.6.7-34",
+      "id": "manual-1.6.7-35",
       "version": "1.6.7",
       "title": "Release 1.6.7",
       "summary": "Foundation for the automated QA program: a local, deterministic Google Classroom simulator that serves real downloadable files under the real Classroom origins.",
@@ -445,10 +456,10 @@
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1794418284998
+      "releasedAtUtc": 1794900892207
     },
     {
-      "id": "manual-1.6.6-35",
+      "id": "manual-1.6.6-36",
       "version": "1.6.6",
       "title": "Release 1.6.6",
       "summary": "Detection and naming hardening: localized type labels no longer leak into filenames, download state races are fixed, and Sheets attachments get their buttons back.",
@@ -464,10 +475,10 @@
         "Fixed download state races where concurrent downloads of the same file could cross wires.",
         "Fixed Google Sheets attachments not getting download buttons."
       ],
-      "releasedAtUtc": 1794331884998
+      "releasedAtUtc": 1794814492207
     },
     {
-      "id": "manual-1.6.5-36",
+      "id": "manual-1.6.5-37",
       "version": "1.6.5",
       "title": "Release 1.6.5",
       "summary": "More detection accuracy fixes: comment counts survive markup drift, exclusions match whole tokens, and localized dates parse correctly.",
@@ -475,10 +486,10 @@
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1794245484998
+      "releasedAtUtc": 1794728092207
     },
     {
-      "id": "manual-1.6.4-37",
+      "id": "manual-1.6.4-38",
       "version": "1.6.4",
       "title": "Release 1.6.4",
       "summary": "Exclusion matching now operates on whole words, eliminating a family of false-positive detections.",
@@ -486,10 +497,10 @@
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1794159084998
+      "releasedAtUtc": 1794641692207
     },
     {
-      "id": "manual-1.6.3-38",
+      "id": "manual-1.6.3-39",
       "version": "1.6.3",
       "title": "Release 1.6.3",
       "summary": "Detection defenses: number extraction now sanity-checks the page before trusting it.",
@@ -497,10 +508,10 @@
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1794072684998
+      "releasedAtUtc": 1794555292207
     },
     {
-      "id": "manual-1.6.2-39",
+      "id": "manual-1.6.2-40",
       "version": "1.6.2",
       "title": "Release 1.6.2",
       "summary": "Detection accuracy across scripts: Armenian keywords, exact word-number matching, and Arabic diacritic folding fixed.",
@@ -508,10 +519,10 @@
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1793986284998
+      "releasedAtUtc": 1794468892207
     },
     {
-      "id": "manual-1.6.1-40",
+      "id": "manual-1.6.1-41",
       "version": "1.6.1",
       "title": "Release 1.6.1",
       "summary": "The Engine V4 foundation: a measurable accuracy standard for the detection engine, a pure download state machine, and hardened release gates. Everything after this version is measured against a fixed corpus.",
@@ -525,10 +536,10 @@
       ],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1793899884998
+      "releasedAtUtc": 1794382492207
     },
     {
-      "id": "manual-1.6.0-41",
+      "id": "manual-1.6.0-42",
       "version": "1.6.0",
       "title": "Release 1.6.0",
       "summary": "The Engine V4 foundation: a measurable accuracy standard for the detection engine, a pure download state machine, and hardened release gates — plus the security-audit roll-up that closed the 1.5 line. Everything after this version is measured against a fixed corpus.",
@@ -549,10 +560,10 @@
         "Fixed a race condition where concurrent downloads of the same file could cross wires.",
         "Removed an unused browser permission (least privilege)."
       ],
-      "releasedAtUtc": 1793813484998
+      "releasedAtUtc": 1794296092207
     },
     {
-      "id": "manual-1.5.9-42",
+      "id": "manual-1.5.9-43",
       "version": "1.5.9",
       "title": "Release 1.5.9",
       "summary": "A batch of reviewed, low-risk fixes and cleanups rolled into one stable release.",
@@ -560,10 +571,10 @@
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1793727084998
+      "releasedAtUtc": 1794209692207
     },
     {
-      "id": "manual-1.5.8-43",
+      "id": "manual-1.5.8-44",
       "version": "1.5.8",
       "title": "Release 1.5.8",
       "summary": "Faster page scanning and a fully accessible popup.",
@@ -575,10 +586,10 @@
         "Optimized DOM traversal with combined CSS selectors for faster scans on busy pages."
       ],
       "fixed": [],
-      "releasedAtUtc": 1793640684998
+      "releasedAtUtc": 1794123292207
     },
     {
-      "id": "manual-1.5.7-44",
+      "id": "manual-1.5.7-45",
       "version": "1.5.7",
       "title": "Release 1.5.7",
       "summary": "A security-hardening release: the developer debug surface now escapes all runtime values before rendering.",
@@ -586,10 +597,10 @@
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1793554284998
+      "releasedAtUtc": 1794036892207
     },
     {
-      "id": "manual-1.5.6-45",
+      "id": "manual-1.5.6-46",
       "version": "1.5.6",
       "title": "Release 1.5.6",
       "summary": "A security-and-accessibility release: cryptographically secure download identifiers, fully labeled controls, and deeper Student Work test coverage.",
@@ -597,10 +608,10 @@
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1793467884998
+      "releasedAtUtc": 1793950492207
     },
     {
-      "id": "manual-1.5.5-46",
+      "id": "manual-1.5.5-47",
       "version": "1.5.5",
       "title": "Release 1.5.5",
       "summary": "A leaner packaging release focused on reducing extension size while preserving the same classroom behavior.",
@@ -618,10 +629,10 @@
       "fixed": [
         "Fixed extension package bloat that increased install and update cost on slower networks."
       ],
-      "releasedAtUtc": 1793381484998
+      "releasedAtUtc": 1793864092207
     },
     {
-      "id": "manual-1.5.4-47",
+      "id": "manual-1.5.4-48",
       "version": "1.5.4",
       "title": "Release 1.5.4",
       "summary": "A performance-focused release with two measurable speed upgrades in scan and download orchestration paths.",
@@ -641,10 +652,10 @@
       "fixed": [
         "Fixed repeated heavy-pass work that could slow down larger Classroom pages."
       ],
-      "releasedAtUtc": 1793295084998
+      "releasedAtUtc": 1793777692207
     },
     {
-      "id": "manual-1.5.3-48",
+      "id": "manual-1.5.3-49",
       "version": "1.5.3",
       "title": "Release 1.5.3",
       "summary": "Introduced a new detection layer for flags and files to keep ownership mapping stable across complex Classroom layouts.",
@@ -662,10 +673,10 @@
       "fixed": [
         "Fixed edge cases where shared wrappers could cause mis-scoped file or flag decisions."
       ],
-      "releasedAtUtc": 1793208684998
+      "releasedAtUtc": 1793691292207
     },
     {
-      "id": "manual-1.5.2-49",
+      "id": "manual-1.5.2-50",
       "version": "1.5.2",
       "title": "Release 1.5.2",
       "summary": "A focused stabilization release delivering bug fixes and stronger security hardening for production classrooms.",
@@ -683,10 +694,10 @@
       "fixed": [
         "Fixed download-state and mapping regressions that could impact reliability under mixed attachment sets."
       ],
-      "releasedAtUtc": 1793122284998
+      "releasedAtUtc": 1793604892207
     },
     {
-      "id": "manual-1.5.1-50",
+      "id": "manual-1.5.1-51",
       "version": "1.5.1",
       "title": "Release 1.5.1",
       "summary": "Expanded real-world support for the Student Work tap so teachers can download attached files and media directly from submissions.",
@@ -704,10 +715,10 @@
       "fixed": [
         "Fixed early Student Work gaps where some submissions were not reachable through the normal download UX."
       ],
-      "releasedAtUtc": 1793035884998
+      "releasedAtUtc": 1793518492207
     },
     {
-      "id": "manual-1.5.0-51",
+      "id": "manual-1.5.0-52",
       "version": "1.5.0",
       "title": "Release 1.5.0",
       "summary": "This is the best and most reliable state the extension has reached so far. Download buttons, flag placement, and post detection are now much more accurate in real Google Classroom usage.",
@@ -735,10 +746,10 @@
         "Fixed duplicate or nested flag borders on some posts.",
         "Fixed download states that could stay stuck even after the browser finished the file."
       ],
-      "releasedAtUtc": 1792949484998
+      "releasedAtUtc": 1793432092207
     },
     {
-      "id": "manual-1.4.0-52",
+      "id": "manual-1.4.0-53",
       "version": "1.4.0",
       "title": "Release 1.4.0",
       "summary": "A major under-the-hood release that introduced the V2 engine foundation. It made the extension safer to improve without breaking the stable experience you already rely on.",
@@ -758,10 +769,10 @@
       "fixed": [
         "Fixed several fragile internal paths by giving the extension clearer runtime boundaries."
       ],
-      "releasedAtUtc": 1792863084998
+      "releasedAtUtc": 1793345692207
     },
     {
-      "id": "manual-1.3.9-53",
+      "id": "manual-1.3.9-54",
       "version": "1.3.9",
       "title": "Release 1.3.9",
       "summary": "Improved release consistency and user-facing clarity across the website and extension experiences.",
@@ -785,10 +796,10 @@
         "Fixed issues where changelog visibility could be inconsistent across surfaces.",
         "Fixed multiple reliability edge cases in update-state handling."
       ],
-      "releasedAtUtc": 1792776684998
+      "releasedAtUtc": 1793259292207
     },
     {
-      "id": "manual-1.3.8-54",
+      "id": "manual-1.3.8-55",
       "version": "1.3.8",
       "title": "Release 1.3.8",
       "summary": "Improved changelog reliability so users always receive updates, even when the version number stays the same.",
@@ -812,10 +823,10 @@
         "Fixed same-version publish cases where users could miss new changelog updates.",
         "Fixed stale version-pill and changelog content after changelog updates."
       ],
-      "releasedAtUtc": 1792690284998
+      "releasedAtUtc": 1793172892207
     },
     {
-      "id": "manual-1.3.7-55",
+      "id": "manual-1.3.7-56",
       "version": "1.3.7",
       "title": "Release 1.3.7",
       "summary": "Improved daily reliability and clearer release communication for normal users.",
@@ -839,10 +850,10 @@
         "Fixed cancelled-download accounting edge cases.",
         "Fixed intermittent long-run progress-state inconsistencies."
       ],
-      "releasedAtUtc": 1792603884998
+      "releasedAtUtc": 1793086492207
     },
     {
-      "id": "manual-1.3.6-56",
+      "id": "manual-1.3.6-57",
       "version": "1.3.6",
       "title": "Release 1.3.6",
       "summary": "Focused on stability and compatibility hardening for heavy classroom workloads.",
@@ -866,10 +877,10 @@
         "Fixed stuck-progress scenarios during long runs.",
         "Fixed dependency-path compatibility friction."
       ],
-      "releasedAtUtc": 1792517484998
+      "releasedAtUtc": 1793000092207
     },
     {
-      "id": "manual-1.3.0-57",
+      "id": "manual-1.3.0-58",
       "version": "1.3.0",
       "title": "Release 1.3.0",
       "summary": "Delivered major reliability, remote-config, and analytics improvements.",
@@ -893,10 +904,10 @@
         "Fixed remote-config application issues on key limits and timing.",
         "Fixed queue integrity mismatch handling to avoid data drops."
       ],
-      "releasedAtUtc": 1792431084998
+      "releasedAtUtc": 1792913692207
     },
     {
-      "id": "manual-1.2.7-58",
+      "id": "manual-1.2.7-59",
       "version": "1.2.7",
       "title": "Release 1.2.7",
       "summary": "Broad security and reliability hardening across extension behavior.",
@@ -920,10 +931,10 @@
         "Fixed multiple reliability edge cases found during hardening.",
         "Fixed several production stability regressions."
       ],
-      "releasedAtUtc": 1792344684998
+      "releasedAtUtc": 1792827292207
     },
     {
-      "id": "manual-1.2.3-59",
+      "id": "manual-1.2.3-60",
       "version": "1.2.3",
       "title": "Release 1.2.3",
       "summary": "Usability and telemetry consistency release.",
@@ -941,10 +952,10 @@
       "fixed": [
         "Fixed inconsistent telemetry fields in specific event paths."
       ],
-      "releasedAtUtc": 1792258284998
+      "releasedAtUtc": 1792740892207
     },
     {
-      "id": "manual-1.2.2-60",
+      "id": "manual-1.2.2-61",
       "version": "1.2.2",
       "title": "Release 1.2.2",
       "summary": "Cancel-flow polish release.",
@@ -962,10 +973,10 @@
       "fixed": [
         "Fixed inconsistent cleanup after cancellation."
       ],
-      "releasedAtUtc": 1792171884998
+      "releasedAtUtc": 1792654492207
     },
     {
-      "id": "manual-1.2.1-61",
+      "id": "manual-1.2.1-62",
       "version": "1.2.1",
       "title": "Release 1.2.1",
       "summary": "Unified cancel-system iteration release.",
@@ -983,10 +994,10 @@
       "fixed": [
         "Fixed slow cancel-state reflection edge cases."
       ],
-      "releasedAtUtc": 1792085484998
+      "releasedAtUtc": 1792568092207
     },
     {
-      "id": "manual-1.2.0-62",
+      "id": "manual-1.2.0-63",
       "version": "1.2.0",
       "title": "Release 1.2.0",
       "summary": "Cancel feature baseline release.",
@@ -1004,10 +1015,10 @@
       "fixed": [
         "Fixed flow limitations where in-flight operations could not be interrupted."
       ],
-      "releasedAtUtc": 1791999084998
+      "releasedAtUtc": 1792481692207
     },
     {
-      "id": "manual-1.1.10-63",
+      "id": "manual-1.1.10-64",
       "version": "1.1.10",
       "title": "Release 1.1.10",
       "summary": "Late 1.1 line reliability release.",
@@ -1025,10 +1036,10 @@
       "fixed": [
         "Fixed regressions discovered across prolonged usage sessions."
       ],
-      "releasedAtUtc": 1791912684998
+      "releasedAtUtc": 1792395292207
     },
     {
-      "id": "manual-1.1.5-64",
+      "id": "manual-1.1.5-65",
       "version": "1.1.5",
       "title": "Release 1.1.5",
       "summary": "Mid 1.1 quality and compatibility release.",
@@ -1046,10 +1057,10 @@
       "fixed": [
         "Fixed minor behavior mismatches in repeated task flows."
       ],
-      "releasedAtUtc": 1791826284998
+      "releasedAtUtc": 1792308892207
     },
     {
-      "id": "manual-1.1.1-65",
+      "id": "manual-1.1.1-66",
       "version": "1.1.1",
       "title": "Release 1.1.1",
       "summary": "Post-1.1 stabilization release.",
@@ -1067,10 +1078,10 @@
       "fixed": [
         "Fixed early 1.1 edge-case runtime failures."
       ],
-      "releasedAtUtc": 1791739884998
+      "releasedAtUtc": 1792222492207
     },
     {
-      "id": "manual-1.1.0-66",
+      "id": "manual-1.1.0-67",
       "version": "1.1.0",
       "title": "Release 1.1.0",
       "summary": "Feature and packaging expansion release.",
@@ -1088,10 +1099,10 @@
       "fixed": [
         "Fixed packaging and configuration mismatches."
       ],
-      "releasedAtUtc": 1791653484998
+      "releasedAtUtc": 1792136092207
     },
     {
-      "id": "manual-1.0.1-67",
+      "id": "manual-1.0.1-68",
       "version": "1.0.1",
       "title": "Release 1.0.1",
       "summary": "Post-launch stabilization release.",
@@ -1109,10 +1120,10 @@
       "fixed": [
         "Fixed first-wave regressions after 1.0.0 rollout."
       ],
-      "releasedAtUtc": 1791567084998
+      "releasedAtUtc": 1792049692207
     },
     {
-      "id": "manual-1.0.0-68",
+      "id": "manual-1.0.0-69",
       "version": "1.0.0",
       "title": "Release 1.0.0",
       "summary": "First stable production release.",
@@ -1130,7 +1141,7 @@
       "fixed": [
         "Fixed pre-stable blockers before public release."
       ],
-      "releasedAtUtc": 1791480684998
+      "releasedAtUtc": 1791963292207
     }
   ]
 }
