@@ -1,0 +1,146 @@
+// filepath: tests/non-download-events.test.ts
+import { describe, it, expect } from "vitest";
+import { DownloadsDurable } from "../src/downloads_do";
+import type { Env } from "../src/types";
+import type { DurableObjectState } from "@cloudflare/workers-types";
+
+const STORAGE_KEY = "analytics_state";
+
+// MockStorage/MockState copied from tests/quota-guard.test.ts.
+class MockStorage {
+  private map = new Map<string, unknown>();
+  private alarm: number | null = null;
+
+  seed(key: string, value: unknown): void {
+    this.map.set(key, value);
+  }
+
+  async get<T>(key: string): Promise<T | undefined> {
+    return this.map.get(key);
+  }
+
+  async put(key: string, value: unknown): Promise<void> {
+    this.map.set(key, value);
+  }
+
+  async delete(key: string): Promise<void> {
+    this.map.delete(key);
+  }
+
+  async getAlarm(): Promise<number | null> {
+    return this.alarm;
+  }
+
+  async setAlarm(ts: number): Promise<void> {
+    this.alarm = ts;
+  }
+
+  async deleteAlarm(): Promise<void> {
+    this.alarm = null;
+  }
+}
+
+class MockState {
+  storage = new MockStorage();
+  pending: Promise<unknown>[] = [];
+
+  waitUntil(promise: Promise<unknown>) {
+    this.pending.push(promise.catch(() => {}));
+  }
+
+  async drain(): Promise<void> {
+    await Promise.all(this.pending);
+    this.pending = [];
+  }
+}
+
+function makeDO() {
+  const state = new MockState();
+  const env: Env = {
+    DO_SHARED_SECRET: "secret",
+    MAX_BATCH_EVENTS: "10000",
+  } as Env;
+  const obj = new DownloadsDurable(state as unknown as DurableObjectState, env);
+  return { state, obj };
+}
+
+// 2026-12 incident: extension 1.9.21 sends entitlement_check analytics events
+// (status "cancelled" when unlicensed). The DO counted every event as a
+// download, so the public total jumped from ~1.3k/day to 100k+/day.
+type StatsBody = {
+  totalEvents: number;
+  totalDownloads: number;
+  totalSuccess: number;
+  totalFail: number;
+  totalCancelled: number;
+  counters?: { byType?: Record<string, number>; byCountry?: Record<string, number> };
+};
+
+const base = {
+  browser: "chrome",
+  os: "win",
+  ext_version: "1.9.21",
+  duration_ms: 0,
+  bypass_used: false,
+  language: "en",
+  country: "pk",
+};
+
+async function track(obj: DownloadsDurable, events: Array<Record<string, unknown>>, batch: string) {
+  const res = await obj.fetch(
+    new Request("http://do/track", {
+      method: "POST",
+      body: JSON.stringify({ events, clientBatchId: batch }),
+    }),
+  );
+  expect(res.status).toBe(202);
+}
+
+describe("non-download analytics events", () => {
+  it("never count as downloads, successes, fails or countries", async () => {
+    const { obj } = makeDO();
+    const now = Date.now();
+    await track(
+      obj,
+      [
+        { ...base, id: "e1", timestamp: now, status: "cancelled", file_type: "entitlement_check" },
+        { ...base, id: "e2", timestamp: now, status: "success", file_type: "engine_router_decision" },
+        { ...base, id: "e3", timestamp: now, status: "fail", file_type: "runtime_error" },
+        { ...base, id: "e4", timestamp: now, status: "success", file_type: "pdf" },
+        { ...base, id: "e5", timestamp: now, status: "fail", file_type: "docx" },
+      ],
+      "b1",
+    );
+    const stats = (await (await obj.fetch(new Request("http://do/stats"))).json()) as StatsBody;
+    expect(stats.totalEvents).toBe(5);
+    expect(stats.totalDownloads).toBe(2);
+    expect(stats.totalSuccess).toBe(1);
+    expect(stats.totalFail).toBe(1);
+    expect(stats.totalCancelled).toBe(0);
+    // type counters still record them for diagnostics
+    expect(stats.counters?.byType?.entitlement_check).toBe(1);
+    expect(stats.counters?.byCountry?.pk).toBe(2);
+  });
+
+  it("corrects an inflated stored total once, on load, without double-subtracting", async () => {
+    const state = new MockState();
+    state.storage.seed(STORAGE_KEY, {
+      totalEvents: 1000,
+      totalDownloads: 1000,
+      totalSuccess: 300,
+      totalFail: 50,
+      totalCancelled: 650,
+      counters: { byType: { pdf: 300, docx: 50, entitlement_check: 640, runtime_error: 10 } },
+    });
+    const env = { DO_SHARED_SECRET: "secret", MAX_BATCH_EVENTS: "10000" } as Env;
+    const obj = new DownloadsDurable(state as unknown as DurableObjectState, env);
+    const stats = (await (await obj.fetch(new Request("http://do/stats"))).json()) as StatsBody;
+    expect(stats.totalDownloads).toBe(350);
+    // A new entitlement event after the fix must not trigger a second subtraction.
+    await track(obj, [{ ...base, id: "n1", timestamp: Date.now(), status: "cancelled", file_type: "entitlement_check" }], "b2");
+    await state.drain();
+    const again = new DownloadsDurable(state as unknown as DurableObjectState, env);
+    const stats2 = (await (await again.fetch(new Request("http://do/stats"))).json()) as StatsBody;
+    expect(stats2.totalDownloads).toBe(350);
+  });
+});

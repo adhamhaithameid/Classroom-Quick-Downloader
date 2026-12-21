@@ -1,5 +1,6 @@
 // filepath: cloudflare-worker/src/downloads_do.ts
 
+import { isDownloadFileType } from "./download-types";
 import type {
   Counters,
   RetryState,
@@ -245,6 +246,8 @@ type DurableStateShape = {
   totalSuccess: number;
   totalFail: number;
   totalCancelled: number;
+  /** One-time fix applied: non-download events removed from totalDownloads. */
+  nonDownloadCorrectionV1?: boolean;
   pendingEvents: number;
   lastEventAt: number | null;
   lastFlushAt: number | null;
@@ -2429,6 +2432,7 @@ export class DownloadsDurable {
       totalSuccess: stored.totalSuccess ?? base.totalSuccess,
       totalFail: stored.totalFail ?? base.totalFail,
       totalCancelled: stored.totalCancelled ?? base.totalCancelled,
+      nonDownloadCorrectionV1: stored.nonDownloadCorrectionV1 === true,
       pendingEvents: stored.pendingEvents ?? base.pendingEvents,
       lastEventAt: stored.lastEventAt ?? base.lastEventAt,
       lastFlushAt: stored.lastFlushAt ?? base.lastFlushAt,
@@ -2891,6 +2895,20 @@ export class DownloadsDurable {
       lastHealthStatus: stored.lastHealthStatus ?? base.lastHealthStatus,
       lastHealthNotifyAt: stored.lastHealthNotifyAt ?? base.lastHealthNotifyAt,
     };
+
+    // 2026-12 fix: before download-types.ts, every /track event raised
+    // totalDownloads, including entitlement checks. byType counted the same
+    // events, so subtracting its non-download types restores the real total.
+    // In memory only (load() must not write); the flag persists with the next
+    // regular persist(), so the subtraction runs exactly once.
+    if (this.data.nonDownloadCorrectionV1 !== true) {
+      let nonDownloads = 0;
+      for (const [type, count] of Object.entries(this.data.counters.byType)) {
+        if (!isDownloadFileType(type) && Number.isFinite(count) && count > 0) nonDownloads += count;
+      }
+      this.data.totalDownloads = Math.max(0, this.data.totalDownloads - nonDownloads);
+      this.data.nonDownloadCorrectionV1 = true;
+    }
 
     // Re-assemble sharded state (see SHARDED STATE STORAGE note). Shard keys
     // win when present; a legacy single-blob deployment migrates transparently
@@ -4531,15 +4549,19 @@ export class DownloadsDurable {
       acceptedIds.push(eventId);
       acceptedSeqs.push([eventId, ev.seq]);
       
-      // totalDownloads = all download attempts (success + fail)
-      this.d.totalDownloads += eventCount;
-
-      if (ev.status === "success") {
-        this.d.totalSuccess += eventCount;
-      } else if (ev.status === "cancelled") {
-        this.d.totalCancelled += eventCount;
-      } else {
-        this.d.totalFail += eventCount;
+      // totalDownloads = all download attempts (success + fail). Events that
+      // are not downloads (entitlement checks, router decisions, runtime
+      // errors) stay out of every download counter.
+      const isDownload = isDownloadFileType(ev.file_type);
+      if (isDownload) {
+        this.d.totalDownloads += eventCount;
+        if (ev.status === "success") {
+          this.d.totalSuccess += eventCount;
+        } else if (ev.status === "cancelled") {
+          this.d.totalCancelled += eventCount;
+        } else {
+          this.d.totalFail += eventCount;
+        }
       }
 
       this.d.pendingEvents += eventCount;
@@ -4571,8 +4593,10 @@ export class DownloadsDurable {
         countryFromRequest ||
         "unknown"
       ).toLowerCase();
-      c.byCountry[effectiveCountry] =
-        (c.byCountry[effectiveCountry] || 0) + eventCount;
+      if (isDownload) {
+        c.byCountry[effectiveCountry] =
+          (c.byCountry[effectiveCountry] || 0) + eventCount;
+      }
 
       // NEW: error-type counter (only for fails)
       if (ev.status === "fail") {
@@ -7043,11 +7067,11 @@ export class DownloadsDurable {
     for (const ev of events) {
       const weight = this.normalizeEventCount(ev.count);
       summary.totals.totalEvents += weight;
-      summary.totals.totalDownloads += weight; // All events are download attempts
-      
-      if (ev.status === "success") summary.totals.totalSuccess += weight;
-      else if (ev.status === "cancelled") summary.totals.totalFail += weight;
-      else summary.totals.totalFail += weight;
+      if (isDownloadFileType(ev.file_type)) {
+        summary.totals.totalDownloads += weight;
+        if (ev.status === "success") summary.totals.totalSuccess += weight;
+        else summary.totals.totalFail += weight;
+      }
 
       // Aggregations
       const browser = (ev.browser || "unknown").toLowerCase();
@@ -7162,13 +7186,14 @@ export class DownloadsDurable {
     for (const ev of events) {
       const weight = this.normalizeEventCount(ev.count);
       totals.totalEvents += weight;
-      // totalDownloads = all download attempts (success + fail)
-      totals.totalDownloads += weight;
-      
-      if (ev.status === "success") {
-        totals.totalSuccess += weight;
-      } else {
-        totals.totalFail += weight;
+      // totalDownloads = download attempts only (see download-types.ts)
+      if (isDownloadFileType(ev.file_type)) {
+        totals.totalDownloads += weight;
+        if (ev.status === "success") {
+          totals.totalSuccess += weight;
+        } else {
+          totals.totalFail += weight;
+        }
       }
 
       // Aggregate counters

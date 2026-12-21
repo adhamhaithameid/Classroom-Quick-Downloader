@@ -2264,6 +2264,55 @@ async function handleProtectedAdminEndpoint(request: Request, env: WorkerEnv): P
 // Proxy to Durable Object
 // ---------------------------------------------------------------------------
 
+// ── GET /changelog quota shield ─────────────────────────────────────────
+// Installed extensions poll GET /changelog. In 2026-12 the Durable Object hit
+// its free-tier request cap, /changelog failed, and old extension builds
+// retried on every service-worker wake: that storm used the worker's whole
+// 100k/day quota by 03:00 UTC. So: one DO call per isolate per TTL, the last
+// good body on DO failure, and an empty-but-ok body as the floor. A 200 ok
+// answer makes every extension build wait its normal 12h before the next try.
+const CHANGELOG_MEMO_TTL_MS = 10 * 60 * 1000;
+const CHANGELOG_BROWSER_MAX_AGE_S = 3600;
+let changelogMemo: { body: string; at: number } | null = null;
+
+export function clearChangelogMemoForTests(opts: { keepLastGood?: boolean } = {}): void {
+  if (opts.keepLastGood && changelogMemo) changelogMemo = { ...changelogMemo, at: 0 };
+  else changelogMemo = null;
+}
+
+function changelogResponse(body: string): Response {
+  return new Response(body, {
+    status: 200,
+    headers: {
+      "content-type": "application/json; charset=utf-8",
+      "cache-control": `public, max-age=${CHANGELOG_BROWSER_MAX_AGE_S}`,
+    },
+  });
+}
+
+async function handleChangelogShielded(request: Request, env: WorkerEnv): Promise<Response> {
+  const respond = (body: string) => withCors(request, changelogResponse(body), env);
+  const now = Date.now();
+  if (changelogMemo && now - changelogMemo.at < CHANGELOG_MEMO_TTL_MS) {
+    return respond(changelogMemo.body);
+  }
+  try {
+    const res = await proxyToDO(request, env);
+    if (res.ok) {
+      const body = await res.text();
+      const parsed = JSON.parse(body) as { ok?: unknown; entries?: unknown };
+      if (parsed?.ok === true && Array.isArray(parsed.entries)) {
+        changelogMemo = { body, at: now };
+        return respond(body);
+      }
+    }
+  } catch {
+    // DO over quota or unreachable: fall through to the last good body.
+  }
+  if (changelogMemo) return respond(changelogMemo.body);
+  return respond(JSON.stringify({ ok: true, entries: [], meta: { degraded: true } }));
+}
+
 async function proxyToDO(request: Request, env: WorkerEnv): Promise<Response> {
   const stub = getDownloadsStub(env);
   
@@ -3496,6 +3545,9 @@ export default {
     // LEGACY_CHANGELOG_DISABLED_END
 
     // Public endpoints (no auth required)
+    if (pathname === "/changelog" && request.method === "GET") {
+      return handleChangelogShielded(request, env);
+    }
     if (pathname === "/config" && request.method === "GET") {
       // Quota shield: edge-cached 120s (public CORS = ACAO *, safe to share);
       // browser max-age lets each install's fetch cache absorb rapid polls.
@@ -3505,7 +3557,6 @@ export default {
       (pathname === "/health" && request.method === "GET") ||
       (pathname === UPTIME_PING_PATH && request.method === "GET") ||
       (pathname === "/pipeline-health" && request.method === "GET") ||
-      (pathname === "/changelog" && request.method === "GET") ||
       (pathname === "/track" && request.method === "POST")
     ) {
       if (pathname === UPTIME_PING_PATH) {
