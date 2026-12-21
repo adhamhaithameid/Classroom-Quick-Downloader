@@ -107,6 +107,31 @@ describe('fetchWebsiteSnapshot', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it('replaces an expired stored snapshot with a newer bootstrap file when the worker is down', async () => {
+    // 2026-12: returning visitors kept March numbers (18,437 downloads) from
+    // localStorage while the worker answered 429 for the rest of the day.
+    const localStorage = createMemoryStorage();
+    const old = makeStoredSnapshot('ws-public-website-snapshot-old', 1773495056835);
+    localStorage.setItem('cqd.website.snapshot.lastgood.v1', JSON.stringify(old));
+    (globalThis as { window?: unknown }).window = { localStorage, sessionStorage: createMemoryStorage() };
+
+    const newer = makeStoredSnapshot('ws-public-website-snapshot-new', 1797832857111);
+    const bootstrap = { schemaVersion: '1', ok: true, ...newer };
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL) => {
+        if (String(input).includes('/data/bootstrap-snapshot.json')) {
+          return new Response(JSON.stringify(bootstrap), { status: 200 });
+        }
+        return new Response('error code: 1027', { status: 429 });
+      })
+    );
+
+    const snapshot = await fetchWebsiteSnapshot();
+    expect(snapshot.snapshotId).toBe('ws-public-website-snapshot-new');
+    expect(snapshot.overview.totals.downloads).toBe(1797832857111);
+  });
+
   it('loads canonical snapshot from Oracle and caches for 6 hours', async () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2026-02-23T00:00:00.000Z'));

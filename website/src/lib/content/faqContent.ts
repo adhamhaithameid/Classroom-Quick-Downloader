@@ -17,7 +17,7 @@ export type FaqSection = {
 export const faqSections: FaqSection[] = [
     {
       title: 'Basics',
-      icon: '📦',
+      icon: 'package',
       summary: 'What the extension does and who it is for.',
       items: [
         {
@@ -64,7 +64,7 @@ export const faqSections: FaqSection[] = [
     },
     {
       title: 'Installation & Browser Support',
-      icon: '🌐',
+      icon: 'globe',
       summary: 'Where it runs and how to install it.',
       items: [
         {
@@ -111,7 +111,7 @@ export const faqSections: FaqSection[] = [
     },
     {
       title: 'Privacy & Data',
-      icon: '🔒',
+      icon: 'lock',
       summary: 'What is collected and why.',
       items: [
         {
@@ -153,7 +153,7 @@ export const faqSections: FaqSection[] = [
     },
     {
       title: 'Download Behavior',
-      icon: '⬇️',
+      icon: 'download',
       summary: 'How downloads work in real Classroom pages.',
       items: [
         {
@@ -200,7 +200,7 @@ export const faqSections: FaqSection[] = [
     },
     {
       title: 'For Students',
-      icon: '🎓',
+      icon: 'graduation',
       summary: 'Real classroom scenarios and student-specific questions.',
       items: [
         {
@@ -247,7 +247,7 @@ export const faqSections: FaqSection[] = [
     },
     {
       title: 'Troubleshooting',
-      icon: '🔧',
+      icon: 'tool',
       summary: 'Common issues and quick fixes.',
       items: [
         {
@@ -294,7 +294,7 @@ export const faqSections: FaqSection[] = [
     },
     {
       title: 'Updates & Versioning',
-      icon: '🔄',
+      icon: 'refresh',
       summary: 'How updates work and what each version means.',
       items: [
         {
@@ -331,7 +331,7 @@ export const faqSections: FaqSection[] = [
     },
     {
       title: 'For Developers',
-      icon: '💻',
+      icon: 'laptop',
       summary: 'Architecture, contributing, and technical details.',
       items: [
         {

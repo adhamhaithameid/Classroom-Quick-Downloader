@@ -1,3 +1,6 @@
+## v1.9.22
+### Summary
+The update check uses far less network: after a failed check it waits an hour instead of retrying on every wake.
 ## v1.9.21
 ### Summary
 Works everywhere in Classroom now — every page, in your language, including right-to-left layouts.

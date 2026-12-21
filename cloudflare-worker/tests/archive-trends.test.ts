@@ -88,4 +88,48 @@ describe('archive trends', () => {
     expect(trends.daily[trends.daily.length - 2].downloads).toBe(3);
     expect(trends.daily.every((day) => typeof day.downloads === 'number')).toBe(true);
   });
+
+  it('subtracts non-download event types from archived buckets (2026-12 inflation)', () => {
+    const day = '2026-12-16';
+    const payload = JSON.stringify({
+      batchId: 'do-seq1-100ev',
+      timeBuckets: [
+        {
+          bucketStart: `${day}T10:00:00Z`,
+          totals: { totalEvents: 100, totalDownloads: 100, totalSuccess: 30, totalFail: 70 },
+          counters: { byType: { entitlement_check: 60, runtime_error: 5, engine_router_decision: 5, pdf: 30 } },
+        },
+        {
+          bucketStart: `${day}T11:00:00Z`,
+          totals: { totalEvents: 9, totalDownloads: 9 },
+          counters: { byType: { entitlement_check: 99 } },
+        },
+      ],
+    });
+    const series = computeTrends([{ created_at_utc: Date.parse(`${day}T12:00:00Z`), payload }], {
+      now: Date.parse(`${day}T20:00:00Z`),
+      windowDays: 7,
+    });
+    expect(series.daily.at(-1)).toEqual({ date: day, downloads: 30 });
+  });
+
+  it('does not subtract again from buckets archived after the fix', () => {
+    // New buckets keep download-only totalDownloads but still list every
+    // event in byType (totalEvents > totalDownloads marks the new shape).
+    const day = '2026-12-22';
+    const payload = JSON.stringify({
+      timeBuckets: [
+        {
+          bucketStart: `${day}T10:00:00Z`,
+          totals: { totalEvents: 100, totalDownloads: 30, totalSuccess: 30, totalFail: 0 },
+          counters: { byType: { entitlement_check: 70, pdf: 30 } },
+        },
+      ],
+    });
+    const series = computeTrends([{ created_at_utc: Date.parse(`${day}T12:00:00Z`), payload }], {
+      now: Date.parse(`${day}T20:00:00Z`),
+      windowDays: 7,
+    });
+    expect(series.daily.at(-1)).toEqual({ date: day, downloads: 30 });
+  });
 });

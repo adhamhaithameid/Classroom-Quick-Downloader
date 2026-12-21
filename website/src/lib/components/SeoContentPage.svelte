@@ -125,7 +125,38 @@
   // One source of truth with the sitemap: the visible "Updated" byline and
   // the TechArticle dateModified both come from the curated lastmod map.
   $: updatedIso = lastModForPath(config.path);
-  $: updatedLabel = formatUpdatedDate(updatedIso);
+  $: updatedLabel =
+    pageLanguage === 'en'
+      ? formatUpdatedDate(updatedIso)
+      : new Intl.DateTimeFormat(pageLanguage, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
+          new Date(`${updatedIso}T00:00:00Z`)
+        );
+  /* Template copy in the page's own language (the es/it guides used to mix
+     English labels into Spanish and Italian pages). */
+  const UI_COPY = {
+    en: {
+      maintainedBy: 'Maintained by', updated: 'Updated', statsTitle: 'CQD by the numbers',
+      statDownloads: 'Files downloaded through CQD to date', statSuccess: 'Download attempts that completed successfully',
+      statInstalls: 'Installs across Chrome, Firefox and Edge',
+      statsNote: 'Live product telemetry, checked into the public repository. Every figure on this page can be reproduced from the bootstrap snapshot in the GitHub source.',
+      faq: 'Frequently asked questions', related: 'Related guides', notAffiliated: 'Not affiliated with Google or Google Classroom.'
+    },
+    es: {
+      maintainedBy: 'Mantenido por', updated: 'Actualizado el', statsTitle: 'CQD en cifras',
+      statDownloads: 'Archivos descargados con CQD hasta hoy', statSuccess: 'Descargas completadas con éxito',
+      statInstalls: 'Instalaciones en Chrome, Firefox y Edge',
+      statsNote: 'Telemetría real del producto, publicada en el repositorio público. Cada cifra de esta página se puede reproducir desde el snapshot del código en GitHub.',
+      faq: 'Preguntas frecuentes', related: 'Guías relacionadas', notAffiliated: 'No está afiliado a Google ni a Google Classroom.'
+    },
+    it: {
+      maintainedBy: 'Curato da', updated: 'Aggiornato il', statsTitle: 'CQD in numeri',
+      statDownloads: 'File scaricati con CQD finora', statSuccess: 'Download completati con successo',
+      statInstalls: 'Installazioni su Chrome, Firefox ed Edge',
+      statsNote: 'Telemetria reale del prodotto, pubblicata nel repository pubblico. Ogni cifra di questa pagina è riproducibile dallo snapshot nel codice su GitHub.',
+      faq: 'Domande frequenti', related: 'Guide correlate', notAffiliated: 'Non affiliato a Google o Google Classroom.'
+    }
+  } as const;
+  $: ui = UI_COPY[pageLanguage];
   // Locale pages carry their own language + og:locale + reciprocal hreflang
   // set; English pages keep the single-language defaults.
   const CONFIG_LOCALES = { en: 'en_US', es: 'es_ES', it: 'it_IT' } as const;
@@ -246,7 +277,7 @@
     <h1>{config.h1}</h1>
     <p>{config.intro}</p>
     <p class="seo-byline">
-      Maintained by <strong>Adham Haitham</strong> · <time datetime={updatedIso}>Updated {updatedLabel}</time>
+      {ui.maintainedBy} <strong>Adham Haitham</strong> · <time datetime={updatedIso}>{ui.updated} {updatedLabel}</time>
     </p>
     <div class="seo-hero-actions">
       {#if config.primaryCta}
@@ -277,25 +308,22 @@
 
   {#if config.showProductStats}
     <section class="seo-stats glass-panel" aria-label="Classroom Quick Downloader usage statistics">
-      <h2>CQD By The Numbers</h2>
+      <h2>{ui.statsTitle}</h2>
       <dl class="seo-stats-grid">
         <div class="seo-stat">
           <dd>{PRODUCT_STATS.downloadsLabel}</dd>
-          <dt>Files downloaded through CQD to date</dt>
+          <dt>{ui.statDownloads}</dt>
         </div>
         <div class="seo-stat">
           <dd>{PRODUCT_STATS.successRateLabel}</dd>
-          <dt>Download attempts that completed successfully</dt>
+          <dt>{ui.statSuccess}</dt>
         </div>
         <div class="seo-stat">
-          <dd>{PRODUCT_STATS.syncedLabel}</dd>
-          <dt>Date the telemetry snapshot was synced</dt>
+          <dd>{PRODUCT_STATS.installsLabel}</dd>
+          <dt>{ui.statInstalls}</dt>
         </div>
       </dl>
-      <p class="seo-stats-note">
-        Live product telemetry, checked into the public repository — every figure on this page can
-        be reproduced from the bootstrap snapshot in the GitHub source.
-      </p>
+      <p class="seo-stats-note">{ui.statsNote}</p>
     </section>
   {/if}
 
@@ -359,7 +387,7 @@
 
   {#if config.faqs && config.faqs.length > 0}
     <section class="seo-faq glass-panel" aria-labelledby="seo-faq-heading">
-      <h2 id="seo-faq-heading">Frequently Asked Questions</h2>
+      <h2 id="seo-faq-heading">{ui.faq}</h2>
       {#each config.faqs as faq}
         <article class="seo-faq-item">
           <h3>{faq.question}</h3>
@@ -371,7 +399,7 @@
 
   {#if relatedPages.length}
     <section class="seo-related glass-panel" aria-labelledby="seo-related-heading">
-      <h2 id="seo-related-heading">Related Guides</h2>
+      <h2 id="seo-related-heading">{ui.related}</h2>
       <ul>
         {#each relatedPages as related}
           <li>
@@ -385,7 +413,7 @@
 
   <section class="seo-disclaimer">
     <p>
-      Classroom Quick Downloader {APP_VERSION} • Not affiliated with Google or Google Classroom.
+      Classroom Quick Downloader {APP_VERSION} • {ui.notAffiliated}
     </p>
   </section>
 </article>
@@ -394,13 +422,20 @@
   .seo-page {
     max-width: 980px;
     margin: 0 auto;
-    padding: 2rem 1rem 3rem;
+    padding: 3.5rem 1rem 3rem;
     color: var(--text);
   }
 
+  /* Hero follows the landing page: centered, large ink headline. */
   .seo-hero {
-    padding: 2.2rem;
-    border-radius: 1rem;
+    padding: 2.6rem 2.2rem;
+    border-radius: 1.25rem;
+    text-align: center;
+  }
+
+  .seo-hero p {
+    margin-left: auto;
+    margin-right: auto;
   }
 
   .seo-eyebrow {
@@ -415,7 +450,7 @@
 
   .seo-hero h1 {
     margin: 0;
-    font-size: clamp(2.1rem, 4.5vw, 3.4rem);
+    font-size: clamp(2.3rem, 5.2vw, 4rem);
     font-weight: 800;
     letter-spacing: -0.03em;
     line-height: 1.08;
@@ -445,16 +480,17 @@
     display: flex;
     flex-wrap: wrap;
     gap: 0.7rem;
-    margin-top: 1.2rem;
+    margin-top: 1.4rem;
+    justify-content: center;
   }
 
   .seo-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 0.66rem 1.1rem;
-    border-radius: var(--radius-sm);
-    font-size: 0.94rem;
+    padding: 0.85rem 1.5rem;
+    border-radius: 999px;
+    font-size: 1rem;
     font-weight: 600;
     text-decoration: none;
     transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
@@ -470,7 +506,7 @@
   }
 
   .seo-btn-primary {
-    background: var(--gc-green-dark);
+    background: linear-gradient(135deg, var(--gc-green-dark), var(--gc-green));
     border: 1px solid rgba(19, 122, 71, 0.6);
     color: #ffffff;
     box-shadow: var(--shadow-green);
@@ -551,7 +587,8 @@
 
   .seo-table-wrap th,
   .seo-table-wrap td {
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    /* Was a dark-theme white hairline: invisible on the light cards. */
+    border: 1px solid rgba(15, 23, 42, 0.1);
     padding: 0.55rem 0.7rem;
     text-align: left;
     vertical-align: top;
@@ -623,7 +660,8 @@
     }
   }
 
-  .seo-related {
+  .seo-related,
+  .seo-faq {
     margin-top: 1.1rem;
     border-radius: 0.9rem;
     padding: 1.25rem 1.2rem;
@@ -706,9 +744,26 @@
       border-radius: 0.8rem;
     }
 
-    .seo-card {
+    .seo-card,
+    .seo-faq,
+    .seo-related {
       padding: 1rem;
       border-radius: 0.72rem;
+    }
+
+    .seo-hero-actions .seo-btn {
+      width: 100%;
+    }
+
+    /* Wide comparison tables scroll sideways inside the card instead of
+       squeezing every cell to one word per line. */
+    .seo-table-wrap table {
+      min-width: 560px;
+    }
+
+    .seo-table-wrap tbody th {
+      white-space: normal;
+      min-width: 7.5rem;
     }
   }
 </style>

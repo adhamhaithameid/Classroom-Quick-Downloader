@@ -32,6 +32,22 @@ describe('store stats parsers', () => {
     expect(stats?.version).toBe('1.6.0');
   });
 
+  it('parses the 2026-12 markup: abbreviated count and users in separate spans', () => {
+    // Real chromewebstore.google.com fragment, 2026-12-21. The old regex
+    // needed "<digits> users" in one text run and returned 0 users.
+    const html =
+      '<a class="OPaHCf bFqprc">33 ratings</a></div><div class="x5MnV">' +
+      '<span class="MH16jb">3K</span><span class="OPaHCf">users</span></div>';
+    const stats = parseChromeStoreStats(html);
+    expect(stats?.usersCount).toBe(3000);
+    expect(stats?.ratingCount).toBe(33);
+  });
+
+  it('parses decimal K and M suffixes', () => {
+    expect(parseChromeStoreStats('<span>1.2K</span><span>users</span>')?.usersCount).toBe(1200);
+    expect(parseChromeStoreStats('<span>2M</span> users')?.usersCount).toBe(2000000);
+  });
+
   it('returns null for a Chrome page without any stat markers', () => {
     expect(parseChromeStoreStats('<html><body>maintenance</body></html>')).toBeNull();
     expect(parseChromeStoreStats('')).toBeNull();

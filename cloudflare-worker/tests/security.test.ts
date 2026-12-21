@@ -1000,7 +1000,7 @@ describe("Durable Object security behaviors", () => {
     expect(badPayload.error?.code).toBe('event_action_type_mismatch');
   });
 
-  it("accepts extension runtime_error events and counts them as failures", async () => {
+  it("accepts extension runtime_error events as error reports, not download failures", async () => {
     const { obj, state } = makeDO();
     const res = await callDO(obj, "/track", {
       events: [
@@ -1014,8 +1014,12 @@ describe("Durable Object security behaviors", () => {
     });
     expect(res.status).toBe(202);
     const stored = await readFullState(state);
-    expect(stored.totalFail).toBe(1);
-    expect(stored.counters?.byType?.runtime_error ?? stored.counters?.byType?.["runtime_error"]).toBeDefined();
+    // runtime_error is not a download (src/download-types.ts): it stays out
+    // of the download counters but is still recorded by type and error.
+    expect(stored.totalFail).toBe(0);
+    expect(stored.totalDownloads).toBe(0);
+    expect(stored.counters?.byType?.runtime_error).toBe(1);
+    expect(stored.counters?.byErrorType?.typeerror_unhandled_rejection).toBe(1);
   });
 
   it("moves failed archive batches into the pending replay queue", async () => {

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import LineIcon from '#lib/components/LineIcon.svelte';
   import { onMount, afterUpdate } from 'svelte';
   import { STORE_LINKS } from '#lib/config.ts';
   import { trackWebsiteEvent } from '#lib/analytics/websiteEvents.ts';
@@ -67,12 +68,17 @@
           ? entry.fixed.filter((item) => typeof item === 'string' && item.trim())
           : [];
         if (!summary && highlights.length > 0) summary = highlights[0];
+        /* Summary-only releases carry their summary again as the one
+           change ("Summary: ..."); listing it under Highlights repeated the
+           same sentence twice on every card. */
+        const norm = (text: string) => text.replace(/^summary:\s*/i, '').trim().toLowerCase();
+        const uniqueHighlights = highlights.filter((item) => norm(item) !== norm(summary));
 
         return {
           version,
           title,
           summary: summary || 'No summary available.',
-          highlights,
+          highlights: uniqueHighlights,
           added,
           changed,
           fixed
@@ -234,7 +240,7 @@
   <section class="cl-hero">
     <div class="cl-wrap">
       <span class="cl-label">RELEASE HISTORY</span>
-      <h1 class="cl-mega">Changelog</h1>
+      <h1 class="cl-mega">Change<span class="hl-em">log.</span></h1>
       <p class="cl-sub">What's new in every release of Classroom Quick Downloader.</p>
 
       <div class="cl-hero-actions">
@@ -258,7 +264,7 @@
       {:else if state === 'error'}
         <div class="cl-state-card cl-state-error glass-panel cl-reveal">
           <div class="cl-state-inner">
-            <span class="cl-state-icon">⚠️</span>
+            <span class="cl-state-icon"><LineIcon name="alert" /></span>
             <strong>Could not load changelog.</strong>
             <p>{error}</p>
             <button type="button" class="cl-action-pill glass-panel glass-hover" on:click={() => load(true)} disabled={refreshing}>Retry</button>
@@ -268,7 +274,7 @@
         {#if degraded}
           <div class="cl-state-card cl-state-warn glass-panel cl-reveal">
             <div class="cl-state-inner">
-              <span class="cl-state-icon">⚠️</span>
+              <span class="cl-state-icon"><LineIcon name="alert" /></span>
               <strong>Showing cached changelog data.</strong>
               <p>{error}</p>
             </div>
@@ -406,6 +412,11 @@
     font-weight: 800; line-height: 1.15;
     letter-spacing: -0.03em; margin: 0 0 16px;
     padding-bottom: 0.1em;
+    color: var(--text);
+  }
+
+  /* Landing pattern: ink headline, one word in the green gradient. */
+  .cl-mega :global(.hl-em) {
     background: linear-gradient(135deg, var(--green), var(--green-light), #10b981);
     background-size: 200% 200%;
     -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
@@ -473,7 +484,9 @@
   /* ── Layout ─────────────────────── */
   .cl-layout {
     display: grid;
-    grid-template-columns: 210px 1fr;
+    /* minmax(0, 1fr): a long non-wrapping chip row must not widen the
+       column past the viewport (mobile overflow). */
+    grid-template-columns: 210px minmax(0, 1fr);
     gap: 32px;
     align-items: start;
   }
@@ -650,7 +663,7 @@
   /* ── Responsive ────────────────── */
   @media (max-width: 900px) {
     .cl-layout {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: 20px;
     }
 

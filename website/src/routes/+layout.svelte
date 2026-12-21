@@ -28,6 +28,7 @@
   import SiteFooter from '#lib/components/SiteFooter.svelte';
   import BrowserIcon from '#lib/components/BrowserIcon.svelte';
   import BrowserIconSprite from '#lib/components/BrowserIconSprite.svelte';
+  import BrandIcon from '#lib/components/BrandIcon.svelte';
   import AmbientBackground from '#lib/components/AmbientBackground.svelte';
   import CursorLayer from '#lib/cursor/CursorLayer.svelte';
   import '../app.css';
@@ -758,7 +759,8 @@
                 on:mouseleave={scheduleMenuClose}
                 on:click={closeMenus}
               >
-                GitHub 
+                <BrandIcon brand="github" size="0.95em" />
+                GitHub
 
                 <svg
                   class="l2-nav-caret"
@@ -1124,7 +1126,7 @@
               </a>
               {/each}
             <a href={githubHref} target="_blank" rel="noopener noreferrer" on:click={closeMobileMenu}>
-              GitHub
+              <BrandIcon brand="github" size="0.95em" /> GitHub
             </a>
             </nav>
             <a
@@ -1198,7 +1200,7 @@
   </main>
 
   {#if !hideChrome}
-  <SiteFooter />
+  <SiteFooter hideCta={route === '/uninstall'} />
   {/if}
 </div>
 

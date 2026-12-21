@@ -1,4 +1,5 @@
 <script lang="ts">
+  import LineIcon, { type LineIconName } from '#lib/components/LineIcon.svelte';
   import { resolvePath } from '#lib/navigation/resolvePath.ts';
   import { onMount } from 'svelte';
   import { resolve } from '$app/paths';
@@ -12,30 +13,30 @@
   import SeoMeta from '#lib/components/SeoMeta.svelte';
   import { magnetic } from '#lib/actions/magnetic.ts';
 
-  const reasons: { label: string; icon: string }[] = [
-    { label: "Didn't work as expected", icon: '⚙️' },
-    { label: 'Too many permissions', icon: '🔒' },
-    { label: 'Slowed my browser', icon: '🐢' },
-    { label: 'Found an alternative', icon: '🔄' },
-    { label: 'Privacy concerns', icon: '🛡️' },
-    { label: 'Temporary install', icon: '⏱️' },
-    { label: 'Other', icon: '💬' }
+  const reasons: { label: string; icon: LineIconName }[] = [
+    { label: "Didn't work as expected", icon: 'settings' },
+    { label: 'Too many permissions', icon: 'lock' },
+    { label: 'Slowed my browser', icon: 'gauge' },
+    { label: 'Found an alternative', icon: 'refresh' },
+    { label: 'Privacy concerns', icon: 'shield' },
+    { label: 'Temporary install', icon: 'clock' },
+    { label: 'Other', icon: 'message' }
   ];
 
-  const featureOptions: { label: string; icon: string }[] = [
-    { label: 'Download all button', icon: '📥' },
-    { label: 'Single file download buttons', icon: '📄' },
-    { label: 'Edited flag', icon: '✏️' },
-    { label: 'Commented flag', icon: '💬' },
-    { label: 'Both flag', icon: '🔀' },
-    { label: 'Extension popup', icon: '🧩' }
+  const featureOptions: { label: string; icon: LineIconName }[] = [
+    { label: 'Download all button', icon: 'download' },
+    { label: 'Single file download buttons', icon: 'file' },
+    { label: 'Edited flag', icon: 'pencil' },
+    { label: 'Commented flag', icon: 'message' },
+    { label: 'Both flag', icon: 'shuffle' },
+    { label: 'Extension popup', icon: 'puzzle' }
   ];
 
-  const confidenceOptions: { label: string; icon: string }[] = [
-    { label: 'Very likely', icon: '💚' },
-    { label: 'Maybe', icon: '🤔' },
-    { label: 'Unlikely', icon: '😕' },
-    { label: 'Never', icon: '👋' }
+  const confidenceOptions: { label: string; icon: LineIconName }[] = [
+    { label: 'Very likely', icon: 'heart' },
+    { label: 'Maybe', icon: 'help' },
+    { label: 'Unlikely', icon: 'frown' },
+    { label: 'Never', icon: 'leave' }
   ];
 
   let selectedReason = '';
@@ -161,7 +162,7 @@
   <section class="un-hero un-appear" style="animation-delay: 0s">
     <div class="un-wrap">
       <span class="un-label">FEEDBACK CENTER</span>
-      <h1 class="un-mega">We'd love to hear why.</h1>
+      <h1 class="un-mega">We'd love to hear <span class="hl-em">why.</span></h1>
       <p class="un-sub">
         Your feedback directly shapes what we build next.<br />
         Pick a reason below — everything else is optional.
@@ -187,7 +188,7 @@
                 aria-pressed={selectedReason === label}
                 on:click={() => { selectedReason = label; }}
               >
-                <span class="un-pill-icon" aria-hidden="true">{icon}</span>
+                <span class="un-pill-icon" aria-hidden="true"><LineIcon name={icon} /></span>
                 {label}
                 {#if selectedReason === label}
                   <svg
@@ -232,7 +233,7 @@
                   class:active={confidenceToReinstall === label}
                   on:click={() => { confidenceToReinstall = label; }}
                 >
-                  <span class="un-mini-icon">{icon}</span>
+                  <span class="un-mini-icon"><LineIcon name={icon} /></span>
                   {label}
                 </button>
               {/each}
@@ -250,7 +251,7 @@
                   class:active={selectedFeatures.includes(label)}
                   on:click={() => toggleFeature(label)}
                 >
-                  <span class="un-mini-icon">{icon}</span>
+                  <span class="un-mini-icon"><LineIcon name={icon} /></span>
                   {label}
                   {#if selectedFeatures.includes(label)}
                     <svg
@@ -342,7 +343,7 @@
       <div aria-live="assertive" aria-atomic="true">
         {#if submitMessage}
           <div class="un-toast" class:ok={submitState === 'done'} class:fail={submitState === 'error'}>
-            <span class="un-toast-icon" aria-hidden="true">{submitState === 'done' ? '✅' : '⚠️'}</span>
+            <span class="un-toast-icon" aria-hidden="true"><LineIcon name={submitState === 'done' ? 'check' : 'alert'} /></span>
             <span>{submitMessage}</span>
           </div>
         {/if}
@@ -384,7 +385,7 @@
         </div>
         <div class="un-cta-divider"></div>
         <a class="un-bug-link" href={STORE_LINKS.github + '/issues'} target="_blank" rel="noopener noreferrer">
-          🐛 Report a bug instead
+          <LineIcon name="bug" /> Report a bug instead
         </a>
       </div>
     </div>
@@ -450,10 +451,14 @@
     line-height: 1.12;
     letter-spacing: -0.035em;
     margin: 0 0 18px;
+    color: var(--text);
+  }
+
+  /* Landing pattern: ink headline, one word in the green gradient. */
+  .un-mega :global(.hl-em) {
     background: linear-gradient(135deg, var(--green), var(--green-light), #10b981);
     background-size: 200% 200%;
-    -webkit-background-clip: text; background-clip: text;
-    -webkit-text-fill-color: transparent;
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
   }
 
   .un-sub {

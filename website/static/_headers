@@ -1,0 +1,12 @@
+# Fallback security headers. static/_worker.js sets the same headers plus a
+# per-page CSP. When the account's free Workers quota runs out, Pages fails
+# open and serves assets without the worker; these keep the base headers.
+/*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+  X-Frame-Options: DENY
+
+/_app/immutable/*
+  Cache-Control: public, max-age=31536000, immutable
