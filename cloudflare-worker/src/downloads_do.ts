@@ -3303,6 +3303,17 @@ export class DownloadsDurable {
     }
   }
 
+  /* Every put is one billed row (free plan: 100,000 a day), so rewrite only
+   * the values that changed since this instance last wrote them. */
+  private written = new Map<string, string>();
+
+  private async putIfChanged(key: string, value: unknown): Promise<void> {
+    const next = JSON.stringify(value);
+    if (this.written.get(key) === next) return;
+    await this.state.storage.put(key, value);
+    this.written.set(key, next);
+  }
+
   private async persist(): Promise<void> {
     if (!this.data) return;
     const d = this.data;
@@ -3320,17 +3331,17 @@ export class DownloadsDurable {
       uninstallSubmissions,
       ...core
     } = d;
-    await this.state.storage.put(STORAGE_KEY, core);
-    await this.state.storage.put(STORAGE_KEY_BUFFER, buffer);
-    await this.state.storage.put(STORAGE_KEY_BATCHES, pendingBatches);
-    await this.state.storage.put(STORAGE_KEY_IDS, processedIds);
-    await this.state.storage.put(STORAGE_KEY_TELEMETRY, {
+    await this.putIfChanged(STORAGE_KEY, core);
+    await this.putIfChanged(STORAGE_KEY_BUFFER, buffer);
+    await this.putIfChanged(STORAGE_KEY_BATCHES, pendingBatches);
+    await this.putIfChanged(STORAGE_KEY_IDS, processedIds);
+    await this.putIfChanged(STORAGE_KEY_TELEMETRY, {
       websiteTelemetryQueue,
       websiteTelemetryDeadLetter,
       websiteTelemetrySeenEventIds,
     });
-    await this.state.storage.put(STORAGE_KEY_CHANGELOG, { changelog, changelogRevisions });
-    await this.state.storage.put(STORAGE_KEY_UNINSTALL, { uninstallSubmissions });
+    await this.putIfChanged(STORAGE_KEY_CHANGELOG, { changelog, changelogRevisions });
+    await this.putIfChanged(STORAGE_KEY_UNINSTALL, { uninstallSubmissions });
 
     // Durable-state boundary: persisted changes are what live dashboards
     // want to see. No-op unless a live websocket is attached, and throttled
@@ -4276,8 +4287,8 @@ export class DownloadsDurable {
 
     const rate = this.checkTrackRateLimit(clientIp, now);
     if (!rate.allowed) {
+      // Not persisted here: a flood of rejected requests must not cost rows.
       this.recordFailure("track_ingest", "rate_limited", `ip=${clientIp}`, 1, now);
-      await this.persist();
       return json(
         { ok: false, error: "rate_limited", retryAfterSec: rate.retryAfterSec ?? 60 },
         { status: 429 },
@@ -4683,7 +4694,10 @@ export class DownloadsDurable {
       duplicateIds,
       invalidIds,
       acceptedSeqs,
-      committedSeq: this.d.committedSeq ?? 0,
+      // The events are stored above, so tell the client to drop them now. The
+      // archive mark moves once a day and left every queue full, which made
+      // each extension wake post again.
+      committedSeq: this.d.eventSeq,
       acceptedSeqRange,
       clientBatchId,
       ackId: generateAckId(),
@@ -5337,7 +5351,13 @@ export class DownloadsDurable {
       this.d.downloadCountsByCountry,
     );
 
-    await this.persist();
+    // A failed write still answers ok: clients retry a failed report on every
+    // wake, and the next report carries the same running total.
+    try {
+      await this.persist();
+    } catch (error) {
+      console.warn(`[downloads_do] count report not persisted: ${String(error).slice(0, 200)}`);
+    }
     return json(
       {
         ok: true,
@@ -6150,6 +6170,7 @@ export class DownloadsDurable {
     await this.state.storage.delete(STORAGE_KEY_CHANGELOG);
     await this.state.storage.delete(STORAGE_KEY_UNINSTALL);
     await this.state.storage.deleteAlarm();
+    this.written.clear();
     this.appendDangerAudit(request, "full_reset", "/debug/reset", "ok", "full_state_reset");
     await this.persist();
     return json({ ok: true, message: "state reset" });

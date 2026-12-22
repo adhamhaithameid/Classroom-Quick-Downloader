@@ -1175,6 +1175,16 @@ describe("Durable Object security behaviors", () => {
     expect(payload.allowLegacyEvents).toBe(false);
   });
 
+  it("writes at most 3 rows per track batch and confirms the events", async () => {
+    const { obj, state } = makeDO();
+    await callDO(obj, "/track", { events: [makeEvent()] });
+    const put = vi.spyOn(state.storage, "put");
+    const res = await callDO(obj, "/track", { events: [makeEvent({ id: "ext-second-abcdef123456" })] });
+    const body = await res.json() as { acceptedSeqs: Array<[string, number]>; committedSeq: number };
+    expect(put.mock.calls.length).toBeLessThanOrEqual(3);
+    expect(body.committedSeq).toBe(body.acceptedSeqs[0][1]);
+  });
+
   it("returns accepted sequences for track", async () => {
     const { obj } = makeDO();
     const res = await callDO(obj, "/track", { events: [makeEvent()] });
