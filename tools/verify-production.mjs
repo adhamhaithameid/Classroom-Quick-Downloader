@@ -81,16 +81,17 @@ await check('indexnow key file serves', async () => {
 
 // 2) Key pages: status, canonical host, accuracy markers.
 // Bylines only exist on guide-template pages (SeoContentPage), not on the
-// custom privacy/faq/changelog pages.
+// custom privacy/faq/changelog pages. Headings are sentence case since
+// 1.9.23; the FAQ title wraps its last word in a span, so match the lead.
 const pages = [
   ['/', 'Classroom Quick Downloader', false],
-  ['/security', 'Requested Permissions, Line By Line', true],
+  ['/security', 'Requested permissions, line by line', true],
   ['/privacy', 'Browser permissions explained', false],
   ['/download-all-attachments-google-classroom', 'Maintained by', true],
-  ['/install/chrome', 'Install CQD For Chrome', true],
-  ['/faq', 'Frequently Asked Questions', false],
+  ['/install/chrome', 'Install CQD for Chrome', true],
+  ['/faq', 'Frequently asked', false],
   ['/changelog', 'Changelog', false],
-  ['/compare/classroom-quick-downloader-vs-classmate', 'Comparison At A Glance', true],
+  ['/compare/classroom-quick-downloader-vs-classmate', 'Comparison at a glance', true],
 ];
 for (const [path, marker, expectByline] of pages) {
   await check(`page ${path} serves with expected content`, async () => {
