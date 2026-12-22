@@ -97,6 +97,17 @@ async function getStats(obj: DownloadsDurable): Promise<Record<string, unknown>>
 }
 
 describe("download-count reports (1.9.0, dormant)", () => {
+  it("still answers ok when storage refuses the write", async () => {
+    const { obj, state } = makeDO();
+    await getStats(obj); // load before the writes start failing
+    state.storage.put = async () => {
+      throw new Error("Exceeded allowed rows written");
+    };
+    const { status, body } = await postReport(obj, countReport());
+    expect(status).toBe(200);
+    expect(body.ok).toBe(true);
+  });
+
   it("accepts a count report and exposes the aggregate on /stats", async () => {
     const { obj } = makeDO();
     const { status, body } = await postReport(obj, countReport());

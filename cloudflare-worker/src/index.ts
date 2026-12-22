@@ -2272,7 +2272,9 @@ async function handleProtectedAdminEndpoint(request: Request, env: WorkerEnv): P
 // good body on DO failure, and an empty-but-ok body as the floor. A 200 ok
 // answer makes every extension build wait its normal 12h before the next try.
 const CHANGELOG_MEMO_TTL_MS = 10 * 60 * 1000;
-const CHANGELOG_BROWSER_MAX_AGE_S = 3600;
+// 12 h: the extension's own check interval. Its browser cache then absorbs
+// retries, so they never reach the worker.
+const CHANGELOG_BROWSER_MAX_AGE_S = 43200;
 let changelogMemo: { body: string; at: number } | null = null;
 /** After a DO failure, skip the DO until this time (one try per minute). */
 const CHANGELOG_FAILURE_BACKOFF_MS = 60 * 1000;
