@@ -319,7 +319,6 @@
   NEWSLETTER_CTA_DISABLED_ROLLBACK_END */
   let mediaExpanded: string | null = null;
   const browserCtas: Array<'chrome' | 'firefox' | 'edge'> = ['chrome', 'firefox', 'edge'];
-  let marqueeViewport: HTMLDivElement | null = null;
   const globeRotationDegreesPerSecond = 12;
   let scrollHeaviness = 1;
 
@@ -693,12 +692,10 @@
     return source.installs.browsers.reduce((sum, item) => sum + (item.usersCount || 0), 0);
   }
 
-  function initMarquee(): (() => void) | undefined {
-    if (!marqueeViewport) return undefined;
-
-    const viewport = marqueeViewport;
+  /* A Svelte action, so it starts when the strip renders. It must not wait
+   * for the map chunks, which load only near the map section. */
+  function marquee(viewport: HTMLDivElement) {
     const track = viewport.querySelector('.l2-marquee-track') as HTMLElement;
-    if (!track) return undefined;
 
     const duplicateSets = 8;
     const autoSpeed = 45; // px/s
@@ -832,15 +829,17 @@
     viewport.addEventListener('pointerup', onUp);
     viewport.addEventListener('pointercancel', onUp);
 
-    return () => {
-      cancelAnimationFrame(rafId);
-      cancelAnimationFrame(coastRafId);
-      marqueeVisibility.disconnect();
-      window.removeEventListener('resize', setInitialOffset);
-      viewport.removeEventListener('pointerdown', onDown);
-      viewport.removeEventListener('pointermove', onMove);
-      viewport.removeEventListener('pointerup', onUp);
-      viewport.removeEventListener('pointercancel', onUp);
+    return {
+      destroy() {
+        cancelAnimationFrame(rafId);
+        cancelAnimationFrame(coastRafId);
+        marqueeVisibility.disconnect();
+        window.removeEventListener('resize', setInitialOffset);
+        viewport.removeEventListener('pointerdown', onDown);
+        viewport.removeEventListener('pointermove', onMove);
+        viewport.removeEventListener('pointerup', onUp);
+        viewport.removeEventListener('pointercancel', onUp);
+      }
     };
   }
 
@@ -1471,7 +1470,6 @@
   }
 
   onMount(() => {
-    let stopMarquee: (() => void) | undefined;
     let stopHeavierScroll: (() => void) | undefined;
     let stopMapPromptDelay: (() => void) | undefined;
     let stopPlacementViewportWatcher: (() => void) | undefined;
@@ -1542,7 +1540,6 @@
           placementCanvasLocked = true;
           freezePlacementCoordinates();
         }
-        stopMarquee = initMarquee();
         stopHeavierScroll = initHeavierScroll();
         stopMapPromptDelay = setupMapPromptDelay();
       });
@@ -1552,7 +1549,6 @@
       celebrationActive = false;
       clearCelebrationRun();
       celebrationVisible = false;
-      if (typeof stopMarquee === 'function') stopMarquee();
       if (typeof stopHeavierScroll === 'function') stopHeavierScroll();
       if (typeof stopMapPromptDelay === 'function') stopMapPromptDelay();
       if (typeof stopPlacementViewportWatcher === 'function') stopPlacementViewportWatcher();
@@ -1879,7 +1875,7 @@
   <!-- ━━━━ Scrolling Metrics Marquee ━━━━ -->
   <section class="l2-marquee l2-snap">
     {#if hasMeaningfulProof}
-      <div class="l2-marquee-viewport" bind:this={marqueeViewport}>
+      <div class="l2-marquee-viewport" use:marquee>
         <div class="l2-marquee-track">
           {#each [0, 1, 2, 3, 4, 5, 6, 7] as _dup}
             <div class="l2-marquee-set" aria-hidden={_dup > 0 ? 'true' : undefined}>
@@ -3351,7 +3347,7 @@
     overflow: hidden;
     scrollbar-width: none;
     -ms-overflow-style: none;
-    touch-action: none;
+    touch-action: pan-y;
     cursor: grab;
     user-select: none;
     -webkit-user-select: none;
