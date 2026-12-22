@@ -218,9 +218,9 @@ describe('extension <-> cloudflare integration', () => {
 
     await flush.internalFlush();
     const queueAfter = await storage.loadQueue();
-    // Extension keeps acknowledged events until committedSeq advances from the worker.
-    expect(queueAfter.queue).toHaveLength(2);
-    expect(queueAfter.queue.every((ev) => typeof ev.commitSeq === 'number')).toBe(true);
+    // The worker stored both events and says so through committedSeq: the queue
+    // empties, so later wakes have nothing to post again.
+    expect(queueAfter.queue).toHaveLength(0);
     expect(fetchSpy).toHaveBeenCalled();
 
     const statsRes = await durable.fetch(new Request('https://do/stats', { method: 'GET' }));

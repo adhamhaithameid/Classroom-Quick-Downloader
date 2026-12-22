@@ -5237,6 +5237,16 @@ export class DownloadsDurable {
   // 1.9.0: DORMANT per-install download-count reports (via /track shape)
   // ---------------------------------------------------------------------------
 
+  /* A failed write still answers ok: clients retry a failed report on every
+   * wake, and the next report carries the same running total. */
+  private async persistCountReport(): Promise<void> {
+    try {
+      await this.persist();
+    } catch (error) {
+      console.warn(`[downloads_do] count report not persisted: ${String(error).slice(0, 200)}`);
+    }
+  }
+
   private async handleDownloadCountReport(
     body: Record<string, unknown>,
     country?: string,
@@ -5351,13 +5361,7 @@ export class DownloadsDurable {
       this.d.downloadCountsByCountry,
     );
 
-    // A failed write still answers ok: clients retry a failed report on every
-    // wake, and the next report carries the same running total.
-    try {
-      await this.persist();
-    } catch (error) {
-      console.warn(`[downloads_do] count report not persisted: ${String(error).slice(0, 200)}`);
-    }
+    await this.persistCountReport();
     return json(
       {
         ok: true,
