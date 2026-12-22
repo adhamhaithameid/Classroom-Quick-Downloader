@@ -28,6 +28,11 @@ overrides:
   # 2026-12-22: parse5 GHSA-wp8c-jm64-5g84 (>=7.0.0 <8.1.1), reached through
   # jsdom in the test tooling and isomorphic-dompurify; 8.1.1 is patched.
   "parse5": ">=8.1.1"
+  # 2026-12-22: domutils GHSA-42h4-gpjh-8xhf and four more (<=4.0.2), through
+  # wxt > linkedom > htmlparser2; es-toolkit GHSA-mc5p-3gj7-h877 (<1.53.1),
+  # through commitlint. Build tooling only.
+  "domutils": "^4.1.0"
+  "es-toolkit": "^1.53.1"
   "picomatch@4.0.3": "4.0.4"
   "devalue": "^5.9.2"
   "defu": "^6.1.5"
