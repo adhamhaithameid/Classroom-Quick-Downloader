@@ -150,6 +150,18 @@ body::after {
   }
 }
 
+/* Phones: no grey tap flash, no 300 ms double-tap wait, no landscape font inflation. */
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+a,
+button {
+  touch-action: manipulation;
+}
+
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 92px;

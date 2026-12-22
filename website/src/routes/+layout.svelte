@@ -88,6 +88,28 @@
   // Every dropdown target is a real, crawlable route: the shared panel ships
   // in the server HTML (hidden until hover) so the internal link graph is
   // indexable without JavaScript.
+  /* The phone menu lists the destinations flat, grouped by intent. */
+  const mobileGroups = [
+    {
+      title: 'Product',
+      links: [
+        { href: '/', label: 'Overview' },
+        { href: '/#how-it-works', label: 'How it works' },
+        { href: '/watch/cqd-demo', label: 'Watch demo' },
+        { href: '/changelog', label: 'Changelog' }
+      ]
+    },
+    {
+      title: 'Help and trust',
+      links: [
+        { href: '/faq', label: 'FAQ' },
+        { href: '/support', label: 'Support' },
+        { href: '/privacy', label: 'Privacy' },
+        { href: '/security', label: 'Security' }
+      ]
+    }
+  ];
+
   const navMenus: MenuDef[] = [
     {
       key: 'overview',
@@ -695,7 +717,7 @@
 <div class="site-shell" class:o2-fullscreen={hideChrome}>
   <a class="skip-link" href="#main-content">Skip to content</a>
   {#if !hideChrome}
-  <header class="l2-nav-shell" class:is-scrolled={scrolled} class:menu-open={openMenu !== null} class:nav-dark={navDark}>
+  <header class="l2-nav-shell" class:is-scrolled={scrolled} class:menu-open={openMenu !== null} class:mobile-open={mobileNavOpen} class:nav-dark={navDark}>
       <div class="l2-nav-float">
         <div
           class="l2-nav-bar"
@@ -1114,21 +1136,27 @@
 
         {#if mobileNavOpen}
           <div class="l2-nav-mobile-panel" id="site-mobile-nav">
-          <nav class="l2-nav-mobile-links" aria-label="Mobile Primary">
-              {#each navMenus as menu (menu.key)}
-                <a
-                  href={resolveMenuHref(menu.href)}
-                  class:active={isActive(menu.href, data.pathname)}
-                  aria-current={isActive(menu.href, data.pathname) ? 'page' : undefined}
-                  on:click={(event) => handleSiteLinkClick(event, menu.href)}
-              >
-                {menu.label}
-              </a>
+            <nav class="l2-nav-mobile-groups" aria-label="Mobile Primary">
+              {#each mobileGroups as group (group.title)}
+                <div>
+                  <p class="l2-nav-mobile-title">{group.title}</p>
+                  {#each group.links as link (link.href)}
+                    <a
+                      class="l2-nav-mobile-link"
+                      href={resolveMenuHref(link.href)}
+                      class:active={!link.href.includes('#') && isActive(link.href, data.pathname)}
+                      aria-current={!link.href.includes('#') && isActive(link.href, data.pathname) ? 'page' : undefined}
+                      on:click={(event) => handleSiteLinkClick(event, link.href)}
+                    >
+                      {link.label}
+                    </a>
+                  {/each}
+                </div>
               {/each}
-            <a href={githubHref} target="_blank" rel="noopener noreferrer" on:click={closeMobileMenu}>
-              <BrandIcon brand="github" size="0.95em" /> GitHub
-            </a>
             </nav>
+            <a class="l2-nav-mobile-github" href={githubHref} target="_blank" rel="noopener noreferrer" on:click={closeMobileMenu}>
+              <BrandIcon brand="github" size="1em" /> GitHub
+            </a>
             <a
               class="l2-nav-cta l2-nav-cta-mobile"
               href={browserLink(detectedBrowser)}
@@ -1138,38 +1166,27 @@
                 closeMobileMenu();
                 trackInstallClick('nav_mobile_install');
               }}
-          >
-            Install for {browserDisplayName(detectedBrowser)}
-          </a>
+            >
+              Install for {browserDisplayName(detectedBrowser)}
+            </a>
             <!-- Touch has no hover: the desktop submenu's Firefox/Edge links
                need a reachable home in the mobile panel. -->
             <div class="l2-nav-mobile-alt">
-              <a
-                class="l2-nav-mobile-alt-link"
-                href={browserLink('firefox')}
-                target="_blank"
-                rel="noopener noreferrer"
-                on:click={() => {
-                  closeMobileMenu();
-                  trackInstallClick('nav_install_firefox');
-                }}
-            >
-              <BrowserIcon browser="firefox" />
-              Firefox
-            </a>
-              <a
-                class="l2-nav-mobile-alt-link"
-                href={browserLink('edge')}
-                target="_blank"
-                rel="noopener noreferrer"
-                on:click={() => {
-                  closeMobileMenu();
-                  trackInstallClick('nav_install_edge');
-                }}
-            >
-              <BrowserIcon browser="edge" />
-              Edge
-            </a>
+              {#each ['firefox', 'edge'] as const as store (store)}
+                <a
+                  class="l2-nav-mobile-alt-link"
+                  href={browserLink(store)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  on:click={() => {
+                    closeMobileMenu();
+                    trackInstallClick(`nav_install_${store}`);
+                  }}
+                >
+                  <BrowserIcon browser={store} />
+                  {browserDisplayName(store)}
+                </a>
+              {/each}
             </div>
           </div>
         {/if}
@@ -1179,7 +1196,10 @@
         class="l2-nav-backdrop"
         tabindex="-1"
         aria-label="Close navigation menu"
-        on:click={closeMenus}
+        on:click={() => {
+          closeMenus();
+          closeMobileMenu();
+        }}
       ></button>
     </header>
   {/if}
@@ -2257,32 +2277,54 @@
 
   .l2-nav-mobile-panel {
     display: none;
-    background: rgba(248, 250, 251, 0.98);
-    box-shadow: 0 10px 24px rgba(15, 20, 25, 0.08);
-    border-radius: 0 0 14px 14px;
   }
 
-  .l2-nav-mobile-links {
+  .l2-nav-mobile-groups {
     display: grid;
-    gap: 6px;
-    margin-bottom: 12px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 16px;
   }
 
-  .l2-nav-mobile-links a {
+  .l2-nav-mobile-title {
+    margin: 0 0 4px;
+    padding: 0 10px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .l2-nav-mobile-link,
+  .l2-nav-mobile-github {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 46px;
+    padding: 0 10px;
     border-radius: 10px;
-    border: 1px solid var(--border);
-    background: #fff;
-    padding: 10px 12px;
     text-decoration: none;
-    color: var(--text-secondary);
-    font-size: 14px;
+    color: var(--text);
+    font-size: 15px;
     font-weight: 600;
   }
 
-  .l2-nav-mobile-links a.active {
+  .l2-nav-mobile-link.active {
     color: var(--gc-green);
-    border-color: rgba(26, 139, 85, 0.35);
     background: var(--gc-green-bg);
+  }
+
+  .l2-nav-mobile-link:active,
+  .l2-nav-mobile-github:active,
+  .l2-nav-mobile-alt-link:active {
+    background: var(--gc-green-bg);
+  }
+
+  .l2-nav-mobile-github {
+    margin: 10px 0 12px;
+    border-top: 1px solid var(--border);
+    border-radius: 0;
+    padding-top: 6px;
   }
 
   .l2-nav-cta-mobile {
@@ -2305,25 +2347,19 @@
     align-items: center;
     justify-content: center;
     gap: 7px;
-    min-height: 44px;
+    min-height: 46px;
     border-radius: 10px;
     border: 1px solid var(--border);
     background: #fff;
     text-decoration: none;
     color: var(--text-secondary);
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 600;
-    transition: border-color 0.2s ease, color 0.2s ease;
   }
 
   .l2-nav-mobile-alt-link :global(svg) {
     width: 18px;
     height: 18px;
-  }
-
-  .l2-nav-mobile-alt-link:hover {
-    border-color: var(--border-hover);
-    color: var(--gc-green);
   }
 
   /* ============================================================
@@ -2570,17 +2606,6 @@
     outline-offset: 2px;
   }
 
-  @keyframes slideDown {
-    from {
-      opacity: 0;
-      transform: translateY(-6px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
   /* The links keep their absolute centering at every desktop width —
      down to 861px there is still ~24px clearance to the install CTA —
      and below 860px they are hidden for the mobile layout. */
@@ -2629,54 +2654,70 @@
 
     .l2-nav-menu-btn {
       display: inline-flex;
-      width: 40px;
-      height: 40px;
+      width: 44px;
+      height: 44px;
       border-radius: 12px;
     }
 
+    .l2-nav-brand-text {
+      display: inline;
+      font-size: 15px;
+      white-space: nowrap;
+    }
+
+    .l2-nav-actions {
+      margin-left: auto;
+    }
+
+    /* The panel floats over the page. It never pushes content down. */
     .l2-nav-mobile-panel {
       display: block;
-      margin: 10px 2px 0;
-      padding: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.75);
-      border-radius: 16px;
-      background: linear-gradient(160deg, rgba(255, 255, 255, 0.94), rgba(248, 252, 249, 0.88));
-      -webkit-backdrop-filter: blur(24px) saturate(190%);
-      backdrop-filter: blur(24px) saturate(190%);
-      box-shadow:
-        0 12px 28px rgba(15, 20, 25, 0.08),
-        inset 0 1px 0 rgba(255, 255, 255, 0.85);
-      animation: slideDown 0.2s ease;
-    }
-
-    .l2-nav-mobile-links {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .l2-nav-mobile-links a {
-      min-height: 44px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 10px 8px;
-      font-size: 13px;
-      font-weight: 700;
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 8px;
+      right: 8px;
+      max-height: calc(100dvh - 96px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 14px 12px calc(14px + env(safe-area-inset-bottom, 0px));
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: #fff;
+      box-shadow: 0 20px 48px rgba(15, 20, 25, 0.16);
+      transform-origin: top right;
+      animation: navPanelIn 200ms cubic-bezier(0.23, 1, 0.32, 1);
     }
 
     .l2-nav-cta-mobile {
-      margin-top: 2px;
-      padding: 11px 16px;
-      font-size: 14px;
+      min-height: 46px;
+      padding: 13px 16px;
+      font-size: 15px;
       font-weight: 700;
     }
 
+    .l2-nav-shell.mobile-open .l2-nav-backdrop {
+      opacity: 1;
+      pointer-events: auto;
+      height: 100dvh;
+    }
   }
 
-  @media (max-width: 520px) {
-    .l2-nav-mobile-links {
-      grid-template-columns: 1fr;
+  @keyframes navPanelIn {
+    from {
+      opacity: 0;
+      transform: translateY(-6px) scale(0.97);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .l2-nav-mobile-panel {
+      animation: none;
+    }
+  }
+
+  @media (max-width: 380px) {
+    .l2-nav-brand-text {
+      display: none;
     }
   }
 

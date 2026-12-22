@@ -17,4 +17,9 @@ describe('rotating globe scroll cost', () => {
     expect(src).toMatch(/!isDragging && !isScrolling\(timestamp\)/);
     expect(src).toMatch(/addEventListener\('scroll', onScroll, \{ passive: true \}\)/);
   });
+
+  it('draws on a canvas, not one SVG path per country', () => {
+    expect(src).toMatch(/geoPath\(projection, ctx\)/);
+    expect(src).not.toMatch(/<path/);
+  });
 });
