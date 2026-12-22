@@ -2413,7 +2413,6 @@
                 className="l2-main-globe"
                 tooltipAnimated={false}
                 rotationSpeed={globeRotationDegreesPerSecond}
-                idPrefix="landing2-globe"
               />
             </div>
           </div>
@@ -4180,10 +4179,6 @@
     box-shadow: none;
   }
 
-  :global(.l2-main-globe.globe-shell svg) {
-    aspect-ratio: 1 / 1;
-  }
-
   .l2-map-modal-backdrop {
     position: fixed;
     inset: 0;
@@ -4425,9 +4420,21 @@
       grid-template-columns: 1fr;
 
     }
+    /* One vertical rhythm on phones: 56 px above and below each section. */
+    .l2-block { padding: 56px 0; }
+    .l2-hero { min-height: 0; padding: 48px 20px 40px; }
+    .l2-section-head { margin-bottom: 32px; }
+    .l2-steps { gap: 32px; }
+    .l2-proof-card { padding: 22px 12px; }
+    .l2-proof-num { font-size: 24px; white-space: nowrap; }
     .l2-hero-actions {
       flex-direction: column;
-      align-items: center;
+      align-items: stretch;
+      gap: 10px;
+      max-width: 320px;
+      margin-inline: auto;
     }
+    .l2-hero-actions .l2-cta { justify-content: center; }
+    .l2-hero-actions .l2-cta-current { order: -1; }
   }
 </style>

@@ -2115,7 +2115,6 @@
                 className="l2-main-globe"
                 tooltipAnimated={false}
                 rotationSpeed={globeRotationDegreesPerSecond}
-                idPrefix="landing2-globe"
               />
             </div>
           </div>
@@ -3940,10 +3939,6 @@
     border: 0;
     padding: 0;
     box-shadow: none;
-  }
-
-  :global(.l2-main-globe.globe-shell svg) {
-    aspect-ratio: 1 / 1;
   }
 
   .l2-map-modal-backdrop {

@@ -68,6 +68,18 @@
     position();
   }
 
+  /* Touch swipe. 40 px of horizontal travel moves one card. */
+  let swipeX: number | null = null;
+  function swipeStart(event: PointerEvent): void {
+    swipeX = event.pointerType === 'mouse' ? null : event.clientX;
+  }
+  function swipeEnd(event: PointerEvent): void {
+    if (swipeX === null) return;
+    const travel = event.clientX - swipeX;
+    swipeX = null;
+    if (Math.abs(travel) > 40) go(travel < 0 ? 1 : -1);
+  }
+
   function startAutoplay(): void {
     if (reduceMotion || autoplayTimer || !inView || !mounted) return;
     autoplayTimer = setInterval(() => {
@@ -170,7 +182,8 @@
       </span>
     </button>
 
-    <div class="ts-viewport">
+    <!-- svelte-ignore a11y_no_static_element_interactions -->
+    <div class="ts-viewport" on:pointerdown={swipeStart} on:pointerup={swipeEnd}>
       <div class="ts-track" bind:this={trackEl}>
         {#each allReviews as r, i (i)}
           <div class="ts-slide" role="group" aria-roledescription="slide" aria-label="{i + 1} of {allReviews.length}">
@@ -229,11 +242,12 @@
   .ts-section {
     position: relative;
     padding: var(--space-8, 64px) 0;
-    max-width: 1240px;
+    max-width: 1288px;
     margin: 0 auto;
+    padding-inline: 24px;
   }
   /* section head — mirrors the overview page's .l2-section-head / .l2-label pattern */
-  .ts-head { text-align: center; margin: 0 auto 48px; padding: 0 24px; }
+  .ts-head { text-align: center; margin: 0 auto 48px; }
   .ts-label {
     font-size: 12px; font-weight: 700; color: var(--gc-green);
     letter-spacing: 0.08em; text-transform: uppercase;
@@ -292,9 +306,13 @@
   .ts-arrow .chev { display: flex; transition: transform var(--mi-base, 220ms) var(--mi-spring, cubic-bezier(0.32, 1.35, 0.42, 1)); }
   .ts-arrow svg { width: 20px; height: 20px; }
   @media (max-width: 760px) {
-    .ts-arrow.prev { left: 8px; }
-    .ts-arrow.next { right: 8px; }
-    .ts-arrow { background: rgba(255, 255, 255, 0.92); }
+    /* Arrows sit under the card so they never cover the quote. */
+    .ts-section { padding-block: 56px; }
+    .ts-head { margin-bottom: 28px; }
+    .ts-carousel { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }
+    .ts-viewport { flex: 0 0 100%; order: -1; touch-action: pan-y; }
+    .ts-arrow { position: static; }
+    .ts-aggregate { flex-wrap: wrap; justify-content: center; gap: 8px 12px; border-radius: 20px; }
   }
 
   /* F card: approved Spotlight Border */

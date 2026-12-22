@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onDestroy, onMount } from 'svelte';
   import { feature } from 'topojson-client';
-  import { geoCentroid, geoGraticule10, geoOrthographic, geoPath } from 'd3-geo';
+  import { geoCentroid, geoContains, geoGraticule10, geoOrthographic, geoPath, type GeoPath } from 'd3-geo';
   import { scaleLinear } from 'd3-scale';
   import iso3166 from 'iso-3166-1';
   import worldAtlas from 'world-atlas/countries-110m.json';
@@ -52,25 +52,29 @@
     .translate([viewSize / 2, viewSize / 2])
     .scale(BASE_SCALE)
     .clipAngle(90)
-    .precision(0.5);
-  const pathBuilder = geoPath(projection);
+    .precision(0);
+  const SPHERE = { type: 'Sphere' } as never;
+  const GRATICULE = geoGraticule10() as never;
+  /* Auto-spin redraws at 30 fps. Drag, inertia and focus moves use every frame. */
+  const SPIN_FRAME_MS = 32;
+
+  let canvasEl: HTMLCanvasElement | null = null;
+  let ctx: CanvasRenderingContext2D | null = null;
+  let path: GeoPath | null = null;
+  let fills: { atmosphere: CanvasGradient; base: CanvasGradient; shine: CanvasGradient } | null = null;
 
   export let mapData: MapResponse | null = null;
   export let ariaLabel = 'Country-level extension usage globe';
   export let className = '';
   export let rotationSpeed = 12;
   export let tooltipAnimated = true;
-  export let idPrefix = 'cqd-globe';
 
   let countries: WorldFeature[] = [];
   let featureByCountryId = new Map<number, WorldFeature>();
-  let pathByCountryId = new Map<number, string>();
   let countByCountryId = new Map<number, number>();
   let nameByCountryId = new Map<number, string>();
   let colorScale = scaleLinear<string>().domain([0, 1]).range(['#d6ece0', '#146d46']);
 
-  let spherePath = '';
-  let graticulePath = '';
   let rotation = DEFAULT_ROTATION;
   let latitude = DEFAULT_LATITUDE;
   let autoSpinDirection: 1 | -1 = 1;
@@ -94,11 +98,10 @@
   let lastDragX = 0;
   let lastDragY = 0;
 
-  $: gradientId = `${idPrefix}-gradient`;
-  $: shineId = `${idPrefix}-shine`;
-  $: atmosphereId = `${idPrefix}-atmosphere`;
-  $: clipPathId = `${idPrefix}-clip`;
   $: syncMapCounts(mapData);
+  $: countryList = [...countByCountryId].sort((a, b) => b[1] - a[1]);
+  // Redraw when data, selection or hover changes while the loop is parked.
+  $: countByCountryId, selectedCountryId, hoveredCountry, draw();
 
   function clamp(value: number, min: number, max: number): number {
     return Math.min(max, Math.max(min, value));
@@ -154,25 +157,92 @@
       nextFeatures.set(id, item);
     }
     featureByCountryId = nextFeatures;
-    updateProjectedPaths();
   }
 
   function applyProjection(): void {
-    projection.rotate([rotation, latitude, 0]).scale(BASE_SCALE);
-    updateProjectedPaths();
+    projection.rotate([rotation, latitude, 0]);
+    draw();
   }
 
-  function updateProjectedPaths(): void {
-    spherePath = pathBuilder({ type: 'Sphere' } as never) ?? '';
-    graticulePath = pathBuilder(geoGraticule10() as never) ?? '';
+  function setupCanvas(): void {
+    if (!canvasEl) return;
+    ctx = canvasEl.getContext('2d');
+    if (!ctx) return;
+    path = geoPath(projection, ctx);
+    const gradient = (cx: number, cy: number, r: number, stops: [number, string][]) => {
+      const g = ctx!.createRadialGradient(cx, cy, 0, cx, cy, r);
+      for (const [at, color] of stops) g.addColorStop(at, color);
+      return g;
+    };
+    fills = {
+      atmosphere: gradient(320, 320, BASE_SCALE * 1.12, [[0.72, 'rgba(21,104,68,0)'], [1, 'rgba(21,104,68,0.25)']]),
+      base: gradient(228, 211, BASE_SCALE * 1.48, [[0, '#f8fcfa'], [0.58, '#d8e9df'], [1, '#bed6ca']]),
+      shine: gradient(196, 179, BASE_SCALE * 1.24, [[0, 'rgba(255,255,255,0.34)'], [0.45, 'rgba(255,255,255,0.05)'], [1, 'rgba(255,255,255,0)']])
+    };
+    resizeCanvas();
+  }
 
-    const next = new Map<number, string>();
-    for (const item of countries) {
-      const id = Number(item.id);
-      if (!Number.isFinite(id)) continue;
-      next.set(id, pathBuilder(item as never) ?? '');
+  function resizeCanvas(): void {
+    if (!canvasEl) return;
+    const px = Math.round(canvasEl.clientWidth * Math.min(window.devicePixelRatio || 1, 2));
+    if (px > 0 && canvasEl.width !== px) {
+      canvasEl.width = px;
+      canvasEl.height = px;
     }
-    pathByCountryId = next;
+    draw();
+  }
+
+  function shape(object: never, fill: string | CanvasGradient | null, stroke: string | null, width = 0): void {
+    ctx!.beginPath();
+    path!(object);
+    if (fill) {
+      ctx!.fillStyle = fill;
+      ctx!.fill();
+    }
+    if (stroke) {
+      ctx!.strokeStyle = stroke;
+      ctx!.lineWidth = width;
+      ctx!.stroke();
+    }
+  }
+
+  function draw(): void {
+    if (!ctx || !path || !fills || !canvasEl) return;
+    const scale = canvasEl.width / viewSize;
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    ctx.clearRect(0, 0, viewSize, viewSize);
+    shape(SPHERE, fills.atmosphere, null);
+    shape(SPHERE, fills.base, null);
+    shape(GRATICULE, null, 'rgba(36,89,61,0.17)', 0.65);
+    // One path per colour: a fill and stroke per country costs far more.
+    const groups = new Map<string, WorldFeature[]>();
+    for (const item of countries) {
+      const key = `${fillForCountry(item.id)}|${strokeForCountry(item.id)}`;
+      const group = groups.get(key);
+      if (group) group.push(item);
+      else groups.set(key, [item]);
+    }
+    for (const [key, features] of groups) {
+      const [fill, stroke] = key.split('|');
+      shape({ type: 'FeatureCollection', features } as never, fill, stroke, 0.72);
+    }
+    for (const [id, width] of [[hoveredCountry?.id, 1.16], [selectedCountryId, 1.34]] as const) {
+      const item = id == null ? undefined : featureByCountryId.get(id);
+      if (item) shape(item as never, null, '#0f5f3b', width);
+    }
+    shape(SPHERE, fills.shine, null);
+    shape(SPHERE, null, 'rgba(17,67,43,0.24)', 1.2);
+  }
+
+  function countryAt(event: MouseEvent): WorldFeature | null {
+    if (!canvasEl) return null;
+    const rect = canvasEl.getBoundingClientRect();
+    const x = ((event.clientX - rect.left) / rect.width) * viewSize;
+    const y = ((event.clientY - rect.top) / rect.height) * viewSize;
+    if (Math.hypot(x - viewSize / 2, y - viewSize / 2) > BASE_SCALE) return null;
+    const point = projection.invert?.([x, y]);
+    if (!point) return null;
+    return countries.find((item) => geoContains(item as never, point)) ?? null;
   }
 
   function syncMapCounts(source: MapResponse | null): void {
@@ -266,6 +336,13 @@
       const elapsed = (timestamp - lastAnimationTs) / 1000;
       lastAnimationTs = timestamp;
 
+      const spinning = !focusAnimation && !inertiaActive && !isDragging;
+      if (spinning && elapsed * 1000 < SPIN_FRAME_MS) {
+        lastAnimationTs = timestamp - elapsed * 1000;
+        animationFrameId = scheduleAnimationFrame(animate);
+        return;
+      }
+
       let changed = false;
 
       if (focusAnimation) {
@@ -344,19 +421,17 @@
     return countByCountryId.has(id) ? '#4a9e74' : '#cfe1d6';
   }
 
-  function handleCountryHover(event: MouseEvent, item: WorldFeature): void {
+  function handlePointerHover(event: MouseEvent): void {
     if (isDragging) return;
 
-    const id = Number(item.id);
+    const id = Number(countryAt(event)?.id);
     const count = Number.isFinite(id) ? countByCountryId.get(id) ?? 0 : 0;
-    if (count < 1) {
+    if (count < 1 || !shellEl) {
       hoveredCountry = null;
       return;
     }
 
-    const shell = (event.currentTarget as Element).closest('.globe-shell');
-    if (!shell) return;
-    const shellRect = shell.getBoundingClientRect();
+    const shellRect = shellEl.getBoundingClientRect();
     const mouseX = event.clientX - shellRect.left;
     const mouseY = event.clientY - shellRect.top;
     const tooltipWidth = 170;
@@ -365,7 +440,7 @@
 
     hoveredCountry = {
       id,
-      name: Number.isFinite(id) ? numericIdToName(id) : 'Unknown',
+      name: numericIdToName(id),
       count,
       x: showLeft ? mouseX - offset : mouseX + offset,
       y: mouseY,
@@ -377,14 +452,14 @@
     hoveredCountry = null;
   }
 
-  function handleCountryClick(event: MouseEvent, item: WorldFeature): void {
+  function handleCountryClick(event: MouseEvent): void {
     if (suppressNextClick) {
       suppressNextClick = false;
       return;
     }
     if (isDragging) return;
 
-    const id = Number(item.id);
+    const id = Number(countryAt(event)?.id);
     const count = Number.isFinite(id) ? countByCountryId.get(id) ?? 0 : 0;
     if (!Number.isFinite(id) || count < 1) return;
 
@@ -537,12 +612,10 @@
     return count === 1 ? 'Download' : 'Downloads';
   }
 
-  /* Scroll performance: every spin frame rewrites ~180 country paths and
-     repaints the whole SVG. The loop now runs only while the globe is on
-     screen and the tab is visible, and the auto-spin pauses while the page
-     scrolls (drag, inertia and focus moves still run). Measured on the
-     home page at 2x CPU slowdown: the globe alone caused about half of all
-     janky scroll frames. */
+  /* Scroll performance: the loop runs only while the globe is on screen and
+     the tab is visible, and the auto-spin pauses while the page scrolls
+     (drag, inertia and focus moves still run). It draws on a canvas, because
+     rewriting ~180 SVG country paths per frame saturated phone CPUs. */
   const SCROLL_PAUSE_MS = 180;
   let lastScrollAt = -Infinity;
   let onScreen = false;
@@ -560,7 +633,10 @@
 
   onMount(() => {
     buildWorldGeometry();
+    setupCanvas();
     applyProjection();
+    const resize = 'ResizeObserver' in window && canvasEl ? new ResizeObserver(resizeCanvas) : null;
+    if (canvasEl) resize?.observe(canvasEl);
     const onScroll = () => {
       lastScrollAt = performance.now();
     };
@@ -583,6 +659,7 @@
       window.removeEventListener('scroll', onScroll);
       document.removeEventListener('visibilitychange', onVisibility);
       observer?.disconnect();
+      resize?.disconnect();
     };
   });
 
@@ -601,6 +678,7 @@
   tabindex="0"
   aria-label={ariaLabel}
   on:mouseleave={clearHover}
+  on:click={handleCountryClick}
   on:keydown={handleKeyboard}
   on:pointerdown={startDrag}
   on:pointermove={dragGlobe}
@@ -608,56 +686,20 @@
   on:pointercancel={endDrag}
   on:lostpointercapture={handleLostPointerCapture}
 >
-  <svg viewBox={`0 0 ${viewSize} ${viewSize}`} role="img" aria-label={ariaLabel}>
-    <defs>
-      <radialGradient id={gradientId} cx="34%" cy="30%" r="74%">
-        <stop offset="0%" stop-color="#f8fcfa" />
-        <stop offset="58%" stop-color="#d8e9df" />
-        <stop offset="100%" stop-color="#bed6ca" />
-      </radialGradient>
-      <radialGradient id={atmosphereId} cx="50%" cy="50%" r="56%">
-        <stop offset="72%" stop-color="rgba(21, 104, 68, 0)" />
-        <stop offset="100%" stop-color="rgba(21, 104, 68, 0.25)" />
-      </radialGradient>
-      <radialGradient id={shineId} cx="28%" cy="24%" r="62%">
-        <stop offset="0%" stop-color="rgba(255, 255, 255, 0.34)" />
-        <stop offset="45%" stop-color="rgba(255, 255, 255, 0.05)" />
-        <stop offset="100%" stop-color="rgba(255, 255, 255, 0)" />
-      </radialGradient>
-      <clipPath id={clipPathId}>
-        <path d={spherePath} />
-      </clipPath>
-    </defs>
-
-    <path class="sphere-atmosphere" d={spherePath} fill={`url(#${atmosphereId})`} />
-    <path class="sphere-base" d={spherePath} fill={`url(#${gradientId})`} />
-    <g clip-path={`url(#${clipPathId})`}>
-      <path class="globe-graticule" d={graticulePath} />
-      {#each countries as item}
-        {@const countryId = Number(item.id)}
-        {@const countryPath = pathByCountryId.get(countryId) ?? ''}
-        {#if countryPath}
-          <!-- svelte-ignore a11y_click_events_have_key_events a11y_no_noninteractive_element_interactions -->
-          <path
-            class="country-path"
-            class:selected={selectedCountryId === countryId}
-            role="img"
-            aria-label={`${numericIdToName(countryId)}: ${countByCountryId.get(countryId) ?? 0} downloads`}
-            d={countryPath}
-            fill={fillForCountry(item.id)}
-            stroke={strokeForCountry(item.id)}
-            stroke-width="0.72"
-            on:mouseenter={(event) => handleCountryHover(event, item)}
-            on:mousemove={(event) => handleCountryHover(event, item)}
-            on:mouseleave={clearHover}
-            on:click={(event) => handleCountryClick(event, item)}
-          />
-        {/if}
-      {/each}
-    </g>
-    <path class="sphere-shine" d={spherePath} fill={`url(#${shineId})`} />
-    <path class="sphere-outline" d={spherePath} />
-  </svg>
+  <!-- svelte-ignore a11y_click_events_have_key_events a11y_no_noninteractive_element_interactions -->
+  <!-- svelte-ignore a11y_no_interactive_element_to_noninteractive_role -->
+  <canvas
+    bind:this={canvasEl}
+    role="img"
+    aria-label={ariaLabel}
+    class:pointing={hoveredCountry !== null}
+    on:mousemove={handlePointerHover}
+  ></canvas>
+  <ul class="sr-only">
+    {#each countryList as [id, count] (id)}
+      <li>{numericIdToName(id)}: {count} {downloadLabel(count)}</li>
+    {/each}
+  </ul>
 
   {#if hoveredCountry}
     <div
@@ -700,64 +742,23 @@
     cursor: grabbing;
   }
 
-  .globe-shell svg {
+  .globe-shell canvas {
     width: 100%;
-    height: auto;
     display: block;
     aspect-ratio: 1 / 1;
-    position: relative;
-    z-index: 1;
-    transition: transform 0.18s ease;
   }
 
-  .globe-shell.dragging svg {
-    transform: scale(0.992);
-  }
-
-  .sphere-atmosphere {
-    opacity: 0.95;
-  }
-
-  .sphere-base {
-    filter: none;
-  }
-
-  .globe-graticule {
-    fill: none;
-    stroke: rgba(36, 89, 61, 0.17);
-    stroke-width: 0.65;
-    pointer-events: none;
-  }
-
-  .country-path {
-    transition: opacity 0.15s ease, filter 0.15s ease, stroke-width 0.15s ease;
+  .globe-shell canvas.pointing {
     cursor: pointer;
   }
 
-  .country-path:hover {
-    opacity: 0.92;
-    filter: brightness(0.92) saturate(1.2);
-    stroke-width: 1.16;
-    stroke: #1b7f50;
-  }
-
-  .country-path.selected {
-    stroke-width: 1.34;
-    stroke: #0f5f3b;
-    filter: brightness(0.9) saturate(1.22);
-  }
-
-  .sphere-shine {
-    mix-blend-mode: screen;
-    opacity: 0.6;
-    pointer-events: none;
-  }
-
-  .sphere-outline {
-    fill: none;
-    stroke: rgba(17, 67, 43, 0.24);
-    stroke-width: 1.2;
-    pointer-events: none;
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   .map-tooltip {
