@@ -11,6 +11,8 @@
  * content funnel (message-handler) already renders it on the button.
  */
 
+import type { FailureKind } from '../../contracts/download';
+
 export interface FailureCopy {
   /** What happened, in one clause. */
   title: string;
@@ -215,3 +217,20 @@ export function composeFailureMessage(errorCode?: string): string {
   if (!copy) return '';
   return `${copy.title} ${copy.action}`;
 }
+
+/** Code shown to the user when a page verdict ends the job. */
+export const VERDICT_CODE: Record<FailureKind, string> = {
+  quota: 'DRIVE_QUOTA',
+  'virus-scan': 'DRIVE_VIRUS_SCAN',
+  'sign-in': 'DRIVE_SIGN_IN',
+  'no-access': 'DRIVE_NO_ACCESS',
+  'not-found': 'DRIVE_NOT_FOUND',
+  network: 'NETWORK_FAILED',
+  'blocked-url': 'INVALID_URL',
+  'browser-refused': 'BROWSER_START_FAIL',
+  truncated: 'SIZE_MISMATCH',
+  'start-timeout': 'DOWNLOAD_START_TIMEOUT',
+  stalled: 'DOWNLOAD_STALLED',
+  cancelled: 'USER_CANCELED',
+  unknown: 'AUTH_ALL_FAILED',
+};

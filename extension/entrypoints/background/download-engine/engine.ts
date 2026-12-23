@@ -36,6 +36,7 @@ import {
   holdsSlot,
   isActive,
   lastUrl,
+  MAX_JOB_AGE_MS,
   nextJob,
   type JobEffect,
   type JobEvent,
@@ -141,8 +142,12 @@ export function createDownloadEngine(deps: EngineDeps): DownloadEngine {
             .fetchPage(effect.url, job.ask.cookieStoreId)
             .catch(() => null)
             .then((facts) =>
-              serial(() => apply(job.id, { type: 'page-sorted', verdict: sortFailurePage(facts ?? {}) })),
-            );
+              serial(() =>
+                apply(job.id, { type: 'page-sorted', verdict: sortFailurePage(facts ?? {}), looked: facts !== null }),
+              ),
+            )
+            // A probe that found the right account leaves the job queued.
+            .then(pump);
           break;
         case 'settled':
           try {
@@ -155,13 +160,32 @@ export function createDownloadEngine(deps: EngineDeps): DownloadEngine {
     }
   };
 
+  /** Drop a saved job without a start. Its buttons hear that it failed. */
+  const abandon = async (job: DownloadJob): Promise<undefined> => {
+    for (const asker of job.askers) {
+      try {
+        deps.report({ ...job, errorCode: 'DOWNLOAD_STALLED' }, asker, { kind: 'failed', failure: 'stalled' });
+      } catch {
+        // A closed tab has nothing to hear.
+      }
+    }
+    await store.remove(job.id);
+    deps.onChange?.();
+    return undefined;
+  };
+
   /** Feed one event to one job, store the result, carry out its effects. */
   const apply = async (jobId: string, event: JobEvent): Promise<DownloadJob | undefined> => {
     const job = store.get(jobId);
     if (!job) return undefined;
     const { job: next, effects } = nextJob(job, event, deps.now());
     if (next === job && effects.length === 0) return job;
-    await store.put(next);
+    const saved = await store.put(next);
+    if (event.type === 'admitted' && !saved && store.isRestored(jobId)) {
+      // Storage still holds the job as not started, so the next worker would
+      // start it again, and the one after that. Do not start it at all.
+      return abandon(next);
+    }
     await runEffects(next, effects);
     if (!isActive(next)) await store.remove(next.id);
     if (next.phase !== job.phase) deps.onChange?.();
@@ -209,7 +233,7 @@ export function createDownloadEngine(deps: EngineDeps): DownloadEngine {
   };
 
   /** Admit what the plan allows and arm the next wake-up. */
-  const pump = (): void => {
+  function pump(): void {
     void serial(async () => {
       const plan = planSchedule({ jobs: store.all(), now: deps.now(), lastStartAt });
       const admit = deps.isPaused() ? [] : plan.admit;
@@ -225,7 +249,7 @@ export function createDownloadEngine(deps: EngineDeps): DownloadEngine {
         plan.wakeAt === undefined ? pollAt : pollAt === undefined ? plan.wakeAt : Math.min(plan.wakeAt, pollAt),
       );
     });
-  };
+  }
 
   const findByRequest = (requestId: string): DownloadJob | undefined =>
     store.all().find((job) => isActive(job) && job.askers.some((a) => a.requestId === requestId));
@@ -332,32 +356,51 @@ export function createDownloadEngine(deps: EngineDeps): DownloadEngine {
       await store.load();
       await serial(async () => {
         for (const job of store.all()) {
+          let current = job;
           if (job.phase === 'starting') {
-            // The worker stopped mid-start: count it as one refused start.
-            await apply(job.id, { type: 'start-failed', reason: 'refused' });
+            // The worker stopped mid-start. The browser may have begun the
+            // download anyway: take that one over instead of a second start.
+            const begun = await save.findStarted?.(lastUrl(job), job.updatedAt);
+            const next = await apply(
+              job.id,
+              begun === undefined
+                ? { type: 'start-failed', reason: 'refused' }
+                : { type: 'started', downloadId: begun },
+            );
+            if (begun === undefined || !next) continue;
+            current = next;
+          }
+          if (current.phase !== 'running') {
+            if (isActive(current) && deps.now() - current.createdAt > MAX_JOB_AGE_MS) await abandon(current);
             continue;
           }
-          if (job.phase !== 'running' || job.downloadId === undefined) continue;
-          const facts = await save.read(job.downloadId);
-          if (facts?.state === 'in_progress') {
+          if (current.downloadId === undefined) continue;
+          const facts = await save.read(current.downloadId);
+          if (!facts) {
+            // Gone from the browser's list: the user cleared it, and the file
+            // may well be on disk. Never download it a second time unasked.
+            await apply(job.id, { type: 'cancel' });
+            continue;
+          }
+          if (facts.state === 'in_progress') {
             // Still going: new bytes restart the stall clock, so the time the
             // worker slept is not counted as a stall. A flat transfer keeps its
             // old deadline, so repeated restarts cannot hide a real stall.
             const received = facts.bytesReceived ?? 0;
-            if (received > (job.receivedBytes ?? 0)) {
+            if (received > (current.receivedBytes ?? 0)) {
               await apply(job.id, { type: 'progress', received, total: facts.totalBytes });
             }
             continue;
           }
-          if (facts?.state === 'complete') {
+          if (facts.state === 'complete') {
             // Checked like any other completion (the old reconcile skipped it).
             await apply(job.id, { type: 'completed', item: facts });
-          } else if (facts?.state === 'interrupted' || !facts) {
+          } else {
             await apply(job.id, {
               type: 'interrupted',
-              error: facts?.error ?? 'NETWORK_FAILED',
-              canResume: !!facts?.canResume,
-              retryDelayMs: deps.retryDelay(job.retries + 1),
+              error: facts.error ?? 'NETWORK_FAILED',
+              canResume: !!facts.canResume,
+              retryDelayMs: deps.retryDelay(current.retries + 1),
             });
           }
         }

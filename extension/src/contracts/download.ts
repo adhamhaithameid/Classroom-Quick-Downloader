@@ -4,7 +4,7 @@
  * DOWNLOAD ENGINE CONTRACT — the shared vocabulary of the new download engine
  * ============================================================================
  *
- * The new engine ("engine v5" on the branch, "new" in settings) owns every
+ * The new engine ("new" in settings, always on in Engine V4) owns every
  * step from "a button asked for a file" to "the file is on disk". Detection
  * engines (v1/v2/v3) stay as they are; they only produce asks.
  *
@@ -124,6 +124,13 @@ export interface DownloadJob {
   overrideUrl?: string;
   /** The single browser-refused restart has been used. */
   startRetried?: boolean;
+  /**
+   * Looking for an account that can open the file, by fetch only. The browser
+   * shows no download while this is set.
+   */
+  probing?: boolean;
+  /** Why the first account failed: the one the page was using. */
+  firstReason?: FailureKind;
   /** Full path the browser reported on completion. */
   savedAs?: string;
 }
@@ -172,6 +179,8 @@ export interface SavePort {
   /** Cancel and remove the item and any file it left. */
   discard(downloadId: number): Promise<void>;
   resume(downloadId: number): Promise<boolean>;
+  /** Our own download of this URL that began at or after `since`, if any. */
+  findStarted?(url: string, since: number): Promise<number | undefined>;
 }
 
 /** Status the engine reports to every asker of a job. */
