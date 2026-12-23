@@ -49,6 +49,12 @@ body {
   overflow: hidden;
 }
 
+/* Form controls do not inherit the font by default. */
+button,
+input {
+  font-family: inherit;
+}
+
 #root {
   height: 100%;
   width: 100%;
@@ -608,7 +614,7 @@ body {
 .cqd-toggle-description {
   font-size: var(--cqd-fs-micro);
   color: var(--cqd-text-muted);
-  margin-top: 2px;
+  margin: 2px 0 0;
   line-height: 1.45;
 }
 
@@ -2492,7 +2498,8 @@ body {
   background: var(--cqd-surface);
 }
 .cqd-history-empty { font-size: var(--cqd-fs-caption); opacity: 0.6; padding: 4px 0; }
-.cqd-history-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+/* minmax(0, …): a long file name must shorten, not widen the row (#1023). */
+.cqd-history-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
 /* .h-row, light-surface adaptation: bordered tile, hairline deepens on hover. */
 .cqd-history-row {
   display: flex;
@@ -2526,6 +2533,7 @@ body {
 .cqd-history-state-fail { background: rgba(var(--cqd-red-rgb), 0.14); color: var(--cqd-red); }
 .cqd-history-name {
   flex: 1;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

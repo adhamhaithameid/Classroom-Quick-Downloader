@@ -49,6 +49,21 @@ const V2_STYLE_ID = 'cqd-v2-button-styles';
  * 3. margin-inline-start/end for automatic RTL support
  * 4. CSS custom properties for easy theming
  */
+
+/** Path data of the button icons (24 x 24). */
+const ICONS = {
+  arrow: 'M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z',
+  tick: 'M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z',
+  alert: 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z',
+  cross: 'M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z',
+  sync: 'M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z',
+} as const;
+
+function icon(name: keyof typeof ICONS, color: string): string {
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='${color}'><path d='${ICONS[name]}'/></svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg).replace(/'/g, '%27')}")`;
+}
+
 const V2_BUTTON_CSS = `
 /* ====================================================================
    CQD V2 — Download Button Styles
@@ -67,7 +82,7 @@ const V2_BUTTON_CSS = `
   --cqd-btn-font-size: 12px;
   --cqd-btn-padding: 4px 12px;
   --cqd-btn-gap: 6px;
-  --cqd-btn-transition: all 0.2s ease-out;
+  --cqd-btn-transition: background-color 0.2s ease-out, color 0.2s ease-out, border-color 0.2s ease-out, transform 0.12s ease-out;
 
   /* State colors */
   --cqd-loading-bg: #edf6ee;
@@ -137,7 +152,7 @@ const V2_BUTTON_CSS = `
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%232b3138'%3E%3Cpath d='M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z'/%3E%3C/svg%3E");
 }
 
-.cqd-download-btn:hover .cqd-download-icon {
+.cqd-download-btn:where(:hover) .cqd-download-icon {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23256628'%3E%3Cpath d='M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z'/%3E%3C/svg%3E");
 }
 
@@ -147,33 +162,33 @@ const V2_BUTTON_CSS = `
 }
 
 /* --- Loading state --- */
-.cqd-download-btn.cqd-loading {
+.cqd-download-btn:is(.cqd-loading, .cqd-trying) {
   background: var(--cqd-loading-bg);
   color: var(--cqd-loading-text);
   cursor: default;
 }
 
-.cqd-download-btn.cqd-loading .cqd-download-icon {
+.cqd-download-btn:is(.cqd-loading, .cqd-trying) .cqd-download-icon {
   animation: cqd-v2-spin 1s linear infinite;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%232e7d32'%3E%3Cpath d='M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z'/%3E%3C/svg%3E");
 }
 
-/* Cancel on hover during loading — CSS ONLY, no JS on mouseenter! */
-.cqd-download-btn.cqd-loading:hover {
+/* Cancel on hover or keyboard focus during loading: CSS only, no JS. */
+.cqd-download-btn:is(.cqd-loading, .cqd-trying):is(:hover, :focus-visible) {
   background: var(--cqd-cancel-bg);
   color: var(--cqd-cancel-text);
 }
 
-.cqd-download-btn.cqd-loading:hover .cqd-label {
+.cqd-download-btn:is(.cqd-loading, .cqd-trying):is(:hover, :focus-visible) .cqd-label {
   font-size: 0; /* Hide original text */
 }
 
-.cqd-download-btn.cqd-loading:hover .cqd-label::after {
-  content: 'Cancel';
+.cqd-download-btn:is(.cqd-loading, .cqd-trying):is(:hover, :focus-visible) .cqd-label::after {
+  content: attr(data-cqd-cancel);
   font-size: var(--cqd-btn-font-size);
 }
 
-.cqd-download-btn.cqd-loading:hover .cqd-download-icon {
+.cqd-download-btn:is(.cqd-loading, .cqd-trying):is(:hover, :focus-visible) .cqd-download-icon {
   animation: none;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23b3261e'%3E%3Cpath d='M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z'/%3E%3C/svg%3E");
 }
@@ -194,6 +209,16 @@ const V2_BUTTON_CSS = `
 .cqd-download-btn.cqd-error {
   background: var(--cqd-error-bg);
   color: var(--cqd-error-text);
+  align-items: flex-start;
+  max-width: 260px;
+  border-radius: 12px;
+  text-align: start;
+}
+
+/* The reason wraps inside the button, so it can be read without a hover. */
+.cqd-download-btn.cqd-error .cqd-error-detail {
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .cqd-download-btn.cqd-error .cqd-download-icon {
@@ -324,9 +349,10 @@ const V2_BUTTON_CSS = `
    The approved liquid loading treatment (prototypes/effects.html A1-A3),
    as CSS-only pseudo-element layers fed by the run machines:
      ::before = the rising fill, ::after = the drifting SVG crest.
-   - Single pill: indeterminate slosh (registered --cqd-fill oscillates
-     18% → 32% → 18% per the prototype's 0.8s slosh token) while the file
-     is in flight.
+   - Single pill: indeterminate slosh (the level moves 18% → 32% → 18% per
+     the prototype's 0.8s slosh token) while the file is in flight. It moves
+     by translate, not height, so a Download All of 30 files does not lay
+     out and repaint 30 buttons on every frame.
    - Download All: the tank — fill height = files done ÷ files total,
      fed by --cqd-progress from the group machine's updateRunUI, busy
      gated by .cqd-all-busy.
@@ -334,16 +360,14 @@ const V2_BUTTON_CSS = `
    (success/error/cancelled) keep today's visuals untouched. Hovering a
    busy control shows the cancel affordance instead of the liquid.
    ==================================================================== */
-@property --cqd-fill {
-  syntax: '<percentage>';
-  inherits: true;
-  initial-value: 0%;
+@keyframes cqd-v2-water-slosh {
+  0%, 100% { translate: 0 44%; }
+  50% { translate: 0 0; }
 }
 
-@keyframes cqd-v2-water-slosh {
-  0% { --cqd-fill: 18%; }
-  50% { --cqd-fill: 32%; }
-  100% { --cqd-fill: 18%; }
+@keyframes cqd-v2-crest-slosh {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -4px; }
 }
 
 @keyframes cqd-v2-wave-slide {
@@ -364,10 +388,6 @@ const V2_BUTTON_CSS = `
 }
 
 /* --- Single pill: indeterminate slosh while the file is in flight --- */
-.cqd-download-btn.cqd-loading {
-  animation: cqd-v2-water-slosh 0.8s ease-in-out infinite;
-}
-
 .cqd-download-btn.cqd-loading::before {
   content: '';
   position: absolute;
@@ -375,10 +395,9 @@ const V2_BUTTON_CSS = `
   right: 0;
   bottom: 0;
   z-index: 0;
-  height: var(--cqd-fill, 24%);
-  border-radius: inherit;
+  height: 32%;
   background: linear-gradient(180deg, rgba(46, 125, 50, 0.16), rgba(46, 125, 50, 0.34));
-  transition: height 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: cqd-v2-water-slosh 0.8s ease-in-out infinite;
   pointer-events: none;
 }
 
@@ -389,10 +408,10 @@ const V2_BUTTON_CSS = `
   width: 200%;
   height: 8px;
   z-index: 1;
-  bottom: calc(var(--cqd-fill, 24%) - 4px);
+  bottom: calc(18% - 4px);
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 8' preserveAspectRatio='none'%3E%3Cpath d='M0 5Q3.75 0 7.5 5T15 5V8H0Z' fill='rgba(46,125,50,0.5)'/%3E%3C/svg%3E") repeat-x;
   background-size: 25% 100%;
-  animation: cqd-v2-wave-slide 2.2s linear infinite;
+  animation: cqd-v2-wave-slide 2.2s linear infinite, cqd-v2-crest-slosh 0.8s ease-in-out infinite;
   pointer-events: none;
 }
 
@@ -426,8 +445,8 @@ const V2_BUTTON_CSS = `
 }
 
 /* Hover-to-cancel replaces the liquid with the cancel affordance */
-.cqd-download-btn.cqd-loading:hover::before,
-.cqd-download-btn.cqd-loading:hover::after,
+.cqd-download-btn.cqd-loading:is(:hover, :focus-visible)::before,
+.cqd-download-btn.cqd-loading:is(:hover, :focus-visible)::after,
 .cqd-download-all-btn.cqd-all-cancel::before,
 .cqd-download-all-btn.cqd-all-cancel::after {
   opacity: 0;
@@ -459,11 +478,8 @@ const V2_BUTTON_CSS = `
     transition-duration: 0.01ms !important;
   }
 
-  .cqd-download-btn.cqd-loading {
-    animation: none !important;
-  }
-
   .cqd-download-btn.cqd-loading::before {
+    animation: none !important;
     height: 24% !important;
   }
 
@@ -478,11 +494,8 @@ html.cqd-reduce-motion .cqd-download-all-btn.cqd-all-busy::before {
   transition-duration: 0.01ms !important;
 }
 
-html.cqd-reduce-motion .cqd-download-btn.cqd-loading {
-  animation: none !important;
-}
-
 html.cqd-reduce-motion .cqd-download-btn.cqd-loading::before {
+  animation: none !important;
   height: 24% !important;
 }
 
@@ -497,7 +510,8 @@ html.cqd-reduce-motion .cqd-download-all-btn.cqd-all-busy::after {
    DARK MODE — Overrides via .cqd-theme-dark class
    ==================================================================== */
 
-.cqd-download-btn.cqd-theme-dark {
+.cqd-download-btn.cqd-theme-dark,
+.cqd-download-all-btn.cqd-theme-dark {
   --cqd-btn-bg: #23282e;
   --cqd-btn-bg-hover: #2c3238;
   --cqd-btn-text: #eef1f4;
@@ -514,13 +528,28 @@ html.cqd-reduce-motion .cqd-download-all-btn.cqd-all-busy::after {
   --cqd-cancel-text: #ff8a7a;
 }
 
-.cqd-download-btn.cqd-theme-dark .cqd-download-icon {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23eef1f4'%3E%3Cpath d='M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z'/%3E%3C/svg%3E");
+/* :where() keeps these weaker than the state rules above, so a dark button
+   still shows its tick, its error sign and its state colours. */
+.cqd-download-btn:where(.cqd-theme-dark) .cqd-download-icon,
+.cqd-download-all-btn:where(.cqd-theme-dark) .cqd-download-all-icon {
+  background-image: ${icon('arrow', '#eef1f4')};
 }
 
-.cqd-download-all-btn.cqd-theme-dark {
-  background: var(--cqd-btn-bg);
-  color: var(--cqd-btn-text);
+.cqd-theme-dark:is(.cqd-success, .cqd-all-success) :is(.cqd-download-icon, .cqd-download-all-icon) {
+  background-image: ${icon('tick', '#7fdc95')};
+}
+
+.cqd-theme-dark:is(.cqd-error, .cqd-all-error, .cqd-all-partial) :is(.cqd-download-icon, .cqd-download-all-icon) {
+  background-image: ${icon('alert', '#ff8a7a')};
+}
+
+.cqd-theme-dark:is(.cqd-loading, .cqd-trying) .cqd-download-icon {
+  background-image: ${icon('sync', '#4cc26a')};
+}
+
+.cqd-theme-dark:is(.cqd-loading, .cqd-trying):is(:hover, :focus-visible) .cqd-download-icon,
+.cqd-theme-dark:is(.cqd-all-cancel, .cqd-all-cancelled) .cqd-download-all-icon {
+  background-image: ${icon('cross', '#ff8a7a')};
 }
 
 /* Error detail line — the V1 contract's failure text carrier */
@@ -535,8 +564,8 @@ html.cqd-reduce-motion .cqd-download-all-btn.cqd-all-busy::after {
   opacity: 0.85;
 }
 
-.cqd-download-btn.cqd-theme-dark:hover .cqd-download-icon {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%234cc26a'%3E%3Cpath d='M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z'/%3E%3C/svg%3E");
+.cqd-download-btn:where(.cqd-theme-dark:hover) .cqd-download-icon {
+  background-image: ${icon('arrow', '#4cc26a')};
 }
 
 .cqd-download-btn.cqd-theme-dark .cqd-v2-count {

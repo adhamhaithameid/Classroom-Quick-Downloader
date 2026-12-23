@@ -179,7 +179,13 @@ export function handleSingleDownloadClickV2(
     cancelInFlight(button);
     return null;
   }
-  if (state !== 'idle') return null;
+  if (state === 'error') {
+    // A click on a failed file tries again at once.
+    clearReset(button);
+    setButtonStateV2(button, 'idle');
+  } else if (state !== 'idle') {
+    return null;
+  }
 
   const requestId = nextRequestId();
   pending.set(requestId, { button, startedAt: Date.now(), watchdog: armSettleWatchdog(requestId, button) });
@@ -335,16 +341,24 @@ function applyOutcome(
     case 'browser-fail':
     case 'timeout':
       setButtonStateV2(button, 'error', { message: detail });
-      scheduleReset(button, 3000);
+      scheduleReset(button, ERROR_VISIBLE_MS);
       break;
   }
 }
 
+/** Long enough to read a sentence that says what went wrong and what to do. */
+const ERROR_VISIBLE_MS = 10_000;
+
 const resetTimers = new WeakMap<HTMLButtonElement, ReturnType<typeof setTimeout>>();
 
-function scheduleReset(button: HTMLButtonElement, delayMs: number): void {
+function clearReset(button: HTMLButtonElement): void {
   const existing = resetTimers.get(button);
   if (existing) clearTimeout(existing);
+  resetTimers.delete(button);
+}
+
+function scheduleReset(button: HTMLButtonElement, delayMs: number): void {
+  clearReset(button);
   const handle = setTimeout(() => {
     resetTimers.delete(button);
     // The priority gate in setButtonStateV2 lets idle always apply: the
