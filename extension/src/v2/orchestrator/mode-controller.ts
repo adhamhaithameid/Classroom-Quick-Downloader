@@ -118,18 +118,19 @@ export async function readMode(): Promise<EngineMode> {
   // 82gr: the engineBase flag must be loaded before any gate reads it; every
   // startup mode read (bootstrap, mode gate) passes through here first.
   await loadEngineBase();
+  return resolveStoredMode(await readStoredChoice());
+}
+
+/** The raw choice, where nothing stored means 'auto'. */
+export async function readStoredChoice(): Promise<unknown> {
   try {
     // chrome.storage might not be available in all contexts
     // (e.g., in Vitest tests without a chrome mock)
-    if (typeof chrome === 'undefined' || !chrome?.storage?.local) {
-      return DEFAULT_MODE;
-    }
-
-    const result = await chrome.storage.local.get(MODE_STORAGE_KEY);
-    return resolveStoredMode(result[MODE_STORAGE_KEY]);
+    if (typeof chrome === 'undefined' || !chrome?.storage?.local) return undefined;
+    return (await chrome.storage.local.get(MODE_STORAGE_KEY))[MODE_STORAGE_KEY];
   } catch (e) {
     console.warn(`[CQD Mode] Failed to read mode from storage:`, e);
-    return DEFAULT_MODE;
+    return undefined;
   }
 }
 
@@ -141,7 +142,7 @@ export async function readMode(): Promise<EngineMode> {
  * then updates the registry (which triggers the mode change callback
  * in the orchestrator).
  */
-export async function setMode(mode: EngineMode): Promise<void> {
+export async function setMode(mode: EngineMode, stored: StoredEngineMode = mode): Promise<void> {
   if (!isValidMode(mode)) {
     console.error(`[CQD Mode] Invalid mode: "${mode}". Must be: legacy, shadow, v2, v3, v4`);
     return;
@@ -150,7 +151,7 @@ export async function setMode(mode: EngineMode): Promise<void> {
   try {
     // Write to storage
     if (typeof chrome !== 'undefined' && chrome?.storage?.local) {
-      await chrome.storage.local.set({ [MODE_STORAGE_KEY]: mode });
+      await chrome.storage.local.set({ [MODE_STORAGE_KEY]: stored });
     }
 
     // Update the registry (fires the mode change callback)
@@ -177,7 +178,7 @@ export async function setMode(mode: EngineMode): Promise<void> {
  * This should be called BEFORE the orchestrator starts so the
  * registry has the correct mode before any engines are initialized.
  */
-export async function initModeController(): Promise<void> {
+export async function initModeController(onChoice: (stored: unknown) => void = () => {}): Promise<void> {
   // 1. Read saved mode
   const mode = await readMode();
   engineRegistry.setMode(mode);
@@ -189,7 +190,9 @@ export async function initModeController(): Promise<void> {
     chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
       if (message?.type === 'cqd-set-mode' && isValidStoredMode(message.mode)) {
         const mode = resolveStoredMode(message.mode);
-        void setMode(mode).then(() => sendResponse({ success: true, mode }));
+        onChoice(message.mode);
+        // 'auto' stays 'auto' in storage; only the engine that runs is V4.
+        void setMode(mode, message.mode).then(() => sendResponse({ success: true, mode }));
         return true; // Keep the message channel open for async response
       }
     });
@@ -202,6 +205,7 @@ export async function initModeController(): Promise<void> {
         const newMode = changes[MODE_STORAGE_KEY].newValue;
         // A removed key means the default again (the V4 adoption removes it).
         const mode = resolveStoredMode(newMode);
+        onChoice(newMode);
         engineRegistry.setMode(mode);
         console.log(`[CQD Mode] Mode updated from storage change: ${mode}`);
       }

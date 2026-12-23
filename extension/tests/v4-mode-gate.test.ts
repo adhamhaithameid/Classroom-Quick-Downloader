@@ -332,6 +332,20 @@ describe('gate integration: observers.ts scan stack', () => {
     expect(injectButtonIntoAttachment).toHaveBeenCalled();
   });
 
+  it('Auto starts the stack on a page where V4 failed, and stops it again', async () => {
+    storedMode(undefined);
+    const { setPageFallback } = await import('../src/engines/auto/page-fallback');
+    const { gateV1Stack } = await import('../entrypoints/content/mode-gate');
+    const stack = { start: vi.fn(), stop: vi.fn() };
+    gateV1Stack(stack).start();
+    expect(stack.start).not.toHaveBeenCalled();
+    setPageFallback(true);
+    expect(stack.start).toHaveBeenCalledTimes(1);
+    stack.stop.mockClear();
+    setPageFallback(false);
+    expect(stack.stop).toHaveBeenCalledTimes(1);
+  });
+
   it('a live storage flip legacy → v2 hot-stops the stack', async () => {
     storedMode('legacy');
     const { mod } = await loadObservers();

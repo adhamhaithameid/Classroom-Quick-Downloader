@@ -117,8 +117,8 @@ describe('EngineModeRow renders through chrome.i18n', () => {
     );
     renderRow();
     const buttons = [...container.querySelectorAll<HTMLButtonElement>('.cqd-engine-mode-option')];
-    // V4 and V2 are version names: the same in every language.
-    expect(buttons.map((b) => b.textContent)).toEqual(['V4', 'V2', 'Klassisch']);
+    // V2 is a version name: the same in every language.
+    expect(buttons.map((b) => b.getAttribute('aria-label'))).toEqual(['Auto (recommended)', 'V2', 'Klassisch']);
   });
 
   it('marks the group with the translated aria-label', () => {
@@ -132,7 +132,7 @@ describe('EngineModeRow renders through chrome.i18n', () => {
     stubGetMessage(() => '');
     renderRow();
     const buttons = [...container.querySelectorAll<HTMLButtonElement>('.cqd-engine-mode-option')];
-    expect(buttons.map((b) => b.textContent)).toEqual(['V4', 'V2', 'Legacy']);
+    expect(buttons.map((b) => b.getAttribute('aria-label'))).toEqual(['Auto (recommended)', 'V2', 'Legacy']);
     expect(container.querySelector('.cqd-engine-mode')?.getAttribute('aria-label')).toBe('Engine Mode');
   });
 });

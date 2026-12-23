@@ -689,7 +689,7 @@ input {
 
 .cqd-designer-wrapper:hover .cqd-designer-extra {
   opacity: 1;
-  max-height: 40px;
+  max-height: 6em;
   margin-top: 2px;
 }
 
@@ -1070,22 +1070,6 @@ input {
 .cqd-priv-pill[aria-expanded="true"] {
   color: var(--cqd-text-main);
   border-color: var(--cqd-blue);
-}
-
-/* The collapse: max-height + visibility so a closed ledger leaves the tab
-   order (nothing inside is focusable while hidden). */
-.cqd-priv-ledger-wrap {
-  max-height: 0;
-  overflow: hidden;
-  visibility: hidden;
-  transition: max-height var(--cqd-transition-fast),
-    visibility 0s linear var(--cqd-transition-fast);
-}
-
-.cqd-priv-ledger-wrap.open {
-  max-height: 32rem;
-  visibility: visible;
-  transition: max-height var(--cqd-transition-fast);
 }
 
 .cqd-priv-ledger {
@@ -1927,9 +1911,7 @@ input {
   width: 100%;
   min-width: 0;
   line-height: 1.2;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 
 .cqd-cl-footer-link-subtitle {
@@ -2058,21 +2040,8 @@ input {
   transform: rotate(180deg);
 }
 
-.cqd-settings-body {
-  overflow: hidden;
-  max-height: 520px;
-  padding-top: 12px;
-  transition: max-height 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease, padding-top 0.2s ease;
-  opacity: 1;
-}
-
-.cqd-settings-body-collapsed {
-  max-height: 0;
-  opacity: 0;
-  padding-top: 0;
-}
-
 .cqd-settings-list {
+  padding-top: 12px;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -2112,39 +2081,67 @@ input {
    selected state keeps the prototype's violet tint + inset ring. ───────── */
 .cqd-engine-mode {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
   gap: 6px;
-  background: transparent;
-  border: none;
-  border-radius: 0;
-  padding: 0;
 }
 
+/* One row per engine: a radio, its name, and what it does. The text wraps, so
+   a long translation makes the row taller, never cut. */
 .cqd-engine-mode-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
   border: 1px solid var(--cqd-border-subtle);
-  background: var(--cqd-surface);
-  color: var(--cqd-text-muted);
-  font-family: var(--cqd-font);
+  background: transparent;
+  color: var(--cqd-text-main);
   font-size: var(--cqd-fs-caption);
-  font-weight: 500;
-  padding: 8px 4px;
-  border-radius: 999px;
+  line-height: 1.4;
+  text-align: start;
+  padding: 10px 12px;
+  border-radius: 12px;
   cursor: pointer;
-  transition: background var(--cqd-transition-fast), color var(--cqd-transition-fast),
-    border-color var(--cqd-transition-fast), box-shadow var(--cqd-transition-fast);
+  transition: background var(--cqd-transition-fast), border-color var(--cqd-transition-fast),
+    box-shadow var(--cqd-transition-fast);
+}
+
+.cqd-engine-mode-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.cqd-engine-mode-label {
+  font-weight: 600;
+}
+
+.cqd-engine-mode-note {
+  color: var(--cqd-text-muted);
+  font-weight: 400;
+}
+
+.cqd-engine-mode-dot {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+  border: 2px solid var(--cqd-text-muted);
+  border-radius: 50%;
+  transition: border-width var(--cqd-transition-fast), border-color var(--cqd-transition-fast);
 }
 
 .cqd-engine-mode-option:hover:not(:disabled) {
   border-color: var(--cqd-text-muted);
-  color: var(--cqd-text-main);
 }
 
 .cqd-engine-mode-option[aria-checked='true'] {
   border-color: rgba(var(--cqd-accent-rgb), 0.55);
-  background: linear-gradient(180deg, rgba(var(--cqd-accent-rgb), 0.14), rgba(var(--cqd-accent-rgb), 0.08));
-  color: var(--cqd-text-main);
-  font-weight: 600;
-  box-shadow: inset 0 0 0 1px rgba(var(--cqd-accent-rgb), 0.3);
+  background: rgba(var(--cqd-accent-rgb), 0.1);
+}
+
+.cqd-engine-mode-option[aria-checked='true'] .cqd-engine-mode-dot {
+  border-width: 5px;
+  border-color: var(--cqd-blue);
 }
 
 .cqd-engine-mode-option:disabled {
@@ -2448,9 +2445,8 @@ input {
 .cqd-queue-state-queued { background: rgba(var(--cqd-ink-rgb), 0.08); opacity: 0.75; }
 .cqd-queue-name {
   flex: 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .cqd-queue-cancel {
   border: none;
@@ -2534,9 +2530,7 @@ input {
 .cqd-history-name {
   flex: 1;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
   font-weight: 500;
 }
 .cqd-history-date { font-size: var(--cqd-fs-micro); opacity: 0.55; white-space: nowrap; }

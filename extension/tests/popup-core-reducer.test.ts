@@ -71,7 +71,7 @@ describe('popupCoreReducer — engine', () => {
 
   it('a skipped load flips loading without touching the default mode', () => {
     const next = run(POPUP_CORE_INITIAL, { type: 'engine-load-skipped' });
-    expect(next.engine).toEqual({ mode: 'v4', loading: false, confirmOpen: false });
+    expect(next.engine).toEqual({ mode: 'auto', loading: false, confirmOpen: false });
   });
 
   it('the storage listener updates ONLY the mode, never the loading flag', () => {

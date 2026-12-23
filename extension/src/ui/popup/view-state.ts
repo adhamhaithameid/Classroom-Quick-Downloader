@@ -9,8 +9,8 @@
 
 import { DEFAULT_SETTINGS, type Settings } from '../settings/store';
 
-/** The engines the popup offers: V4, and the two it can roll back to. */
-export type PopupEngineMode = 'v4' | 'v2' | 'legacy';
+/** What the popup offers: Auto (V4, checked on the page) and two rollbacks. */
+export type PopupEngineMode = 'auto' | 'v2' | 'legacy';
 
 /**
  * Top-level view decision (was: bare isClassroomTab reads at the body
@@ -85,7 +85,7 @@ export const POPUP_CORE_INITIAL: PopupCoreState = {
   settings: null,
   settingsLoading: true,
   isClassroomTab: false,
-  engine: { mode: 'v4', loading: true, confirmOpen: false },
+  engine: { mode: 'auto', loading: true, confirmOpen: false },
 };
 
 export type PopupCoreAction =

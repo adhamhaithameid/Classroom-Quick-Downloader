@@ -1,7 +1,7 @@
 // filepath: extension/tests/popup-engine-mode.test.ts
 /**
- * The popup's engine picker: a radio group with V4 first (the default) and two
- * rollbacks. The Classroom API is a switch inside V4, not an engine of its own
+ * The popup's engine picker: a radio group with Auto first (the default) and
+ * two rollbacks. The Classroom API is a switch inside Auto, not an engine of its own
  * (tests/popup-api-beta-confirm.test.ts).
  */
 import { createElement } from 'react';
@@ -37,13 +37,13 @@ describe('popup engine picker', () => {
     radio(mode).dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
   };
 
-  it('offers V4, V2 and Legacy in a named radio group', () => {
-    render('v4');
+  it('offers Auto, V2 and Legacy in a named radio group', () => {
+    render('auto');
     expect(container.querySelector('[role="radiogroup"]')?.getAttribute('aria-label')).toBe('Engine Mode');
-    expect(radios().map((b) => b.dataset.mode)).toEqual(['v4', 'v2', 'legacy']);
+    expect(radios().map((b) => b.dataset.mode)).toEqual(['auto', 'v2', 'legacy']);
   });
 
-  it.each(['v4', 'v2', 'legacy'] as const)('checks %s, and only that one takes the Tab key', (mode) => {
+  it.each(['auto', 'v2', 'legacy'] as const)('checks %s, and only that one takes the Tab key', (mode) => {
     render(mode);
     for (const b of radios()) {
       expect(b.getAttribute('aria-checked')).toBe(String(b.dataset.mode === mode));
@@ -51,17 +51,25 @@ describe('popup engine picker', () => {
     }
   });
 
+  it('says in words what each engine does', () => {
+    render('auto');
+    for (const b of radios()) {
+      const note = document.getElementById(b.getAttribute('aria-describedby')!);
+      expect(note?.textContent?.length).toBeGreaterThan(20);
+    }
+  });
+
   it('reports the engine that was clicked', () => {
-    const onSelect = render('v4');
+    const onSelect = render('auto');
     radio('legacy').click();
     expect(onSelect).toHaveBeenCalledWith('legacy');
   });
 
   it.each([
-    ['v4', 'ArrowRight', 'v2'],
-    ['v4', 'ArrowLeft', 'legacy'],
-    ['legacy', 'ArrowRight', 'v4'],
-    ['v2', 'ArrowUp', 'v4'],
+    ['auto', 'ArrowRight', 'v2'],
+    ['auto', 'ArrowLeft', 'legacy'],
+    ['legacy', 'ArrowRight', 'auto'],
+    ['v2', 'ArrowUp', 'auto'],
   ] as const)('from %s, %s moves focus and selection to %s', (from, key, to) => {
     const onSelect = render(from);
     press(from, key);
@@ -70,14 +78,14 @@ describe('popup engine picker', () => {
   });
 
   it('takes no input while the stored engine is still loading', () => {
-    const onSelect = render('v4', true);
+    const onSelect = render('auto', true);
     expect(radios().every((b) => b.disabled)).toBe(true);
-    press('v4', 'ArrowRight');
+    press('auto', 'ArrowRight');
     expect(onSelect).not.toHaveBeenCalled();
   });
 
-  it.each([undefined, null, '', 'shadow', 'v3', 'auto', 42])('shows V4 for a stored %s', (stored) => {
-    expect(resolveEngineMode(stored)).toBe('v4');
+  it.each([undefined, null, '', 'shadow', 'v3', 'v4', 'auto', 42])('shows Auto for a stored %s', (stored) => {
+    expect(resolveEngineMode(stored)).toBe('auto');
   });
 
   it('keeps a stored rollback', () => {

@@ -110,7 +110,7 @@ describe('popup privacy ledger (legal round 2, surface 01 T2)', () => {
     expect(pill?.getAttribute('aria-controls')).toBe('cqd-priv-ledger');
 
     // Collapsed: the ledger panel exists but is hidden and untabbable.
-    const wrap = container.querySelector('.cqd-priv-ledger-wrap');
+    const wrap = container.querySelector('#cqd-priv-ledger');
     expect(wrap).not.toBeNull();
     expect(wrap?.classList.contains('open')).toBe(false);
   });
@@ -125,7 +125,7 @@ describe('popup privacy ledger (legal round 2, surface 01 T2)', () => {
     });
 
     expect(pill.getAttribute('aria-expanded')).toBe('true');
-    const wrap = container.querySelector('.cqd-priv-ledger-wrap');
+    const wrap = container.querySelector('#cqd-priv-ledger');
     expect(wrap?.classList.contains('open')).toBe(true);
 
     const ledger = container.querySelector('[aria-label="Privacy and data summary"]');

@@ -36,7 +36,12 @@ relying on them; docs can lag behind the code.
   optional API assist, and the new download engine, in one mode (`v4`). Not the
   2026-08 "Engine V4 program", which built the parts (epic `1yf`). See
   `docs/engine/ENGINE_MODES.md`.
-- **Engine mode / EngineMode** — the engine selector in the popup (`V4`, `V2`,
+- **Auto** — the default engine choice: V4, plus a check on the real page that
+  gives the page to Legacy when V4 fails there (`src/engines/auto/`).
+- **Download / Download post / Download all classroom** — the three download
+  buttons: one file, one post, one class. All engines use the same button and
+  the same place in the header (`src/ui/download-button/`).
+- **Engine mode / EngineMode** — the engine selector in the popup (`Auto`, `V2`,
   `Legacy`), stored under `cqdV2Mode`. `src/engines/engine-profile.ts` says what
   each mode means.
 - **API assist** — the switch inside V4 that lets it read the Classroom API.
