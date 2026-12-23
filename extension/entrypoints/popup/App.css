@@ -2494,7 +2494,7 @@ input {
   background: var(--cqd-surface);
 }
 .cqd-history-empty { font-size: var(--cqd-fs-caption); opacity: 0.6; padding: 4px 0; }
-/* minmax(0, …): a long file name must shorten, not widen the row (#1023). */
+/* minmax(0, …): a long file name must wrap, not widen the row (#1023). */
 .cqd-history-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
 /* .h-row, light-surface adaptation: bordered tile, hairline deepens on hover. */
 .cqd-history-row {
@@ -2527,13 +2527,9 @@ input {
 }
 .cqd-history-state-ok { background: rgba(var(--cqd-accent-rgb), 0.16); color: var(--cqd-green-text); }
 .cqd-history-state-fail { background: rgba(var(--cqd-red-rgb), 0.14); color: var(--cqd-red); }
-.cqd-history-name {
-  flex: 1;
-  min-width: 0;
-  overflow-wrap: anywhere;
-  font-weight: 500;
-}
-.cqd-history-date { font-size: var(--cqd-fs-micro); opacity: 0.55; white-space: nowrap; }
+.cqd-history-text { flex: 1; min-width: 0; display: grid; gap: 2px; line-height: 1.35; }
+.cqd-history-name { overflow-wrap: anywhere; font-weight: 500; }
+.cqd-history-date { font-size: var(--cqd-fs-micro); color: var(--cqd-text-muted); }
 .cqd-history-redownload {
   border: none;
   background: transparent;

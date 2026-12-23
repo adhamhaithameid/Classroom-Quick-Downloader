@@ -2242,10 +2242,13 @@ export function HistoryPanel({
               >
                 {row.status === 'success' ? '✓' : '✕'}
               </span>
-              <span className="cqd-history-name" title={row.filename}>
-                {row.filename}
+              <span className="cqd-history-text">
+                <span className="cqd-history-name">{row.filename}</span>
+                <span className="cqd-history-date">
+                  {new Date(row.ts).toLocaleDateString()}
+                  {row.status === 'success' ? '' : ' · Not saved'}
+                </span>
               </span>
-              <span className="cqd-history-date">{new Date(row.ts).toLocaleDateString()}</span>
               <button
                 type="button"
                 className="cqd-history-redownload"
