@@ -11,8 +11,11 @@ import { ViewKind } from '../../src/engines/types';
 import { FOUND_POST_ATTR } from '../../src/detect/structure/post-root';
 
 // Styles do not matter here, and the live capture carries 1 MB of them.
-const load = (name: string) =>
-  readFileSync(`tests/fixtures/classroom/${name}.html`, 'utf8').replace(/<(style|script)\b[\s\S]*?<\/\1>/gi, '');
+const load = (name: string) => {
+  const page = new DOMParser().parseFromString(readFileSync(`tests/fixtures/classroom/${name}.html`, 'utf8'), 'text/html');
+  page.querySelectorAll('style, script').forEach((el) => el.remove());
+  return page.body.innerHTML;
+};
 
 const DRIVE = (id: string) => `https://drive.google.com/file/d/${id}${'x'.repeat(25 - id.length)}/view`;
 const tile = (id: string, name: string) =>
