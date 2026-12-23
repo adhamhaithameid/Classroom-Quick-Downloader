@@ -44,6 +44,7 @@ import {
   applyStoredEngineBase,
   getEngineBase,
 } from '../../src/engines/engine-base';
+import { profileOf } from '../../src/engines/engine-profile';
 import type { EngineMode } from '../../src/engines/types';
 
 export type { EngineMode };
@@ -57,7 +58,8 @@ export type { EngineMode };
  * this reduces to exactly the historical rule: mode === 'v2'.
  */
 function suppressesV1(mode: EngineMode): boolean {
-  return mode === 'v2' || (mode === 'v3' && getEngineBase() === 'v3');
+  if (mode === 'v3') return getEngineBase() === 'v3';
+  return profileOf(mode).renderer === 'v2';
 }
 
 /**
@@ -105,7 +107,7 @@ export function onEngineModeChange(cb: (suppressed: boolean) => void): () => voi
       console.warn('[CQD ModeGate] initial mode read failed:', e);
     }
   } else {
-    safeCb(DEFAULT_MODE === 'v2');
+    safeCb(suppressesV1(DEFAULT_MODE));
   }
 
   if (typeof chrome === 'undefined' || !chrome?.storage?.onChanged) {

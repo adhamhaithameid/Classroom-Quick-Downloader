@@ -136,15 +136,11 @@ describe('isV1Suppressed', () => {
     await expect(isV1Suppressed()).resolves.toBe(false);
   });
 
-  it('empty storage follows DEFAULT_MODE — v2 after the z57 parity flip', async () => {
+  it('empty storage follows DEFAULT_MODE (v4), so the V1 stacks stay off', async () => {
     vi.resetModules();
     storedMode(undefined);
     const { isV1Suppressed } = await import('../entrypoints/content/mode-gate');
-    // z57 (2026-09-17): the flip to 'v2' is restored — v2 owns the full
-    // interactive download path now, so a fresh install lands on V2 and the
-    // V1 self-starting stacks stay inert. Legacy remains the explicit
-    // rollback mode via cqdV2Mode='legacy'.
-    expect(DEFAULT_MODE).toBe('v2');
+    expect(DEFAULT_MODE).toBe('v4');
     await expect(isV1Suppressed()).resolves.toBe(true);
   });
 

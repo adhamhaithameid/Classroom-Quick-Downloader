@@ -10,6 +10,7 @@
  * slug) is sent — never messages, stack traces, URLs, or tab content.
  */
 
+import { resolveStoredMode } from '../../../src/engines/engine-profile';
 import { Analytics } from './index';
 
 const MAX_ERROR_EVENTS_PER_HOUR = 10;
@@ -102,7 +103,7 @@ export function installRuntimeErrorReporting(): void {
           const chromeApi = (self as unknown as { chrome?: { storage?: { local?: { get: (k: string) => Promise<Record<string, unknown>> } } } }).chrome;
           if (chromeApi?.storage?.local) {
             const res = await chromeApi.storage.local.get('cqdV2Mode');
-            engineMode = typeof res?.cqdV2Mode === 'string' ? res.cqdV2Mode : undefined;
+            engineMode = resolveStoredMode(res?.cqdV2Mode);
           }
         } catch {
           engineMode = undefined;

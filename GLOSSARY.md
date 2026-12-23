@@ -32,15 +32,21 @@ relying on them; docs can lag behind the code.
 
 ## Extension engine
 
-- **Engine mode / EngineMode** — the detection pipeline selector
-  (`legacy`, `new`, `api beta` pills in the popup; `EngineModeRow`). It
-  picks how attachments are found, not how they are saved; see Download
-  engine.
-- **Download engine / downloadEngine** — the save pipeline selector, a
-  separate setting from Engine mode: `classic` (default) or `new`, the
-  "New download engine (preview)" switch in Options. The new engine keeps
-  jobs under `cqd_download_jobs_v5` (`src/core/acquire/job.ts`,
+- **Engine V4** — the default engine since 2026-12: resilient page discovery,
+  optional API assist, and the new download engine, in one mode (`v4`). Not the
+  2026-08 "Engine V4 program", which built the parts (epic `1yf`). See
+  `docs/engine/ENGINE_MODES.md`.
+- **Engine mode / EngineMode** — the engine selector in the popup (`V4`, `V2`,
+  `Legacy`), stored under `cqdV2Mode`. `src/engines/engine-profile.ts` says what
+  each mode means.
+- **API assist** — the switch inside V4 that lets it read the Classroom API.
+  The consent is `apiBetaConfirmed`.
+- **Download engine / downloadEngine** — what saves the files: `classic` or
+  `new`. V4 always uses `new`. V2 and Legacy follow the switch in Options. Jobs
+  live under `cqd_download_jobs_v5` (`src/core/acquire/job.ts`,
   `entrypoints/background/download-engine/`).
+- **Found post** — a post that V4 found by its shape and stamped with
+  `data-cqd-post`, because Google's `data-stream-item-id` was missing.
 - **Sidecar button** — the download button the content script injects on
   Classroom posts.
 - **Attachment classification** — deciding which Classroom attachments are

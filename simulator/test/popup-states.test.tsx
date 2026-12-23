@@ -207,12 +207,10 @@ describe('simulator route A — real popup App', () => {
     expect(edited?.getAttribute('aria-pressed')).toBe('false');
   });
 
-  it('engine API gated: the beta segment is disabled with the setup tooltip', async () => {
+  it('engine API gated: V4 is selected and offers no API switch', async () => {
     const el = await renderApp(firstRunFixture());
-    const api = el.querySelector<HTMLButtonElement>('button[data-mode="v3"]');
-    expect(api).not.toBeNull();
-    expect(api!.disabled).toBe(true);
-    expect(api!.getAttribute('title')).toContain('Requires OAuth setup');
+    expect(el.querySelector('button[data-mode="v4"]')?.getAttribute('aria-checked')).toBe('true');
+    expect(el.querySelector('input[aria-label="API (beta)"]')).toBeNull();
   });
 
   it('history corrupt record: renders without crashing', async () => {

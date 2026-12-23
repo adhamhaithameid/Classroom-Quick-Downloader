@@ -171,13 +171,13 @@ export function ControlPanel({
         <label className="sim-field">
           <span>cqdV2Mode storage</span>
           <select
-            defaultValue={String(fixture().storage.cqdV2Mode ?? 'v2')}
+            defaultValue={String(fixture().storage.cqdV2Mode ?? 'v4')}
             onChange={(event) => void writeEngineMode(event.target.value)}
-            key={`engine-${String(fixture().storage.cqdV2Mode ?? 'v2')}`}
+            key={`engine-${String(fixture().storage.cqdV2Mode ?? 'v4')}`}
           >
+            <option value="v4">v4 (default)</option>
+            <option value="v2">v2</option>
             <option value="legacy">legacy</option>
-            <option value="v2">v2 (New)</option>
-            <option value="v3">v3 (API beta)</option>
           </select>
         </label>
         <label className="sim-check">

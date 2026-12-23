@@ -6,6 +6,7 @@
  * and the shared settings store; the pure builder (src/diagnostics/build.ts)
  * assembles and scrubs.
  */
+import { readMode } from '../../src/v2/orchestrator/mode-controller';
 import { useCallback, useEffect, useState } from 'react';
 import {
   buildDiagnostics,
@@ -58,7 +59,7 @@ export function DiagnosticsApp() {
       extensionVersion: version,
       userAgent: navigator.userAgent,
       locale,
-      engineMode: (settings as { engineMode?: string }).engineMode ?? 'legacy',
+      engineMode: await readMode(),
       flags: Object.fromEntries(
         BOOLEAN_SETTINGS_KEYS.map((k) => [k, settings[k] === true]),
       ),

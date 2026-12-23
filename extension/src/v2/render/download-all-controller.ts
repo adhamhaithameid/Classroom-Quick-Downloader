@@ -27,6 +27,8 @@
  */
 
 import type { RequestId, AcquireOutcome } from '../../contracts/topics';
+import { profileOf } from '../../engines/engine-profile';
+import { POST_ROOT_SELECTOR } from '../../detect/structure/post-root';
 import { engineRegistry } from '../../engines/engine-registry';
 import { driveFileKeys } from '../../engines/canonical-id';
 import { getButtonStateV2, setButtonStateV2 } from './button-state';
@@ -275,7 +277,7 @@ export function handleRunDownloadAllRequest(): boolean {
  */
 export function runDownloadAllForActiveMode(): boolean | null {
   const mode = engineRegistry.getMode();
-  if (mode !== 'v2' && mode !== 'v3') return null;
+  if (profileOf(mode).renderer !== 'v2') return null;
   return handleRunDownloadAllRequest();
 }
 
@@ -286,7 +288,7 @@ function startRun(postId: string, groupButton: HTMLButtonElement): boolean {
   // wrapper — zero files, no run. Body is the correct scope there ("the
   // post is the entire page content"); closest() still wins in post views.
   const root =
-    groupButton.closest<HTMLElement>('[data-stream-item-id]') ?? document.body;
+    groupButton.closest<HTMLElement>(POST_ROOT_SELECTOR) ?? document.body;
 
   // Enumerate the group's single-file buttons from the DOM (self-contained —
   // no engine coupling), deduped by canonical file id.

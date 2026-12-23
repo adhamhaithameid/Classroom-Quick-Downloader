@@ -1,10 +1,56 @@
-# Engine Modes — capabilities map
+# Engine Modes: capabilities map
 
-Current as of 2026-10-03 (verified against `extension/src`; anchors are
-`file:line` in that tree). Setup steps and OAuth details live in
-[api-assist-setup.md](api-assist-setup.md) — this page is the what-exists map.
+Current as of 2026-12-23. Setup steps and OAuth details live in
+[api-assist-setup.md](api-assist-setup.md). This page is the what-exists map.
 
-## Modes
+## V4, the default engine
+
+V4 is one engine from the page to the disk. It runs in Chrome, Edge, Brave,
+Firefox, Zen and other Chromium or Gecko browsers. Safari is not supported.
+The class is `extension/src/engines/v4/engine-v4.ts`. It joins three parts:
+
+| Part | Code | What V4 adds to it |
+|---|---|---|
+| Page | `EngineV2` with `resilient: true` | Reads files from their Drive and Docs links. Finds posts by shape when Google's marker is gone. |
+| API | `EngineV3`'s Classroom API assist | Runs only where the browser can sign in and the user agreed (`apiBetaConfirmed`). |
+| Download | `entrypoints/background/download-engine/` | Always on in V4. V2 and Legacy follow the classic/new switch in Options. |
+
+### What happens when Google changes the page
+
+- A file is a link that `src/detect/structure/file-link.ts` can read. Class
+  names, data attributes and the page language do not matter.
+- A post is an element with `data-stream-item-id`. If a feed page has no such
+  element, `src/detect/structure/post-root.ts` finds the repeating block around
+  each file link and stamps it with `data-cqd-post`. All later steps accept
+  both attributes.
+- `tests/engine-v4/markup-drift.test.ts` changes captured pages in five ways
+  and expects the same buttons. `tests/e2e/qa/qa-10-engine-v4.spec.ts` does the
+  same in a real browser.
+- Limit: if Google replaces the links themselves (no Drive or Docs URL in the
+  page), V4 finds no file. The student-work pages keep their own scripts.
+
+### One click, one download
+
+- V4 tests the other signed-in accounts by fetch, not by browser downloads. For
+  a file that nobody may open, V2 started ten downloads and V4 starts one.
+- A saved job starts again after a worker restart only if storage recorded that
+  start. Without this rule, full storage meant one more download per restart.
+- A saved job older than two hours is dropped. An item that the user removed
+  from the browser's list is not downloaded again.
+- In a Firefox container, the fetch cannot use the container's cookies. There
+  the engine still tries accounts with real downloads.
+
+### Choosing the engine
+
+`src/engines/engine-profile.ts` is the one table of what each mode means. The
+popup offers V4, V2 and Legacy. On the first update, `adopt-v4.ts` moves a
+stored `v2`, `v3`, `auto` or `shadow` to V4 once. A stored `legacy` stays.
+
+## Older modes
+
+The rest of this page describes the engines that V4 is built from, and that
+remain as rollbacks. File and line anchors date from 2026-10-03.
+
 
 `EngineMode = 'legacy' | 'shadow' | 'v2' | 'v3'` (`src/engines/types.ts:102`).
 Stored under key `cqdV2Mode` in `chrome.storage.local` (per-device by design —
@@ -110,6 +156,9 @@ never to an error surface or worse detection:
   flags is pending.
 
 ## Auto mode + shadow router (beads hhpa.1–.3, 2026-10-28)
+
+Since V4, a stored `auto` runs V4 and the popup no longer offers it. The router
+still records outcomes per mode. The text below describes the earlier design.
 
 The popup engine selector offers **Auto**. Auto is a per-device opt-in
 stored as `cqdV2Mode='auto'`; the mode controller resolves it to a concrete

@@ -2,7 +2,8 @@
 /**
  * Issue #1005: the Options switch that asks for the optional cookies
  * permission, so the new engine can use Firefox container accounts. Shown
- * only on a Gecko build with the new engine on.
+ * only on a Gecko build, when the new download engine saves the files (always so
+ * in V4).
  */
 import { act, createElement } from 'react';
 import { flushSync } from 'react-dom';
@@ -27,10 +28,11 @@ describe('options: container accounts switch', () => {
   let request: ReturnType<typeof vi.fn>;
 
   function stubChrome(store: Record<string, unknown>): void {
-    (chrome.storage.local as any).get = vi.fn((keys: unknown, cb: (r: unknown) => void) => {
+    (chrome.storage.local as any).get = vi.fn((keys: unknown, cb?: (r: unknown) => void) => {
       const res: Record<string, unknown> = {};
-      if (Array.isArray(keys)) for (const k of keys) res[k] = store[k];
-      cb(res);
+      for (const k of [keys].flat() as string[]) res[k] = store[k];
+      cb?.(res);
+      return Promise.resolve(res);
     });
     (chrome.storage.local as any).set = vi.fn((kv: Record<string, unknown>, cb?: () => void) => {
       Object.assign(store, kv);
@@ -93,10 +95,16 @@ describe('options: container accounts switch', () => {
   });
 
   it('stays hidden on the classic engine and on Chromium builds', async () => {
-    await renderWith({ downloadEngine: 'classic' });
+    await renderWith({ cqdV2Mode: 'v2', downloadEngine: 'classic' });
     expect(container.querySelector(LABEL)).toBeNull();
     gecko.value = false;
     await renderWith({ downloadEngine: 'new' });
     expect(container.querySelector(LABEL)).toBeNull();
+  });
+
+  it('is offered in V4 whatever the old classic/new switch says', async () => {
+    await renderWith({ downloadEngine: 'classic' });
+    expect(container.querySelector(LABEL)).not.toBeNull();
+    expect(container.querySelector('[aria-label="New download engine (preview)"]')).toBeNull();
   });
 });

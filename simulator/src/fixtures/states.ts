@@ -298,9 +298,9 @@ export const POPUP_STATES: PopupState[] = [
   },
   {
     id: 'engine-new',
-    label: 'Engine: New (default)',
+    label: 'Engine: V4 (default)',
     group: 'Engine selector',
-    description: 'No saved mode: resolveEngineMode falls back to "v2" (New selected).',
+    description: 'No saved mode: resolveEngineMode falls back to "v4" (V4 selected).',
     createFixture: () => firstRunFixture(),
   },
   {
@@ -308,7 +308,7 @@ export const POPUP_STATES: PopupState[] = [
     label: 'Engine: API gated',
     group: 'Engine selector',
     description:
-      'No OAuth client: the API (beta) segment is disabled with the setup tooltip.',
+      'No OAuth client: V4 shows no API (beta) switch.',
     createFixture: () => firstRunFixture(),
   },
   {
@@ -316,11 +316,11 @@ export const POPUP_STATES: PopupState[] = [
     label: 'Engine: API confirmed',
     group: 'Engine selector',
     description:
-      'OAuth configured and apiBetaConfirmed saved: the API segment selects cleanly.',
+      'OAuth configured and apiBetaConfirmed saved: the API (beta) switch is on.',
     createFixture: () =>
       fixtureWith({
         apiConfigured: true,
-        storage: { ...settingsStorage({ apiBetaConfirmed: true }), cqdV2Mode: 'v3' },
+        storage: settingsStorage({ apiBetaConfirmed: true }),
       }),
   },
 
@@ -330,13 +330,13 @@ export const POPUP_STATES: PopupState[] = [
     label: 'API beta confirm card',
     group: 'Legal',
     description:
-      'First v3 pick without consent: the real confirm card opens on the API segment click.',
+      'API switch without consent: the real confirm card opens on the click.',
     createFixture: () =>
       fixtureWith({
         apiConfigured: true,
-        storage: { ...settingsStorage({ apiBetaConfirmed: false }), cqdV2Mode: 'v2' },
+        storage: settingsStorage({ apiBetaConfirmed: false }),
       }),
-    drive: (root) => click(root, 'button[data-mode="v3"]'),
+    drive: (root) => click(root, 'input[aria-label="API (beta)"]'),
   },
   {
     id: 'privacy-ledger-expanded',

@@ -32,7 +32,7 @@ async function boot(opts: { storage?: Record<string, unknown>; search?: (q: any)
   vi.doMock('../entrypoints/content/i18n', () => ({ t: (k: string) => k }));
 
   const c = chrome as any;
-  const store: Record<string, unknown> = { extensionEnabled: true, ...(opts.storage ?? {}) };
+  const store: Record<string, unknown> = { extensionEnabled: true, cqdV2Mode: 'legacy', ...(opts.storage ?? {}) };
   const pick = (keys: any) => {
     if (keys == null) return { ...store };
     const list = typeof keys === 'string' ? [keys] : Array.isArray(keys) ? keys : Object.keys(keys);
