@@ -34,7 +34,12 @@ import type {
   RequestId,
 } from '../../contracts/topics';
 import { findHeaderContainer } from '../../download-all/button-controller';
-import { CLASSROOM_ACTION_LABEL } from './classroom-action-label';
+import {
+  createDownloadButton,
+  isCancelArmed,
+  setDownloadButtonState,
+} from '../../ui/download-button/button';
+import { detectDarkMode } from './button-renderer';
 import { ensureCopyrightReminderAcknowledged } from './copyright-reminder';
 import {
   CourseInventoryService,
@@ -74,21 +79,26 @@ export interface ClassroomDownloadDeps {
   copyrightGate?: (anchor: HTMLElement | null) => Promise<boolean>;
 }
 
+interface ClassFile {
+  driveId: string;
+  title: string;
+  downloadUrl: string;
+}
+
 interface ClassroomRun {
   courseId: string;
   button: HTMLButtonElement;
   stopRequested: boolean;
   total: number;
   settled: number;
-  failed: number;
   /** R9: the API stopped before listing the whole course. */
   partial: boolean;
-  requestIds: Set<RequestId>;
+  requests: Map<RequestId, ClassFile>;
+  failedFiles: ClassFile[];
   resetTimer: ReturnType<typeof setTimeout> | null;
 }
 
 const BUTTON_ID = 'cqd-classroom-dl-btn';
-const STYLE_ID = 'cqd-classroom-dl-style';
 
 let deps: ClassroomDownloadDeps | null = null;
 let inventory: CourseInventoryService | null = null;
@@ -118,7 +128,6 @@ export function installClassroomDownloadController(
           beforeCall: () => limiter.acquire(),
         }),
       );
-  ensureStyle();
   offSettled = injectedDeps.bus.subscribe('download:settled', handleSettled);
   return uninstallClassroomDownloadController;
 }
@@ -176,13 +185,9 @@ export function ensureClassroomButton(href: string = window.location.href): void
   const header = findHeaderContainer(document.body);
   if (!header) return;
 
-  const button = document.createElement('button');
+  const button = createDownloadButton('class', { dark: detectDarkMode() });
   button.id = BUTTON_ID;
-  button.type = 'button';
-  button.className = 'cqd-classroom-dl';
   button.dataset.cqdCourseId = context.courseId;
-  button.setAttribute('aria-live', 'polite');
-  button.textContent = CLASSROOM_ACTION_LABEL;
   button.addEventListener('click', () => {
     void handleClassroomClick();
   });
@@ -192,8 +197,6 @@ export function ensureClassroomButton(href: string = window.location.href): void
 
 export function removeClassroomButton(): void {
   document.getElementById(BUTTON_ID)?.remove();
-  const style = document.getElementById(STYLE_ID);
-  if (style) style.remove();
 }
 
 // ============================================================================
@@ -206,12 +209,15 @@ export async function handleClassroomClick(href: string = window.location.href):
   if (!context) return;
 
   // Mid-run click = stop issuing new requests.
-  if (run && !run.stopRequested) {
+  if (run && isRunning(run) && !run.stopRequested) {
+    if (!isCancelArmed(run.button)) return;
     run.stopRequested = true;
-    setLabel(`Stopping… (${run.settled}/${run.total})`);
+    show(run, 'loading', 'Stopping…');
     return;
   }
 
+  // Files of the last run that failed: this click is for them alone.
+  const retry = run && !isRunning(run) && run.courseId === context.courseId ? run.failedFiles : [];
   if (run) resetRun(run);
 
   // Legal round 2, surface 04 T1: the one-time copyright gate. Shown before
@@ -231,26 +237,24 @@ export async function handleClassroomClick(href: string = window.location.href):
     stopRequested: false,
     total: 0,
     settled: 0,
-    failed: 0,
     partial: false,
-    requestIds: new Set(),
+    requests: new Map(),
+    failedFiles: [],
     resetTimer: null,
   };
   if (!nextRun.button) return;
   run = nextRun;
-  nextRun.button.classList.add('cqd-classroom-dl-busy');
-  setLabel('Listing classroom files…');
+  show(nextRun, 'loading', 'Finding files…');
 
-  const snapshot = await inventory.getInventory(
-    context.courseId,
-    context.authUser,
-  );
+  const snapshot =
+    retry.length > 0
+      ? { files: retry, partial: false }
+      : await inventory.getInventory(context.courseId, context.authUser);
   const currentButton = document.getElementById(BUTTON_ID);
   if (!currentButton || currentButton !== nextRun.button) return;
 
   if (!snapshot || snapshot.files.length === 0) {
-    nextRun.button.classList.remove('cqd-classroom-dl-busy');
-    setLabel(snapshot ? 'No downloadable files found' : "Couldn't list files");
+    show(nextRun, 'error', snapshot ? 'No files in this class' : 'Could not list the files');
     scheduleReset(nextRun);
     return;
   }
@@ -266,15 +270,14 @@ export async function handleClassroomClick(href: string = window.location.href):
   }
 
   if (nextRun.stopRequested) {
-    nextRun.button.classList.remove('cqd-classroom-dl-busy');
-    setLabel(`Stopped (${nextRun.settled}/${nextRun.total})`);
+    show(nextRun, 'cancelled', `${nextRun.settled} / ${nextRun.total}`);
     scheduleReset(nextRun);
   }
 }
 
 function publishDownload(
   currentRun: ClassroomRun,
-  file: { driveId: string; title: string; downloadUrl: string },
+  file: ClassFile,
 ): void {
   if (!deps) return;
   sequence += 1;
@@ -286,30 +289,31 @@ function publishDownload(
     ext,
     source: 'drive-meta',
   };
-  currentRun.requestIds.add(requestId);
+  currentRun.requests.set(requestId, file);
   deps.bus.publish('download:requested', {
     requestId,
     file: { fileId: file.driveId, url: file.downloadUrl, name: file.title },
     nameHint,
   });
-  setLabel(`Downloading… (${currentRun.settled}/${currentRun.total})`);
+  show(currentRun, 'loading');
 }
 
 function handleSettled(payload: PageTopicMap['download:settled']): void {
-  if (!run || !run.requestIds.has(payload.requestId)) return;
-  run.requestIds.delete(payload.requestId);
+  const file = run?.requests.get(payload.requestId);
+  if (!run || !file) return;
+  run.requests.delete(payload.requestId);
   run.settled += 1;
-  if (payload.outcome.status !== 'saved') run.failed += 1;
+  if (payload.outcome.status !== 'saved') run.failedFiles.push(file);
 
   if (run.settled >= run.total) {
-    run.button.classList.remove('cqd-classroom-dl-busy');
-    const counted = run.failed > 0 ? `${run.settled - run.failed}/${run.total} downloaded` : `All ${run.total} files downloaded`;
-    // R9: say so when Google stopped listing before the whole course was seen.
-    const summary = run.partial ? `${counted}. Some files could not be listed` : counted;
-    setLabel(summary);
-    scheduleReset(run);
+    const failed = run.failedFiles.length;
+    // R9: say so when Google stopped listing before the whole class was seen.
+    const note = run.partial ? `${run.settled} / ${run.total}. Some files could not be listed` : undefined;
+    show(run, failed > 0 ? 'error' : 'success', failed > 0 ? undefined : note);
+    // Failed files wait on the button for a click.
+    if (failed === 0) scheduleReset(run);
   } else if (!run.stopRequested) {
-    setLabel(`Downloading… (${run.settled}/${run.total})`);
+    show(run, 'loading');
   }
 }
 
@@ -323,8 +327,7 @@ function scheduleReset(currentRun: ClassroomRun): void {
   if (currentRun.resetTimer) clearTimeoutFn(currentRun.resetTimer);
   currentRun.resetTimer = setTimeoutFn(() => {
     if (run === currentRun) {
-      currentRun.button.classList.remove('cqd-classroom-dl-busy');
-      setLabel(CLASSROOM_ACTION_LABEL);
+      setDownloadButtonState(currentRun.button, 'idle');
       run = null;
     }
   }, CLASSROOM_FEEDBACK_MS);
@@ -336,36 +339,20 @@ function resetRun(currentRun: ClassroomRun): void {
   run = null;
 }
 
-function setLabel(text: string): void {
-  const button = document.getElementById(BUTTON_ID);
-  if (button) button.textContent = text;
+function isRunning(currentRun: ClassroomRun): boolean {
+  return currentRun.button.getAttribute('aria-busy') === 'true';
+}
+
+function show(currentRun: ClassroomRun, state: 'loading' | 'success' | 'error' | 'cancelled', message?: string): void {
+  setDownloadButtonState(currentRun.button, state, {
+    message,
+    done: currentRun.settled - currentRun.failedFiles.length,
+    failed: currentRun.failedFiles.length,
+    total: currentRun.total,
+  });
 }
 
 function delay(ms: number): Promise<void> {
   const setTimeoutFn = deps?.setTimeoutFn ?? setTimeout;
   return new Promise((resolve) => setTimeoutFn(resolve, ms));
-}
-
-function ensureStyle(): void {
-  if (document.getElementById(STYLE_ID)) return;
-  const style = document.createElement('style');
-  style.id = STYLE_ID;
-  style.textContent = `
-.cqd-classroom-dl {
-  display: inline-flex; align-items: center; gap: 6px;
-  margin-inline-start: 12px; padding: 8px 16px; /* U9: mirrors in RTL */
-  border: none; border-radius: 999px; cursor: pointer;
-  background: #15803d; color: #fff; /* U7: 5.0:1 with white text */
-  font: 600 13px/1.2 'Google Sans', Roboto, Arial, sans-serif;
-  box-shadow: 0 1px 3px rgba(13, 12, 34, 0.25);
-  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
-}
-.cqd-classroom-dl:hover {
-  background: #166534; transform: translateY(-1px);
-  box-shadow: 0 4px 10px rgba(13, 12, 34, 0.28);
-}
-.cqd-classroom-dl:focus-visible { outline: 2px solid #0d0c22; outline-offset: 2px; }
-.cqd-classroom-dl-busy { opacity: 0.85; cursor: progress; }
-`;
-  document.head.appendChild(style);
 }

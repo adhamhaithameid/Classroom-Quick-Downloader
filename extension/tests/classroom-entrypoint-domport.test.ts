@@ -268,7 +268,7 @@ describe('download_all.content rides the shared page DomPort (S10 3b)', () => {
 
     // resetGroupVisuals(group1) fired: label back to idle, state classes gone.
     expect(single1.classList.contains('cqd-success')).toBe(false);
-    expect(single1.querySelector('.cqd-label')!.textContent).toBe('download');
+    expect(single1.querySelector('.cqd-label')!.textContent).toBe('Download');
     // btn2's group untouched.
     expect(single2.querySelector('.cqd-label')!.textContent).toBe('Download');
     expect(single2.classList.contains('cqd-success')).toBe(false);
@@ -318,7 +318,6 @@ async function loadByStatus() {
   });
 
   vi.doMock('../entrypoints/content/flags', () => ({ subscribeToGlobalState }));
-  vi.doMock('../entrypoints/content/styles', () => ({ injectStudentWorkStyles: vi.fn() }));
   vi.doMock('../entrypoints/content/file-meta', () => ({
     extractFileMeta: vi.fn(() => ({ name: 'F', ext: 'pdf', kind: 'other' })),
   }));
@@ -458,7 +457,6 @@ async function loadSidecar() {
   });
 
   vi.doMock('../entrypoints/content/flags', () => ({ subscribeToGlobalState }));
-  vi.doMock('../entrypoints/content/styles', () => ({ injectStudentWorkStyles: vi.fn() }));
   vi.doMock('../entrypoints/content/file-meta', () => ({
     extractFileMeta: vi.fn(() => ({ name: 'F', ext: 'pdf', kind: 'other' })),
   }));

@@ -20,7 +20,6 @@ async function loadSidecar() {
 
   vi.doMock('../entrypoints/content/styles', () => ({
     injectStyles: vi.fn(),
-    injectStudentWorkStyles: vi.fn(),
   }));
 
   vi.doMock('../entrypoints/content/file-meta', () => ({
@@ -314,7 +313,6 @@ describe('z57 tail: student_work_sidecar runs in ALL engine modes', () => {
     );
     expect(source).not.toContain('gateV1Stack');
     expect(source).not.toContain("from './content/mode-gate'");
-    expect(source).toContain('injectStudentWorkStyles');
     expect(source).not.toMatch(/\binjectStyles\(/);
   });
 });

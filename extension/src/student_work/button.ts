@@ -3,7 +3,6 @@
 import type { FileMeta } from '../../entrypoints/content/types';
 import { DOWNLOAD_WATCHDOG_MESSAGE, DOWNLOAD_WATCHDOG_MS } from '../shared/download-watchdog';
 import { getButtonState, setButtonState } from '../../entrypoints/content/button-state';
-import { setPillProgress } from '../../entrypoints/content/button-state';
 import {
   handleCancelClick,
   handleSingleDownloadClick,
@@ -11,7 +10,7 @@ import {
   showErrorState,
   waitForSuccessReset,
 } from '../../entrypoints/content/download-handler';
-import { CANCEL_ICON_SVG_URL } from '../../entrypoints/content/icons';
+import { createDownloadButton, isCancelArmed } from '../ui/download-button/button';
 import { t } from '../../entrypoints/content/i18n';
 import { isPageDark } from '../../entrypoints/content/theme';
 import { pendingButtons } from '../../entrypoints/content/state';
@@ -128,7 +127,6 @@ function ensureStudentWorkStatusBridge(): void {
         } catch {
           // Ignore dataset cleanup errors.
         }
-        setPillProgress(button, 1);
         setButtonState(button, 'success');
         await waitForSuccessReset(button);
         return;
@@ -153,7 +151,6 @@ function ensureStudentWorkStatusBridge(): void {
           return;
         }
 
-        setPillProgress(button, 0);
         await showErrorState(button, userMessage);
       }
     })();
@@ -182,85 +179,9 @@ function armDownloadWatchdog(button: HTMLButtonElement): void {
         // Ignore dataset cleanup errors.
       }
     }
-    setPillProgress(button, 0);
     void showErrorState(button, DOWNLOAD_WATCHDOG_MESSAGE);
   }, DOWNLOAD_WATCHDOG_MS);
   downloadWatchdogTimers.set(button, timerId);
-}
-
-function buildButtonSkeleton(fileMeta: FileMeta): HTMLButtonElement {
-  // DOM manipulation the old fashioned way. no react here bois
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.className = 'cqd-download-btn';
-  button.dataset.cqdSw = 'true';
-  if (isPageDark()) {
-    button.classList.add('cqd-theme-dark');
-  }
-
-  button.setAttribute('aria-label', `${t('ariaDownload')} ${fileMeta.name || ''}`);
-  button.setAttribute('title', t('titleQuick'));
-
-  const iconWrapper = document.createElement('span');
-  iconWrapper.className = 'cqd-icon-wrapper';
-  const iconSpan = document.createElement('span');
-  iconSpan.className = 'cqd-download-icon';
-  iconWrapper.appendChild(iconSpan);
-
-  const label = document.createElement('span');
-  label.className = 'cqd-label';
-  label.textContent = t('download');
-
-  const errorDetail = document.createElement('span');
-  errorDetail.className = 'cqd-error-detail';
-
-  button.appendChild(iconWrapper);
-  button.appendChild(label);
-  button.appendChild(errorDetail);
-
-  button.addEventListener('mouseenter', () => {
-    button.dataset.cqdMouseOver = 'true';
-    const state = getButtonState(button);
-    if (state === 'loading' || state === 'trying') {
-      button.classList.add('cqd-cancel');
-      const btnLabel = button.querySelector<HTMLSpanElement>('.cqd-label');
-      const icon = button.querySelector<HTMLElement>('.cqd-download-icon');
-      if (btnLabel) btnLabel.textContent = t('cancel') || 'Cancel';
-      if (icon) {
-        icon.className = 'cqd-download-icon';
-        icon.style.backgroundImage = `url("${CANCEL_ICON_SVG_URL}")`;
-      }
-    }
-  });
-
-  button.addEventListener('mouseleave', () => {
-    button.dataset.cqdMouseOver = 'false';
-    const wasCancel = button.classList.contains('cqd-cancel');
-    const isUnderlyingLoading = button.classList.contains('cqd-loading');
-    const isUnderlyingTrying = button.classList.contains('cqd-trying');
-
-    if (wasCancel) {
-      button.classList.remove('cqd-cancel');
-      const btnLabel = button.querySelector<HTMLSpanElement>('.cqd-label');
-      const icon = button.querySelector<HTMLElement>('.cqd-download-icon');
-
-      if (isUnderlyingLoading) {
-        if (btnLabel) btnLabel.textContent = t('downloading') || 'Downloading...';
-        if (icon) {
-          icon.className = 'cqd-download-icon cqd-spinner';
-          icon.style.backgroundImage = 'none';
-        }
-      } else if (isUnderlyingTrying) {
-        if (btnLabel) btnLabel.textContent = t('trying') || 'Retrying...';
-        if (icon) {
-          icon.className = 'cqd-download-icon cqd-spinner';
-          icon.style.backgroundImage = 'none';
-        }
-      }
-    }
-  });
-
-  return button;
 }
 
 export function createStudentWorkButton(
@@ -273,10 +194,10 @@ export function createStudentWorkButton(
   const resolver = options.resolve ?? ((rawUrl: string, signal?: AbortSignal) =>
     resolveStudentWorkUrl(rawUrl, { signal }));
 
-  const button = buildButtonSkeleton(fileMeta);
+  const button = createDownloadButton('file', { name: fileMeta.name, dark: isPageDark() });
+  button.dataset.cqdSw = 'true';
 
   if (sourceUrl) button.dataset.cqdSwSourceUrl = sourceUrl;
-  if (fileMeta?.name) button.dataset.cqdName = fileMeta.name;
   if (fileMeta?.ext) button.dataset.cqdExt = fileMeta.ext;
 
   const clickHandler = async (event: Event) => {
@@ -284,7 +205,8 @@ export function createStudentWorkButton(
     event.stopPropagation();
 
     const currentState = getButtonState(button);
-    if (currentState === 'cancel') {
+    if (currentState === 'loading' || currentState === 'trying') {
+      if (!isCancelArmed(button)) return;
       clearDownloadWatchdog(button);
       const resolvingController = resolveControllers.get(button);
       if (resolvingController) {

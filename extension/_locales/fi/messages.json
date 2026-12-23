@@ -91,6 +91,18 @@
     "message": "Peruuta kaikki",
     "description": "cancelAll"
   },
+  "download_post": {
+    "message": "Lataa julkaisu",
+    "description": "downloadPost"
+  },
+  "download_class": {
+    "message": "Lataa kurssi",
+    "description": "downloadClass"
+  },
+  "try_again": {
+    "message": "Yritä uudelleen",
+    "description": "tryAgain"
+  },
   "modified": {
     "message": "Muutettu",
     "description": "modified"

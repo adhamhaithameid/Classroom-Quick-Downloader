@@ -88,7 +88,6 @@ import { profileOf } from '../engine-profile';
 import { accountFromUrl } from '../../core/acquire/resolve-target';
 import { fileLinkOf, fileTitleOf, findFileElements } from '../../detect/structure/file-link';
 import { clearFoundPosts, POST_ROOT_SELECTOR, postIdOf, stampFoundPosts } from '../../detect/structure/post-root';
-import { injectV2Styles, removeV2Styles } from '../../v2/render/button-styles';
 import { renderFlagBadge, removeAllV2Badges } from '../../v2/render/flag-renderer';
 import { removeFlagStyles } from '../../v2/render/flag-styles';
 import { validateBatch, createInstabilityTracker, type InstabilityTracker } from '../../v2/repair/deep-validator';
@@ -293,7 +292,6 @@ export class EngineV2 implements CQDEngine {
     // Remove all V2-injected buttons from the DOM
     // This is important — V1 leaked buttons on navigation, V2 cleans up
     removeAllV2Buttons();
-    removeV2Styles();
 
     // Remove all V2-injected flag badges from the DOM
     removeAllV2Badges();
@@ -1187,6 +1185,10 @@ export class EngineV2 implements CQDEngine {
       // Post was removed from DOM — skip rendering
       return;
     }
+
+    // A details page has no post element, only <body>: a frame around the whole
+    // window says nothing, and its badge is cut off in the corner.
+    if (postNode.element === document.body) return;
 
     try {
       renderFlagBadge(decision, postNode.element);

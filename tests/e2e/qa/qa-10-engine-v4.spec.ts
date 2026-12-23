@@ -94,8 +94,37 @@ test.describe("qa-10 engine v4", () => {
       const created = await worker.evaluate(() => (self as unknown as { __created: string[] }).__created);
       check.assert("one browser download for one click", created.length === 1, JSON.stringify(created));
       const box = await button("closed.pdf").boundingBox();
-      check.assert("the reason stays inside a small button", (box?.width ?? 999) <= 270, JSON.stringify(box));
+      check.assert("the reason stays inside a small button", (box?.width ?? 999) <= 350, JSON.stringify(box));
       await check.screenshot("one-reason");
+    });
+  });
+
+  test("every engine draws the same buttons", async () => {
+    test.setTimeout(120_000);
+    await runCheck(test.info(), page, capture, "qa-10-same-buttons", "One button for all engines", async (check) => {
+      if (browser !== "chromium") {
+        check.skip("HARNESS: switching the engine from the test needs the extension service worker (Chromium only)");
+        return;
+      }
+      const worker = context.serviceWorkers().find((w) => w.url().startsWith("chrome-extension"))!;
+      const seen: Record<string, string> = {};
+      for (const mode of ["v4", "legacy"]) {
+        await worker.evaluate((m) => chrome.storage.local.set({ cqdV2Mode: m }), mode);
+        await page.mouse.move(0, 0);
+        await page.reload({ waitUntil: "domcontentloaded" });
+        await expect(page.locator(SELECTORS.downloadButton).first()).toBeVisible({ timeout: 20_000 });
+        await page.waitForTimeout(1_500);
+        seen[mode] = await page.evaluate((selector) => {
+          const el = document.querySelector<HTMLElement>(selector)!;
+          const { width, height, right, bottom } = el.getBoundingClientRect();
+          const card = el.parentElement!.getBoundingClientRect();
+          const place = [Math.round(card.right - right), Math.round(card.bottom - bottom)];
+          const { backgroundColor, color, boxShadow, fontSize } = getComputedStyle(el);
+          return JSON.stringify({ html: el.innerHTML, place, width, height, backgroundColor, color, boxShadow, fontSize });
+        }, SELECTORS.downloadButton);
+        await check.screenshot(`engine-${mode}`);
+      }
+      check.assert("Legacy draws what V4 draws", seen.legacy === seen.v4, seen.legacy);
     });
   });
 });

@@ -91,6 +91,18 @@
     "message": "Ακύρωση όλων",
     "description": "cancelAll"
   },
+  "download_post": {
+    "message": "Λήψη ανάρτησης",
+    "description": "downloadPost"
+  },
+  "download_class": {
+    "message": "Λήψη τάξης",
+    "description": "downloadClass"
+  },
+  "try_again": {
+    "message": "Δοκιμάστε ξανά",
+    "description": "tryAgain"
+  },
   "modified": {
     "message": "Τροποποιήθηκε",
     "description": "modified"

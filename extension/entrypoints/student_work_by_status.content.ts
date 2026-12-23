@@ -1,5 +1,5 @@
 import { subscribeToGlobalState } from './content/flags';
-import { injectStudentWorkStyles } from './content/styles';
+import { installReduceMotion } from './content/reduce-motion';
 import { extractFileMeta } from './content/file-meta';
 import { createStudentWorkButton } from '../src/student_work/button';
 import {
@@ -639,7 +639,7 @@ function startSidecar(): void {
   // z57 tail: scoped sheet — the full V1 sheet would restyle V2's own
   // .cqd-download-btn buttons (shared markup contract) and make neighbors
   // intercept each other's clicks.
-  injectStudentWorkStyles();
+  installReduceMotion();
   scanStudentWorkByStatus(document);
 
   portUnsubscribe = getPageDomPort().observe(

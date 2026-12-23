@@ -91,6 +91,18 @@
     "message": "Отменить все",
     "description": "cancelAll"
   },
+  "download_post": {
+    "message": "Скачать запись",
+    "description": "downloadPost"
+  },
+  "download_class": {
+    "message": "Скачать курс",
+    "description": "downloadClass"
+  },
+  "try_again": {
+    "message": "Повторить",
+    "description": "tryAgain"
+  },
   "modified": {
     "message": "Изменено",
     "description": "modified"

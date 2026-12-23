@@ -12,7 +12,7 @@ export type QueryRoot = Document | HTMLElement | DocumentFragment;
  * Possible button states with priority ordering.
  * Higher priority states block lower priority transitions.
  */
-export type ButtonState = 'idle' | 'loading' | 'success' | 'error' | 'trying' | 'cancel' | 'cancelled';
+export type ButtonState = 'idle' | 'loading' | 'success' | 'error' | 'trying' | 'cancelled';
 
 /**
  * File metadata extracted from attachments.

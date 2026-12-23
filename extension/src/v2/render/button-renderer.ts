@@ -33,9 +33,8 @@
 import type { PlacementDecision } from '../../engines/types';
 import type { ScannedFile } from '../model/dom-scanner';
 import { getFileIdAttr, getInjectedAttr } from '../decision/file-placement';
-import { injectV2Styles } from './button-styles';
+import { createDownloadButton, setDownloadButtonState, settleOnCard } from '../../ui/download-button/button';
 import { resolveDownloadUrl } from '../decision/download-url';
-import { downloadAllLabel, filesLabel, uiText } from './ui-text';
 
 /**
  * The user-facing markup contract (z57 S1): v2 buttons carry the SAME class
@@ -63,93 +62,6 @@ function safeCssEscape(value: string): string {
     return CSS.escape(value);
   }
   return value.replace(/([!"#$%&'()*+,./:;<=>?@[\\\]^`{|}~])/g, '\\$1');
-}
-
-// ============================================================================
-// TEMPLATE — Pre-built once, cloned for each button
-// ============================================================================
-
-/** The pre-built button template. Created lazily on first use. */
-let buttonTemplate: HTMLButtonElement | null = null;
-
-/**
- * Create the button template that will be cloned for each button instance.
- *
- * Structure (V1 markup contract — qa SELECTORS pin `button.cqd-download-btn`):
- *   <button class="cqd-download-btn" data-cqd-injected="true" data-cqd-file-id="...">
- *     <span class="cqd-download-icon"></span>
- *     <span class="cqd-label">Download</span>
- *     <span class="cqd-error-detail"></span>
- *   </button>
- */
-function getButtonTemplate(): HTMLButtonElement {
-  if (buttonTemplate) return buttonTemplate;
-
-  const btn = document.createElement('button');
-  btn.type = 'button';
-  btn.className = 'cqd-download-btn';
-  btn.setAttribute(getInjectedAttr(), 'true');
-
-  const icon = document.createElement('span');
-  icon.className = 'cqd-download-icon';
-
-  const label = document.createElement('span');
-  label.className = 'cqd-label';
-  label.textContent = uiText.download();
-
-  const errorDetail = document.createElement('span');
-  errorDetail.className = 'cqd-error-detail';
-
-  btn.appendChild(icon);
-  btn.appendChild(label);
-  btn.appendChild(errorDetail);
-
-  buttonTemplate = btn;
-  return btn;
-}
-
-/** Pre-built template for Download All button */
-let downloadAllTemplate: HTMLButtonElement | null = null;
-
-/**
- * Create the Download All button template.
- *
- * Structure (V1 markup contract — qa SELECTORS pin `button.cqd-download-all-btn`):
- *   <button class="cqd-download-all-btn" data-cqd-injected="true" data-cqd-file-id="download-all:...">
- *     <span class="cqd-icon-wrapper cqd-download-all-icon-wrapper">
- *       <span class="cqd-download-all-icon"></span>
- *     </span>
- *     <span class="cqd-download-all-main">Download all</span>
- *     <span class="cqd-download-all-sub">0 files</span>
- *   </button>
- */
-function getDownloadAllTemplate(): HTMLButtonElement {
-  if (downloadAllTemplate) return downloadAllTemplate;
-
-  const btn = document.createElement('button');
-  btn.type = 'button';
-  btn.className = 'cqd-download-all-btn';
-  btn.setAttribute(getInjectedAttr(), 'true');
-
-  const iconWrapper = document.createElement('span');
-  iconWrapper.className = 'cqd-icon-wrapper cqd-download-all-icon-wrapper';
-  const icon = document.createElement('span');
-  icon.className = 'cqd-download-all-icon';
-  iconWrapper.appendChild(icon);
-
-  const main = document.createElement('span');
-  main.className = 'cqd-download-all-main';
-  main.textContent = uiText.downloadAll();
-
-  const sub = document.createElement('span');
-  sub.className = 'cqd-download-all-sub';
-
-  btn.appendChild(iconWrapper);
-  btn.appendChild(main);
-  btn.appendChild(sub);
-
-  downloadAllTemplate = btn;
-  return btn;
 }
 
 // ============================================================================
@@ -260,35 +172,22 @@ export function renderButton(
   isDark: boolean = false,
   placed?: PlacedIndex,
 ): HTMLButtonElement | null {
-  // Ensure styles are injected
-  injectV2Styles();
-
   // Idempotent check — don't create duplicate buttons. The scope is the
   // target's PARENT because buttons may land as siblings of the anchor
   // (header 'before', anchor 'after'), where a query on the target misses them.
   const dedupeScope = decision.targetElement.parentElement ?? decision.targetElement;
   if (hasPlacedButton(dedupeScope, file.canonicalId, placed)) return null;
 
-  // Clone the template
-  const btn = getButtonTemplate().cloneNode(true) as HTMLButtonElement;
-
-  // Set file-specific attributes
+  const btn = createDownloadButton('file', { name: file.name, dark: isDark });
+  btn.setAttribute(getInjectedAttr(), 'true');
   btn.setAttribute(getFileIdAttr(), file.canonicalId);
-  btn.setAttribute('aria-label', `${uiText.download()} ${file.name || ''}`.trim());
-  btn.title = file.name || uiText.download();
 
   // Store file metadata on the button for the click handler. The URL is the
   // CONVERTED direct-download URL (qa-01 pins data-cqd-url on docs buttons as
   // drive.usercontent.google.com/download?id=…); resolveDownloadUrl is
   // idempotent, so an already-converted discovery URL passes through.
   btn.dataset.cqdUrl = file.downloadUrl ? resolveDownloadUrl(file.downloadUrl) : '';
-  btn.dataset.cqdName = file.name || '';
   btn.dataset.cqdExt = file.ext || '';
-
-  // Apply dark mode
-  if (isDark) {
-    btn.classList.add('cqd-theme-dark');
-  }
 
   // Insert at the position specified by the decision. V1 outcome parity:
   // a button never lands INSIDE an <a> (nested interactive content) — an
@@ -300,6 +199,7 @@ export function renderButton(
       ? 'after'
       : decision.insertionPoint;
   insertAtPosition(btn, decision.targetElement, point);
+  settleOnCard(btn);
   recordPlaced(placed, file.canonicalId, btn);
 
   return btn;
@@ -328,9 +228,6 @@ export function renderBatch(
   postFilesById?: Map<string, ScannedFile[]>,
 ): HTMLButtonElement[] {
   if (decisions.length === 0) return [];
-
-  // Ensure styles are injected
-  injectV2Styles();
 
   // Detect dark mode once for the whole batch
   const isDark = detectDarkMode();
@@ -375,48 +272,23 @@ export function renderDownloadAllButton(
   isDark: boolean = false,
   placed?: PlacedIndex,
 ): HTMLButtonElement | null {
-  // Ensure styles are injected
-  injectV2Styles();
-
   // Idempotent check (parent scope — the button may be a header SIBLING when
   // the recipe inserts 'before', so a query on the target alone misses it).
   const dedupeScope = decision.targetElement.parentElement ?? decision.targetElement;
   if (hasPlacedButton(dedupeScope, decision.fileId, placed)) return null;
-
-  // Clone the Download All template
-  const btn = getDownloadAllTemplate().cloneNode(true) as HTMLButtonElement;
 
   // Set attributes. The count shown is the DOWNLOADABLE-attachment count the
   // decision threshold used (V1 parity: the group button reports exactly the
   // set its group machine counts) — falling back to discovery's file list
   // for decisions that predate attachmentCount.
   const count = decision.attachmentCount ?? files.length;
+  const btn = createDownloadButton('post', { count, dark: isDark });
+  btn.setAttribute(getInjectedAttr(), 'true');
   btn.setAttribute(getFileIdAttr(), decision.fileId);
-  btn.setAttribute('aria-label', downloadAllLabel(count));
-  btn.title = `${uiText.downloadAll()} (${filesLabel(count)})`;
-
-  // Add extra class from recipe if specified
-  for (const code of decision.reasonCodes) {
-    if (code === 'DOWNLOAD_ALL_BUTTON') continue;
-    // Recipe-specific classes are added via the decision
-  }
-
-  // Seed the group sub-text with the file count (V1 parity: "N files")
-  const subEl = btn.querySelector('.cqd-download-all-sub');
-  if (subEl) {
-    subEl.textContent = filesLabel(count);
-  }
-  // The group machine's reset restores the idle sub-text from this count —
-  // and the hotkey reads it as the decision's eligibility record.
-  btn.dataset.cqdGroupCount = String(count);
-
-  // Apply dark mode
-  if (isDark) {
-    btn.classList.add('cqd-theme-dark');
-  }
 
   // Insert at the position specified by the decision
   insertAtPosition(btn, decision.targetElement, decision.insertionPoint);
+  if (decision.reasonCodes.includes('UNDER_FILES')) btn.classList.add('cqd-under-files');
   recordPlaced(placed, decision.fileId, btn);
 
   return btn;
@@ -479,13 +351,7 @@ export function syncDownloadAllCount(
   // The dataset is the hotkey's eligibility record AND the post-run reset's
   // label source — always kept fresh.
   btn.dataset.cqdGroupCount = String(count);
-
-  if (!deferVisuals) {
-    const subEl = btn.querySelector<HTMLElement>('.cqd-download-all-sub');
-    if (subEl) subEl.textContent = filesLabel(count);
-  }
-  btn.setAttribute('aria-label', downloadAllLabel(count));
-  btn.title = `${uiText.downloadAll()} (${filesLabel(count)})`;
+  if (!deferVisuals) setDownloadButtonState(btn, 'idle');
 }
 
 /**
@@ -622,13 +488,4 @@ function insertAtPosition(
       target.parentElement?.insertBefore(element, target.nextSibling);
       break;
   }
-}
-
-/**
- * Reset the button template cache.
- * Useful for testing to ensure a clean state.
- */
-export function resetTemplates(): void {
-  buttonTemplate = null;
-  downloadAllTemplate = null;
 }

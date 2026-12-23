@@ -136,4 +136,13 @@ describe('V4 post finding', () => {
     await run(ViewKind.STREAM, post('9', card));
     expect(document.querySelector<HTMLElement>('.cqd-download-btn')?.dataset.cqdName).toBe('Übung 3.pdf');
   });
+
+  it('puts "Download post" right under the files of a details page, and frames nothing (#941)', async () => {
+    await run(ViewKind.MATERIAL_DETAILS, load('details-aria-cards-2026-10'));
+    const post = document.querySelector<HTMLElement>('.cqd-download-all-btn')!;
+    const files = Array.from(document.querySelectorAll('.cqd-download-btn'));
+    expect(post.parentElement).not.toBe(document.body);
+    expect(files.every((f) => post.previousElementSibling!.contains(f))).toBe(true);
+    expect(document.querySelector('.cqd-overlay-container, .cqd-edited-badge')).toBeNull();
+  });
 });

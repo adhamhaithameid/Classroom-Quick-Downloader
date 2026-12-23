@@ -1,7 +1,8 @@
 // filepath: extension/entrypoints/student_work_sidecar.content.ts
 
 import { subscribeToGlobalState } from './content/flags';
-import { injectStudentWorkStyles } from './content/styles';
+import { installReduceMotion } from './content/reduce-motion';
+import { settleOnCard } from '../src/ui/download-button/button';
 import { extractFileMeta } from './content/file-meta';
 import { createStudentWorkButton } from '../src/student_work/button';
 import {
@@ -275,6 +276,7 @@ export function scanStudentWorkLinks(root: ParentNode = document): void {
     button.dataset.cqdFileKey = deriveFileKey(host, sourceUrl, resolvedDriveId || undefined);
     ensurePositionedContainer(host);
     host.appendChild(button);
+    settleOnCard(button);
 
     anchor.setAttribute(SIDE_CAR_ATTR, 'true');
   }
@@ -309,6 +311,7 @@ export function scanStudentWorkLinks(root: ParentNode = document): void {
     button.dataset.cqdFileKey = deriveFileKey(host, downloadUrl, fileId);
     ensurePositionedContainer(host);
     host.appendChild(button);
+    settleOnCard(button);
 
     element.setAttribute(SIDE_CAR_ATTR, 'true');
   }
@@ -356,7 +359,7 @@ function startSidecar(): void {
   // z57 tail: scoped sheet — the full V1 sheet would restyle V2's own
   // .cqd-download-btn buttons (shared markup contract) and make neighbors
   // intercept each other's clicks.
-  injectStudentWorkStyles();
+  installReduceMotion();
   scanStudentWorkLinks(document);
 
   portUnsubscribe = getPageDomPort().observe(

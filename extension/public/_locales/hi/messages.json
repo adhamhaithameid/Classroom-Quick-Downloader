@@ -91,6 +91,18 @@
     "message": "सभी रद्द करें",
     "description": "cancelAll"
   },
+  "download_post": {
+    "message": "पोस्ट डाउनलोड करें",
+    "description": "downloadPost"
+  },
+  "download_class": {
+    "message": "कक्षा डाउनलोड करें",
+    "description": "downloadClass"
+  },
+  "try_again": {
+    "message": "फिर कोशिश करें",
+    "description": "tryAgain"
+  },
   "modified": {
     "message": "संशोधित",
     "description": "modified"

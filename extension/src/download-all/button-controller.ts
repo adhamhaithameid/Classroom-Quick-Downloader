@@ -8,9 +8,8 @@ import { groupStates, GROUP_SELECTOR, INJECTED_ATTR } from './state';
 import { getPrimaryButton, markGroupDirty } from './group-manager';
 import { getSingleButtonState } from './utils';
 import { handleCancelAllClick, resetGroupVisuals } from './cancel-handler';
-import { t } from '../../entrypoints/content/i18n';
+import { createDownloadButton } from '../ui/download-button/button';
 import { isPageDark } from '../../entrypoints/content/theme';
-import { CANCEL_ICON_SVG_URL } from '../../entrypoints/content/icons';
 
 // Forward declaration for circular dependency
 let scheduleRefreshFn: () => void;
@@ -189,38 +188,11 @@ export function ensureDownloadAllButton(group: GroupState): HTMLButtonElement {
     targetContainer.style.display = 'flex';
   }
 
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.className = 'cqd-download-all-btn';
-  
+  const button = createDownloadButton('post', { count: group.files.size, dark: isPageDark() });
   if (isInHeader) {
     button.classList.add('cqd-in-header');
   }
   button.setAttribute(INJECTED_ATTR, 'true');
-  if (isPageDark()) {
-    button.classList.add('cqd-theme-dark');
-  }
-  button.setAttribute(
-    'aria-label',
-    t('downloadAll') || 'Download all attachments in this post',
-  );
-  button.title = t('downloadAll') || 'Download all';
-
-  const iconWrapper = document.createElement('span');
-  iconWrapper.className = 'cqd-icon-wrapper cqd-download-all-icon-wrapper';
-  const icon = document.createElement('span');
-  icon.className = 'cqd-download-all-icon';
-  iconWrapper.appendChild(icon);
-
-  const mainSpan = document.createElement('span');
-  mainSpan.className = 'cqd-download-all-main';
-  const subSpan = document.createElement('span');
-  subSpan.className = 'cqd-download-all-sub';
-
-  button.appendChild(iconWrapper);
-  button.appendChild(mainSpan);
-  button.appendChild(subSpan);
-
   // Sync observer for class changes
   const syncObserver = new MutationObserver((mutations) => {
     for (const m of mutations) {
@@ -258,41 +230,6 @@ export function ensureDownloadAllButton(group: GroupState): HTMLButtonElement {
     }
   });
 
-  let hoverTimeout: number | undefined;
-
-  button.addEventListener('mouseenter', () => {
-    if (group.isBusy && group.activated && !group.cancelPending) {
-      button.classList.add('cqd-all-cancel');
-      const mainSpan = button.querySelector<HTMLElement>('.cqd-download-all-main');
-      const subSpan = button.querySelector<HTMLElement>('.cqd-download-all-sub');
-      const iconEl = button.querySelector<HTMLElement>('.cqd-download-all-icon');
-      if (mainSpan) mainSpan.textContent = t('cancelAll') || 'Cancel All';
-      if (subSpan) subSpan.textContent = '';
-      if (iconEl) {
-        iconEl.style.transition = 'all 0.2s ease-out';
-        iconEl.style.backgroundImage = `url("${CANCEL_ICON_SVG_URL}")`;
-        iconEl.style.backgroundSize = '18px 18px';
-      }
-    }
-  });
-
-  button.addEventListener('mouseleave', () => {
-    if (hoverTimeout) {
-      window.clearTimeout(hoverTimeout);
-      hoverTimeout = undefined;
-    }
-    if (button.classList.contains('cqd-all-cancel') && !group.cancelPending) {
-      button.classList.remove('cqd-all-cancel');
-      const iconEl = button.querySelector<HTMLElement>('.cqd-download-all-icon');
-      if (iconEl) {
-        iconEl.style.backgroundImage = '';
-        iconEl.style.backgroundSize = '';
-      }
-      markGroupDirty(group);
-      if (scheduleRefreshFn) scheduleRefreshFn();
-    }
-  });
-
   if (isPostHeader && headerContainer) {
     placeDownloadButtonForPostView(button, headerContainer);
   } else if (isStreamView) {
@@ -310,7 +247,11 @@ export function ensureDownloadAllButton(group: GroupState): HTMLButtonElement {
  * Handle Download All click.
  */
 export function handleDownloadAllClick(group: GroupState): void {
-  if (group.isBusy || group.activated) return;
+  if (group.isBusy) return;
+  // After a run with failures the button says "Try again": only those files.
+  const failed = [...group.files.values()].filter((file) => file.failed);
+  if (group.activated && failed.length === 0) return;
+  const files = group.activated ? failed : [...group.files.values()];
 
   group.activated = true;
   group.isBusy = true;
@@ -320,7 +261,7 @@ export function handleDownloadAllClick(group: GroupState): void {
     /* ignore */
   }
 
-  for (const file of group.files.values()) {
+  for (const file of files) {
     file.downloaded = false;
     file.failed = false;
     file.inProgress = false;
@@ -331,7 +272,7 @@ export function handleDownloadAllClick(group: GroupState): void {
     group.resetTimeoutId = undefined;
   }
 
-  for (const file of group.files.values()) {
+  for (const file of files) {
     const primary = getPrimaryButton(file);
     if (!primary) continue;
 

@@ -91,6 +91,18 @@
     "message": "لغو همه",
     "description": "cancelAll"
   },
+  "download_post": {
+    "message": "بارگیری پست",
+    "description": "downloadPost"
+  },
+  "download_class": {
+    "message": "بارگیری کلاس",
+    "description": "downloadClass"
+  },
+  "try_again": {
+    "message": "تلاش دوباره",
+    "description": "tryAgain"
+  },
   "modified": {
     "message": "تغییر یافته",
     "description": "modified"

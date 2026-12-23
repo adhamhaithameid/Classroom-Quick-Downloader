@@ -91,6 +91,18 @@
     "message": "모두 취소",
     "description": "cancelAll"
   },
+  "download_post": {
+    "message": "게시물 다운로드",
+    "description": "downloadPost"
+  },
+  "download_class": {
+    "message": "수업 다운로드",
+    "description": "downloadClass"
+  },
+  "try_again": {
+    "message": "다시 시도",
+    "description": "tryAgain"
+  },
   "modified": {
     "message": "수정됨",
     "description": "modified"

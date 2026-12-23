@@ -395,7 +395,6 @@ async function loadByStatusStack() {
   const createStudentWorkButton = vi.fn(() => makeSwButtonMarker(true));
 
   vi.doMock('../entrypoints/content/flags', () => ({ subscribeToGlobalState }));
-  vi.doMock('../entrypoints/content/styles', () => ({ injectStudentWorkStyles: vi.fn() }));
   vi.doMock('../entrypoints/content/file-meta', () => ({
     extractFileMeta: vi.fn(() => ({ name: 'F', ext: 'pdf', kind: 'other' })),
   }));
@@ -415,7 +414,6 @@ async function loadSidecarStack() {
   const createStudentWorkButton = vi.fn(() => makeSwButtonMarker(false));
 
   vi.doMock('../entrypoints/content/flags', () => ({ subscribeToGlobalState }));
-  vi.doMock('../entrypoints/content/styles', () => ({ injectStudentWorkStyles: vi.fn() }));
   vi.doMock('../entrypoints/content/file-meta', () => ({
     extractFileMeta: vi.fn(() => ({ name: 'F', ext: 'pdf', kind: 'other' })),
   }));

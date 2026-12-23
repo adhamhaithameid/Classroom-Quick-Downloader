@@ -47,6 +47,18 @@
     "message": "Download all",
     "description": "downloadAll"
   },
+  "download_post": {
+    "message": "Download post",
+    "description": "downloadPost"
+  },
+  "download_class": {
+    "message": "Download all classroom",
+    "description": "downloadClass"
+  },
+  "try_again": {
+    "message": "Try again",
+    "description": "tryAgain"
+  },
   "file": {
     "message": "file",
     "description": "file"

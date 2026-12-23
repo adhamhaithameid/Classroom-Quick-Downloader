@@ -29,7 +29,7 @@ import {
   resetClassroomDownloadController,
   uninstallClassroomDownloadController,
 } from '../src/v2/render/classroom-download-controller';
-import { CLASSROOM_ACTION_LABEL } from '../src/v2/render/classroom-action-label';
+import { getDownloadButtonState } from '../src/ui/download-button/button';
 import type { CourseInventoryService } from '../src/engines/v3/api/course-inventory';
 import type { PageTopicMap } from '../src/contracts/topics';
 
@@ -209,11 +209,11 @@ describe('classroom click with interactive consent fallback (bug 2.5)', () => {
     expect(ctx.inner.getAccessToken.mock.calls).toEqual([[false], [true]]);
     expect(fetchMock).not.toHaveBeenCalled();
     expect(ctx.published).toHaveLength(0);
-    expect(button.textContent).toBe("Couldn't list files");
+    expect(button.textContent).toContain('Could not list the files');
 
     // The transient state resets after the feedback window.
     await ctx.timers.flushAll();
-    expect(button.textContent).toBe(CLASSROOM_ACTION_LABEL);
+    expect(getDownloadButtonState(button)).toBe('idle');
   });
 
   it('a cached token skips the prompt entirely and proceeds non-interactively', async () => {

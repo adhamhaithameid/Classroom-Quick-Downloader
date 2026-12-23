@@ -112,7 +112,7 @@ describe('Stillwater type scale — popup + options (stillwater.css + surface sh
 describe('Stillwater stack — injected content UI (pills, buttons, badges)', () => {
   const SOURCES = [
     'entrypoints/content/styles.ts',
-    'src/v2/render/button-styles.ts',
+    'src/ui/download-button/sheet.ts',
     'src/v2/render/flag-styles.ts',
   ];
 

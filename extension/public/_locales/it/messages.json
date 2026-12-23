@@ -91,6 +91,18 @@
     "message": "Annulla tutto",
     "description": "cancelAll"
   },
+  "download_post": {
+    "message": "Scarica post",
+    "description": "downloadPost"
+  },
+  "download_class": {
+    "message": "Scarica corso",
+    "description": "downloadClass"
+  },
+  "try_again": {
+    "message": "Riprova",
+    "description": "tryAgain"
+  },
   "modified": {
     "message": "Modificato",
     "description": "modified"

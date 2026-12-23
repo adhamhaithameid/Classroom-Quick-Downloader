@@ -91,6 +91,18 @@
     "message": "সব বাতিল",
     "description": "cancelAll"
   },
+  "download_post": {
+    "message": "পোস্ট ডাউনলোড করুন",
+    "description": "downloadPost"
+  },
+  "download_class": {
+    "message": "ক্লাস ডাউনলোড করুন",
+    "description": "downloadClass"
+  },
+  "try_again": {
+    "message": "আবার চেষ্টা করুন",
+    "description": "tryAgain"
+  },
   "modified": {
     "message": "পরিবর্তিত",
     "description": "modified"

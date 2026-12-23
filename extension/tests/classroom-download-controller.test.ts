@@ -7,7 +7,7 @@ import {
   resetClassroomDownloadController,
   uninstallClassroomDownloadController,
 } from '../src/v2/render/classroom-download-controller';
-import { CLASSROOM_ACTION_LABEL } from '../src/v2/render/classroom-action-label';
+import { getDownloadButtonState } from '../src/ui/download-button/button';
 import type { CourseInventoryService } from '../src/engines/v3/api/course-inventory';
 import type { PageTopicMap } from '../src/contracts/topics';
 
@@ -130,11 +130,18 @@ describe('classroom download controller', () => {
     // The bridge settles both — success and failure are counted honestly.
     ctx.settle()!({ requestId: ctx.published[0]!.requestId, outcome: { status: 'saved' } } as never);
     ctx.settle()!({ requestId: ctx.published[1]!.requestId, outcome: { status: 'failed' } } as never);
-    expect(button.textContent).toBe('1/2 downloaded');
+    expect(button.textContent).toBe('Try again1 file');
 
-    // Terminal state resets after the feedback window.
+    // The next click runs only the file that failed.
+    const again = handleClassroomClick(CLASSWORK_URL);
     await ctx.timers.flushAll();
-    expect(button.textContent).toBe(CLASSROOM_ACTION_LABEL);
+    expect(ctx.published).toHaveLength(3);
+    expect(ctx.published[2]?.file).toMatchObject({ fileId: 'FILE_2' });
+    ctx.settle()!({ requestId: ctx.published[2]!.requestId, outcome: { status: 'saved' } } as never);
+    expect(getDownloadButtonState(button)).toBe('success');
+    await ctx.timers.flushAll();
+    expect(getDownloadButtonState(button)).toBe('idle');
+    await again;
     expect(CLASSROOM_FEEDBACK_MS).toBe(3000);
     await click;
   });
@@ -153,6 +160,7 @@ describe('classroom download controller', () => {
       expect(ctx.published.length).toBeGreaterThanOrEqual(1);
     });
 
+    button.dataset.cqdCancelable = 'true';
     const stop = handleClassroomClick(CLASSWORK_URL);
     // The stop is a synchronous state flip on the busy run.
     expect(button.textContent).toContain('Stopping');
@@ -163,7 +171,7 @@ describe('classroom download controller', () => {
     await click;
 
     expect(ctx.published).toHaveLength(1);
-    expect(button.textContent).toBe(CLASSROOM_ACTION_LABEL);
+    expect(getDownloadButtonState(button)).toBe('idle');
   });
 
   it('reports an empty course and an inventory failure without throwing', async () => {
@@ -172,7 +180,7 @@ describe('classroom download controller', () => {
     const button = document.getElementById('cqd-classroom-dl-btn') as HTMLButtonElement;
 
     await handleClassroomClick(CLASSWORK_URL);
-    expect(button.textContent).toBe('No downloadable files found');
+    expect(button.textContent).toContain('No files in this class');
     await ctx.timers.flushAll();
 
     uninstallClassroomDownloadController();
@@ -181,6 +189,6 @@ describe('classroom download controller', () => {
     ensureClassroomButton(CLASSWORK_URL);
     const errorButton = document.getElementById('cqd-classroom-dl-btn') as HTMLButtonElement;
     await handleClassroomClick(CLASSWORK_URL);
-    expect(errorButton.textContent).toBe("Couldn't list files");
+    expect(errorButton.textContent).toContain('Could not list the files');
   });
 });

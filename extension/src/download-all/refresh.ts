@@ -15,10 +15,8 @@ import {
 } from './state';
 import { normalizeFileButtons, markGroupDirty } from './group-manager';
 import { ensureDownloadAllButton } from './button-controller';
-import { setProgressVisual } from './utils';
 import { scheduleGroupReset, resetGroupVisuals } from './cancel-handler';
-import { t } from '../../entrypoints/content/i18n';
-import { CANCEL_ICON_SVG_URL } from '../../entrypoints/content/icons';
+import { showGroup } from '../ui/download-button/group-view';
 
 export { markGroupDirty } from './group-manager';
 
@@ -104,22 +102,10 @@ export function updateGroupState(group: GroupState): void {
   }
 
   const btn = ensureDownloadAllButton(group);
-  const mainSpan = btn.querySelector<HTMLElement>('.cqd-download-all-main');
-  const subSpan = btn.querySelector<HTMLElement>('.cqd-download-all-sub');
-  
-  if (!mainSpan || !subSpan) {
-    clearTrailingFlush(group);
-    return;
-  }
-
+  btn.dataset.cqdGroupCount = String(totalFiles);
   if (!group.activated) {
     group.isBusy = false;
-    btn.disabled = false;
-    btn.classList.remove('cqd-all-success', 'cqd-all-error');
-    mainSpan.textContent = t('downloadAll') || 'Download all';
-    const fileLabel = totalFiles === 1 ? (t('file') || 'file') : (t('files') || 'files');
-    subSpan.textContent = `${totalFiles} ${fileLabel}`;
-    setProgressVisual(btn, 0);
+    showGroup(btn, { active: false, busy: false, cancelled: false, done: 0, failed: 0, total: totalFiles });
     clearTrailingFlush(group);
     return;
   }
@@ -170,82 +156,20 @@ export function updateGroupState(group: GroupState): void {
     group.resetTimeoutId = undefined;
   }
 
-  const allSucceeded = downloaded === totalFiles && failed === 0 && totalFiles > 0;
   const allCompleted = downloaded + failed === totalFiles && inProgress === 0 && totalFiles > 0;
 
-  btn.disabled = false;
-  let mainText: string;
-  let subText: string;
-  let progressRatio = totalFiles > 0 ? downloaded / totalFiles : 0;
-
-  const isHovering = btn.matches(':hover');
-  
-  if (group.cancelPending) {
-    btn.classList.remove('cqd-all-cancel', 'cqd-all-success', 'cqd-all-error');
-    btn.classList.add('cqd-all-cancelled');
-    mainText = t('cancelled') || 'Cancelled';
-    subText = '';
-    
-    const iconEl = btn.querySelector<HTMLElement>('.cqd-download-all-icon');
-    if (iconEl) {
-      iconEl.style.backgroundImage = '';
-    }
-    
-    if (inProgress === 0) {
-      scheduleGroupReset(group);
-    }
-  } else if (group.isBusy && group.activated && isHovering) {
-    btn.classList.remove('cqd-all-success', 'cqd-all-error');
-    btn.classList.add('cqd-all-cancel');
-    mainText = t('cancelAll') || 'Cancel All';
-    subText = '';
-
-    const iconEl = btn.querySelector<HTMLElement>('.cqd-download-all-icon');
-    if (iconEl) {
-      iconEl.style.transition = 'all 0.2s ease-out';
-      iconEl.style.backgroundImage = `url("${CANCEL_ICON_SVG_URL}")`;
-      iconEl.style.backgroundSize = '18px 18px';
-    }
-    
-  } else if (allSucceeded) {
-    const iconEl = btn.querySelector<HTMLElement>('.cqd-download-all-icon');
-    if (iconEl) iconEl.style.backgroundImage = '';
-    
-    mainText = t('downloaded') || 'Downloaded';
-    subText = `${downloaded} / ${totalFiles}`;
-    btn.classList.add('cqd-all-success');
-    progressRatio = 1;
-    scheduleGroupReset(group);
-  } else if (allCompleted && failed > 0) {
-    const iconEl = btn.querySelector<HTMLElement>('.cqd-download-all-icon');
-    if (iconEl) iconEl.style.backgroundImage = '';
-    
-    if (downloaded === 0) {
-      mainText = t('error') || 'Error';
-      subText = `${failed} failed`;
-      btn.classList.add('cqd-all-error');
-      progressRatio = 0;
-    } else {
-      mainText = t('downloaded') || 'Downloaded';
-      subText = `${downloaded} ok, ${failed} failed`;
-      btn.classList.add('cqd-all-success');
-    }
-    scheduleGroupReset(group);
-  } else {
-    const iconEl = btn.querySelector<HTMLElement>('.cqd-download-all-icon');
-    if (iconEl) iconEl.style.backgroundImage = '';
-    
-    mainText = t('downloading') || 'Downloading…';
-    if (failed === 0) {
-      subText = `${downloaded} → ${totalFiles}`;
-    } else {
-      subText = `${downloaded} → ${totalFiles} (${failed} failed)`;
-    }
+  showGroup(btn, {
+    active: true,
+    busy: group.isBusy,
+    cancelled: !!group.cancelPending,
+    done: downloaded,
+    failed,
+    total: totalFiles,
+  });
+  if (group.cancelPending ? inProgress === 0 : allCompleted) {
+    // Failures stay long enough to read them and to click "Try again".
+    scheduleGroupReset(group, failed > 0 && !group.cancelPending ? 10_000 : undefined);
   }
-
-  mainSpan.textContent = mainText;
-  subSpan.textContent = subText;
-  setProgressVisual(btn, progressRatio);
 
   if (group.isBusy || group.activated || group.resetTimeoutId != null) {
     armTrailingFlush(group);

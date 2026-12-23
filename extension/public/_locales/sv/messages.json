@@ -91,6 +91,18 @@
     "message": "Avbryt alla",
     "description": "cancelAll"
   },
+  "download_post": {
+    "message": "Ladda ned inlägget",
+    "description": "downloadPost"
+  },
+  "download_class": {
+    "message": "Ladda ned kursen",
+    "description": "downloadClass"
+  },
+  "try_again": {
+    "message": "Försök igen",
+    "description": "tryAgain"
+  },
   "modified": {
     "message": "Ändrad",
     "description": "modified"

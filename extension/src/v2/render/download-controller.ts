@@ -26,7 +26,11 @@ import type { EventBus } from '../../bus/event-bus';
 import type { PageTopicMap, RequestId } from '../../contracts/topics';
 import { DOWNLOAD_WATCHDOG_MESSAGE, DOWNLOAD_WATCHDOG_MS } from '../../shared/download-watchdog';
 import type { Unsubscribe } from '../../bus/event-bus';
-import { getButtonStateV2, setButtonStateV2 } from './button-state';
+import {
+  getDownloadButtonState,
+  isCancelArmed,
+  setDownloadButtonState,
+} from '../../ui/download-button/button';
 import { setupDelegatedClickHandler } from './button-renderer';
 
 // ============================================================================
@@ -174,15 +178,16 @@ export function handleSingleDownloadClickV2(
 ): RequestId | null {
   if (!url) return null;
 
-  const state = getButtonStateV2(button);
+  const state = getDownloadButtonState(button);
   if (state === 'loading' || state === 'trying') {
-    cancelInFlight(button);
+    // A double click must not cancel the download it just started.
+    if (isCancelArmed(button)) cancelInFlight(button);
     return null;
   }
   if (state === 'error') {
     // A click on a failed file tries again at once.
     clearReset(button);
-    setButtonStateV2(button, 'idle');
+    setDownloadButtonState(button, 'idle');
   } else if (state !== 'idle') {
     return null;
   }
@@ -193,7 +198,7 @@ export function handleSingleDownloadClickV2(
     (button.dataset as Record<string, string>).cqdRequestId = requestId;
   } catch { /* ignore */ }
 
-  setButtonStateV2(button, 'loading');
+  setDownloadButtonState(button, 'loading');
   publishRequest(requestId, { fileId, url, ext, name });
   return requestId;
 }
@@ -271,7 +276,7 @@ export function cancelInFlight(button: HTMLButtonElement): void {
       if (entry) clearSettleWatchdog(entry);
       getRuntime()?.sendMessage({ type: 'CQD_CANCEL_DOWNLOAD', requestId }, () => { void chrome.runtime.lastError; });
     }
-  setButtonStateV2(button, 'cancelled');
+  setDownloadButtonState(button, 'cancelled');
 }
 
 // ============================================================================
@@ -288,14 +293,14 @@ function armSettleWatchdog(requestId: RequestId, button: HTMLButtonElement): Ret
     // honestly. (census live issue: the 45 s watchdog raced queue admission)
     if (!entry.watchdogEscalated) {
       entry.watchdogEscalated = true;
-      setButtonStateV2(button, 'trying');
+      setDownloadButtonState(button, 'trying');
       entry.watchdog = armSettleWatchdog(requestId, button);
       return;
     }
     pending.delete(requestId);
     clearSettleWatchdog(entry);
     // Settle honestly: the pipeline never answered, say so on the button.
-    setButtonStateV2(button, 'error', { message: SETTLE_WATCHDOG_MESSAGE });
+    setDownloadButtonState(button, 'error', { message: SETTLE_WATCHDOG_MESSAGE });
     scheduleReset(button, 3000);
     // Tell the dependent controllers too (Download All group machine), or
     // the group run waits forever on a file that no longer has a request.
@@ -328,11 +333,11 @@ function applyOutcome(
 ): void {
   switch (status) {
     case 'saved':
-      setButtonStateV2(button, 'success');
+      setDownloadButtonState(button, 'success');
       scheduleReset(button, 2000);
       break;
     case 'cancelled':
-      setButtonStateV2(button, 'cancelled');
+      setDownloadButtonState(button, 'cancelled');
       scheduleReset(button, 1500);
       break;
     case 'blocked':
@@ -340,7 +345,7 @@ function applyOutcome(
     case 'failed':
     case 'browser-fail':
     case 'timeout':
-      setButtonStateV2(button, 'error', { message: detail });
+      setDownloadButtonState(button, 'error', { message: detail });
       scheduleReset(button, ERROR_VISIBLE_MS);
       break;
   }
@@ -361,9 +366,9 @@ function scheduleReset(button: HTMLButtonElement, delayMs: number): void {
   clearReset(button);
   const handle = setTimeout(() => {
     resetTimers.delete(button);
-    // The priority gate in setButtonStateV2 lets idle always apply: the
+    // The priority gate in setDownloadButtonState lets idle always apply: the
     // terminal state auto-resets like V1's FEEDBACK windows.
-    setButtonStateV2(button, 'idle');
+    setDownloadButtonState(button, 'idle');
   }, delayMs);
   resetTimers.set(button, handle);
 }

@@ -91,6 +91,18 @@
     "message": "Cancel All",
     "description": "cancelAll"
   },
+  "download_post": {
+    "message": "Download post",
+    "description": "downloadPost"
+  },
+  "download_class": {
+    "message": "Download all classroom",
+    "description": "downloadClass"
+  },
+  "try_again": {
+    "message": "Try again",
+    "description": "tryAgain"
+  },
   "modified": {
     "message": "Modified",
     "description": "modified"

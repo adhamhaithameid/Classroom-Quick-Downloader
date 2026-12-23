@@ -17,11 +17,6 @@
       "count": 5
     }
   },
-  "entrypoints/content/button-factory.ts": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 3
-    }
-  },
   "entrypoints/content/detection-keywords.ts": {
     "no-useless-escape": {
       "count": 2
@@ -142,11 +137,6 @@
     }
   },
   "src/engines/v1/engine-v1.ts": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    }
-  },
-  "src/engines/v2/engine-v2.ts": {
     "@typescript-eslint/no-unused-vars": {
       "count": 1
     }

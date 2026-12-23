@@ -91,6 +91,18 @@
     "message": "Avbryt alle",
     "description": "cancelAll"
   },
+  "download_post": {
+    "message": "Last ned innlegget",
+    "description": "downloadPost"
+  },
+  "download_class": {
+    "message": "Last ned kurset",
+    "description": "downloadClass"
+  },
+  "try_again": {
+    "message": "Prøv igjen",
+    "description": "tryAgain"
+  },
   "modified": {
     "message": "Endret",
     "description": "modified"
