@@ -67,7 +67,7 @@ function makeManualTimers() {
 }
 
 function seedHeader(): void {
-  document.body.innerHTML = '<div class="N5dSp"></div>';
+  document.body.innerHTML = '<nav><div><h1><a href="/u/0/h">Classroom</a><a href="/u/0/c/COURSE_1">Biology</a></h1></div></nav>';
 }
 
 function installed(files: Array<{ driveId: string; title: string; downloadUrl: string }> | null) {
@@ -104,6 +104,24 @@ describe('classroom download controller', () => {
     // Gating lives in EngineV3; the controller only honors the route shape.
     ensureClassroomButton(STREAM_URL);
     expect(document.getElementById('cqd-classroom-dl-btn')).toBeNull();
+  });
+
+  it('sits right after the class name in the top bar, never in a post', () => {
+    document.body.insertAdjacentHTML('beforeend', '<div class="N5dSp"><a href="/u/0/c/COURSE_1/a/1">A post</a></div>');
+    installed([]);
+    ensureClassroomButton(CLASSWORK_URL);
+    expect(document.querySelector('nav h1')!.nextElementSibling?.id).toBe('cqd-classroom-dl-btn');
+  });
+
+  it('waits for a top bar that loads late', () => {
+    const bar = document.querySelector('nav')!;
+    bar.remove();
+    installed([]);
+    ensureClassroomButton(CLASSWORK_URL);
+    expect(document.getElementById('cqd-classroom-dl-btn')).toBeNull();
+    document.body.append(bar);
+    ensureClassroomButton(CLASSWORK_URL);
+    expect(document.getElementById('cqd-classroom-dl-btn')).not.toBeNull();
   });
 
   it('stays inert when never asked to ensure (non-v3 modes see nothing)', () => {

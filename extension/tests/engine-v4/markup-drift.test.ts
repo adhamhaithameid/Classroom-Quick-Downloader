@@ -137,12 +137,12 @@ describe('V4 post finding', () => {
     expect(document.querySelector<HTMLElement>('.cqd-download-btn')?.dataset.cqdName).toBe('Übung 3.pdf');
   });
 
-  it('puts "Download post" right under the files of a details page, and frames nothing (#941)', async () => {
-    await run(ViewKind.MATERIAL_DETAILS, load('details-aria-cards-2026-10'));
+  it('puts "Download post" in the title row of a details page, before the three dots, and frames nothing (#941)', async () => {
+    // load() drops Google's styles; the one rule that matters here is back.
+    await run(ViewKind.MATERIAL_DETAILS, '<style>.N5dSp { display: flex }</style>' + load('details-aria-cards-2026-10'));
     const post = document.querySelector<HTMLElement>('.cqd-download-all-btn')!;
-    const files = Array.from(document.querySelectorAll('.cqd-download-btn'));
-    expect(post.parentElement).not.toBe(document.body);
-    expect(files.every((f) => post.previousElementSibling!.contains(f))).toBe(true);
+    expect(post.parentElement!.querySelector('h1')).not.toBeNull();
+    expect(post.nextElementSibling!.querySelector('[aria-haspopup="menu"]')).not.toBeNull();
     expect(document.querySelector('.cqd-overlay-container, .cqd-edited-badge')).toBeNull();
   });
 });

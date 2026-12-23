@@ -34,6 +34,7 @@ import type { PlacementDecision } from '../../engines/types';
 import type { ScannedFile } from '../model/dom-scanner';
 import { getFileIdAttr, getInjectedAttr } from '../decision/file-placement';
 import { createDownloadButton, setDownloadButtonState, settleOnCard } from '../../ui/download-button/button';
+import { findMenu, findMenuBefore, placeInHeader } from '../../ui/download-button/header-place';
 import { resolveDownloadUrl } from '../decision/download-url';
 
 /**
@@ -288,7 +289,12 @@ export function renderDownloadAllButton(
 
   // Insert at the position specified by the decision
   insertAtPosition(btn, decision.targetElement, decision.insertionPoint);
-  if (decision.reasonCodes.includes('UNDER_FILES')) btn.classList.add('cqd-under-files');
+  const { targetElement } = decision;
+  const underFiles = decision.reasonCodes.includes('UNDER_FILES');
+  const menu = underFiles
+    ? findMenuBefore(targetElement)
+    : (findMenu(targetElement) ?? findMenu(targetElement.closest('[data-stream-item-id]') ?? targetElement));
+  if (!placeInHeader(btn, menu) && underFiles) btn.classList.add('cqd-under-files');
   recordPlaced(placed, decision.fileId, btn);
 
   return btn;

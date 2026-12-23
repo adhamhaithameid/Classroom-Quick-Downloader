@@ -33,12 +33,12 @@ import type {
   PageTopicMap,
   RequestId,
 } from '../../contracts/topics';
-import { findHeaderContainer } from '../../download-all/button-controller';
 import {
   createDownloadButton,
   isCancelArmed,
   setDownloadButtonState,
 } from '../../ui/download-button/button';
+import { placeAfterTitle } from '../../ui/download-button/header-place';
 import { detectDarkMode } from './button-renderer';
 import { ensureCopyrightReminderAcknowledged } from './copyright-reminder';
 import {
@@ -157,18 +157,14 @@ const limiter = sharedClassroomRateLimiter;
 /**
  * Ensure the button exists on the current classwork page, and remove it when
  * the route is no longer classwork. Idempotent; safe to call every scan.
- * Called ONLY by the orchestrator (syncClassroomButton on the view-change
- * path — see the gating note in the header). The href parameter is a test
+ * Called ONLY by the orchestrator (syncClassroomButton: on a view change, and
+ * on page changes, because the top bar can come later than the route). The href parameter is a test
  * seam — production resolves the live location.
  */
 export function ensureClassroomButton(href: string = window.location.href): void {
   if (!deps) return;
   const context = resolveClassroomApiRouteContext(href);
-  const isClasswork =
-    context !== null &&
-    (context.viewKind === ViewKind.CLASSWORK_LIST ||
-      context.viewKind === ViewKind.CLASSWORK_TOPIC);
-  if (!isClasswork || !context) {
+  if (!context || !CLASS_VIEWS.includes(context.viewKind)) {
     removeClassroomButton();
     return;
   }
@@ -182,8 +178,8 @@ export function ensureClassroomButton(href: string = window.location.href): void
     return;
   }
 
-  const header = findHeaderContainer(document.body);
-  if (!header) return;
+  const title = findClassTitle(context.courseId);
+  if (!title) return;
 
   const button = createDownloadButton('class', { dark: detectDarkMode() });
   button.id = BUTTON_ID;
@@ -192,7 +188,19 @@ export function ensureClassroomButton(href: string = window.location.href): void
     void handleClassroomClick();
   });
 
-  header.appendChild(button);
+  placeAfterTitle(button, title);
+}
+
+const CLASS_VIEWS: readonly ViewKind[] = [ViewKind.CLASSWORK_LIST, ViewKind.CLASSWORK_TOPIC];
+
+/** The class name in the top bar: the heading that links to this class. */
+function findClassTitle(courseId: string): HTMLElement | null {
+  const bar = 'nav, header, [role="banner"]';
+  for (const link of document.querySelectorAll<HTMLElement>(`a[href*="/c/${courseId}"]`)) {
+    const title = link.closest<HTMLElement>('h1, [role="heading"]');
+    if (title?.closest(bar)) return title;
+  }
+  return null;
 }
 
 export function removeClassroomButton(): void {

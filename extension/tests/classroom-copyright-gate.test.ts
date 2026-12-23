@@ -76,7 +76,7 @@ function makeManualTimers() {
 }
 
 function seedHeader(): void {
-  document.body.innerHTML = '<div class="N5dSp"></div>';
+  document.body.innerHTML = '<nav><div><h1><a href="/u/0/h">Classroom</a><a href="/u/0/c/COURSE_1">Biology</a></h1></div></nav>';
 }
 
 function makeStorage(initial: Record<string, unknown> = {}) {

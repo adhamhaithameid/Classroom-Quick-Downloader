@@ -93,9 +93,13 @@ function bodyHtml(post: PostSpec): string {
 function postHtml(post: PostSpec): string {
   const editedDate = post.edited?.date ? `\n      <div class="meta-row">Edited ${esc(post.edited.date)}</div>` : "";
   return `<article class="n4xnA JUr7jb" data-stream-item-id="${esc(post.id)}">
-    <header class="IMvYId">
-      <div class="author-row">${esc(post.author ?? "Test Teacher")}</div>${editedDate}
-    </header>${bodyHtml(post)}${attachmentsBlockHtml(post.attachments, "luto0c", (a) => `data-attachment-id="${esc(a.id ?? a.name)}"`)}${commentsChipHtml(post.comments)}${commentShellHtml(post.id, post.comments)}
+    <div class="N5dSp" style="display:flex;align-items:center">
+      <header class="IMvYId">
+        <div class="author-row">${esc(post.author ?? "Test Teacher")}</div>${editedDate}
+      </header>
+      <div style="flex:1"></div>
+      <div class="I0naMd"><button type="button" aria-haspopup="menu" aria-label="More options" style="width:40px;height:40px"><i aria-hidden="true">&#8942;</i></button></div>
+    </div>${bodyHtml(post)}${attachmentsBlockHtml(post.attachments, "luto0c", (a) => `data-attachment-id="${esc(a.id ?? a.name)}"`)}${commentsChipHtml(post.comments)}${commentShellHtml(post.id, post.comments)}
   </article>`;
 }
 

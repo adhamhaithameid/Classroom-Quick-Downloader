@@ -2,6 +2,7 @@
 import { injectStyles } from './content/styles';
 import { createDownloadButton, setDownloadButtonState } from '../src/ui/download-button/button';
 import { showGroup } from '../src/ui/download-button/group-view';
+import { findMenu, placeInHeader } from '../src/ui/download-button/header-place';
 import { t } from './content/i18n';
 import { isPageDark } from './content/theme';
 import { isClassworkPost, isTopicView } from './content/tab-detector';
@@ -766,26 +767,9 @@ function ensureDownloadAllButton(group: GroupState): HTMLButtonElement {
 
   const headerContainer = findHeaderContainer(root);
   const isClasswork = isClassworkPost(root);
-  const isStreamView = root.matches('div[data-stream-item-id]');
-  const isPostHeader = !!headerContainer && headerContainer.classList.contains('N5dSp');
-  const isClassworkHeader = !!headerContainer && headerContainer.classList.contains('jWCzBe');
   const targetContainer = headerContainer || root;
-  const isInHeader = !!headerContainer;
-
-  targetContainer.style.setProperty('flex-wrap', 'wrap', 'important');
-  targetContainer.style.setProperty('align-items', 'center', 'important');
-  if (targetContainer.classList.contains('N5dSp')) {
-    targetContainer.style.display = 'flex';
-  }
-  // Classwork header needs flex too
-  if (targetContainer.classList.contains('jWCzBe')) {
-    targetContainer.style.display = 'flex';
-  }
 
   const button = createDownloadButton('post', { count: group.files.size, dark: isPageDark() });
-  if (isInHeader) {
-    button.classList.add('cqd-in-header');
-  }
   if (isClasswork) {
     button.classList.add('cqd-classwork');
   }
@@ -795,11 +779,6 @@ function ensureDownloadAllButton(group: GroupState): HTMLButtonElement {
   // subscription via handleButtonAttributeMutations. Seed the dispatch maps.
   downloadAllToGroup.set(button, group);
   lastDownloadAllClasses.set(button, button.className);
-
-  const computed = window.getComputedStyle(targetContainer);
-  if (computed.position === 'static') {
-    targetContainer.style.position = 'relative';
-  }
 
   button.addEventListener('click', (e) => {
     e.preventDefault();
@@ -813,17 +792,8 @@ function ensureDownloadAllButton(group: GroupState): HTMLButtonElement {
     }
   });
 
-  // Determine placement based on view type
-  if (isClasswork && headerContainer) {
-    placeDownloadButtonForClassworkView(button, root, headerContainer);
-  } else if (isPostHeader && headerContainer) {
-    placeDownloadButtonForPostView(button, headerContainer);
-  } else if (isStreamView) {
-    placeDownloadButtonForStreamView(button, headerContainer || root);
-  } else {
-    targetContainer.appendChild(button);
-    button.style.marginInlineStart = '8px';
-  }
+  const post = root.closest('[data-stream-item-id]') ?? root;
+  if (!placeInHeader(button, findMenu(targetContainer) ?? findMenu(post))) targetContainer.appendChild(button);
 
   // Initial accordion visibility (S10 3b): the per-post MutationObserver is
   // deleted — aria-expanded changes on the toggle are dispatched by the
@@ -882,260 +852,6 @@ function applyInitialAccordionVisibility(postElement: HTMLElement, button: HTMLE
     // Post is collapsed - hide button with fade-out
     button.classList.add('cqd-hidden');
   }
-}
-
-function placeDownloadButtonForPostView(
-  button: HTMLButtonElement,
-  headerContainer: HTMLElement,
-): void {
-  const searchRoot = headerContainer;
-  const rawDots = findThreeDots(searchRoot);
-  const threeDots = rawDots ? getDirectChild(searchRoot, rawDots) : null;
-
-  if (threeDots && threeDots !== button) {
-    const dotsParent = threeDots.parentElement;
-    if (dotsParent) {
-      let rightWrapper = dotsParent.querySelector<HTMLElement>(
-        '[data-cqd-right-wrapper="1"]',
-      );
-      const dotsComputed = window.getComputedStyle(threeDots);
-
-      if (!rightWrapper || !rightWrapper.contains(threeDots)) {
-        rightWrapper = document.createElement('span');
-        rightWrapper.dataset.cqdRightWrapper = '1';
-        rightWrapper.style.display = 'inline-flex';
-        rightWrapper.style.alignItems = 'center';
-        rightWrapper.style.gap = '8px';
-        
-        if (dotsComputed.marginLeft === 'auto') {
-          threeDots.style.marginLeft = '0';
-          rightWrapper.style.marginLeft = 'auto';
-        }
-        
-        dotsParent.insertBefore(rightWrapper, threeDots);
-        rightWrapper.appendChild(threeDots);
-      }
-      
-      rightWrapper.insertBefore(button, rightWrapper.firstChild);
-      button.style.marginInlineEnd = '4px';
-      return;
-    }
-  }
-
-  searchRoot.appendChild(button);
-  button.style.marginInlineStart = '8px';
-}
-
-function placeDownloadButtonForStreamView(
-  button: HTMLButtonElement,
-  targetContainer: HTMLElement,
-): void {
-  const rawDots = findThreeDots(targetContainer);
-  const threeDots = rawDots ? getDirectChild(targetContainer, rawDots) : null;
-
-  if (threeDots && threeDots !== button) {
-    targetContainer.insertBefore(button, threeDots);
-    button.style.marginInlineEnd = '8px';
-    button.style.marginInlineStart = '8px';
-  } else {
-    targetContainer.appendChild(button);
-    button.style.marginInlineStart = '8px';
-  }
-}
-
-/**
- * Places the Download All button in Classwork/Topic view posts.
- * 
- * REVISED STRATEGY (based on debug logs):
- * - headerContainer is often .vFkiub.kpDQ8 which IS the three-dots container
- * - We need to find the actual dots button INSIDE headerContainer
- * - Insert button BEFORE the dots button (not after/append)
- */
-function placeDownloadButtonForClassworkView(
-  button: HTMLButtonElement,
-  root: HTMLElement,
-  headerContainer: HTMLElement,
-): void {
-  // Style button for Classwork compact view
-  button.classList.add('cqd-classwork-header');
-  button.style.marginInlineEnd = '8px';
-  button.style.flexShrink = '0';
-  button.style.alignSelf = 'center';
-  
-
-  
-  // =========================================================================
-  // STRATEGY 1: headerContainer is the dots container (.vFkiub.kpDQ8 or .kpDQ8)
-  // This is the most common case in Topic View - headerContainer CONTAINS the dots
-  // =========================================================================
-  
-  if (headerContainer.classList.contains('kpDQ8') || headerContainer.classList.contains('vFkiub')) {
-
-    
-    // The dots container is often absolutely positioned, so we should NOT put button inside it
-    // Instead, insert button as a SIBLING in the PARENT row
-    const parentRow = headerContainer.parentElement;
-    
-    if (parentRow) {
-
-      
-      // Ensure parent is flex for horizontal layout
-      parentRow.style.setProperty('display', 'flex', 'important');
-      parentRow.style.setProperty('align-items', 'center', 'important');
-      parentRow.style.setProperty('flex-wrap', 'nowrap', 'important');
-      parentRow.style.setProperty('justify-content', 'flex-end', 'important');
-      
-      // Add margin to separate from dots
-      button.style.marginInlineEnd = '8px';
-      
-      // Insert button as sibling BEFORE the dots container
-      parentRow.insertBefore(button, headerContainer);
-
-      return;
-    }
-    
-    // Fallback: insert inside headerContainer if parent not available
-    const dotsButton = headerContainer.querySelector<HTMLElement>(
-      '[jscontroller="h38nBf"], [jscontroller="ZvHseb"], [jscontroller="PIVayb"], ' +
-      '[aria-label*="More"], [aria-label*="more"], [aria-haspopup="menu"], ' +
-      'div[role="button"], button'
-    );
-    
-    if (dotsButton) {
-      headerContainer.style.setProperty('display', 'flex', 'important');
-      headerContainer.style.setProperty('align-items', 'center', 'important');
-      headerContainer.insertBefore(button, dotsButton);
-
-      return;
-    }
-    
-    // No specific dots button found, insert as first child
-    const firstChild = headerContainer.firstElementChild;
-    if (firstChild) {
-      headerContainer.insertBefore(button, firstChild);
-
-    } else {
-      headerContainer.appendChild(button);
-
-    }
-    return;
-  }
-  
-  // =========================================================================
-  // STRATEGY 2: Search parent containers for the dots
-  // =========================================================================
-  
-  // Get the parent chain to search
-  let searchContainer: HTMLElement = root;
-  if (root.classList.contains('sVNOQ') && root.parentElement) {
-    searchContainer = root.parentElement;
-    if (searchContainer.parentElement) {
-      // Go up another level to find the full post wrapper
-      searchContainer = searchContainer.parentElement;
-    }
-
-  }
-  
-  const threeDotsSelectors = [
-    '[jscontroller="h38nBf"]',
-    '[jscontroller="ZvHseb"]',
-    '[jscontroller="PIVayb"]',
-    '[aria-label*="More"]',
-    '[aria-label*="more"]',
-    '[aria-haspopup="menu"]',
-    '.vFkiub.kpDQ8',
-    '.kpDQ8',
-  ].join(', ');
-  
-  const threeDotsElement = searchContainer.querySelector<HTMLElement>(threeDotsSelectors);
-  
-  if (threeDotsElement) {
-
-    
-    const dotsParent = threeDotsElement.parentElement;
-    if (dotsParent) {
-      dotsParent.style.setProperty('display', 'flex', 'important');
-      dotsParent.style.setProperty('align-items', 'center', 'important');
-      dotsParent.insertBefore(button, threeDotsElement);
-
-      return;
-    }
-  }
-  
-  // =========================================================================
-  // STRATEGY 3: Known container selectors
-  // =========================================================================
-  
-  const topicHeader = searchContainer.querySelector<HTMLElement>('.jWCzBe');
-  if (topicHeader) {
-    const topicMenu = topicHeader.querySelector<HTMLElement>('.WyjGac, .kpDQ8');
-    if (topicMenu) {
-      topicHeader.insertBefore(button, topicMenu);
-
-      return;
-    }
-    topicHeader.appendChild(button);
-
-    return;
-  }
-  
-  const headerRow = searchContainer.querySelector<HTMLElement>('.RcHwO');
-  if (headerRow) {
-    headerRow.appendChild(button);
-
-    return;
-  }
-  
-  // =========================================================================
-  // LAST RESORT: Append to headerContainer
-  // =========================================================================
-
-  
-  // Try to prepend rather than append
-  const firstElement = headerContainer.firstElementChild;
-  if (firstElement) {
-    headerContainer.insertBefore(button, firstElement);
-  } else {
-    headerContainer.appendChild(button);
-  }
-}
-
-/**
- * Robust 3-dots finder
- * Prioritizes the specific menu chunk ID provided by the user to ensure exact placement
- * and prevent jumping or language issues.
- */
-function findThreeDots(container: HTMLElement): HTMLElement | null {
-  // 1. Exact "Chunk" Wrapper (Stream View & Post View)
-  const chunkWrapper = container.querySelector<HTMLElement>('[data-guided-help-id="streamItemActionMenuGH"]');
-  if (chunkWrapper) return chunkWrapper;
-
-  // 2. The kpDQ8 class (Action Menu Identifier) - Explicitly detected in first post
-  const kp = container.querySelector<HTMLElement>('.kpDQ8');
-  if (kp) return kp;
-
-  // 3. Language-Agnostic Fallbacks
-  const selectors = [
-    '.pYTkkf-Bz112c-LgbsSe', // Class name for the button
-    'div[role="button"][aria-haspopup="true"]',
-    'div[role="button"][aria-haspopup="menu"]',
-    'button[aria-haspopup="menu"]'
-  ];
-  
-  for (const sel of selectors) {
-    const el = container.querySelector<HTMLElement>(sel);
-    if (el) return el;
-  }
-  return null;
-}
-
-function getDirectChild(parent: HTMLElement, descendant: HTMLElement): HTMLElement | null {
-  let curr: HTMLElement | null = descendant;
-  while (curr && curr.parentElement !== parent) {
-    curr = curr.parentElement;
-    if (!curr || curr === document.body) return null;
-  }
-  return curr;
 }
 
 function handleDownloadAllClick(group: GroupState): void {

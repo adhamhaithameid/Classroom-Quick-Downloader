@@ -356,7 +356,21 @@ export const BUTTON_SHEET = `
   animation: none;
 }
 
-/* On a details page the post button has its own line under the files. */
+/* In a header, before the three dots (header-place.ts). */
+.cqd-btn${GROUP}.cqd-in-header { margin-inline: 8px; }
+/* The menu floats over the header: keep its place free. */
+.cqd-btn${GROUP}.cqd-beside-menu { margin-inline: auto 48px; }
+/* No room beside the title: a line of its own under the header. */
+.cqd-btn${GROUP}.cqd-own-line { display: flex; margin-block: 8px; margin-inline: auto 8px; }
+
+/* Beside the class name, over the empty part of the bar: it takes no room, so
+   the class name keeps its full width. */
+.cqd-btn${GROUP}.cqd-over-space { margin-inline-end: -400px; }
+/* No room beside the class name: the icon says it, with the full name for a
+   screen reader and as the tooltip. */
+.cqd-btn${GROUP}.cqd-compact .cqd-download-all-main { display: none; }
+
+/* A page without a header menu: a line of its own under the files. */
 .cqd-btn${GROUP}.cqd-under-files { display: flex; align-self: flex-start; margin-block: 14px 18px; margin-inline: 0; }
 
 /* V1 hides the post button of a folded Classwork item. */

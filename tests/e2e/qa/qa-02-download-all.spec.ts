@@ -90,6 +90,58 @@ test.describe("qa-02 download all", () => {
     await closeQa?.();
   });
 
+  test("Download post is in the same free place in every engine, wide and narrow", async () => {
+    test.setTimeout(180_000);
+    await runCheck(test.info(), page, capture, "qa-02-place", RUNBOOK_REF, async (check) => {
+      if (projectBrowser(test.info().project.name) !== "chromium") {
+        check.skip("HARNESS: switching the engine from the test needs the extension service worker (Chromium only)");
+        return;
+      }
+      const worker = context.serviceWorkers().find((w) => w.url().startsWith("chrome-extension"))!;
+      const size = page.viewportSize()!;
+      const seen: Record<string, string> = {};
+      for (const mode of ["v2", "legacy", "auto"]) {
+        await worker.evaluate((m) => chrome.storage.local.set({ cqdV2Mode: m }), mode);
+        for (const width of [size.width, 380]) {
+          await page.setViewportSize({ width, height: size.height });
+          await page.reload({ waitUntil: "domcontentloaded" });
+          await expect(page.locator(SELECTORS.downloadAllButton)).toHaveCount(3, { timeout: 20_000 });
+          await page.waitForTimeout(1_000);
+          const places = await page.evaluate((sel) => {
+            const hit = (a: DOMRect, b: DOMRect) =>
+              a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+            return [...document.querySelectorAll<HTMLElement>(sel)].map((btn) => {
+              const box = btn.getBoundingClientRect();
+              const card = btn.closest("[data-stream-item-id]")!;
+              const others = [...card.querySelectorAll<HTMLElement>(".author-row, .meta-row, p, a, [aria-haspopup]")];
+              const range = document.createRange();
+              const covered = others.filter((el) => {
+                range.selectNodeContents(el);
+                return [...range.getClientRects(), ...(el.matches("p, div") ? [] : [el.getBoundingClientRect()])].some((r) => hit(box, r as DOMRect));
+              });
+              const edge = card.getBoundingClientRect();
+              return {
+                x: Math.round(edge.right - box.right),
+                y: Math.round(box.top - edge.top),
+                free: covered.length === 0 && box.left >= edge.left && box.right <= edge.right,
+              };
+            });
+          }, SELECTORS.downloadAllButton);
+          check.assert(`${mode}, ${width}px: nothing is covered`, places.every((p) => p.free), JSON.stringify(places));
+          seen[`${mode}-${width}`] = JSON.stringify(places);
+          await check.screenshot(`place-${mode}-${width}`);
+        }
+      }
+      await page.setViewportSize(size);
+      for (const width of [size.width, 380]) {
+        const at = (mode: string) => seen[`${mode}-${width}`];
+        check.assert(`one place for all engines at ${width}px`, at("legacy") === at("auto") && at("v2") === at("auto"), `${at("auto")} / ${at("legacy")}`);
+      }
+      await page.reload({ waitUntil: "domcontentloaded" });
+      await expect(page.locator(SELECTORS.downloadAllButton)).toHaveCount(3, { timeout: 20_000 });
+    });
+  });
+
   test("grouping, placement, success + auto-reset, error, hold-to-cancel, dedup", async () => {
     test.setTimeout(180_000);
     await runCheck(test.info(), page, capture, "qa-02", RUNBOOK_REF, async (check) => {
@@ -97,19 +149,18 @@ test.describe("qa-02 download all", () => {
       const allButtons = page.locator(SELECTORS.downloadAllButton);
       check.expect("one Download All button per ≥2-file post group", await allButtons.count(), 3);
 
-      // Placement: rendered inside the post card next to the header
-      // (anchorStrategy 'header', insertionPoint 'after').
+      // Placement: inside the post card, in the header row, before the menu.
       const placedInCard = await page.evaluate(
         ([sel]) =>
           [...document.querySelectorAll("[data-stream-item-id]")].map((card) => ({
             card: !!card.querySelector(sel),
-            headerSibling: !!card.querySelector(".IMvYId + button, .IMvYId ~ * " + sel),
+            beforeMenu: !!card.querySelector(sel)?.nextElementSibling?.querySelector('[aria-haspopup="menu"]'),
           })),
         [SELECTORS.downloadAllButton],
       );
       check.assert(
-        "Download All lives inside its post card near the header",
-        placedInCard.every((p) => p.card),
+        "Download post is in the header of its post, before the three dots",
+        placedInCard.every((p) => p.card && p.beforeMenu),
         JSON.stringify(placedInCard),
       );
 
