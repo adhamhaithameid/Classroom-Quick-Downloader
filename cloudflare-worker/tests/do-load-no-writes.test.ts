@@ -420,3 +420,57 @@ describe("bd 06yi: a failed load is tried again", () => {
     await expect(obj.fetch(new Request("http://do/health"))).rejects.toThrow("rows read");
   });
 });
+
+describe("bd cyry: an event writes only the values it changes", () => {
+  const SHARDS = ["analytics_state", "analytics_buffer", "analytics_pending_batches", "analytics_processed_ids", "analytics_website_telemetry", "analytics_changelog", "analytics_uninstall"];
+  let seq = 0;
+  const track = (obj: DownloadsDurable) => {
+    seq += 1;
+    const event = {
+      status: "success", file_type: "pdf", browser: "chrome", os: "windows", ext_version: "1.9.23",
+      duration_ms: 100, bypass_used: false, language: "en", timestamp: Date.now(), event_id: `cyry-${seq}`,
+    };
+    return obj.fetch(new Request("http://do/track", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ events: [event], clientBatchId: `cyry-batch-${seq}` }),
+    }));
+  };
+
+  it("in a burst, and also for the first event after a restart", async () => {
+    const storage = new CountingStorage();
+    const first = makeDO(storage);
+    expect((await track(first)).status).toBe(202);
+
+    let before = storage.puts;
+    for (let i = 0; i < 10; i++) expect((await track(first)).status).toBe(202);
+    // The totals, the waiting events and the seen ids.
+    expect(storage.puts - before).toBeLessThanOrEqual(30);
+
+    const restarted = new CountingStorage();
+    for (const key of SHARDS) restarted.seed(key, JSON.parse(JSON.stringify(await storage.get(key))));
+    before = restarted.puts;
+    expect((await track(makeDO(restarted))).status).toBe(202);
+    expect(restarted.puts - before).toBeLessThanOrEqual(3);
+  });
+
+  it("does not lose waiting events when only a part of the storage can be read", async () => {
+    const storage = new CountingStorage();
+    expect((await track(makeDO(storage))).status).toBe(202);
+    const waiting = JSON.stringify(await storage.get("analytics_buffer"));
+
+    const read = storage.get.bind(storage);
+    let down = true;
+    storage.get = (async (key: string) => {
+      if (down && key !== STORAGE_KEY) throw new Error("Exceeded allowed rows read");
+      return read(key);
+    }) as typeof storage.get;
+    const obj = makeDO(storage);
+    await track(obj).catch(() => undefined);
+    down = false;
+    expect((await track(obj)).status).toBe(202);
+
+    const kept = (await storage.get("analytics_buffer")) as StoredEvent[];
+    expect(kept.slice(0, 1)).toEqual(JSON.parse(waiting));
+  });
+});
