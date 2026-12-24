@@ -283,15 +283,18 @@ export function runDownloadAllForActiveMode(): boolean | null {
   return handleRunDownloadAllRequest();
 }
 
+/**
+ * The element that holds the files of a group button. A button in the page
+ * header knows its post, so files of an earlier page that Google keeps in the
+ * document never join the run. A details page without a known post is the
+ * whole body (bead bs7c).
+ */
+function postRootOf(groupButton: HTMLButtonElement): HTMLElement {
+  return postOfGroupButton(groupButton) ?? groupButton.closest<HTMLElement>(POST_ROOT_SELECTOR) ?? document.body;
+}
+
 function startRun(postId: string, groupButton: HTMLButtonElement): boolean {
-  // Details views (bead bs7c): the synthetic post is document.body and
-  // carries no data-stream-item-id, so closest() misses and the old
-  // parentElement fallback scoped the enumeration to the button's own
-  // wrapper — zero files, no run. Body is the correct scope there ("the
-  // post is the entire page content"); closest() still wins in post views.
-  // A button in the page header knows its post, so files of an earlier page
-  // that Google keeps in the document never join the run.
-  const root = postOfGroupButton(groupButton) ?? groupButton.closest<HTMLElement>(POST_ROOT_SELECTOR) ?? document.body;
+  const root = postRootOf(groupButton);
 
   // Enumerate the group's single-file buttons from the DOM (self-contained —
   // no engine coupling), deduped by canonical file id.
