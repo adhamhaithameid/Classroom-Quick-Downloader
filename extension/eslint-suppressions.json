@@ -76,11 +76,6 @@
       "count": 3
     }
   },
-  "entrypoints/student_work_by_status.content.ts": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    }
-  },
   "entrypoints/utils/analytics/detection.ts": {
     "@typescript-eslint/no-explicit-any": {
       "count": 2
