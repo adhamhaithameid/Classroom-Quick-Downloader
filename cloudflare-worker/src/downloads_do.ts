@@ -2285,7 +2285,7 @@ export class DownloadsDurable {
   // ---------------------------------------------------------------------------
 
   private async load(): Promise<void> {
-    const stored = await this.state.storage.get<DurableStateShape>(STORAGE_KEY);
+    const stored = await this.readStored<DurableStateShape>(STORAGE_KEY);
 
     const base: DurableStateShape = {
       totalEvents: 0,
@@ -2944,53 +2944,50 @@ export class DownloadsDurable {
     // Re-assemble sharded state (see SHARDED STATE STORAGE note). Shard keys
     // win when present; a legacy single-blob deployment migrates transparently
     // because its whales were already merged from STORAGE_KEY above and the
-    // next persist() writes them out under their own keys.
-    try {
-      const [buffer, pendingBatches, processedIds, telemetry, changelogShard, uninstallShard] = await Promise.all([
-        this.state.storage.get<DurableStateShape["buffer"]>(STORAGE_KEY_BUFFER),
-        this.state.storage.get<DurableStateShape["pendingBatches"]>(STORAGE_KEY_BATCHES),
-        this.state.storage.get<DurableStateShape["processedIds"]>(STORAGE_KEY_IDS),
-        this.state.storage.get<{
-          websiteTelemetryQueue: DurableStateShape["websiteTelemetryQueue"];
-          websiteTelemetryDeadLetter: DurableStateShape["websiteTelemetryDeadLetter"];
-          websiteTelemetrySeenEventIds: DurableStateShape["websiteTelemetrySeenEventIds"];
-        }>(STORAGE_KEY_TELEMETRY),
-        this.state.storage.get<{
-          changelog: DurableStateShape["changelog"];
-          changelogRevisions: DurableStateShape["changelogRevisions"];
-        }>(STORAGE_KEY_CHANGELOG),
-        this.state.storage.get<{
-          uninstallSubmissions: DurableStateShape["uninstallSubmissions"];
-        }>(STORAGE_KEY_UNINSTALL),
-      ]);
-      if (Array.isArray(buffer)) this.data.buffer = buffer;
-      if (Array.isArray(pendingBatches)) this.data.pendingBatches = pendingBatches;
-      if (Array.isArray(processedIds)) this.data.processedIds = processedIds;
-      if (uninstallShard && Array.isArray(uninstallShard.uninstallSubmissions)) {
-        this.data.uninstallSubmissions = sanitizeLoadedUninstallSubmissions(
-          uninstallShard.uninstallSubmissions,
-        );
+    // next persist() writes them out under their own keys. A failed read fails
+    // the load, and the next request tries again: going on with empty lists
+    // would overwrite the stored events at the next persist().
+    const [buffer, pendingBatches, processedIds, telemetry, changelogShard, uninstallShard] = await Promise.all([
+      this.readStored<DurableStateShape["buffer"]>(STORAGE_KEY_BUFFER),
+      this.readStored<DurableStateShape["pendingBatches"]>(STORAGE_KEY_BATCHES),
+      this.readStored<DurableStateShape["processedIds"]>(STORAGE_KEY_IDS),
+      this.readStored<{
+        websiteTelemetryQueue: DurableStateShape["websiteTelemetryQueue"];
+        websiteTelemetryDeadLetter: DurableStateShape["websiteTelemetryDeadLetter"];
+        websiteTelemetrySeenEventIds: DurableStateShape["websiteTelemetrySeenEventIds"];
+      }>(STORAGE_KEY_TELEMETRY),
+      this.readStored<{
+        changelog: DurableStateShape["changelog"];
+        changelogRevisions: DurableStateShape["changelogRevisions"];
+      }>(STORAGE_KEY_CHANGELOG),
+      this.readStored<{
+        uninstallSubmissions: DurableStateShape["uninstallSubmissions"];
+      }>(STORAGE_KEY_UNINSTALL),
+    ]);
+    if (Array.isArray(buffer)) this.data.buffer = buffer;
+    if (Array.isArray(pendingBatches)) this.data.pendingBatches = pendingBatches;
+    if (Array.isArray(processedIds)) this.data.processedIds = processedIds;
+    if (uninstallShard && Array.isArray(uninstallShard.uninstallSubmissions)) {
+      this.data.uninstallSubmissions = sanitizeLoadedUninstallSubmissions(
+        uninstallShard.uninstallSubmissions,
+      );
+    }
+    if (telemetry) {
+      if (Array.isArray(telemetry.websiteTelemetryQueue)) {
+        this.data.websiteTelemetryQueue = telemetry.websiteTelemetryQueue;
       }
-      if (telemetry) {
-        if (Array.isArray(telemetry.websiteTelemetryQueue)) {
-          this.data.websiteTelemetryQueue = telemetry.websiteTelemetryQueue;
-        }
-        if (Array.isArray(telemetry.websiteTelemetryDeadLetter)) {
-          this.data.websiteTelemetryDeadLetter = telemetry.websiteTelemetryDeadLetter;
-        }
-        if (Array.isArray(telemetry.websiteTelemetrySeenEventIds)) {
-          this.data.websiteTelemetrySeenEventIds = telemetry.websiteTelemetrySeenEventIds;
-        }
+      if (Array.isArray(telemetry.websiteTelemetryDeadLetter)) {
+        this.data.websiteTelemetryDeadLetter = telemetry.websiteTelemetryDeadLetter;
       }
-      if (changelogShard) {
-        if (Array.isArray(changelogShard.changelog)) this.data.changelog = changelogShard.changelog;
-        if (Array.isArray(changelogShard.changelogRevisions)) {
-          this.data.changelogRevisions = changelogShard.changelogRevisions;
-        }
+      if (Array.isArray(telemetry.websiteTelemetrySeenEventIds)) {
+        this.data.websiteTelemetrySeenEventIds = telemetry.websiteTelemetrySeenEventIds;
       }
-    } catch {
-      // If shard reads fail, keep whatever the core key provided (legacy or
-      // last-known) — degraded but consistent, never throwing on startup.
+    }
+    if (changelogShard) {
+      if (Array.isArray(changelogShard.changelog)) this.data.changelog = changelogShard.changelog;
+      if (Array.isArray(changelogShard.changelogRevisions)) {
+        this.data.changelogRevisions = changelogShard.changelogRevisions;
+      }
     }
 
     if (this.data.reqCountDate && /^\d{4}-\d{2}-\d{2}$/.test(this.data.reqCountDate)) {
@@ -3317,6 +3314,14 @@ export class DownloadsDurable {
   /* Every put is one billed row (free plan: 100,000 a day), so rewrite only
    * the values that changed since this instance last wrote them. */
   private written = new Map<string, string>();
+
+  /* Also remembers what is stored, so the first persist() after a start does
+   * not write every value again. */
+  private async readStored<T>(key: string): Promise<T | undefined> {
+    const value = await this.state.storage.get<T>(key);
+    if (value !== undefined) this.written.set(key, JSON.stringify(value));
+    return value;
+  }
 
   private async putIfChanged(key: string, value: unknown): Promise<void> {
     const next = JSON.stringify(value);
