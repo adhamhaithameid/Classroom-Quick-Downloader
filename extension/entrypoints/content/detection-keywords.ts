@@ -738,6 +738,8 @@ export const GOLDEN_SELECTORS = {
     '.a3j8U',
     '.gM4mlb',
     '.A6dC2c',
+    '.VSWCL',
+    'a[href^="http"]:not([href*="://classroom.google.com"])',
     '[contenteditable="true"]',
     'input',
     'textarea',

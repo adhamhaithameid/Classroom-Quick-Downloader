@@ -416,6 +416,27 @@ const EXCLUSION_RULES: ExclusionRule[] = [
     category: 'user_content',
   },
   {
+    // Text of a class comment in the Stream (live page, December 2026).
+    id: 'USER_CONTENT_VSWCL',
+    type: 'selector',
+    pattern: '.VSWCL',
+    applies_to: ['comment', 'edited'],
+    penalty: -25,
+    reason: 'Text of a class comment (.VSWCL)',
+    category: 'user_content',
+  },
+  {
+    // Attachments and pasted links. Their text is a file or page name, so
+    // "Essay edited 5 May.pdf" says nothing about the post (#614).
+    id: 'USER_CONTENT_OUTSIDE_LINK',
+    type: 'selector',
+    pattern: 'a[href^="http"]:not([href*="://classroom.google.com"])',
+    applies_to: ['comment', 'edited'],
+    penalty: -25,
+    reason: 'Link that leaves Classroom',
+    category: 'user_content',
+  },
+  {
     id: 'USER_CONTENT_EDITABLE',
     type: 'selector',
     pattern: '[contenteditable="true"]',
@@ -610,7 +631,7 @@ export function applyExclusions(
  * @param element - The element to check
  * @returns true if the element is inside an excluded area
  */
-export function isInExcludedArea(element: HTMLElement): boolean {
+export function isInExcludedArea(element: Element): boolean {
   for (const rule of EXCLUSION_RULES) {
     if (rule.type !== 'selector') continue;
     if (element.closest(rule.pattern as string)) {
