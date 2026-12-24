@@ -103,7 +103,32 @@ function postHtml(post: PostSpec): string {
   </article>`;
 }
 
+/* An open Classwork row. Classes, sizes and the click layer that covers the
+ * whole row come from the live page of December 2026. */
+function classworkRowHtml(post: PostSpec): string {
+  const count = post.comments == null
+    ? ""
+    : `<div class="qCWAqb seqYL" style="width:31px;height:20px"><div class="gmNu1d huI6Cb Cx437e">${post.comments}</div></div>`;
+  return `<li data-stream-item-id="${esc(post.id)}" class="tfGBod TIunU lXuxY" style="display:block;position:relative">
+    <div class="jWCzBe gmNu1d ii7kld" style="display:flex;align-items:center;position:relative;height:60px">
+      <div class="SFCE1b JUr7jb" role="button" tabindex="0" aria-expanded="true" aria-label="${esc(post.title ?? "")}" style="position:absolute;inset:0"></div>
+      <div class="D3ZbAb" style="flex:none;width:36px;height:36px;margin:0 16px 0 24px"></div>
+      <div class="xVnXCf gmNu1d" style="display:flex;align-items:center;flex:1;min-width:0;height:59px">
+        <div class="lio3ib" style="display:flex;flex:1 1 344px;min-width:0">
+          <div class="kByKEb gmNu1d qoXqmb" style="display:flex;align-items:center;min-width:0">
+            <span class="Vu2fZd Cx437e" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(post.title ?? "")}</span>${count}
+          </div>
+        </div>
+        <span class="nZCyt T3FW5d" style="flex:0 1 138px;margin-left:16px"></span>
+        <div class="wCDkmf T3FW5d Vu2fZd" style="flex:0 1 210px;margin-left:16px;text-align:end;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(post.due ?? "")}</div>
+      </div>
+      <div class="WyjGac T3FW5d" style="flex:none;width:40px;height:40px;margin:0 8px 0 4px"><button type="button" aria-haspopup="menu" aria-expanded="false" aria-label="More options" style="position:relative;width:40px;height:40px"><i aria-hidden="true">&#8942;</i></button></div>
+    </div>${bodyHtml(post)}${attachmentsBlockHtml(post.attachments, "luto0c", (a) => `data-attachment-id="${esc(a.id ?? a.name)}"`)}
+  </li>`;
+}
+
 function classworkPostHtml(post: PostSpec): string {
+  if (post.due !== undefined) return classworkRowHtml(post);
   return `<li data-stream-item-id="${esc(post.id)}" class="n4xnA">${postHtml(post)}</li>`;
 }
 
