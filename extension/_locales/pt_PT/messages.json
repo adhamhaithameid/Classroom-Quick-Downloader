@@ -83,6 +83,18 @@
     "message": "Cancelar tudo",
     "description": "cancelAll"
   },
+  "download_post": {
+    "message": "Transferir publicação",
+    "description": "downloadPost"
+  },
+  "download_class": {
+    "message": "Transferir turma",
+    "description": "downloadClass"
+  },
+  "try_again": {
+    "message": "Tentar novamente",
+    "description": "tryAgain"
+  },
   "modified": {
     "message": "Modificado",
     "description": "modified"

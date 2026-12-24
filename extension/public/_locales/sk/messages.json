@@ -91,6 +91,18 @@
     "message": "Zrušiť všetko",
     "description": "cancelAll"
   },
+  "download_post": {
+    "message": "Stiahnuť príspevok",
+    "description": "downloadPost"
+  },
+  "download_class": {
+    "message": "Stiahnuť kurz",
+    "description": "downloadClass"
+  },
+  "try_again": {
+    "message": "Skúsiť znova",
+    "description": "tryAgain"
+  },
   "modified": {
     "message": "Zmenené",
     "description": "modified"

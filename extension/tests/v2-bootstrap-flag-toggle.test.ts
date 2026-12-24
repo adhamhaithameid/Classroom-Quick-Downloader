@@ -44,6 +44,7 @@ async function loadBootstrap(): Promise<{
   }));
   vi.doMock('../src/v2/orchestrator/mode-controller', () => ({
     initModeController: vi.fn(async () => {}),
+    readStoredChoice: vi.fn(async () => undefined),
   }));
   vi.doMock('../src/v2/orchestrator/orchestrator', () => ({
     orchestrator: { start: vi.fn(), getBus: vi.fn(() => ({})) },

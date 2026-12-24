@@ -91,6 +91,18 @@
     "message": "Otkaži sve",
     "description": "cancelAll"
   },
+  "download_post": {
+    "message": "Preuzmi objavu",
+    "description": "downloadPost"
+  },
+  "download_class": {
+    "message": "Preuzmi predmet",
+    "description": "downloadClass"
+  },
+  "try_again": {
+    "message": "Pokušaj ponovno",
+    "description": "tryAgain"
+  },
   "modified": {
     "message": "Izmijenjeno",
     "description": "modified"

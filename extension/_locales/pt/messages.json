@@ -91,6 +91,18 @@
     "message": "Cancelar tudo",
     "description": "cancelAll"
   },
+  "download_post": {
+    "message": "Baixar postagem",
+    "description": "downloadPost"
+  },
+  "download_class": {
+    "message": "Baixar turma",
+    "description": "downloadClass"
+  },
+  "try_again": {
+    "message": "Tentar de novo",
+    "description": "tryAgain"
+  },
   "modified": {
     "message": "Modificado",
     "description": "modified"

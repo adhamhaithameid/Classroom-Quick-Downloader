@@ -34,7 +34,7 @@ import {
   GROUP_FEEDBACK_MS,
   GROUP_CANCELLED_RESET_MS,
 } from '../src/v2/render/download-all-controller';
-import { getButtonStateV2 } from '../src/v2/render/button-state';
+import { getDownloadButtonState } from '../src/ui/download-button/button';
 
 const sendMessage = vi.fn();
 const runtime: DownloadRuntime & { sendMessage: ReturnType<typeof vi.fn> } = { sendMessage };
@@ -111,6 +111,23 @@ describe('v2 Download All group machine (z57 S3)', () => {
     vi.useRealTimers();
   });
 
+  it('runs from the page header, outside the post, with only the files of that post', () => {
+    makePost(3, 'earlier-page');
+    const { group, files } = makePost(2, 'details');
+    const post = files[0].parentElement!;
+    const main = document.createElement('main');
+    const header = document.createElement('header');
+    header.append(group);
+    main.append(header, post);
+    document.body.append(main);
+
+    ensurePostClickWiring(post, 'details');
+    ensurePostClickWiring(post, 'details');
+    group.click();
+    vi.advanceTimersByTime(PER_FILE_STAGGER_MS * 6);
+    expect(requested).toHaveLength(2);
+  });
+
   it('starts a staggered run: one download:requested per file, 1 s apart', () => {
     const { group } = makePost(3);
     handleDownloadAllClickV2('post-1', group);
@@ -128,7 +145,7 @@ describe('v2 Download All group machine (z57 S3)', () => {
     handleDownloadAllClickV2('post-1', group);
     vi.advanceTimersByTime(PER_FILE_STAGGER_MS * 3);
     expect(requested).toHaveLength(2);
-    expect(group.querySelector('.cqd-download-all-sub')?.textContent).toBe('0 → 2');
+    expect(group.querySelector('.cqd-download-all-sub')?.textContent).toBe('0 / 2');
     // Busy carries the water-fill hook (Stillwater D3) — no terminal class yet.
     expect(group.classList.contains('cqd-all-busy')).toBe(true);
     expect(group.className).not.toContain('cqd-all-success');
@@ -142,7 +159,7 @@ describe('v2 Download All group machine (z57 S3)', () => {
     expect(group.classList.contains('cqd-all-success')).toBe(true);
     expect(group.querySelector('.cqd-download-all-sub')?.textContent).toBe('2 / 2');
     expect(group.querySelector('.cqd-download-all-main')?.textContent).toBe('Downloaded');
-    expect(getButtonStateV2(files[0])).toBe('success');
+    expect(getDownloadButtonState(files[0])).toBe('success');
 
     // Auto-reset after the GROUP_FEEDBACK window.
     vi.advanceTimersByTime(GROUP_FEEDBACK_MS + 10);
@@ -150,23 +167,23 @@ describe('v2 Download All group machine (z57 S3)', () => {
     expect(group.querySelector('.cqd-download-all-sub')?.textContent).toBe('2 files');
   });
 
-  it('feeds the water fill: cqd-all-busy + --cqd-progress = done ÷ total, reset on settle', () => {
-    const { group } = makePost(2, 'post-water');
-    handleDownloadAllClickV2('post-water', group);
+  it('fills with green: cqd-all-busy + --cqd-progress = done ÷ total, reset on settle', () => {
+    const { group } = makePost(2, 'post-ring');
+    handleDownloadAllClickV2('post-ring', group);
     vi.advanceTimersByTime(PER_FILE_STAGGER_MS * 3);
 
     // Busy: the tank level starts at zero and the busy class is on.
     expect(group.classList.contains('cqd-all-busy')).toBe(true);
     expect(group.getAttribute('aria-busy')).toBe('true');
-    expect(group.style.getPropertyValue('--cqd-progress')).toBe('0%');
+    expect(group.style.getPropertyValue('--cqd-progress')).toBe('0');
 
-    // One of two saved → fill rises to 50%.
+    // One of two saved → the green reaches 50%.
     const payloads = requestedPayloads();
     bus.publish('download:settled', {
       requestId: payloads[0].requestId,
       outcome: { status: 'saved' },
     });
-    expect(group.style.getPropertyValue('--cqd-progress')).toBe('50%');
+    expect(group.style.getPropertyValue('--cqd-progress')).toBe('50');
     expect(group.classList.contains('cqd-all-busy')).toBe(true);
 
     // Terminal: the water leaves with the busy class and the level resets.
@@ -176,11 +193,11 @@ describe('v2 Download All group machine (z57 S3)', () => {
     });
     expect(group.classList.contains('cqd-all-busy')).toBe(false);
     expect(group.hasAttribute('aria-busy')).toBe(false);
-    expect(group.style.getPropertyValue('--cqd-progress')).toBe('0%');
+    expect(group.style.getPropertyValue('--cqd-progress')).toBe('0');
 
     // Post-feedback reset restores the idle button with the level still at 0.
     vi.advanceTimersByTime(GROUP_FEEDBACK_MS + 10);
-    expect(group.style.getPropertyValue('--cqd-progress')).toBe('0%');
+    expect(group.style.getPropertyValue('--cqd-progress')).toBe('0');
   });
 
   it('drives cqd-all-error only when ALL files fail; partial failure is a success state', () => {
@@ -195,14 +212,14 @@ describe('v2 Download All group machine (z57 S3)', () => {
     });
     // One still loading — group stays busy (no terminal class yet).
     expect(group.classList.contains('cqd-all-error')).toBe(false);
-    expect(group.querySelector('.cqd-download-all-sub')?.textContent).toBe('0 → 2 (1 failed)');
+    expect(group.querySelector('.cqd-download-all-sub')?.textContent).toBe('0 / 2');
 
     bus.publish('download:settled', {
       requestId: payloads[1].requestId,
       outcome: { status: 'failed', detail: '403' },
     });
     expect(group.classList.contains('cqd-all-error')).toBe(true);
-    expect(group.querySelector('.cqd-download-all-sub')?.textContent).toBe('2 failed');
+    expect(group.querySelector('.cqd-download-all-sub')?.textContent).toBe('2 files');
 
     // Partial: one ok, one failed → success state (V1 design parity).
     const { group: g2 } = makePost(2, 'post-partial');
@@ -212,7 +229,7 @@ describe('v2 Download All group machine (z57 S3)', () => {
     bus.publish('download:settled', { requestId: p2[0].requestId, outcome: { status: 'saved' } });
     bus.publish('download:settled', { requestId: p2[1].requestId, outcome: { status: 'failed' } });
     expect(g2.classList.contains('cqd-all-success')).toBe(true);
-    expect(g2.querySelector('.cqd-download-all-sub')?.textContent).toBe('1 ok, 1 failed');
+    expect(g2.querySelector('.cqd-download-all-sub')?.textContent).toBe('1 file');
   });
 
   it('U1: failed files stay on the button and a click retries only them', () => {
@@ -225,12 +242,12 @@ describe('v2 Download All group machine (z57 S3)', () => {
     bus.publish('download:settled', { requestId: c.requestId, outcome: { status: 'saved' } });
 
     expect(group.classList.contains('cqd-all-partial')).toBe(true);
-    expect(group.querySelector('.cqd-download-all-main')?.textContent).toBe('Retry failed');
-    expect(group.getAttribute('aria-label')).toBe('Retry 1 failed downloads');
+    expect(group.querySelector('.cqd-download-all-main')?.textContent).toBe('Try again');
+    expect(group.getAttribute('aria-label')).toBe('Try again, 1 file');
 
     // No auto-reset: the failure is still there long after the old 3 s window.
     vi.advanceTimersByTime(GROUP_FEEDBACK_MS * 10);
-    expect(group.querySelector('.cqd-download-all-sub')?.textContent).toBe('2 ok, 1 failed');
+    expect(group.querySelector('.cqd-download-all-sub')?.textContent).toBe('1 file');
 
     // The click retries only the failed file.
     const before = requested.length;
@@ -245,7 +262,7 @@ describe('v2 Download All group machine (z57 S3)', () => {
     expect(group.querySelector('.cqd-download-all-sub')?.textContent).toBe('3 / 3');
     vi.advanceTimersByTime(GROUP_FEEDBACK_MS + 10);
     expect(group.querySelector('.cqd-download-all-sub')?.textContent).toBe('3 files');
-    expect(group.getAttribute('aria-label')).toBe('Download all 3 files');
+    expect(group.getAttribute('aria-label')).toBe('Download post, 3 files');
   });
 
   it('U1: an all-failed group offers the retry too', () => {
@@ -256,20 +273,21 @@ describe('v2 Download All group machine (z57 S3)', () => {
       bus.publish('download:settled', { requestId: p.requestId, outcome: { status: 'failed' } });
     }
     expect(group.classList.contains('cqd-all-error')).toBe(true);
-    expect(group.querySelector('.cqd-download-all-main')?.textContent).toBe('Retry failed');
+    expect(group.querySelector('.cqd-download-all-main')?.textContent).toBe('Try again');
   });
 
   it('click during a busy run cancels: CQD_CANCEL_DOWNLOAD per in-flight file + cqd-all-cancelled', () => {
     const { group, files } = makePost(2);
     handleDownloadAllClickV2('post-1', group);
-    expect(getButtonStateV2(files[0])).toBe('loading'); // first file on the click
+    expect(getDownloadButtonState(files[0])).toBe('loading'); // first file on the click
 
     // Click again mid-run → cancel path.
+    group.dataset.cqdCancelable = 'true'; // past the double-click window
     handleDownloadAllClickV2('post-1', group);
 
     expect(group.classList.contains('cqd-all-cancelled')).toBe(true);
     expect(group.querySelector('.cqd-download-all-main')?.textContent).toBe('Cancelled');
-    expect(getButtonStateV2(files[0])).toBe('cancelled');
+    expect(getDownloadButtonState(files[0])).toBe('cancelled');
     expect(sendMessage).toHaveBeenCalledTimes(1);
     expect(sendMessage).toHaveBeenCalledWith({
       type: 'CQD_CANCEL_DOWNLOAD',
@@ -287,6 +305,7 @@ describe('v2 Download All group machine (z57 S3)', () => {
     vi.advanceTimersByTime(PER_FILE_STAGGER_MS * 3);
     expect(requested).toHaveLength(3);
 
+    group.dataset.cqdCancelable = 'true'; // past the double-click window
     handleDownloadAllClickV2('post-1', group); // busy → cancel, not more requests
     expect(requested).toHaveLength(3);
   });
@@ -295,14 +314,15 @@ describe('v2 Download All group machine (z57 S3)', () => {
     const { group, files } = makePost(3);
     handleDownloadAllClickV2('post-1', group); // file 0 started on the click
 
+    group.dataset.cqdCancelable = 'true'; // past the double-click window
     handleDownloadAllClickV2('post-1', group); // cancel
     vi.advanceTimersByTime(PER_FILE_STAGGER_MS * 5); // the stagger windows elapse
 
     expect(requested).toHaveLength(1); // files 1 and 2 never published
     // Every file in a cancelled run is accounted for: the in-flight file got
     // the CQD_CANCEL_DOWNLOAD message, never-started ones flipped cancelled.
-    expect(getButtonStateV2(files[1])).toBe('cancelled');
-    expect(getButtonStateV2(files[2])).toBe('cancelled');
+    expect(getDownloadButtonState(files[1])).toBe('cancelled');
+    expect(getDownloadButtonState(files[2])).toBe('cancelled');
     expect(group.classList.contains('cqd-all-cancelled')).toBe(false); // reset already landed
   });
 
@@ -349,6 +369,7 @@ describe('v2 Download All group machine (z57 S3)', () => {
 
     const { group } = makePost(2);
     handleDownloadAllClickV2('post-1', group); // file 0 enters the pipeline
+    group.dataset.cqdCancelable = 'true'; // past the double-click window
     handleDownloadAllClickV2('post-1', group); // Cancel All
 
     expect(group.classList.contains('cqd-all-cancelled')).toBe(true);
@@ -379,7 +400,7 @@ describe('v2 Download All group machine (z57 S3)', () => {
     handleDownloadAllClickV2('post-1', group);
     vi.advanceTimersByTime(PER_FILE_STAGGER_MS * 3);
     expect(requested).toHaveLength(2);
-    expect(getButtonStateV2(files[0])).toBe('loading');
+    expect(getDownloadButtonState(files[0])).toBe('loading');
 
     for (const p of requestedPayloads()) {
       bus.publish('download:settled', { requestId: p.requestId, outcome: { status: 'saved' } });
@@ -609,11 +630,11 @@ describe('CQD_RUN_DOWNLOAD_ALL shortcut (v3 mode parity)', () => {
     expect(handleDownloadAllClickV2('post-1', group)).toBe(false);
     expect(requested).toHaveLength(0);
     expect(group.classList.contains('cqd-all-error')).toBe(true);
-    expect(group.querySelector('.cqd-download-all-main')?.textContent).toBe('Expand post');
-    expect(group.querySelector('.cqd-download-all-sub')?.textContent).toBe('to download all');
+    expect(group.querySelector('.cqd-download-all-main')?.textContent).toBe('Try again');
+    expect(group.querySelector('.cqd-download-all-sub')?.textContent).toBe('Open the post first');
     vi.advanceTimersByTime(GROUP_FEEDBACK_MS + 10);
     expect(group.classList.contains('cqd-all-error')).toBe(false);
-    expect(group.querySelector('.cqd-download-all-main')?.textContent).toBe('Download all');
+    expect(group.querySelector('.cqd-download-all-main')?.textContent).toBe('Download post');
     expect(group.querySelector('.cqd-download-all-sub')?.textContent).toBe('3 files');
   });
 
@@ -714,7 +735,7 @@ describe('CQD_RUN_DOWNLOAD_ALL shortcut (v3 mode parity)', () => {
     expect(group.classList.contains('cqd-all-busy')).toBe(true);
     // The background never answers: both watchdog stages fire.
     vi.advanceTimersByTime(SETTLE_WATCHDOG_MS * 2 + 10);
-    expect(getButtonStateV2(files[0])).toBe('error');
+    expect(getDownloadButtonState(files[0])).toBe('error');
     expect(group.classList.contains('cqd-all-busy')).toBe(false);
     expect(group.classList.contains('cqd-all-error')).toBe(true);
   });

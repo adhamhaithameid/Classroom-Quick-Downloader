@@ -79,7 +79,10 @@ export async function launchLiveContext(runId: string): Promise<BrowserContext> 
   const downloadsDir = path.join(LIVE_ARTIFACTS_ROOT, runId, "downloads");
   fs.mkdirSync(downloadsDir, { recursive: true });
   return chromium.launchPersistentContext(PROFILE_DIR, {
-    channel: process.env.LIVE_CHANNEL ?? "chromium",
+    // QA_BROWSER_PATH: another installed Chromium browser, for example Brave.
+    ...(process.env.QA_BROWSER_PATH
+      ? { executablePath: process.env.QA_BROWSER_PATH }
+      : { channel: process.env.LIVE_CHANNEL ?? "chromium" }),
     headless: process.env.E2E_HEADED !== "1",
     acceptDownloads: true,
     downloadsPath: downloadsDir,

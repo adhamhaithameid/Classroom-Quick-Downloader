@@ -42,7 +42,7 @@ describe('deriveExtensionStatus', () => {
 describe('deriveEngineRowView', () => {
   it('stays loading while the storage read is in flight, whatever the flags say', () => {
     expect(deriveEngineRowView({ engineModeLoading: true, engineMode: 'v2', apiConfirmOpen: false })).toEqual({ phase: 'loading' });
-    expect(deriveEngineRowView({ engineModeLoading: true, engineMode: 'v4', apiConfirmOpen: true })).toEqual({ phase: 'loading' });
+    expect(deriveEngineRowView({ engineModeLoading: true, engineMode: 'auto', apiConfirmOpen: true })).toEqual({ phase: 'loading' });
   });
 
   it('ready carries the resolved mode and the confirm card flag', () => {
@@ -51,9 +51,9 @@ describe('deriveEngineRowView', () => {
       mode: 'v2',
       confirmOpen: false,
     });
-    expect(deriveEngineRowView({ engineModeLoading: false, engineMode: 'v4', apiConfirmOpen: true })).toEqual({
+    expect(deriveEngineRowView({ engineModeLoading: false, engineMode: 'auto', apiConfirmOpen: true })).toEqual({
       phase: 'ready',
-      mode: 'v4',
+      mode: 'auto',
       confirmOpen: true,
     });
   });

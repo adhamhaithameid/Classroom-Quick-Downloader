@@ -6,7 +6,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import type { PlacementDecision } from '../src/engines/types';
 import type { ScannedFile } from '../src/v2/model/dom-scanner';
-import { renderButton, resetTemplates } from '../src/v2/render/button-renderer';
+import { renderButton } from '../src/v2/render/button-renderer';
 
 function file(id: string): ScannedFile {
   const el = document.createElement('a');
@@ -40,7 +40,6 @@ function decide(
 describe('U7: buttons are never placed inside a link', () => {
   beforeEach(() => {
     document.body.innerHTML = '';
-    resetTemplates();
   });
 
   for (const point of ['append', 'prepend', 'before', 'after'] as const) {
@@ -66,17 +65,17 @@ describe('U7: buttons are never placed inside a link', () => {
 
 describe('U7: busy buttons say so', () => {
   it('sets aria-busy while a single download runs and clears it after', async () => {
-    const { setButtonStateV2 } = await import('../src/v2/render/button-state');
+    const { setDownloadButtonState } = await import('../src/ui/download-button/button');
     const btn = document.createElement('button');
     btn.innerHTML = '<span class="cqd-label"></span><span class="cqd-error-detail"></span>';
-    setButtonStateV2(btn, 'loading');
+    setDownloadButtonState(btn, 'loading');
     expect(btn.getAttribute('aria-busy')).toBe('true');
-    setButtonStateV2(btn, 'trying');
+    setDownloadButtonState(btn, 'trying');
     expect(btn.getAttribute('aria-busy')).toBe('true');
-    setButtonStateV2(btn, 'success');
+    setDownloadButtonState(btn, 'success');
     expect(btn.hasAttribute('aria-busy')).toBe(false);
-    setButtonStateV2(btn, 'idle');
-    setButtonStateV2(btn, 'error', { message: 'x' });
+    setDownloadButtonState(btn, 'idle');
+    setDownloadButtonState(btn, 'error', { message: 'x' });
     expect(btn.hasAttribute('aria-busy')).toBe(false);
   });
 });

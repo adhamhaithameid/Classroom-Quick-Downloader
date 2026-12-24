@@ -5,12 +5,12 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   commentsLabel,
-  downloadAllLabel,
+  postButtonLabel,
   filesLabel,
   setUiTranslator,
   uiText,
 } from '../src/v2/render/ui-text';
-import { setButtonStateV2 } from '../src/v2/render/button-state';
+import { setDownloadButtonState } from '../src/ui/download-button/button';
 import { TRANSLATIONS } from '../entrypoints/content/i18n';
 
 const fr = TRANSLATIONS.fr as Record<string, string>;
@@ -23,7 +23,7 @@ describe('ui text (plan P3)', () => {
     expect(filesLabel(1)).toBe('1 file');
     expect(commentsLabel(1)).toBe('1 comment');
     expect(commentsLabel(4)).toBe('4 comments');
-    expect(downloadAllLabel(3)).toBe('Download all 3 files');
+    expect(postButtonLabel()).toBe('Download post');
   });
 
   it('follows the installed page language', () => {
@@ -39,7 +39,7 @@ describe('ui text (plan P3)', () => {
     const label = document.createElement('span');
     label.className = 'cqd-label';
     button.appendChild(label);
-    setButtonStateV2(button, 'loading');
+    setDownloadButtonState(button, 'loading');
     expect(label.textContent).toBe(fr.downloading);
   });
 

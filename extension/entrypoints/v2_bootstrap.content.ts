@@ -53,7 +53,7 @@ export default defineContentScript({
       // breaking other content scripts (legacy downloads, flags, etc.)
       const [
         { EngineV1, EngineV2, EngineV3, EngineV4, engineRegistry },
-        { initModeController },
+        { initModeController, readStoredChoice },
         { orchestrator },
       ] = await Promise.all([
         import('../src/engines'),
@@ -110,7 +110,11 @@ export default defineContentScript({
       //    shadow is an explicit opt-in, see mode-controller.ts D9)
       //    Sets up message listener for popup → content script mode changes
       //    Sets up storage.onChanged listener for cross-tab mode sync
-      await initModeController();
+      //    'auto' (or nothing stored) runs V4 with a check on the real page.
+      const { createAutoEngine, isAutoChoice } = await import('../src/engines/auto/auto-engine');
+      const autoEngine = createAutoEngine(isAutoChoice(await readStoredChoice()));
+      orchestrator.health = autoEngine;
+      await initModeController((stored) => autoEngine.setAuto(isAutoChoice(stored)));
       mark("mode");
 
       console.log('[CQD V2 Bootstrap] Mode controller initialized, mode:', engineRegistry.getMode());

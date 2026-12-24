@@ -360,7 +360,7 @@ describe('download-all-controller.ts killers (round 3, API file list)', () => {
     setGroupApiFiles('post-1', [{ fileId: 'API_1', url: URL_OF('API_1'), name: 'a.pdf', ext: 'pdf' }]);
     setGroupApiFiles('post-1', []);
     handleDownloadAllClickV2('post-1', group);
-    expect(sub(group)).toBe('0 → 1');
+    expect(sub(group)).toBe('0 / 1');
   });
 
   // mutants 476, 477: the empty-id / empty-url guard
@@ -368,14 +368,14 @@ describe('download-all-controller.ts killers (round 3, API file list)', () => {
     const group = makePost(1);
     setGroupApiFiles('post-1', [{ fileId: '', url: URL_OF('x'), name: 'a.pdf', ext: 'pdf' }]);
     handleDownloadAllClickV2('post-1', group);
-    expect(sub(group)).toBe('0 → 1');
+    expect(sub(group)).toBe('0 / 1');
   });
 
   it('an API file with an empty url is not part of the run (mutants 476, 477)', () => {
     const group = makePost(1);
     setGroupApiFiles('post-1', [{ fileId: 'API_2', url: '', name: 'a.pdf', ext: 'pdf' }]);
     handleDownloadAllClickV2('post-1', group);
-    expect(sub(group)).toBe('0 → 1');
+    expect(sub(group)).toBe('0 / 1');
   });
 
   // mutant 480: seen.add(api.fileId) removed
@@ -385,7 +385,7 @@ describe('download-all-controller.ts killers (round 3, API file list)', () => {
     const f = { fileId: 'API_3', url: URL_OF('API_3'), name: 'a.pdf', ext: 'pdf' };
     setGroupApiFiles('post-1', [f, { ...f }]);
     handleDownloadAllClickV2('post-1', group);
-    expect(sub(group)).toBe('0 → 1');
+    expect(sub(group)).toBe('0 / 1');
   });
 
   // mutant 484: state: 'pending' -> ''
@@ -401,7 +401,7 @@ describe('download-all-controller.ts killers (round 3, API file list)', () => {
     // The API file is still waiting for its stagger slot: pending counts as busy.
     expect(group.classList.contains('cqd-all-busy')).toBe(true);
     expect(group.classList.contains('cqd-all-success')).toBe(false);
-    expect(sub(group)).toBe('1 → 2');
+    expect(sub(group)).toBe('1 / 2');
     vi.advanceTimersByTime(PER_FILE_STAGGER_MS);
     expect(requested).toHaveLength(2);
   });

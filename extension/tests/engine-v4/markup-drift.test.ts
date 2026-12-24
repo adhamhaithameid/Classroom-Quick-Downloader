@@ -136,4 +136,13 @@ describe('V4 post finding', () => {
     await run(ViewKind.STREAM, post('9', card));
     expect(document.querySelector<HTMLElement>('.cqd-download-btn')?.dataset.cqdName).toBe('Übung 3.pdf');
   });
+
+  it('puts "Download post" in the title row of a details page, before the three dots, and frames nothing (#941)', async () => {
+    // load() drops Google's styles; the one rule that matters here is back.
+    await run(ViewKind.MATERIAL_DETAILS, '<style>.N5dSp { display: flex }</style>' + load('details-aria-cards-2026-10'));
+    const post = document.querySelector<HTMLElement>('.cqd-download-all-btn')!;
+    expect(post.parentElement!.querySelector('h1')).not.toBeNull();
+    expect(post.nextElementSibling!.querySelector('[aria-haspopup="menu"]')).not.toBeNull();
+    expect(document.querySelector('.cqd-overlay-container, .cqd-edited-badge')).toBeNull();
+  });
 });

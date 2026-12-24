@@ -83,6 +83,18 @@
     "message": "全部取消",
     "description": "cancelAll"
   },
+  "download_post": {
+    "message": "下載貼文",
+    "description": "downloadPost"
+  },
+  "download_class": {
+    "message": "下載課程",
+    "description": "downloadClass"
+  },
+  "try_again": {
+    "message": "重試",
+    "description": "tryAgain"
+  },
   "modified": {
     "message": "已修改",
     "description": "modified"

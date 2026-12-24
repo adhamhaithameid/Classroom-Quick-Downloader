@@ -30,12 +30,11 @@ describe('classroom driver — real renderers on real fixture markup', () => {
 
   it('injects the real stylesheets and renders real buttons', () => {
     injectRealStylesInto(document, true);
-    expect(document.getElementById('sim-cqd-v2-button-styles')?.textContent).toContain(
-      '.cqd-download-btn',
+    expect(document.getElementById('sim-cqd-button-sheet')?.textContent).toContain(
+      '.cqd-btn',
     );
     expect(document.getElementById('sim-cqd-v2-flag-styles')?.textContent).toContain('.cqd-flag');
-    // The V1 sheet copy carries the shared placeholder-substituted sheet.
-    expect(document.getElementById('sim-cqd-style')?.textContent).toContain('cancelClick');
+    expect(document.getElementById('sim-cqd-style')?.textContent).toContain('.cqd-comment-badge');
 
     expect(findPosts(document)).toHaveLength(1);
     expect(findAttachmentAnchors(document)).toHaveLength(2);

@@ -123,7 +123,10 @@ async function main() {
   console.log('='.repeat(78));
 
   const context = await chromium.launchPersistentContext(profileDir, {
-    channel: process.env.LIVE_CHANNEL ?? 'chromium',
+    // QA_BROWSER_PATH: another installed Chromium browser, for example Brave.
+    ...(process.env.QA_BROWSER_PATH
+      ? { executablePath: process.env.QA_BROWSER_PATH }
+      : { channel: process.env.LIVE_CHANNEL ?? 'chromium' }),
     headless: false, // login is inherently human + headed
     timeout: 120_000,
     args: [

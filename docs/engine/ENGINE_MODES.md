@@ -43,7 +43,17 @@ The class is `extension/src/engines/v4/engine-v4.ts`. It joins three parts:
 ### Choosing the engine
 
 `src/engines/engine-profile.ts` is the one table of what each mode means. The
-popup offers V4, V2 and Legacy. On the first update, `adopt-v4.ts` moves a
+popup offers three choices and says what each one does:
+
+- **Auto (recommended)**, the default. It runs V4 and checks the real page
+  (`src/engines/auto/auto-engine.ts`). Legacy takes over until the next reload
+  when V4 throws at the start, throws three times while it follows the page, or
+  leaves file cards without one button after 4 and 8 seconds.
+- **V2** and **Legacy** are rollbacks. Auto never overrules them.
+
+Auto does not read the browser name: V4 asks for each ability where it needs
+it. A failed download does not change the engine, because Legacy saves through
+the same download engine. On the first update, `adopt-v4.ts` moves a
 stored `v2`, `v3`, `auto` or `shadow` to V4 once. A stored `legacy` stays.
 
 ## Older modes
@@ -157,8 +167,8 @@ never to an error surface or worse detection:
 
 ## Auto mode + shadow router (beads hhpa.1–.3, 2026-10-28)
 
-Since V4, a stored `auto` runs V4 and the popup no longer offers it. The router
-still records outcomes per mode. The text below describes the earlier design.
+This was an earlier Auto. The Auto of today is under "Choosing the engine". The
+router still records outcomes per mode, and never changes the engine.
 
 The popup engine selector offers **Auto**. Auto is a per-device opt-in
 stored as `cqdV2Mode='auto'`; the mode controller resolves it to a concrete

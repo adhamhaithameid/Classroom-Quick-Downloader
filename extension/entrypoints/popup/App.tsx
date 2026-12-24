@@ -1597,105 +1597,104 @@ function App() {
 
                   <div
                     id="cqd-settings-body"
-                    className={`cqd-settings-body ${settingsCollapsed ? 'cqd-settings-body-collapsed' : ''}`}
+                    className={`cqd-collapse ${settingsCollapsed ? '' : 'open'}`}
                   >
-                    <div className="cqd-settings-list">
-                      <div className="cqd-settings-section">
-                        <div className="cqd-settings-section-label">{popupMessage('popupSettingsSectionGeneral')}</div>
-                        <div className="cqd-toggle-group">
-                          <ToggleRow
-                            label="Enable Extension"
-                            description="Turn the extension on or off globally."
-                            checked={settings?.extensionEnabled ?? true}
-                            loading={isLoadingSettings}
-                            onToggle={handleToggleExtension}
-                            disabled={isLoadingSettings}
-                            primary
-                          />
-                          <ToggleRow
-                            label="Reduce motion"
-                            description="Minimize animations across the extension."
-                            checked={settings?.reducedMotionPreferred ?? false}
-                            loading={isLoadingSettings}
-                            onToggle={handleToggleReduceMotion}
-                            disabled={isLoadingSettings}
-                          />
-                        </div>
-                      </div>
-
-                      <div className="cqd-settings-section">
-                        <div className="cqd-settings-section-label">{popupMessage('popupSettingsSectionEngine')}</div>
-                        <div className="cqd-toggle-group">
-                          <EngineModeRow
-                            mode={engineRow.phase === 'ready' ? engineRow.mode : engineMode}
-                            loading={engineRow.phase === 'loading'}
-                            onSelect={handleEngineModeSelect}
-                          />
-                          <div className="cqd-settings-section-note">
-                            {ENGINE_NOTE[engineMode]}
-                          </div>
-                          {/* Only where the browser can sign in to the API. */}
-                          {apiConfigured && engineMode === 'v4' && (
+                    <div>
+                      <div className="cqd-settings-list">
+                        <div className="cqd-settings-section">
+                          <div className="cqd-settings-section-label">{popupMessage('popupSettingsSectionGeneral')}</div>
+                          <div className="cqd-toggle-group">
                             <ToggleRow
-                              label={popupMessage('popupEngineModeApi')}
-                              description="Checks student work against Google Classroom's own file list."
-                              checked={settings?.apiBetaConfirmed ?? false}
+                              label="Enable Extension"
+                              description="Turn the extension on or off globally."
+                              checked={settings?.extensionEnabled ?? true}
                               loading={isLoadingSettings}
-                              onToggle={handleApiAssistToggle}
+                              onToggle={handleToggleExtension}
+                              disabled={isLoadingSettings}
+                              primary
+                            />
+                            <ToggleRow
+                              label="Reduce motion"
+                              description="Minimize animations across the extension."
+                              checked={settings?.reducedMotionPreferred ?? false}
+                              loading={isLoadingSettings}
+                              onToggle={handleToggleReduceMotion}
                               disabled={isLoadingSettings}
                             />
-                          )}
-                          {/* Legal round 2, surface 03 Treatment 2
-                              (legal-round2.html .confirm, ask state): one
-                              explicit "try it" with the way back shown first.
-                              Copy verbatim from the approved prototype;
-                              hardcoded English per popup convention. */}
-                          {engineRow.phase === 'ready' && engineRow.confirmOpen && (
-                            <div className="cqd-api-confirm" role="group" aria-label="Before you turn on the beta">
-                              <h5>Before you turn on the beta</h5>
-                              <ul>
-                                <li>Google asks for permission on Google's own screen.</li>
-                                <li>
-                                  Your sign-in is used only while you run a
-                                  beta download — never in the background.
-                                </li>
-                                <li>You can turn it off here at any time.</li>
-                              </ul>
-                              <div className="cqd-api-confirm-actions">
-                                <button
-                                  type="button"
-                                  className="cqd-api-confirm-stay"
-                                  onClick={() => dispatch({ type: 'engine-confirm-closed' })}
-                                >
-                                  Not now
-                                </button>
-                                <button
-                                  type="button"
-                                  className="cqd-api-confirm-try"
-                                  onClick={() => setApiAssist(true)}
-                                >
-                                  Turn on
-                                </button>
-                              </div>
-                            </div>
-                          )}
+                          </div>
                         </div>
-                      </div>
 
-                      <div className="cqd-settings-section">
-                        <div className="cqd-settings-section-label">{popupMessage('popupSettingsSectionFlags')}</div>
-                        <div className="cqd-toggle-group">
-                          {/* Stillwater pills (A design): one pill per flat
-                              flag key — Comment / Edited / Both. */}
-                          <FlagPills
-                            comments={settings?.commentsFlagEnabled ?? true}
-                            edited={settings?.editedFlagEnabled ?? true}
-                            combined={settings?.combinedFlagEnabled ?? true}
-                            disabled={isLoadingSettings}
-                            onToggle={handleToggleFlag}
-                          />
+                        <div className="cqd-settings-section">
+                          <div className="cqd-settings-section-label">{popupMessage('popupSettingsSectionEngine')}</div>
+                          <div className="cqd-toggle-group">
+                            <EngineModeRow
+                              mode={engineRow.phase === 'ready' ? engineRow.mode : engineMode}
+                              loading={engineRow.phase === 'loading'}
+                              onSelect={handleEngineModeSelect}
+                            />
+                            {/* Only where the browser can sign in to the API. */}
+                            {apiConfigured && engineMode === 'auto' && (
+                              <ToggleRow
+                                label={popupMessage('popupEngineModeApi')}
+                                description="Checks student work against Google Classroom's own file list."
+                                checked={settings?.apiBetaConfirmed ?? false}
+                                loading={isLoadingSettings}
+                                onToggle={handleApiAssistToggle}
+                                disabled={isLoadingSettings}
+                              />
+                            )}
+                            {/* Legal round 2, surface 03 Treatment 2
+                                (legal-round2.html .confirm, ask state): one
+                                explicit "try it" with the way back shown first.
+                                Copy verbatim from the approved prototype;
+                                hardcoded English per popup convention. */}
+                            {engineRow.phase === 'ready' && engineRow.confirmOpen && (
+                              <div className="cqd-api-confirm" role="group" aria-label="Before you turn on the beta">
+                                <h5>Before you turn on the beta</h5>
+                                <ul>
+                                  <li>Google asks for permission on Google's own screen.</li>
+                                  <li>
+                                    Your sign-in is used only while you run a
+                                    beta download — never in the background.
+                                  </li>
+                                  <li>You can turn it off here at any time.</li>
+                                </ul>
+                                <div className="cqd-api-confirm-actions">
+                                  <button
+                                    type="button"
+                                    className="cqd-api-confirm-stay"
+                                    onClick={() => dispatch({ type: 'engine-confirm-closed' })}
+                                  >
+                                    Not now
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="cqd-api-confirm-try"
+                                    onClick={() => setApiAssist(true)}
+                                  >
+                                    Turn on
+                                  </button>
+                                </div>
+                              </div>
+                            )}
+                          </div>
                         </div>
-                        <div className="cqd-settings-section-note">Flag detection is experimental and may not always be accurate.</div>
+
+                        <div className="cqd-settings-section">
+                          <div className="cqd-settings-section-label">{popupMessage('popupSettingsSectionFlags')}</div>
+                          <div className="cqd-toggle-group">
+                            {/* Stillwater pills (A design): one pill per flat
+                                flag key — Comment / Edited / Both. */}
+                            <FlagPills
+                              comments={settings?.commentsFlagEnabled ?? true}
+                              edited={settings?.editedFlagEnabled ?? true}
+                              combined={settings?.combinedFlagEnabled ?? true}
+                              disabled={isLoadingSettings}
+                              onToggle={handleToggleFlag}
+                            />
+                          </div>
+                          <div className="cqd-settings-section-note">Flag detection is experimental and may not always be accurate.</div>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -2116,52 +2115,54 @@ export function PrivacyLedger() {
         </svg>
         Privacy &amp; data
       </button>
-      <div id="cqd-priv-ledger" className={`cqd-priv-ledger-wrap ${open ? 'open' : ''}`}>
-        <div className="cqd-priv-ledger" role="group" aria-label="Privacy and data summary">
-          <h4>Where your files and data go</h4>
-          <div className="cqd-lg-line">
-            <span className="cqd-lg-ic" aria-hidden="true">
-              <LedgerIcon kind="reads" />
-            </span>
-            <span className="cqd-lg-txt">
-              <b>Reads</b>
-              <span>The Classroom pages you open, to find posts and attachments.</span>
-            </span>
-          </div>
-          <div className="cqd-lg-line">
-            <span className="cqd-lg-ic" aria-hidden="true">
-              <LedgerIcon kind="keeps" />
-            </span>
-            <span className="cqd-lg-txt">
-              <b>Keeps on this device</b>
-              <span>Your settings and your download history. They stay on this device.</span>
-            </span>
-          </div>
-          <div className="cqd-lg-line">
-            <span className="cqd-lg-ic" aria-hidden="true">
-              <LedgerIcon kind="sends" />
-            </span>
-            <span className="cqd-lg-txt">
-              <b>Sends</b>
-              <span>
-                Anonymous usage stats — outcomes, file types, browser, system,
-                app version, language, timing, and errors. Never file names or
-                file contents. Files travel from Google to you, directly.
+      <div id="cqd-priv-ledger" className={`cqd-collapse ${open ? 'open' : ''}`}>
+        <div>
+          <div className="cqd-priv-ledger" role="group" aria-label="Privacy and data summary">
+            <h4>Where your files and data go</h4>
+            <div className="cqd-lg-line">
+              <span className="cqd-lg-ic" aria-hidden="true">
+                <LedgerIcon kind="reads" />
               </span>
-            </span>
-          </div>
-          <div className="cqd-priv-ledger-foot">
-            <a
-              href={PRIVACY_POLICY_URL}
-              target="_blank"
-              rel="noreferrer"
-              aria-label="Open the full privacy policy"
-            >
-              Full privacy policy ↗
-            </a>
-            <button type="button" className="cqd-priv-ledger-close" onClick={close}>
-              Got it
-            </button>
+              <span className="cqd-lg-txt">
+                <b>Reads</b>
+                <span>The Classroom pages you open, to find posts and attachments.</span>
+              </span>
+            </div>
+            <div className="cqd-lg-line">
+              <span className="cqd-lg-ic" aria-hidden="true">
+                <LedgerIcon kind="keeps" />
+              </span>
+              <span className="cqd-lg-txt">
+                <b>Keeps on this device</b>
+                <span>Your settings and your download history. They stay on this device.</span>
+              </span>
+            </div>
+            <div className="cqd-lg-line">
+              <span className="cqd-lg-ic" aria-hidden="true">
+                <LedgerIcon kind="sends" />
+              </span>
+              <span className="cqd-lg-txt">
+                <b>Sends</b>
+                <span>
+                  Anonymous usage stats — outcomes, file types, browser, system,
+                  app version, language, timing, and errors. Never file names or
+                  file contents. Files travel from Google to you, directly.
+                </span>
+              </span>
+            </div>
+            <div className="cqd-priv-ledger-foot">
+              <a
+                href={PRIVACY_POLICY_URL}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Open the full privacy policy"
+              >
+                Full privacy policy ↗
+              </a>
+              <button type="button" className="cqd-priv-ledger-close" onClick={close}>
+                Got it
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -2171,20 +2172,13 @@ export function PrivacyLedger() {
 
 export type { PopupEngineMode };
 
-/** What the picked engine means for the user, shown under the control. */
-const ENGINE_NOTE: Record<PopupEngineMode, string> = {
-  v4: 'V4 is the recommended engine. It works in every supported browser.',
-  v2: 'V2 is the engine before V4. Use it only if V4 fails on a page.',
-  legacy: 'Legacy is the first engine. It gets no new fixes.',
-};
-
 /**
  * The popup's view of the stored engine mode. Same rule as the runtime
- * (engine-profile.ts resolveStoredMode), for the modes the popup offers: a
- * stored 'v3' or 'auto' comes from an older version, and V4 replaced both.
+ * (engine-profile.ts resolveStoredMode), for the choices the popup offers:
+ * everything that is not a rollback runs V4, and that is Auto.
  */
 export function resolveEngineMode(stored: unknown): PopupEngineMode {
-  return stored === 'legacy' || stored === 'v2' ? stored : 'v4';
+  return stored === 'legacy' || stored === 'v2' ? stored : 'auto';
 }
 
 interface EngineModeRowProps {
@@ -2248,10 +2242,13 @@ export function HistoryPanel({
               >
                 {row.status === 'success' ? '✓' : '✕'}
               </span>
-              <span className="cqd-history-name" title={row.filename}>
-                {row.filename}
+              <span className="cqd-history-text">
+                <span className="cqd-history-name">{row.filename}</span>
+                <span className="cqd-history-date">
+                  {new Date(row.ts).toLocaleDateString()}
+                  {row.status === 'success' ? '' : ' · Not saved'}
+                </span>
               </span>
-              <span className="cqd-history-date">{new Date(row.ts).toLocaleDateString()}</span>
               <button
                 type="button"
                 className="cqd-history-redownload"
@@ -2269,14 +2266,18 @@ export function HistoryPanel({
 }
 
 /**
- * The engine picker: a radio group shown as one segmented control. Arrow keys
- * move the selection and wrap. V4 comes first; the other two are rollbacks.
+ * The engine picker: a list of radios. Each says what it does, so nobody has
+ * to know the version names. Arrow keys move the selection and wrap.
  */
 export function EngineModeRow({ mode, loading, onSelect }: EngineModeRowProps) {
-  const options: Array<{ value: PopupEngineMode; label: string }> = [
-    { value: 'v4', label: 'V4' },
-    { value: 'v2', label: 'V2' },
-    { value: 'legacy', label: popupMessage('popupEngineModeLegacy') },
+  const options: Array<{ value: PopupEngineMode; label: string; note: string }> = [
+    {
+      value: 'auto',
+      label: popupMessage('popupEngineModeAuto'),
+      note: popupMessage('popupEngineNoteAuto'),
+    },
+    { value: 'v2', label: 'V2', note: popupMessage('popupEngineNoteV2') },
+    { value: 'legacy', label: popupMessage('popupEngineModeLegacy'), note: popupMessage('popupEngineNoteLegacy') },
   ];
 
   /** Arrow-key selection (radio pattern): ←/↑ step back, →/↓ step forward,
@@ -2311,11 +2312,19 @@ export function EngineModeRow({ mode, loading, onSelect }: EngineModeRowProps) {
             className="cqd-engine-mode-option"
             data-mode={option.value}
             aria-checked={checked}
+            aria-label={option.label}
+            aria-describedby={`cqd-engine-note-${option.value}`}
             tabIndex={checked ? 0 : -1}
             disabled={!!loading}
             onClick={() => onSelect(option.value)}
           >
-            {option.label}
+            <span className="cqd-engine-mode-dot" aria-hidden="true" />
+            <span className="cqd-engine-mode-text">
+              <span className="cqd-engine-mode-label">{option.label}</span>
+              <span className="cqd-engine-mode-note" id={`cqd-engine-note-${option.value}`}>
+                {option.note}
+              </span>
+            </span>
           </button>
         );
       })}

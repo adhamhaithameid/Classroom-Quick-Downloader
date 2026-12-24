@@ -24,8 +24,6 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 const KNOWN_SRC_OFFENDERS = new Set([
   'src/download-all/button-controller.ts',
-  'src/download-all/cancel-handler.ts',
-  'src/download-all/refresh.ts',
   'src/student_work/button.ts',
   'src/v2/decision/keyword-loader.ts',
 ]);

@@ -91,6 +91,18 @@
     "message": "Tümünü iptal et",
     "description": "cancelAll"
   },
+  "download_post": {
+    "message": "Gönderiyi indir",
+    "description": "downloadPost"
+  },
+  "download_class": {
+    "message": "Sınıfı indir",
+    "description": "downloadClass"
+  },
+  "try_again": {
+    "message": "Tekrar dene",
+    "description": "tryAgain"
+  },
   "modified": {
     "message": "Değiştirildi",
     "description": "modified"

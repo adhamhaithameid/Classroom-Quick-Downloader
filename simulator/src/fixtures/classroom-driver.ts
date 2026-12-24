@@ -3,7 +3,7 @@
  * fixture page inside an iframe.
  *
  * Honesty rules kept here:
- * - Styles come from the REAL injectors (injectStyles / injectV2Styles /
+ * - Styles come from the REAL injectors (injectStyles / injectButtonSheet /
  *   injectFlagStyles), called on this document and then copied verbatim
  *   into the iframe head. The copied bytes are exactly what production
  *   injects (renderSharedButtonSheet substitution included).
@@ -16,12 +16,12 @@
 
 import type { FlagDecision, PlacementDecision, ViewKind } from '../../../extension/src/engines/types';
 import { injectStyles } from '../../../extension/entrypoints/content/styles';
-import { injectV2Styles, removeV2Styles } from '../../../extension/src/v2/render/button-styles';
+import { BUTTON_SHEET_ID, injectButtonSheet } from '../../../extension/src/ui/download-button/sheet';
 import {
   renderButton,
   renderDownloadAllButton,
 } from '../../../extension/src/v2/render/button-renderer';
-import { setButtonStateV2, type V2ButtonState } from '../../../extension/src/v2/render/button-state';
+import { setDownloadButtonState, type ButtonState } from '../../../extension/src/ui/download-button/button';
 import { renderFlagBadge } from '../../../extension/src/v2/render/flag-renderer';
 import { injectFlagStyles, removeFlagStyles } from '../../../extension/src/v2/render/flag-styles';
 import type { ScannedFile } from '../../../extension/src/v2/model/dom-scanner';
@@ -56,22 +56,22 @@ function styleId(id: string): string {
 export function injectRealStylesInto(iframeDoc: Document, legacyV1Sheet: boolean): void {
   const head = iframeDoc.head ?? iframeDoc.documentElement;
   if (legacyV1Sheet) {
-    injectStyles(); // V1 full sheet, id cqd-style (renderSharedButtonSheet inside)
+    injectStyles(); // V1 flag sheet, id cqd-style
     copySheet(iframeDoc, head, 'cqd-style');
   } else {
     iframeDoc.getElementById(styleId('cqd-style'))?.remove();
   }
-  injectV2Styles(); // V2_BUTTON_CSS, id cqd-v2-button-styles
-  copySheet(iframeDoc, head, 'cqd-v2-button-styles');
+  injectButtonSheet();
+  copySheet(iframeDoc, head, BUTTON_SHEET_ID);
   injectFlagStyles(); // V2_FLAG_CSS, id cqd-v2-flag-styles
   copySheet(iframeDoc, head, 'cqd-v2-flag-styles');
 }
 
 /** Restore the pre-simulator document (style nodes back out of this doc). */
 export function removeSimulatorStyles(): void {
-  removeV2Styles();
   removeFlagStyles();
   document.getElementById('cqd-style')?.remove();
+  document.getElementById(BUTTON_SHEET_ID)?.remove();
 }
 
 function copySheet(iframeDoc: Document, head: HTMLElement, sourceId: string): void {
@@ -216,32 +216,28 @@ export function renderFlagVerdictIn(iframeDoc: Document, options: DriverOptions)
 
 export function forceButtonState(
   iframeDoc: Document,
-  state: V2ButtonState,
+  state: ButtonState,
   message?: string,
 ): void {
   const buttons = iframeDoc.querySelectorAll<HTMLButtonElement>(
     '.cqd-download-btn[data-cqd-injected]',
   );
   for (const button of buttons) {
-    setButtonStateV2(button, state, { message });
+    setDownloadButtonState(button, state, { message });
   }
 }
 
 export function forceGroupProgress(iframeDoc: Document, progressPercent: number): void {
   const buttons = iframeDoc.querySelectorAll<HTMLButtonElement>('.cqd-download-all-btn');
   for (const button of buttons) {
-    button.classList.add('cqd-all-busy');
-    button.style.setProperty('--cqd-progress', `${Math.max(0, Math.min(100, progressPercent))}%`);
-    const sub = button.querySelector<HTMLElement>('.cqd-download-all-sub');
-    if (sub) sub.textContent = 'Downloading…';
+    setDownloadButtonState(button, 'loading', { done: Math.max(0, Math.min(100, progressPercent)), total: 100 });
   }
 }
 
 export function clearGroupProgress(iframeDoc: Document): void {
   const buttons = iframeDoc.querySelectorAll<HTMLButtonElement>('.cqd-download-all-btn');
   for (const button of buttons) {
-    button.classList.remove('cqd-all-busy');
-    button.style.removeProperty('--cqd-progress');
+    setDownloadButtonState(button, 'idle');
   }
 }
 

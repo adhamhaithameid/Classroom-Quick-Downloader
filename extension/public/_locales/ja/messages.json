@@ -91,6 +91,18 @@
     "message": "全てキャンセル",
     "description": "cancelAll"
   },
+  "download_post": {
+    "message": "投稿をダウンロード",
+    "description": "downloadPost"
+  },
+  "download_class": {
+    "message": "クラスをダウンロード",
+    "description": "downloadClass"
+  },
+  "try_again": {
+    "message": "再試行",
+    "description": "tryAgain"
+  },
   "modified": {
     "message": "変更済み",
     "description": "modified"

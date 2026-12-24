@@ -45,6 +45,7 @@ import {
   getEngineBase,
 } from '../../src/engines/engine-base';
 import { profileOf } from '../../src/engines/engine-profile';
+import { isPageOnFallback, onPageFallbackChange } from '../../src/engines/auto/page-fallback';
 import type { EngineMode } from '../../src/engines/types';
 
 export type { EngineMode };
@@ -160,7 +161,8 @@ export function gateV1Stack(opts: {
 
   const apply = (): void => {
     if (suppressed === null) return;
-    if (wanted && !suppressed) {
+    // Auto gives the page to these scripts when V4 failed on it.
+    if (wanted && (!suppressed || isPageOnFallback())) {
       start();
     } else {
       stop();
@@ -171,6 +173,7 @@ export function gateV1Stack(opts: {
     suppressed = s;
     apply();
   });
+  onPageFallbackChange(apply);
 
   return {
     start() {

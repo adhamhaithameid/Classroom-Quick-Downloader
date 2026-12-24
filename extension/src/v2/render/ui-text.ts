@@ -7,9 +7,6 @@
  * of mixing English with the user's language. src/ must not import
  * entrypoints/, hence the injection. Without a translator (tests, early
  * start) the English words below are used.
- *
- * Strings without a translation key yet (for example the "Retry failed"
- * label) stay English in their own modules until the table gains them.
  */
 
 export type UiTextKey =
@@ -22,6 +19,10 @@ export type UiTextKey =
   | 'cancelled'
   | 'cancelAll'
   | 'downloadAll'
+  | 'downloadPost'
+  | 'downloadClass'
+  | 'tryAgain'
+  | 'failed'
   | 'edited'
   | 'file'
   | 'files'
@@ -38,6 +39,10 @@ const ENGLISH: Record<UiTextKey, string> = {
   cancelled: 'Cancelled',
   cancelAll: 'Cancel All',
   downloadAll: 'Download all',
+  downloadPost: 'Download post',
+  downloadClass: 'Download all classroom',
+  tryAgain: 'Try again',
+  failed: 'Download failed.',
   edited: 'Edited',
   file: 'file',
   files: 'files',
@@ -62,6 +67,13 @@ function word(key: UiTextKey): string {
   return ENGLISH[key];
 }
 
+/** A word that some languages do not have yet, and the one to use there. */
+function wordOr(key: UiTextKey, standIn: UiTextKey): string {
+  const own = word(key);
+  const isEnglishPage = word('download') === ENGLISH.download;
+  return own === ENGLISH[key] && !isEnglishPage ? word(standIn) : own;
+}
+
 export const uiText = {
   download: (): string => word('download'),
   downloading: (): string => word('downloading'),
@@ -71,7 +83,8 @@ export const uiText = {
   cancel: (): string => word('cancel'),
   cancelled: (): string => word('cancelled'),
   cancelAll: (): string => word('cancelAll'),
-  downloadAll: (): string => word('downloadAll'),
+  tryAgain: (): string => wordOr('tryAgain', 'download'),
+  failed: (): string => word('failed'),
   edited: (): string => word('edited'),
 };
 
@@ -85,7 +98,9 @@ export function commentsLabel(count: number): string {
   return `${count} ${count === 1 ? word('commentSingular') : word('comments')}`;
 }
 
-/** Accessible name of a Download all button: "Download all 3 files". */
-export function downloadAllLabel(count: number): string {
-  return `${word('downloadAll')} ${filesLabel(count)}`;
-}
+/**
+ * The words on the post button and the classroom button. A language that has no
+ * translation for them yet uses its own "Download all", not English.
+ */
+export const postButtonLabel = (): string => wordOr('downloadPost', 'downloadAll');
+export const classButtonLabel = (): string => wordOr('downloadClass', 'downloadAll');

@@ -564,7 +564,7 @@ describe('Orchestrator classroom sync path (route-context wiring)', () => {
     // Fresh shared port per test (same idiom as the S10 block above) and the
     // header container ensureClassroomButton appends the button to.
     delete (window as { __cqdDomPort?: unknown }).__cqdDomPort;
-    document.body.innerHTML = '<div class="N5dSp"></div>';
+    document.body.innerHTML = '<nav><div><h1><a href="/u/0/h">Classroom</a><a href="/u/0/c/COURSE_1">Biology</a></h1></div></nav>';
     installClassroomDownloadController({
       bus: { publish: vi.fn(), subscribe: vi.fn(() => () => {}) } as never,
     });

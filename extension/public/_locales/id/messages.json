@@ -91,6 +91,18 @@
     "message": "Batalkan semua",
     "description": "cancelAll"
   },
+  "download_post": {
+    "message": "Download postingan",
+    "description": "downloadPost"
+  },
+  "download_class": {
+    "message": "Download kelas",
+    "description": "downloadClass"
+  },
+  "try_again": {
+    "message": "Coba lagi",
+    "description": "tryAgain"
+  },
   "modified": {
     "message": "Diubah",
     "description": "modified"

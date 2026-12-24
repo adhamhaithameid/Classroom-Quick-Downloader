@@ -261,22 +261,6 @@ body {
   transform: rotate(180deg);
 }
 
-/* The collapse: max-height + visibility so a closed body leaves the tab
-   order (same convention as the popup privacy ledger). */
-.cqd-perm-collapse {
-  max-height: 0;
-  overflow: hidden;
-  visibility: hidden;
-  transition: max-height var(--cqd-transition-fast),
-    visibility 0s linear var(--cqd-transition-fast);
-}
-
-.cqd-perm-collapse.open {
-  max-height: 12rem;
-  visibility: visible;
-  transition: max-height var(--cqd-transition-fast);
-}
-
 .cqd-perm-body {
   padding: 0 16px 0 54px;
 }

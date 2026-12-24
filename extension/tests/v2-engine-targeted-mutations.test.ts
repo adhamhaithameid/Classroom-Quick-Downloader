@@ -362,8 +362,7 @@ describe('EngineV2 targeted rescan syncs the Download All count', () => {
     expect(buttons).toHaveLength(1); // no duplicates
     expect(buttons[0]!.dataset.cqdGroupCount).toBe('2');
     expect(buttons[0]!.querySelector('.cqd-download-all-sub')?.textContent).toBe('2 files');
-    expect(buttons[0]!.getAttribute('aria-label')).toBe('Download all 2 files');
-    expect(buttons[0]!.title).toBe('Download all (2 files)');
+    expect(buttons[0]!.getAttribute('aria-label')).toBe('Download post, 2 files');
 
     // The removed file's single button went stale and is cleaned up too.
     expect(post.querySelectorAll('button.cqd-download-btn')).toHaveLength(2);

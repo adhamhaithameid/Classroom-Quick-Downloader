@@ -677,16 +677,16 @@ describe('injected UI accessibility', () => {
     expect(badge.getAttribute('aria-label')).toBe('1 comment');
   });
 
-  it('Download All button shows a keyboard focus ring', async () => {
-    const { injectV2Styles } = await import('../src/v2/render/button-styles');
-    injectV2Styles();
+  it('every download button shows a keyboard focus ring', async () => {
+    const { injectButtonSheet } = await import('../src/ui/download-button/sheet');
+    injectButtonSheet();
     const css = Array.from(document.querySelectorAll('style')).map((s) => s.textContent).join('\n');
-    expect(css).toMatch(/\.cqd-download-all-btn:focus-visible\s*\{[^}]*outline:\s*2px/);
+    expect(css).toMatch(/\.cqd-btn:focus-visible\s*\{[^}]*outline: 2px/);
   });
 
   it('buttons and badges stay visible in forced-colors (high contrast) mode', async () => {
-    const { injectV2Styles } = await import('../src/v2/render/button-styles');
-    injectV2Styles();
+    const { injectButtonSheet } = await import('../src/ui/download-button/sheet');
+    injectButtonSheet();
     injectFlagStyles();
     const css = Array.from(document.querySelectorAll('style')).map((s) => s.textContent).join('\n');
     expect(css.match(/@media \(forced-colors: active\)/g)?.length ?? 0).toBeGreaterThanOrEqual(2);

@@ -49,6 +49,7 @@
  */
 
 import { ViewKind, type CQDEngine } from '../../engines/types';
+import type { AutoEngine } from '../../engines/auto/auto-engine';
 import { engineRegistry } from '../../engines/engine-registry';
 import { isApiConfigured } from '../../engines/v3/api/config';
 import {
@@ -123,6 +124,9 @@ export class Orchestrator {
 
   /** Latest shadow comparison report (for debug panel) */
   private latestShadowReport: ShadowCompareResult | null = null;
+
+  /** What Auto listens to (src/engines/auto). Set by the bootstrap. */
+  health: Pick<AutoEngine, 'viewReady' | 'viewGone' | 'engineFailed'> | null = null;
 
   /** The page-scoped event bus (S5). Roles subscribe/publish here only. */
   private pageBus: EventBus<PageTopicMap> = createEventBus<PageTopicMap>();
@@ -309,12 +313,14 @@ export class Orchestrator {
         await engine.init(newView, signal);
       } catch (e) {
         console.error(`[CQD Orchestrator] Failed to init ${engine.name}:`, e);
+        // Auto may hand the page to another engine: this view is then over.
+        this.health?.engineFailed('start');
       }
     }
 
     // 5. Set up the shared MutationObserver
     if (!signal.aborted) {
-      this.setupDomObserver();
+      this.setupDomObserver(url);
     }
 
     // 6. Start shadow comparison if in shadow mode
@@ -328,6 +334,7 @@ export class Orchestrator {
     //    syncClassroomButton for the gating and the ownership rationale.
     if (!signal.aborted) {
       this.syncClassroomButton(url);
+      this.health?.viewReady();
     }
   }
 
@@ -438,7 +445,7 @@ export class Orchestrator {
    * multiplexed behavior is identical to the old dedicated observer.
    * characterData is NOT requested — text-only batches never reach engines.
    */
-  private setupDomObserver(): void {
+  private setupDomObserver(url: string): void {
     // Drop any previous page's subscription first (idempotent).
     if (this.domUnsubscribe) {
       this.domUnsubscribe();
@@ -470,8 +477,12 @@ export class Orchestrator {
             console.error(
               `[CQD Orchestrator] Error in ${engine.name}.handleMutations:`, e,
             );
+            this.health?.engineFailed('update');
           }
         }
+
+        // The top bar with the class name can load after the route changed.
+        this.syncClassroomButton(url);
 
         // Publish this cycle's topics through the S5 roles (page bus).
         this.publishCycleTopics();
@@ -590,6 +601,7 @@ export class Orchestrator {
   private abortCurrentPage(): void {
     // 0. Stop shadow comparison first
     this.stopShadowComparison();
+    this.health?.viewGone();
 
     // 1. Abort the signal
     if (this.pageAbortController) {

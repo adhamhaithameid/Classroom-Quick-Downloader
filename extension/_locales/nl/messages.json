@@ -91,6 +91,18 @@
     "message": "Alles annuleren",
     "description": "cancelAll"
   },
+  "download_post": {
+    "message": "Post downloaden",
+    "description": "downloadPost"
+  },
+  "download_class": {
+    "message": "Les downloaden",
+    "description": "downloadClass"
+  },
+  "try_again": {
+    "message": "Opnieuw proberen",
+    "description": "tryAgain"
+  },
   "modified": {
     "message": "Gewijzigd",
     "description": "modified"

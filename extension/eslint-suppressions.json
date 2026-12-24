@@ -17,11 +17,6 @@
       "count": 5
     }
   },
-  "entrypoints/content/button-factory.ts": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 3
-    }
-  },
   "entrypoints/content/detection-keywords.ts": {
     "no-useless-escape": {
       "count": 2
@@ -57,7 +52,7 @@
   },
   "entrypoints/download_all.content.ts": {
     "@typescript-eslint/no-unused-vars": {
-      "count": 8
+      "count": 7
     }
   },
   "entrypoints/edited_frame.content.ts": {
@@ -121,11 +116,6 @@
       "count": 1
     }
   },
-  "src/download-all/button-controller.ts": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    }
-  },
   "src/download-all/cancel-handler.ts": {
     "@typescript-eslint/no-unused-vars": {
       "count": 1
@@ -142,11 +132,6 @@
     }
   },
   "src/engines/v1/engine-v1.ts": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    }
-  },
-  "src/engines/v2/engine-v2.ts": {
     "@typescript-eslint/no-unused-vars": {
       "count": 1
     }

@@ -92,7 +92,7 @@ describe('popup Classroom API switch', () => {
   /** Wait for the Classroom branch (the engine radiogroup) to render. */
   async function waitForEngineRow(): Promise<void> {
     for (let i = 0; i < 40; i += 1) {
-      if (container.querySelector('[data-mode="v4"]')) return;
+      if (container.querySelector('[data-mode="auto"]')) return;
       await act(async () => {
         await tick();
       });
@@ -138,7 +138,7 @@ describe('popup Classroom API switch', () => {
     expect(store['apiBetaConfirmed']).not.toBe(true);
   });
 
-  it('saves the consent when the user agrees, and stays on V4', async () => {
+  it('saves the consent when the user agrees, and stays on Auto', async () => {
     const { store } = await renderPopup();
     click(apiSwitch());
     click(container.querySelector('.cqd-api-confirm-try'));
@@ -146,7 +146,7 @@ describe('popup Classroom API switch', () => {
     expect(store['apiBetaConfirmed']).toBe(true);
     expect(apiSwitch()?.getAttribute('aria-checked')).toBe('true');
     expect(confirmCard()).toBeNull();
-    expect(radio('v4').getAttribute('aria-checked')).toBe('true');
+    expect(radio('auto').getAttribute('aria-checked')).toBe('true');
   });
 
   it('saves nothing when the user declines', async () => {

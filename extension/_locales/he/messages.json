@@ -91,6 +91,18 @@
     "message": "ביטול הכל",
     "description": "cancelAll"
   },
+  "download_post": {
+    "message": "הורדת הפוסט",
+    "description": "downloadPost"
+  },
+  "download_class": {
+    "message": "הורדת הכיתה",
+    "description": "downloadClass"
+  },
+  "try_again": {
+    "message": "ניסיון נוסף",
+    "description": "tryAgain"
+  },
   "modified": {
     "message": "שונה",
     "description": "modified"

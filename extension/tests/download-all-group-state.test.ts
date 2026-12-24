@@ -15,7 +15,6 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import type { GroupState, FileEntry } from '../src/download-all/types';
 import { updateGroupState } from '../src/download-all/refresh';
 import { handleDownloadAllClick } from '../src/download-all/button-controller';
-import { GROUP_FEEDBACK_SUCCESS_MS } from '../src/download-all/state';
 
 vi.mock('../entrypoints/content/i18n', () => ({ t: (key: string) => key }));
 vi.mock('../entrypoints/content/icons', () => ({
@@ -133,7 +132,7 @@ describe('shared group machine sticky semantics (#537 family, bead km60)', () =>
     buttons[1].classList.add('cqd-loading');
     updateGroupState(group);
     expect(group.isBusy).toBe(true);
-    expect(allButtonLabel(group)).toBe('downloading');
+    expect(allButtonLabel(group)).toBe('Downloading…');
 
     // File 0 settles visibly, then auto-resets to idle after the feedback
     // window; the trailing flush must observe the success while it shows.
@@ -153,15 +152,30 @@ describe('shared group machine sticky semantics (#537 family, bead km60)', () =>
     // Both outcomes sticky -> allCompleted -> terminal label, reset armed.
     tickTrailingFlush();
     expect(group.downloadAllBtn?.classList.contains('cqd-all-success')).toBe(true);
-    expect(allButtonLabel(group)).toBe('downloaded');
+    expect(allButtonLabel(group)).toBe('Try again');
 
     // The reset window closes: flags clear, label returns to idle.
-    vi.advanceTimersByTime(GROUP_FEEDBACK_SUCCESS_MS);
+    vi.advanceTimersByTime(10_000);
     tickTrailingFlush();
     expect(group.activated).toBe(false);
     expect(group.isBusy).toBe(false);
     expect(group.files.get('file-0')?.downloaded).toBe(false);
     expect(group.downloadAllBtn?.classList.contains('cqd-all-success')).toBe(false);
-    expect(allButtonLabel(group)).toBe('downloadAll');
+    expect(allButtonLabel(group)).toBe('Download post');
+  });
+
+  it('runs only the failed files again when the user clicks "Try again"', () => {
+    const { group, buttons } = makeGroup(2);
+    handleDownloadAllClick(group);
+    buttons[0].classList.add('cqd-success');
+    buttons[1].classList.add('cqd-error');
+    updateGroupState(group);
+    expect(allButtonLabel(group)).toBe('Try again');
+
+    buttons.forEach((b) => (b.className = 'cqd-download-btn'));
+    const clicks = buttons.map((b) => vi.spyOn(b, 'click'));
+    handleDownloadAllClick(group);
+    expect(clicks[0]).not.toHaveBeenCalled();
+    expect(clicks[1]).toHaveBeenCalledTimes(1);
   });
 });

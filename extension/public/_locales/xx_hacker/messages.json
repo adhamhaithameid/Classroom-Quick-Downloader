@@ -91,6 +91,18 @@
     "message": "C0MMUN1C4710N 3RR0R.",
     "description": "commError"
   },
+  "download_post": {
+    "message": "Download post",
+    "description": "downloadPost"
+  },
+  "download_class": {
+    "message": "Download all classroom",
+    "description": "downloadClass"
+  },
+  "try_again": {
+    "message": "Try again",
+    "description": "tryAgain"
+  },
   "modified": {
     "message": "Modified",
     "description": "modified"
@@ -119,9 +131,25 @@
     "message": "Engine Mode",
     "description": "popupEngineMode"
   },
+  "popup_engine_mode_auto": {
+    "message": "Auto (recommended)",
+    "description": "popupEngineModeAuto"
+  },
+  "popup_engine_note_auto": {
+    "message": "Uses the newest engine. If a page fails, it switches by itself.",
+    "description": "popupEngineNoteAuto"
+  },
+  "popup_engine_note_v2": {
+    "message": "The engine before. Use it if Auto gives you trouble.",
+    "description": "popupEngineNoteV2"
+  },
   "popup_engine_mode_legacy": {
     "message": "Legacy",
     "description": "popupEngineModeLegacy"
+  },
+  "popup_engine_note_legacy": {
+    "message": "The first engine. It gets no new fixes.",
+    "description": "popupEngineNoteLegacy"
   },
   "popup_engine_mode_new": {
     "message": "New",

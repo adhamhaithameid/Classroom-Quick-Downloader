@@ -24,7 +24,17 @@ export const POPUP_MESSAGES = {
   popupSettingsSectionEngine: { name: 'popup_settings_section_engine', fallback: 'Engine' },
   popupSettingsSectionFlags: { name: 'popup_settings_section_flags', fallback: 'Flags' },
   popupEngineMode: { name: 'popup_engine_mode', fallback: 'Engine Mode' },
+  popupEngineModeAuto: { name: 'popup_engine_mode_auto', fallback: 'Auto (recommended)' },
+  popupEngineNoteAuto: {
+    name: 'popup_engine_note_auto',
+    fallback: 'Uses the newest engine. If a page fails, it switches by itself.',
+  },
+  popupEngineNoteV2: {
+    name: 'popup_engine_note_v2',
+    fallback: 'The engine before. Use it if Auto gives you trouble.',
+  },
   popupEngineModeLegacy: { name: 'popup_engine_mode_legacy', fallback: 'Legacy' },
+  popupEngineNoteLegacy: { name: 'popup_engine_note_legacy', fallback: 'The first engine. It gets no new fixes.' },
   popupEngineModeNew: { name: 'popup_engine_mode_new', fallback: 'New' },
   popupEngineModeApi: { name: 'popup_engine_mode_api', fallback: 'API (beta)' },
   // Options page, new engine card (issue #1005): the container accounts switch.

@@ -344,7 +344,7 @@ export function PermissionsExplainer() {
                 </svg>
               </span>
             </button>
-            <div id={bodyId} className={`cqd-perm-collapse ${open ? 'open' : ''}`}>
+            <div id={bodyId} className={`cqd-collapse ${open ? 'open' : ''}`}>
               <div className="cqd-perm-body">
                 <p>
                   {row.reason}

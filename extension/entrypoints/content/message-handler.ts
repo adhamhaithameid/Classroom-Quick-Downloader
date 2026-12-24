@@ -12,7 +12,7 @@ import {
   globalEnabled,
   setGlobalEnabled,
 } from './state';
-import { getButtonState, setButtonState, setPillProgress } from './button-state';
+import { getButtonState, setButtonState } from './button-state';
 import { ensureMinLoading, waitForSuccessReset, showErrorState } from './download-handler';
 import { startCQD, stopCQD, isGoogleClassroom } from './observers';
 import { subscribeToGlobalState } from './flags';
@@ -79,14 +79,9 @@ export function setupMessageListeners(): void {
           const userMessage = message.userMessage as string | undefined;
           const errorCode = message.errorCode as string | undefined;
 
-          // 0h4d.1.2: byte-level progress — pill only; the button stays "trying".
+          // Bytes arrive, so a retry worked: back from "Trying…" to "Downloading…".
           if (status === 'progress') {
-            const progress = (message as { progress?: { received: number; total: number } })
-              .progress;
-            if (progress && progress.total > 0) {
-              setButtonState(button, 'trying', { userMessage: undefined });
-              setPillProgress(button, Math.max(0, Math.min(1, progress.received / progress.total)));
-            }
+            setButtonState(button, 'loading');
             return;
           }
 
@@ -100,7 +95,6 @@ export function setupMessageListeners(): void {
             try {
               button.dataset.cqdAllDone = 'true';
             } catch { /* ignore */ }
-            setPillProgress(button, 1);
             setButtonState(button, 'success');
             await waitForSuccessReset(button);
             return;
@@ -120,7 +114,6 @@ export function setupMessageListeners(): void {
             }
 
             pendingButtons.delete(requestId);
-            setPillProgress(button, 0);
             await showErrorState(button, userMessage);
           }
         })();
