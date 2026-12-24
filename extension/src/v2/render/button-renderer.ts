@@ -338,10 +338,6 @@ export function findGroupButton(postEl: HTMLElement, postId: string): HTMLButton
  *   owned by the run machine (progress / cancel affordance), so only the
  *   dataset is updated — the post-run reset restores the idle label from
  *   it. aria-label and title are never run-owned and stay truthful.
- * @param matchWithoutInjectedMarker - v3-base only. The student-work sidecar
- *   (cleanupStudentWorkFlags) strips data-cqd-injected from every element on
- *   each scan, so on those routes the button is found by its file-id seam
- *   alone. The default (false) keeps the exact pre-v3-base selector.
  */
 export function syncDownloadAllCount(
   postEl: HTMLElement,
@@ -349,10 +345,9 @@ export function syncDownloadAllCount(
   count: number,
   minFilesForDownloadAll: number,
   deferVisuals: boolean = false,
-  matchWithoutInjectedMarker: boolean = false,
 ): void {
   const btn = findGroupButton(postEl, postId);
-  if (!btn || !(matchWithoutInjectedMarker || btn.hasAttribute(getInjectedAttr()))) return;
+  if (!btn) return;
 
   // V1 refresh parity: below the threshold the group button goes away.
   if (count < minFilesForDownloadAll) {

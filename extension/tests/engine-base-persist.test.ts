@@ -98,3 +98,37 @@ describe('engineBase persistence (82gr)', () => {
     expect(ctx.getEngineBase()).toBe('v2');
   });
 });
+
+describe('each page reads the stored engineBase before its first render (82gr)', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.doUnmock('../entrypoints/popup/App.tsx');
+    vi.doUnmock('../entrypoints/options/OptionsApp');
+    document.body.innerHTML = '';
+  });
+
+  it.each([
+    ['popup', () => import('../entrypoints/popup/main.tsx')],
+    ['options', () => import('../entrypoints/options/main.tsx')],
+  ])('%s', async (_page, open) => {
+    const { ENGINE_BASE_STORAGE_KEY } = await freshContext();
+    stubChrome({ [ENGINE_BASE_STORAGE_KEY]: 'v3' });
+    vi.resetModules();
+    const seen: string[] = [];
+    const page = async () => {
+      const { getEngineBase } = await import('../src/engines/engine-base');
+      return () => {
+        seen.push(getEngineBase());
+        return null;
+      };
+    };
+    vi.doMock('../entrypoints/popup/App.tsx', async () => ({ default: await page() }));
+    vi.doMock('../entrypoints/options/OptionsApp', async () => ({ OptionsApp: await page() }));
+    document.body.innerHTML = '<div id="root"></div>';
+
+    await open();
+    await vi.waitFor(() => expect(seen.length).toBeGreaterThan(0));
+
+    expect(new Set(seen)).toEqual(new Set(['v3']));
+  });
+});

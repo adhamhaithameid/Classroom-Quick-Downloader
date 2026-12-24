@@ -186,8 +186,6 @@ export class EngineV2 implements CQDEngine {
   // This is something V1 never did — it just queried the DOM every time
   // which is why V1 sometimes showed stale data for removed posts
   private postMap: Map<string, PostNode> = new Map();
-  /** v3-base: posts that ever carried API-only files (marker-free label match). */
-  private postsWithApiFiles: Set<string> = new Set();
   private elementToPostId: WeakMap<HTMLElement, string> = new WeakMap();
   /** The page on screen at the last full scan. Earlier pages stay in the document. */
   private shownPage: ShownPage = { root: null, hidden: new Set() };
@@ -257,7 +255,6 @@ export class EngineV2 implements CQDEngine {
 
     // Clear previous state
     this.postMap.clear();
-    this.postsWithApiFiles.clear();
     // Module-level API file map: init may run without a prior destroy.
     // Flag OFF: the base init never reset it (byte-identical output).
     if (getEngineBase() === 'v3') resetDownloadAllController();
@@ -329,7 +326,6 @@ export class EngineV2 implements CQDEngine {
 
     // Clear all state
     this.postMap.clear();
-    this.postsWithApiFiles.clear();
     this.flagDecisions.clear();
     this.placementDecisions = [];
     this.decisionTraces.clear();
@@ -1537,7 +1533,6 @@ export class EngineV2 implements CQDEngine {
         // set a group run downloads (setGroupApiFiles below). API-only files
         // are none when engineBase is OFF, so the count is unchanged there.
         const { anchored, apiFiles } = splitApiFiles(post.files);
-        if (apiFiles.length > 0) this.postsWithApiFiles.add(post.id);
         syncDownloadAllCount(
           post.element,
           post.id,
@@ -1545,12 +1540,6 @@ export class EngineV2 implements CQDEngine {
             apiFiles.length,
           recipe.downloadAll.minFilesForDownloadAll,
           isGroupRunBusy(post.id),
-          // The student-work sidecar strips data-cqd-injected, so the union
-          // label is matched by the file-id seam. Flag OFF: apiFiles is [] and
-          // the selector is unchanged.
-          // A post that EVER carried API files keeps the marker-free match,
-          // so a later loss of them still finds the stripped button.
-          apiFiles.length > 0 || this.postsWithApiFiles.has(post.id),
         );
         setGroupApiFiles(
           post.id,
@@ -1582,7 +1571,6 @@ export class EngineV2 implements CQDEngine {
 
   /** A post left the page: forget its API-only files everywhere. */
   private dropApiFiles(postId: string): void {
-    this.postsWithApiFiles.delete(postId);
     setGroupApiFiles(postId, []);
   }
 
