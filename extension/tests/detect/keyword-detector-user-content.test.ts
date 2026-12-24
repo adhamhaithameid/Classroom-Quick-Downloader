@@ -85,3 +85,45 @@ describe('comment count labels in plain text (#614)', () => {
     expect(obs.comment.present).toBe(false);
   });
 });
+
+/** Markup copied from the live Stream and post pages in December 2026. */
+describe('file names and typed comments are not Classroom metadata (#614)', () => {
+  const verdict = (html: string) => {
+    const obs = new KeywordDetector().observe(createPost(html), {
+      postId: 'u4',
+      viewKind: ViewKind.STREAM,
+      lang: 'en',
+    });
+    return { comment: obs.comment.present, edited: obs.edited.present };
+  };
+  const file = (name: string) =>
+    `<div jsaction="click:x"><a href="https://drive.google.com/file/d/abc/view" title="${name}" aria-label="Attachment: PDF: ${name}"><div>${name}</div><div>PDF</div></a></div>`;
+  const typedComment = (text: string) =>
+    `<div class="IMeGIf"><div class="VSWCL QUEiXc j70YMc"><span>${text}</span></div></div>`;
+
+  beforeEach(() => {
+    clearKeywordCache();
+    document.body.innerHTML = '';
+  });
+
+  it.each(['3 comments on Hamlet.pdf', 'Essay edited 5 May.pdf', 'Modified syllabus 2026.pdf'])(
+    'ignores the file name "%s"',
+    (name) => {
+      expect(verdict(file(name))).toEqual({ comment: false, edited: false });
+    },
+  );
+
+  it.each(['3 comments please', 'The teacher edited the file yesterday, 5 May 2026'])(
+    'ignores the typed comment "%s"',
+    (text) => {
+      expect(verdict(typedComment(text))).toEqual({ comment: false, edited: false });
+    },
+  );
+
+  it('still reads the real labels beside such names and comments', () => {
+    const html = `<span class="IMvYId Vu2fZd">Edited Mar 10</span>${file('Essay.pdf')}
+      <a href="https://classroom.google.com/c/1/p/2"><span>5 class comments</span></a>${typedComment('2 comments')}`;
+
+    expect(verdict(html)).toEqual({ comment: true, edited: true });
+  });
+});
