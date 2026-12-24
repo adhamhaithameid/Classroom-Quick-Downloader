@@ -1,12 +1,12 @@
 import { subscribeToGlobalState } from './content/flags';
 import { installReduceMotion } from './content/reduce-motion';
 import { extractFileMeta } from './content/file-meta';
+import { applyAttachmentName, isFolderLink, isSubmissionAttachment } from '../src/student_work/attachment-link';
 import { createStudentWorkButton } from '../src/student_work/button';
 import {
   extractAuthUserFromClassroomPath,
   buildDriveDownloadUrl,
   extractDriveIdFromClassroomUrl,
-  isStudentWorkAttachmentUrl,
 } from '../src/student_work/url-classifier';
 import { registerButtonsInSubtree } from '../src/download-all/group-manager';
 import { scheduleRefresh } from '../src/download-all/refresh';
@@ -52,46 +52,9 @@ function getAuthUserParam(): string | null {
   }
 }
 
-function isDriveOrDocsUrl(rawUrl: string): boolean {
-  try {
-    const parsed = new URL(rawUrl, window.location.href);
-    return parsed.hostname === 'drive.google.com' || parsed.hostname === 'docs.google.com';
-  } catch {
-    return false;
-  }
-}
-
-function getAriaLabel(anchor: HTMLAnchorElement): string {
-  return (anchor.getAttribute('aria-label') || '').toLowerCase();
-}
-
-function isMenuAnchor(anchor: HTMLAnchorElement): boolean {
-  if (anchor.getAttribute('role') === 'menuitem') return true;
-  return !!anchor.closest('[role="menu"], [role="menuitem"]');
-}
-
-function isOpenFolderLink(anchor: HTMLAnchorElement): boolean {
-  const aria = getAriaLabel(anchor);
-  return aria.includes('open folder');
-}
-
-function isSubmissionAttachmentAnchor(anchor: HTMLAnchorElement): boolean {
-  if (!anchor.href) return false;
-  if (!isStudentWorkAttachmentUrl(anchor.href)) return false;
-  if (isMenuAnchor(anchor)) return false;
-  if (isOpenFolderLink(anchor)) return false;
-  const aria = getAriaLabel(anchor);
-  if (aria.includes('attachment')) return true;
-  return anchor.classList.contains('vwNuXe');
-}
-
-function isAttachmentUrl(rawUrl: string): boolean {
-  return isStudentWorkAttachmentUrl(rawUrl) || isDriveOrDocsUrl(rawUrl);
-}
-
 function hasLocalAttachmentMarker(container: HTMLElement): boolean {
   const anchors = Array.from(container.querySelectorAll<HTMLAnchorElement>('a[href]'));
-  return anchors.some((anchor) => isSubmissionAttachmentAnchor(anchor)) ||
+  return anchors.some((anchor) => isSubmissionAttachment(anchor)) ||
     container.hasAttribute('data-drive-id');
 }
 
@@ -99,14 +62,14 @@ function countAttachmentMarkers(container: HTMLElement): number {
   let count = 0;
 
   if (container instanceof HTMLAnchorElement && container.href) {
-    if (isSubmissionAttachmentAnchor(container)) count += 1;
+    if (isSubmissionAttachment(container)) count += 1;
   }
 
   if (container.hasAttribute('data-drive-id') && hasLocalAttachmentMarker(container)) count += 1;
 
   const anchors = Array.from(container.querySelectorAll<HTMLAnchorElement>('a[href]'));
   for (const anchor of anchors) {
-    if (anchor.href && isSubmissionAttachmentAnchor(anchor)) count += 1;
+    if (anchor.href && isSubmissionAttachment(anchor)) count += 1;
   }
 
   if (hasLocalAttachmentMarker(container)) {
@@ -239,37 +202,6 @@ function deriveByStatusButtonFileKey(
   return scopedId ? `${sourceUrl}::${scopedId}` : sourceUrl;
 }
 
-function deriveAttachmentNameFromAnchor(anchor: HTMLAnchorElement): string | null {
-  const aria = (anchor.getAttribute('aria-label') || '').trim();
-  if (aria.length > 0) {
-    const parts = aria.split(':').map((part) => part.trim()).filter(Boolean);
-    if (parts.length >= 2) {
-      const candidate = parts[parts.length - 1];
-      if (candidate && !/^attachment$/i.test(candidate)) return candidate;
-    } else if (!/^attachment$/i.test(aria)) {
-      return aria;
-    }
-  }
-
-  const title = (anchor.getAttribute('title') || '').trim();
-  if (title.length > 0 && !/^attachment$/i.test(title)) return title;
-
-  const text = (anchor.textContent || '').trim();
-  if (text.length > 0 && !/^attachment$/i.test(text)) return text;
-
-  return null;
-}
-
-function applyAnchorNameHint(fileMeta: { name?: string; ext?: string }, anchor: HTMLAnchorElement): void {
-  const derivedName = deriveAttachmentNameFromAnchor(anchor);
-  if (!derivedName) return;
-  fileMeta.name = derivedName;
-  const extMatch = derivedName.match(/\.([a-zA-Z0-9]{2,10})$/);
-  if (extMatch?.[1]) {
-    fileMeta.ext = extMatch[1].toLowerCase();
-  }
-}
-
 function collectScopedDriveIds(scope: ParentNode): string[] {
   const ids = new Set<string>();
 
@@ -323,12 +255,10 @@ function placeButton(
 }
 
 function getAttachmentCards(root: ParentNode): HTMLElement[] {
-  const cards = Array.from(root.querySelectorAll<HTMLElement>('.WkZsyc'));
-  return cards.filter((card) =>
-    Array.from(card.querySelectorAll<HTMLAnchorElement>('a[href]')).some((anchor) =>
-      isSubmissionAttachmentAnchor(anchor),
-    ),
-  );
+  const cards = Array.from(root.querySelectorAll<HTMLAnchorElement>('a[href]'))
+    .filter(isSubmissionAttachment)
+    .map((anchor) => anchor.closest<HTMLElement>('.WkZsyc') ?? anchor.parentElement!);
+  return [...new Set(cards)];
 }
 
 function findCommonAncestor(nodes: HTMLElement[]): HTMLElement | null {
@@ -345,35 +275,16 @@ function resolveDownloadAllHost(
   root: ParentNode,
 ): { host: HTMLElement; insertBefore: HTMLElement | null } | null {
   const cards = getAttachmentCards(root);
-  if (cards.length > 0) {
-    const initialHost = findCommonAncestor(cards) || cards[0].parentElement;
-    if (!initialHost) return null;
-    const host = expandHostForByStatusControls(initialHost, cards);
-    const sharedParent = cards.every((card) => card.parentElement === cards[0].parentElement)
-      ? cards[0].parentElement
-      : null;
-    return { host, insertBefore: sharedParent };
-  }
-
-  const anchors = Array.from(root.querySelectorAll<HTMLAnchorElement>('a[href]'))
-    .filter((anchor) => isSubmissionAttachmentAnchor(anchor));
-  if (anchors.length === 0) return null;
-  const anchorParents = anchors.map((anchor) => anchor.parentElement).filter(Boolean) as HTMLElement[];
-  if (anchorParents.length === 0) return null;
-  const initialHost = findCommonAncestor(anchorParents) || anchorParents[0];
-  const host = expandHostForByStatusControls(initialHost, []);
-  return { host, insertBefore: null };
-}
-
-function isOpenFolderControlAnchor(anchor: HTMLAnchorElement): boolean {
-  if (anchor.getAttribute('role') === 'menuitem') return false;
-  const aria = getAriaLabel(anchor);
-  return aria.includes('open folder');
+  const initialHost = findCommonAncestor(cards);
+  if (!initialHost) return null;
+  const host = expandHostForByStatusControls(initialHost, cards);
+  const parent = cards[0].parentElement;
+  return { host, insertBefore: cards.every((card) => card.parentElement === parent) ? parent : null };
 }
 
 function hasByStatusFolderControlBeforeCards(container: HTMLElement, cards: HTMLElement[]): boolean {
   const folderAnchors = Array.from(container.querySelectorAll<HTMLAnchorElement>('a[href]'))
-    .filter((anchor) => isOpenFolderControlAnchor(anchor));
+    .filter((anchor) => isFolderLink(anchor));
   if (folderAnchors.length === 0) return false;
   if (cards.length === 0) return true;
 
@@ -398,11 +309,11 @@ function expandHostForByStatusControls(initialHost: HTMLElement, cards: HTMLElem
 }
 
 function findByStatusControlsRow(host: HTMLElement): HTMLElement | null {
-  const cards = Array.from(host.querySelectorAll<HTMLElement>('.WkZsyc'));
+  const cards = getAttachmentCards(host);
   if (cards.length === 0) return null;
 
   const folderAnchors = Array.from(host.querySelectorAll<HTMLAnchorElement>('a[href]'))
-    .filter((anchor) => isOpenFolderControlAnchor(anchor));
+    .filter((anchor) => isFolderLink(anchor));
   for (const anchor of folderAnchors) {
     let node: HTMLElement | null =
       anchor.closest<HTMLElement>('.pYTkkf-Bz112c-LgbsSe') ||
@@ -520,7 +431,7 @@ export function scanStudentWorkByStatus(root: ParentNode = document): void {
   const authUser = getAuthUserParam();
   for (const anchor of anchors) {
     if (!anchor.href) continue;
-    if (!isSubmissionAttachmentAnchor(anchor)) continue;
+    if (!isSubmissionAttachment(anchor)) continue;
     const container = resolveContainer(anchor);
     if (!container) continue;
 
@@ -542,7 +453,7 @@ export function scanStudentWorkByStatus(root: ParentNode = document): void {
     }
 
     const fileMeta = extractFileMeta(container, sourceUrl);
-    applyAnchorNameHint(fileMeta, anchor);
+    applyAttachmentName(fileMeta, anchor);
     const button = createStudentWorkButton(sourceUrl, fileMeta);
     button.dataset.cqdSwSourceUrl = sourceUrl;
     button.dataset.cqdSwOriginalSourceUrl = anchor.href;
