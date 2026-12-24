@@ -42,7 +42,7 @@ export const DEFAULT_COOKIE_STORE = 'firefox-default';
 /** The slice of the downloads API this adapter uses (chrome.* callback style). */
 export interface DownloadsApiLike {
   download(options: Record<string, unknown>, callback: (id?: number) => void): void;
-  search(query: { id: number }, callback: (items: Array<Record<string, unknown>>) => void): void;
+  search(query: Record<string, unknown>, callback: (items: Array<Record<string, unknown>>) => void): void;
   cancel(id: number, callback?: () => void): void;
   erase(query: { id: number }, callback?: () => void): void;
   removeFile?(id: number, callback?: () => void): void;
@@ -51,6 +51,7 @@ export interface DownloadsApiLike {
 }
 
 export interface RuntimeLike {
+  readonly id?: string;
   readonly lastError?: unknown;
 }
 
@@ -221,5 +222,19 @@ export function createBrowserSave(options: BrowserSaveOptions): SavePort {
       }
     });
 
-  return { capabilities, start, read, discard, resume };
+  const findStarted = (url: string, since: number): Promise<number | undefined> =>
+    new Promise((resolve) => {
+      try {
+        downloads.search({ url, startedAfter: new Date(since).toISOString() }, (items) => {
+          clearError();
+          // Another extension, or the user, may have downloaded the same URL.
+          const ours = items?.find((item) => typeof item.id === 'number' && item.byExtensionId === runtime.id);
+          resolve(ours?.id as number | undefined);
+        });
+      } catch {
+        resolve(undefined);
+      }
+    });
+
+  return { capabilities, start, read, discard, resume, findStarted };
 }

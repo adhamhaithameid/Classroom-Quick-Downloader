@@ -352,9 +352,7 @@ export class Orchestrator {
    */
   private syncClassroomButton(url: string): void {
     const primary = engineRegistry.getPrimaryEngine();
-    const domEngineIsV2 =
-      primary?.name === 'engine-v2' || primary?.name === 'engine-v3';
-    if (domEngineIsV2 && isApiConfigured()) {
+    if (primary && primary.name !== 'engine-v1' && isApiConfigured()) {
       ensureClassroomButton(url);
     } else {
       removeClassroomButton();

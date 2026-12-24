@@ -78,6 +78,8 @@ export type PendingDownload = {
   htmlSeen?: boolean;
   /** Transient interrupts already retried (policy-bounded, 0h4d.1.3) */
   retryCount?: number;
+  /** Times a worker restart put this request back in the queue. */
+  requeues?: number;
   /** Browser start failures already retried (bounded to one) */
   startRetried?: boolean;
   /** S2: the start callback never fired within DOWNLOAD_START_TIMEOUT_MS; the

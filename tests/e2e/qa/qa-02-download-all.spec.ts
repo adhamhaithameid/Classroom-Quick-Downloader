@@ -53,6 +53,11 @@ function scenario() {
               drive("forbidden-da-2", "forbidden-two.pdf"),
             ],
           },
+          {
+            id: "da-slow",
+            body: "Two files that take about three seconds each: a run that can be cancelled.",
+            attachments: [drive("slow-da-1", "slow-one.pdf"), drive("slow-da-2", "slow-two.pdf")],
+          },
         ],
       },
     ],
@@ -90,7 +95,7 @@ test.describe("qa-02 download all", () => {
     await runCheck(test.info(), page, capture, "qa-02", RUNBOOK_REF, async (check) => {
       // Grouping: one Download All button per qualifying post group (≥2 files).
       const allButtons = page.locator(SELECTORS.downloadAllButton);
-      check.expect("one Download All button per ≥2-file post group", await allButtons.count(), 2);
+      check.expect("one Download All button per ≥2-file post group", await allButtons.count(), 3);
 
       // Placement: rendered inside the post card next to the header
       // (anchorStrategy 'header', insertionPoint 'after').
@@ -147,12 +152,12 @@ test.describe("qa-02 download all", () => {
       // Repeated scans: churn the DOM; the group keeps exactly one control.
       await page.evaluate(() => (window as unknown as { __cqdSimChurn: (n: number) => void }).__cqdSimChurn(12));
       await page.waitForTimeout(1500);
-      check.expect("churn does not duplicate Download All controls", await allButtons.count(), 2);
+      check.expect("churn does not duplicate Download All controls", await allButtons.count(), 3);
 
       // Repeated scans: churn the DOM; the group keeps exactly one control.
       await page.evaluate(() => (window as unknown as { __cqdSimChurn: (n: number) => void }).__cqdSimChurn(12));
       await page.waitForTimeout(1500);
-      check.expect("churn does not duplicate Download All controls", await allButtons.count(), 2);
+      check.expect("churn does not duplicate Download All controls", await allButtons.count(), 3);
     });
   });
 
@@ -164,19 +169,16 @@ test.describe("qa-02 download all", () => {
     await page2.waitForSelector(SELECTORS.downloadAllButton, { timeout: 20_000 });
 
     await runCheck(testInfo, page2, capture2, "qa-02-cancel", RUNBOOK_REF + " (cancel path)", async (check) => {
-      // The broken group now fails deterministically fast (plain-HTTP 403s
-      // drive the account sweep, ~1-2s end to end), so the hold must land in
-      // the guaranteed busy window: the per-file 1s pre-download delay keeps
-      // the group busy right after the click. Holding the button mid-run must
-      // engage the cancel state.
+      // The files take about three seconds, so the press lands in a busy run.
+      // (V4 fails a refused file in under a second: too fast to cancel.)
       const seen = async () =>
         page2.evaluate(() => [
           ...((window as unknown as { __cqdSeenCancel?: Set<string> }).__cqdSeenCancel ?? []),
         ]);
       await page2.evaluate(
         ([sel]) => {
-          const btn = document.querySelector(`[data-stream-item-id="da-broken"] ${sel}`);
-          if (!btn) throw new Error("broken group Download All button missing");
+          const btn = document.querySelector(`[data-stream-item-id="da-slow"] ${sel}`);
+          if (!btn) throw new Error("slow group Download All button missing");
           const w = window as unknown as { __cqdSeenCancel?: Set<string> };
           w.__cqdSeenCancel = new Set<string>();
           new MutationObserver(() => {
@@ -186,11 +188,11 @@ test.describe("qa-02 download all", () => {
         [SELECTORS.downloadAllButton],
       );
 
-      const broken = page2.locator(`[data-stream-item-id="da-broken"] ${SELECTORS.downloadAllButton}`);
-      await broken.click();
+      const slow = page2.locator(`[data-stream-item-id="da-slow"] ${SELECTORS.downloadAllButton}`);
+      await slow.click();
       await page2.waitForTimeout(200); // run is now busy
 
-      const holdBox = await broken.boundingBox();
+      const holdBox = await slow.boundingBox();
       check.assert("Download All button has a clickable box", !!holdBox && holdBox.width > 0);
       await page2.mouse.move(holdBox.x + holdBox.width / 2, holdBox.y + holdBox.height / 2);
       await page2.mouse.down();

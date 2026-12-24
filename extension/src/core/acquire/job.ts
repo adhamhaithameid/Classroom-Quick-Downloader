@@ -37,7 +37,8 @@ import type {
   SavedItemFacts,
 } from '../../contracts/download';
 import type { PageVerdict } from './page-sort';
-import { isTransientInterrupt } from './failure-copy';
+import { isTransientInterrupt, VERDICT_CODE } from './failure-copy';
+import { isTruncated, looksLikeHtml, wantsHtml } from './saved-item';
 import { attemptUrl, withAccountIfMissing } from './resolve-target';
 
 /** Accounts the sweep may try, in order (Google allows up to 10 sign-ins). */
@@ -48,6 +49,11 @@ export const START_TIMEOUT_MS = 15_000;
 export const STALL_TIMEOUT_MS = 150_000;
 /** Total attempts for transient failures (first try included). */
 export const MAX_ATTEMPTS = 3;
+/**
+ * A saved job older than this is not picked up again after a worker restart:
+ * the click behind it is stale, and a file must not appear hours later.
+ */
+export const MAX_JOB_AGE_MS = 2 * 60 * 60 * 1000;
 /** Wait before the single restart of a start the browser refused. */
 export const REFUSED_RESTART_MS = 1_000;
 
@@ -58,7 +64,8 @@ export type JobEvent =
   | { type: 'start-failed'; reason: 'refused' | 'timeout' }
   | { type: 'progress'; received: number; total?: number }
   | { type: 'completed'; item: SavedItemFacts | null }
-  | { type: 'page-sorted'; verdict: PageVerdict }
+  /** `looked`: the page was really fetched, so a fetch can test accounts. */
+  | { type: 'page-sorted'; verdict: PageVerdict; looked?: boolean }
   | { type: 'interrupted'; error: string; canResume: boolean; retryDelayMs: number }
   | { type: 'tick'; retryDelayMs: number }
   | { type: 'resume-failed' }
@@ -144,35 +151,33 @@ function fail(job: DownloadJob, now: number, failure: FailureKind, errorCode: st
   );
 }
 
-/** Code shown to the user when a page verdict ends the job. */
-const VERDICT_CODE: Record<FailureKind, string> = {
-  quota: 'DRIVE_QUOTA',
-  'virus-scan': 'DRIVE_VIRUS_SCAN',
-  'sign-in': 'DRIVE_SIGN_IN',
-  'no-access': 'DRIVE_NO_ACCESS',
-  'not-found': 'DRIVE_NOT_FOUND',
-  network: 'NETWORK_FAILED',
-  'blocked-url': 'INVALID_URL',
-  'browser-refused': 'BROWSER_START_FAIL',
-  truncated: 'SIZE_MISMATCH',
-  'start-timeout': 'DOWNLOAD_START_TIMEOUT',
-  stalled: 'DOWNLOAD_STALLED',
-  cancelled: 'USER_CANCELED',
-  unknown: 'AUTH_ALL_FAILED',
-};
-
-/** Requeue under the next signed-in account, or fail with the page's reason. */
-function tryNextAccountOr(job: DownloadJob, now: number, reason: FailureKind): JobStep {
+/**
+ * Move to the next signed-in account, or fail with the first account's reason.
+ *
+ * When the page could be fetched, the next account is tested the same way,
+ * off screen. Starting a browser download per account showed the user up to
+ * ten downloads of one file. Without a fetch (a Firefox container), a real
+ * start is the only test there is.
+ */
+function tryNextAccountOr(job: DownloadJob, now: number, reason: FailureKind, looked: boolean): JobStep {
   if (job.target.source === 'direct') return fail(job, now, 'sign-in', 'HTML_RESPONSE');
+  const firstReason = job.firstReason ?? reason;
   const tried = [...new Set([...job.triedAccounts, job.account ?? 0])];
   const next = nextAccount({ ...job, triedAccounts: tried });
-  if (next === null) return fail(job, now, reason, VERDICT_CODE[reason]);
-  return step(
-    job,
-    now,
-    { phase: 'queued', account: next, triedAccounts: tried, downloadId: undefined, deadlineAt: undefined, overrideUrl: undefined },
-    [{ type: 'report', status: { kind: 'trying', note: 'account' } }],
-  );
+  if (next === null) return fail(job, now, firstReason, VERDICT_CODE[firstReason]);
+  const moved: Partial<DownloadJob> = {
+    account: next,
+    triedAccounts: tried,
+    firstReason,
+    downloadId: undefined,
+    overrideUrl: undefined,
+  };
+  const trying: JobEffect = { type: 'report', status: { kind: 'trying', note: 'account' } };
+  if (!looked) return step(job, now, { ...moved, phase: 'queued', deadlineAt: undefined }, [trying]);
+  return step(job, now, { ...moved, phase: 'running', probing: true, deadlineAt: now + START_TIMEOUT_MS }, [
+    ...(job.probing ? [] : [trying]),
+    { type: 'sort-page', url: lastUrl({ ...job, ...moved }) },
+  ]);
 }
 
 /** A transient failure: wait and retry, or settle once attempts run out. */
@@ -200,28 +205,6 @@ function retryOrFail(
     },
     [...extra, { type: 'report', status: { kind: 'trying', note: 'retry' } }],
   );
-}
-
-function wantsHtml(job: DownloadJob): boolean {
-  const ext = job.ask.ext?.toLowerCase();
-  return job.ask.kind === 'html' || ext === 'html' || ext === 'htm';
-}
-
-function looksLikeHtml(item: SavedItemFacts): boolean {
-  const mime = (item.mime ?? '').toLowerCase();
-  const name = (item.filename ?? '').toLowerCase();
-  return mime.includes('html') || name.endsWith('.html') || name.endsWith('.htm');
-}
-
-/**
- * Fewer bytes than the server declared. A file on disk at least as large as
- * declared (a compressed response the browser decoded) is complete.
- */
-function isTruncated(item: SavedItemFacts): boolean {
-  const declared = item.totalBytes ?? 0;
-  if (!(declared > 0)) return false;
-  if ((item.bytesReceived ?? 0) >= declared) return false;
-  return !((item.fileSize ?? 0) >= declared);
 }
 
 function onCompleted(job: DownloadJob, now: number, item: SavedItemFacts | null): JobStep {
@@ -255,7 +238,15 @@ export function lastUrl(job: DownloadJob): string {
   return job.overrideUrl ?? attemptUrl(job.target, job.account);
 }
 
-function onVerdict(job: DownloadJob, now: number, verdict: PageVerdict): JobStep {
+function onVerdict(before: DownloadJob, now: number, verdict: PageVerdict, looked: boolean): JobStep {
+  if (verdict.retrySameAccount && before.probing) {
+    // This account can open the file: now start the one real download.
+    return step(before, now, { phase: 'queued', probing: undefined, deadlineAt: undefined });
+  }
+  if (verdict.tryNextAccount) {
+    return tryNextAccountOr(before, now, verdict.kind, looked);
+  }
+  const job = before.probing ? { ...before, probing: undefined } : before;
   if (verdict.kind === 'virus-scan' && verdict.retryUrl && !job.overrideUrl) {
     return step(
       job,
@@ -268,7 +259,6 @@ function onVerdict(job: DownloadJob, now: number, verdict: PageVerdict): JobStep
   if (verdict.retrySameAccount) {
     return retryOrFail(job, now, 0, 'network', 'NETWORK_FAILED');
   }
-  if (verdict.tryNextAccount) return tryNextAccountOr(job, now, verdict.kind === 'unknown' ? 'unknown' : verdict.kind);
   return fail(job, now, verdict.kind, VERDICT_CODE[verdict.kind]);
 }
 
@@ -381,7 +371,7 @@ const HANDLERS: { [T in JobEvent['type']]: Handler<T> } = {
   'start-failed': inPhase('starting', onStartFailed),
   progress: inPhase('running', onProgress),
   completed: inPhase('running', (job, event, now) => onCompleted(job, now, event.item)),
-  'page-sorted': (job, event, now) => onVerdict(job, now, event.verdict),
+  'page-sorted': (job, event, now) => onVerdict(job, now, event.verdict, event.looked === true),
   interrupted: inPhase('running', (job, event, now) => onInterrupted(job, now, event)),
   'resume-failed': inPhase('running', (job, _event, now) => retryOrFail(job, now, 0, 'network', 'NETWORK_FAILED')),
   tick: (job, event, now) => onTick(job, now, event.retryDelayMs),

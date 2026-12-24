@@ -1,18 +1,9 @@
 // filepath: extension/tests/popup-api-beta-confirm.test.ts
 /**
- * Legal round 2, surface 03 Treatment 2 — the owner-approved confirm card
- * (legal-round2.html, stage 03 T2). The FIRST API (beta) pick opens a small
- * card that states the three facts as choices — Google's own OAuth screen
- * carries the grant, the sign-in is used only while a beta download runs,
- * and one click returns to New at any time — and the user confirms.
- * Decisions pinned here:
- *   - The card intercepts the selection seam (handleEngineModeSelect): the
- *     stored mode and the segment stay on the previous engine until the user
- *     confirms; declining (Stay on New) returns to the previous selection.
- *   - Confirming persists apiBetaConfirmed (flat settings key, default
- *     false) and proceeds with the v3 switch in the same action.
- *   - Later picks skip the card entirely — one active moment, then quiet.
- *   - The arrow-key path shares the seam, so keyboard selection is gated too.
+ * The Classroom API switch inside V4, and its consent card (legal round 2,
+ * surface 03 T2). Turning it on shows the facts first and saves nothing until
+ * the user agrees. Turning it off takes one click. apiBetaConfirmed is the
+ * consent that V4 reads before every API call.
  */
 import { createElement } from 'react';
 import { act } from 'react';
@@ -70,7 +61,7 @@ function installChromeMock(initial: Record<string, unknown> = {}): { store: Reco
   return { store };
 }
 
-describe('popup API beta confirm card (legal round 2, surface 03 T2)', () => {
+describe('popup Classroom API switch', () => {
   let container: HTMLDivElement;
   let root: Root;
 
@@ -101,7 +92,7 @@ describe('popup API beta confirm card (legal round 2, surface 03 T2)', () => {
   /** Wait for the Classroom branch (the engine radiogroup) to render. */
   async function waitForEngineRow(): Promise<void> {
     for (let i = 0; i < 40; i += 1) {
-      if (container.querySelector('[data-mode="v3"]')) return;
+      if (container.querySelector('[data-mode="v4"]')) return;
       await act(async () => {
         await tick();
       });
@@ -130,111 +121,69 @@ describe('popup API beta confirm card (legal round 2, surface 03 T2)', () => {
   function confirmCard(): HTMLElement | null {
     return container.querySelector('.cqd-api-confirm');
   }
+  function apiSwitch(): HTMLButtonElement | null {
+    return container.querySelector<HTMLButtonElement>('[role="switch"][aria-label="API (beta)"]');
+  }
+  const click = (el: Element | null) => flushSync(() => (el as HTMLElement).click());
 
-  it('the first API pick opens the confirm card and keeps the previous engine selected', async () => {
+  it('asks first: the switch stays off and nothing is saved', async () => {
     const { store } = await renderPopup();
+    click(apiSwitch());
 
-    flushSync(() => {
-      radio('v3').click();
-    });
-
-    const card = confirmCard();
-    expect(card).not.toBeNull();
-    expect(card?.getAttribute('aria-label')).toBe('Before you switch to the beta');
-    // The three facts: Google's screen, scoped sign-in, the way back.
-    const text = card?.textContent ?? '';
+    const text = confirmCard()?.textContent ?? '';
     expect(text).toContain("Google asks for permission on Google's own screen.");
     expect(text).toContain('Your sign-in is used only while you run a beta download — never in the background.');
-    expect(text).toContain('One click returns you to New at any time.');
-
-    // Nothing committed: New stays checked, no mode write, gate still closed
-    // (the store's migration write back-fills apiBetaConfirmed FALSE — the
-    // documented self-heal — so "not confirmed" is the assertion).
-    expect(radio('v3').getAttribute('aria-checked')).toBe('false');
-    expect(radio('v2').getAttribute('aria-checked')).toBe('true');
-    expect(store['cqdV2Mode']).toBeUndefined();
-    expect(Boolean(store['apiBetaConfirmed'])).toBe(false);
+    expect(text).toContain('You can turn it off here at any time.');
+    expect(apiSwitch()?.getAttribute('aria-checked')).toBe('false');
+    expect(store['apiBetaConfirmed']).not.toBe(true);
   });
 
-  it('confirming persists apiBetaConfirmed and proceeds with the v3 switch', async () => {
+  it('saves the consent when the user agrees, and stays on V4', async () => {
     const { store } = await renderPopup();
-
-    flushSync(() => {
-      radio('v3').click();
-    });
-    const tryBtn = container.querySelector<HTMLButtonElement>('.cqd-api-confirm-try')!;
-    flushSync(() => {
-      tryBtn.click();
-    });
-    await new Promise((r) => setTimeout(r, 0));
+    click(apiSwitch());
+    click(container.querySelector('.cqd-api-confirm-try'));
 
     expect(store['apiBetaConfirmed']).toBe(true);
-    expect(store['cqdV2Mode']).toBe('v3');
-    expect(radio('v3').getAttribute('aria-checked')).toBe('true');
+    expect(apiSwitch()?.getAttribute('aria-checked')).toBe('true');
     expect(confirmCard()).toBeNull();
+    expect(radio('v4').getAttribute('aria-checked')).toBe('true');
   });
 
-  it('declining (Stay on New) returns to the previous selection without any write', async () => {
+  it('saves nothing when the user declines', async () => {
     const { store } = await renderPopup();
-
-    flushSync(() => {
-      radio('v3').click();
-    });
-    const stayBtn = container.querySelector<HTMLButtonElement>('.cqd-api-confirm-stay')!;
-    flushSync(() => {
-      stayBtn.click();
-    });
+    click(apiSwitch());
+    click(container.querySelector('.cqd-api-confirm-stay'));
 
     expect(confirmCard()).toBeNull();
-    expect(radio('v2').getAttribute('aria-checked')).toBe('true');
-    expect(radio('v3').getAttribute('aria-checked')).toBe('false');
-    expect(store['cqdV2Mode']).toBeUndefined();
-    expect(Boolean(store['apiBetaConfirmed'])).toBe(false);
+    expect(store['apiBetaConfirmed']).not.toBe(true);
   });
 
-  it('a confirmed install skips the card — later picks switch immediately', async () => {
-    const { store } = await renderPopup({ apiBetaConfirmed: true, cqdV2Mode: 'v2' });
-
-    flushSync(() => {
-      radio('v3').click();
-    });
-    await new Promise((r) => setTimeout(r, 0));
+  it('turns off with one click and no question', async () => {
+    const { store } = await renderPopup({ apiBetaConfirmed: true });
+    expect(apiSwitch()?.getAttribute('aria-checked')).toBe('true');
+    click(apiSwitch());
 
     expect(confirmCard()).toBeNull();
-    expect(store['cqdV2Mode']).toBe('v3');
-    expect(radio('v3').getAttribute('aria-checked')).toBe('true');
+    expect(store['apiBetaConfirmed']).toBe(false);
   });
 
-  it('the arrow-key path shares the seam: keyboard v3 pick is gated too', async () => {
+  it('closes the card when the user picks another engine, and hides the switch there', async () => {
     const { store } = await renderPopup();
-
-    const v2 = radio('v2');
-    v2.focus();
-    // Radiogroup keydown handler is on the group; dispatch from the segment.
-    v2.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
-    await act(async () => {
-      await tick();
-    });
-
-    expect(confirmCard()).not.toBeNull();
-    expect(store['cqdV2Mode']).toBeUndefined();
-    expect(radio('v2').getAttribute('aria-checked')).toBe('true');
-  });
-
-  it('picking another engine while the card is open closes the card and switches', async () => {
-    const { store } = await renderPopup();
-
-    flushSync(() => {
-      radio('v3').click();
-    });
-    expect(confirmCard()).not.toBeNull();
-
-    flushSync(() => {
-      radio('legacy').click();
-    });
+    click(apiSwitch());
+    click(radio('legacy'));
 
     expect(confirmCard()).toBeNull();
+    expect(apiSwitch()).toBeNull();
     expect(store['cqdV2Mode']).toBe('legacy');
-    expect(radio('legacy').getAttribute('aria-checked')).toBe('true');
+  });
+
+  it('is not offered in a browser that cannot sign in to the API', async () => {
+    installChromeMock();
+    delete (navigator as unknown as { userAgentData?: unknown }).userAgentData;
+    delete (chrome as unknown as { identity?: unknown }).identity;
+    flushSync(() => root.render(createElement(App)));
+    await act(tick);
+    await waitForEngineRow();
+    expect(apiSwitch()).toBeNull();
   });
 });

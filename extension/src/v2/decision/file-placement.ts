@@ -33,6 +33,7 @@
  */
 
 import type { PlacementDecision, ViewKind } from '../../engines/types';
+import { postIdOf } from '../../detect/structure/post-root';
 import type { ScorerResult } from '../selectors/selector-scorer';
 import { SelectorLevel } from '../selectors/selector-scorer';
 import { createHeaderScorer } from '../selectors/selector-registry';
@@ -206,7 +207,7 @@ export function computePlacement(
       // group run's self-contained enumeration finds zero single buttons.
       // Mount on the post root instead — the recipe's own fallback shape.
       const isSyntheticDetailsPost =
-        post.id.startsWith('details:') || !post.element.hasAttribute?.('data-stream-item-id');
+        post.id.startsWith('details:') || !postIdOf(post.element);
       const anchor = isSyntheticDetailsPost
         ? {
             element: post.element,

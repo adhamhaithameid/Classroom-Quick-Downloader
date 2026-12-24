@@ -84,6 +84,10 @@ import { resolveDownloadUrl } from '../../v2/decision/download-url';
 import { sanitizeFileName } from '../../core/name/sanitize';
 import { driveFileKeys } from '../canonical-id';
 import { getEngineBase } from '../engine-base';
+import { profileOf } from '../engine-profile';
+import { accountFromUrl } from '../../core/acquire/resolve-target';
+import { fileLinkOf, fileTitleOf, findFileElements } from '../../detect/structure/file-link';
+import { clearFoundPosts, POST_ROOT_SELECTOR, postIdOf, stampFoundPosts } from '../../detect/structure/post-root';
 import { injectV2Styles, removeV2Styles } from '../../v2/render/button-styles';
 import { renderFlagBadge, removeAllV2Badges } from '../../v2/render/flag-renderer';
 import { removeFlagStyles } from '../../v2/render/flag-styles';
@@ -144,6 +148,9 @@ const POST_READY_SELECTOR = '[data-stream-item-id]';
 const DETAILS_READY_SELECTOR =
   '[data-stream-item-id], a[href*="drive.google.com"], a[href*="docs.google.com"]';
 
+/** Pages that list many posts. */
+const FEED_VIEWS: ReadonlySet<string> = new Set(['stream', 'classwork_list', 'classwork_topic']);
+
 export function readySelectorFor(view: ViewKind | null): string {
   return view === 'assignment_details' ||
     view === 'material_details' ||
@@ -159,6 +166,12 @@ export function readySelectorFor(view: ViewKind | null): string {
 export class EngineV2 implements CQDEngine {
   readonly name = 'engine-v2';
   readonly version = '4.0.0-alpha';
+
+  /**
+   * resilient (V4): read files from their links, and find posts by shape when
+   * the page has no data-stream-item-id (src/detect/structure).
+   */
+  constructor(private readonly options: { resilient?: boolean } = {}) {}
 
   // -- State --
   private isActive = false;
@@ -288,6 +301,8 @@ export class EngineV2 implements CQDEngine {
 
     // Let the detector drop whatever it cached for this page, to free memory
     keywordDetector.reset();
+
+    if (this.options.resilient) clearFoundPosts(document);
 
     // Drop in-flight download state (pending buttons died with the page)
     resetDownloadController();
@@ -427,7 +442,7 @@ export class EngineV2 implements CQDEngine {
           // it), but the post card that HELD it is still connected and its
           // file set just shrank — re-scan that card. Removed post cards
           // themselves are dropped by the connectivity sweep.
-          const containing = target.closest?.('[data-stream-item-id]') as HTMLElement | null;
+          const containing = target.closest?.(POST_ROOT_SELECTOR) as HTMLElement | null;
           if (containing) this.collectTouchedPosts(containing, posts);
         }
       } else if (mutation.type === 'attributes') {
@@ -460,21 +475,21 @@ export class EngineV2 implements CQDEngine {
   private collectTouchedPosts(el: HTMLElement, posts: Set<HTMLElement>): void {
     if (posts.size > TARGETED_SCAN_MAX_POSTS) return; // escalation already decided
 
-    if (el.hasAttribute?.('data-stream-item-id')) {
-      if (!el.parentElement?.closest('[data-stream-item-id]')) {
+    if (postIdOf(el)) {
+      if (!el.parentElement?.closest(POST_ROOT_SELECTOR)) {
         posts.add(el);
       }
     }
 
-    const containing = el.closest?.('[data-stream-item-id]') as HTMLElement | null;
+    const containing = el.closest?.(POST_ROOT_SELECTOR) as HTMLElement | null;
     if (containing && containing !== el) {
-      if (!containing.parentElement?.closest('[data-stream-item-id]')) {
+      if (!containing.parentElement?.closest(POST_ROOT_SELECTOR)) {
         posts.add(containing);
       }
     }
 
     if (el.querySelectorAll) {
-      for (const nested of el.querySelectorAll('[data-stream-item-id]')) {
+      for (const nested of el.querySelectorAll(POST_ROOT_SELECTOR)) {
         if (posts.size > TARGETED_SCAN_MAX_POSTS) return;
         this.collectTouchedPosts(nested as HTMLElement, posts);
       }
@@ -553,9 +568,9 @@ export class EngineV2 implements CQDEngine {
 
     // Flags — same mode gate as renderDetectedFlags.
     const mode = engineRegistry.getMode();
-    if (mode === 'v2' || mode === 'v3') {
+    if (profileOf(mode).renderer === 'v2') {
       for (const postEl of affectedPosts) {
-        const postId = postEl.getAttribute('data-stream-item-id');
+        const postId = postIdOf(postEl);
         if (!postId) continue;
         const decision = this.flagDecisions.get(postId);
         if (decision) this.renderFlagForPost(postId, decision);
@@ -566,7 +581,7 @@ export class EngineV2 implements CQDEngine {
     // engine fullScan uses.
     const affectedNodes: PostNode[] = [];
     for (const postEl of affectedPosts) {
-      const postId = postEl.getAttribute('data-stream-item-id');
+      const postId = postIdOf(postEl);
       const post = postId ? this.postMap.get(postId) : undefined;
       if (post) affectedNodes.push(post);
     }
@@ -630,7 +645,8 @@ export class EngineV2 implements CQDEngine {
     // Use the smart scorer to find post elements
     // The scorer tries L1 (data-attr) first, falls back through L2-L5
     const postResult = this.postScorer.queryAll(document.body);
-    const postElements = postResult.allElements;
+    const foundPosts = this.stampPostsGoogleDidNotMark();
+    const postElements = foundPosts.length > 0 ? foundPosts : postResult.allElements;
 
     // Track which posts we've seen this scan (for cleanup)
     const seenPostIds = new Set<string>();
@@ -850,6 +866,16 @@ export class EngineV2 implements CQDEngine {
     }
   }
 
+  /**
+   * V4: on a feed page where Google marks no post, find and stamp the posts by
+   * their shape. Details pages have their own path (step 2b), and the student
+   * work pages have their own scripts, which would draw the same buttons.
+   */
+  private stampPostsGoogleDidNotMark(): HTMLElement[] {
+    if (!this.options.resilient || !this.currentView || !FEED_VIEWS.has(this.currentView)) return [];
+    return stampFoundPosts(document, findFileElements(document.body));
+  }
+
   // ========================================================================
   // PER-POST PIPELINE (shared by fullScan and targetedScan)
   // ========================================================================
@@ -868,7 +894,7 @@ export class EngineV2 implements CQDEngine {
     // on its first scan. A fresh random id on every scan made a new PostNode
     // each time, so postMap grew and the element's buttons re-rendered.
     const postId =
-      postEl.getAttribute('data-stream-item-id') ||
+      postIdOf(postEl) ||
       this.elementToPostId.get(postEl) ||
       `v2-fallback-${++this.fallbackSeq}`;
 
@@ -932,6 +958,15 @@ export class EngineV2 implements CQDEngine {
   private discoverFiles(postEl: HTMLElement): FileNode[] {
     if (!this.fileScorer) return [];
 
+    if (this.options.resilient) {
+      const byId = new Map<string, FileNode>();
+      for (const el of findFileElements(postEl)) {
+        const file = this.extractFileNode(el);
+        if (file && !byId.has(file.canonicalId)) byId.set(file.canonicalId, file);
+      }
+      return [...byId.values()];
+    }
+
     // z57 S2: the UNION across candidates — one post routinely mixes Drive
     // and Docs attachments, each matched by a different candidate at the same
     // priority, and queryAll's single-winner semantics would drop every kind
@@ -962,8 +997,9 @@ export class EngineV2 implements CQDEngine {
    * (due to authuser, hl params) will get the same canonical ID.
    */
   private extractFileNode(el: HTMLElement): FileNode | null {
+    const link = this.options.resilient ? fileLinkOf(el) : null;
     // Determine the source URL — Drive AND Docs anchors qualify (z57 S2).
-    const href = el.tagName === 'A'
+    const href = link ? link.href : el.tagName === 'A'
       ? (el as HTMLAnchorElement).href
       : el.querySelector<HTMLAnchorElement>(
           'a[href*="drive.google.com"], a[href*="docs.google.com"], a[href*="classroom.google.com/drive"]',
@@ -978,7 +1014,11 @@ export class EngineV2 implements CQDEngine {
     // Priority 1: data-drive-id
     const driveId = el.getAttribute('data-drive-id') ||
       el.closest('[data-drive-id]')?.getAttribute('data-drive-id');
-    if (driveId) {
+    if (link) {
+      // The link names the file that is downloaded, so its id is the true one.
+      canonicalId = `drive-${link.id}`;
+      idSource = 'url-parse';
+    } else if (driveId) {
       canonicalId = `drive-${driveId}`;
       idSource = 'data-drive-id';
     } else {
@@ -1019,7 +1059,10 @@ export class EngineV2 implements CQDEngine {
     // never carried the prefix, so strip it to keep data-cqd-name identical.
     const ariaLabel = el.getAttribute('aria-label') ||
       el.querySelector('[aria-label]')?.getAttribute('aria-label');
-    if (ariaLabel) {
+    const title = fileTitleOf(el);
+    if (title) {
+      name = title;
+    } else if (ariaLabel) {
       name = ariaLabel.replace(/^attachment:\s*/i, '').trim() || ariaLabel;
     }
 
@@ -1043,7 +1086,7 @@ export class EngineV2 implements CQDEngine {
       // The model carries the CONVERTED direct-download URL (docs → Drive
       // byte-serving endpoint), so every downstream consumer (button dataset,
       // click request, group enumeration) sees one canonical URL.
-      downloadUrl: resolveDownloadUrl(href),
+      downloadUrl: resolveDownloadUrl(href, link ? accountFromUrl(link.href) : null),
       element: el,
       idSource,
     };
@@ -1124,7 +1167,7 @@ export class EngineV2 implements CQDEngine {
 
     // Only render when V2 is the primary engine
     const mode = engineRegistry.getMode();
-    if (mode !== 'v2' && mode !== 'v3') {
+    if (profileOf(mode).renderer !== 'v2') {
       // Shadow/legacy mode — V1 handles rendering, V2 is detection-only
       return;
     }
@@ -1807,7 +1850,8 @@ export class EngineV2 implements CQDEngine {
     // Plan P2: details pages render no data-stream-item-id wrapper (see the
     // DETAILS-VIEW SYNTHESIS step), so waiting for one always cost the full
     // 5 s timeout there. A file anchor is the ready signal on those views.
-    const readySelector = readySelectorFor(this.currentView);
+    // V4 cannot count on that wrapper on any page, so there too.
+    const readySelector = this.options.resilient ? DETAILS_READY_SELECTOR : readySelectorFor(this.currentView);
     return new Promise<void>((resolve) => {
       // Check if content is already ready
       if (document.querySelector(readySelector)) {

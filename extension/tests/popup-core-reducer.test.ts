@@ -65,13 +65,13 @@ describe('popupCoreReducer — tab detection', () => {
 
 describe('popupCoreReducer — engine', () => {
   it('the storage read resolves mode and loading TOGETHER', () => {
-    const next = run(POPUP_CORE_INITIAL, { type: 'engine-resolved', mode: 'v3' });
-    expect(next.engine).toEqual({ mode: 'v3', loading: false, confirmOpen: false });
+    const next = run(POPUP_CORE_INITIAL, { type: 'engine-resolved', mode: 'legacy' });
+    expect(next.engine).toEqual({ mode: 'legacy', loading: false, confirmOpen: false });
   });
 
   it('a skipped load flips loading without touching the default mode', () => {
     const next = run(POPUP_CORE_INITIAL, { type: 'engine-load-skipped' });
-    expect(next.engine).toEqual({ mode: 'v2', loading: false, confirmOpen: false });
+    expect(next.engine).toEqual({ mode: 'v4', loading: false, confirmOpen: false });
   });
 
   it('the storage listener updates ONLY the mode, never the loading flag', () => {

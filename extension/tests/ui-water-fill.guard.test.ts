@@ -64,11 +64,17 @@ describe('water fill ships in every button sheet', () => {
     document.head.innerHTML = '';
   });
 
-  it('defines the fill custom property, the slosh and the wave keyframes', async () => {
+  it('v2: the slosh moves by translate, so it never lays out or repaints', async () => {
+    await injectAllSheets();
+    const slosh = waterSection(sheetCss('cqd-v2-button-styles')).match(/@keyframes cqd-v2-water-slosh \{[\s\S]*?\n\}/)?.[0];
+    expect(slosh).toMatch(/translate:/);
+    expect(slosh).not.toMatch(/height|--cqd-fill/);
+  });
+
+  it('defines the slosh and the wave keyframes', async () => {
     await injectAllSheets();
     for (const { id, label } of SHEETS) {
       const section = waterSection(sheetCss(id));
-      expect(section, label).toContain('@property --cqd-fill');
       expect(section, label).toMatch(/@keyframes\s+\S*[Ss]losh/);
       expect(section, label).toMatch(/@keyframes\s+\S*[Ww]ave/);
     }

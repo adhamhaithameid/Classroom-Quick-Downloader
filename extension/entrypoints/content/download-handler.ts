@@ -16,7 +16,8 @@ import {
 } from './state';
 import { toDownloadUrl } from './url-utils';
 import { classifyRoute } from '../../src/v2/context/route-classifier';
-import { MODE_STORAGE_KEY } from '../../src/v2/orchestrator/mode-controller';
+import { MODE_STORAGE_KEY } from '../../src/engines/engine-mode-key';
+import { profileOf, resolveStoredMode } from '../../src/engines/engine-profile';
 import { getButtonState, setButtonState, setPillProgress } from './button-state';
 import { t } from './i18n';
 
@@ -107,11 +108,11 @@ export function startBackgroundDownload(
     typeof chrome !== 'undefined' && chrome.storage?.local
       ? chrome.storage.local
           .get([MODE_STORAGE_KEY, 'downloadEngine'])
-          .then((res: Record<string, unknown>) => ({
-            engineMode:
-              typeof res?.[MODE_STORAGE_KEY] === 'string' ? (res[MODE_STORAGE_KEY] as string) : undefined,
-            downloadEngine: res?.downloadEngine === 'new' ? ('new' as const) : undefined,
-          }))
+          .then((res: Record<string, unknown>) => {
+            const engineMode = resolveStoredMode(res?.[MODE_STORAGE_KEY]);
+            const savesNew = profileOf(engineMode).save === 'new' || res?.downloadEngine === 'new';
+            return { engineMode, downloadEngine: savesNew ? ('new' as const) : undefined };
+          })
           .catch(() => ({}))
       : Promise.resolve({});
   return contextPromise.then(

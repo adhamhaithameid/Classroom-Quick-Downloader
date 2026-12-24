@@ -9,9 +9,8 @@
 
 import { DEFAULT_SETTINGS, type Settings } from '../settings/store';
 
-/** The engine modes the popup exposes (#684). S13: the API (beta) option
- *  is the CONSENT surface (#398) — see App.tsx for the rendered contract. */
-export type PopupEngineMode = 'legacy' | 'v2' | 'v3' | 'auto';
+/** The engines the popup offers: V4, and the two it can roll back to. */
+export type PopupEngineMode = 'v4' | 'v2' | 'legacy';
 
 /**
  * Top-level view decision (was: bare isClassroomTab reads at the body
@@ -86,7 +85,7 @@ export const POPUP_CORE_INITIAL: PopupCoreState = {
   settings: null,
   settingsLoading: true,
   isClassroomTab: false,
-  engine: { mode: 'v2', loading: true, confirmOpen: false },
+  engine: { mode: 'v4', loading: true, confirmOpen: false },
 };
 
 export type PopupCoreAction =

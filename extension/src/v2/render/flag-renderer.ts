@@ -28,6 +28,7 @@
  */
 
 import type { FlagDecision } from '../../engines/types';
+import { POST_ROOT_SELECTOR } from '../../detect/structure/post-root';
 import { injectFlagStyles } from './flag-styles';
 import { commentsLabel, uiText } from './ui-text';
 
@@ -176,7 +177,7 @@ export function applyFlagToggle(
   if (flag === 'combinedFlagEnabled') enabled.combined = isOn;
 
   // Re-render every post this page has a decision for (bounded to live posts).
-  for (const post of document.querySelectorAll<HTMLElement>('[data-stream-item-id]')) {
+  for (const post of document.querySelectorAll<HTMLElement>(POST_ROOT_SELECTOR)) {
     const decision = lastDecisions.get(post);
     if (!decision) continue;
     if (!post.isConnected) continue;

@@ -52,7 +52,7 @@ export default defineContentScript({
       // Dynamic imports to prevent module-level errors from
       // breaking other content scripts (legacy downloads, flags, etc.)
       const [
-        { EngineV1, EngineV2, EngineV3, engineRegistry },
+        { EngineV1, EngineV2, EngineV3, EngineV4, engineRegistry },
         { initModeController },
         { orchestrator },
       ] = await Promise.all([
@@ -78,6 +78,9 @@ export default defineContentScript({
       engineRegistry.register(new EngineV1());
       engineRegistry.register(engineV2);
       engineRegistry.register(new EngineV3());
+      const engineV4 = new EngineV4();
+      engineRegistry.register(engineV4);
+      const measuredEngine = () => (engineRegistry.getMode() === 'v4' ? engineV4 : engineV2);
       mark("engines");
 
       console.log('[CQD V2 Bootstrap] Engines registered:', engineRegistry.getSummary());
@@ -98,8 +101,8 @@ export default defineContentScript({
         };
       };
       perfHost.__cqdPerfSnapshot ??= () => ({
-        handleMutations: engineV2.getMutationTimings(),
-        selectorStats: engineV2.getSelectorStats(),
+        handleMutations: measuredEngine().getMutationTimings(),
+        selectorStats: measuredEngine().getSelectorStats(),
       });
 
       // 2. Initialize mode controller

@@ -79,6 +79,7 @@ import { handleApiTokenRequest } from './api-token';
 import { EXTENSION_PAGE_ONLY_MESSAGES, isExtensionPageSender } from './sender-guard';
 import { UNINSTALL_SITE_URL } from '../utils/analytics/constants';
 import { t } from '../content/i18n';
+import { adoptV4Once } from '../../src/engines/adopt-v4';
 import { canRetry, delayForMs, DEFAULT_RETRY_POLICY } from '../../src/retry/backoff';
 import { composeFailureMessage, isTransientInterrupt } from '../../src/core/acquire/failure-copy';
 import {
@@ -209,6 +210,7 @@ export default defineBackground(() => {
     .catch(() => {});
   void initializeUninstallUrl();
   chrome.runtime.onInstalled?.addListener(() => {
+    void adoptV4Once().catch(() => undefined);
     void initializeUninstallUrl();
   });
 

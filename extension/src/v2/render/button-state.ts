@@ -47,60 +47,52 @@ export function getButtonStateV2(button: HTMLElement): V2ButtonState {
   return 'idle';
 }
 
+/** The visible word for each state. */
+const STATE_LABEL: Record<V2ButtonState, () => string> = {
+  idle: uiText.download,
+  loading: uiText.downloading,
+  trying: uiText.trying,
+  success: uiText.downloaded,
+  error: uiText.error,
+  cancelled: uiText.cancelled,
+  cancel: uiText.cancel,
+};
+
+const TERMINAL: ReadonlySet<V2ButtonState> = new Set(['success', 'error', 'cancelled']);
+const BUSY: ReadonlySet<V2ButtonState> = new Set(['loading', 'trying', 'cancel']);
+
 /**
- * Apply a state to a v2 download button: swaps the state class, sets the
- * label/error text, and toggles the disabled flag like V1 does.
- * `message` carries the user-facing failure text for error states.
+ * Apply a state to a v2 download button: its class, label, failure reason,
+ * accessible name and busy flag. `message` is the reason shown with an error.
+ * A finished state stays until the button goes back to idle.
  */
 export function setButtonStateV2(
   button: HTMLButtonElement,
   state: V2ButtonState,
   options?: { message?: string },
 ): void {
-  const label = button.querySelector<HTMLElement>('.cqd-label');
-  const errorDetail = button.querySelector<HTMLElement>('.cqd-error-detail');
-
-  // Terminal states block transitions until reset (V1 parity); idle always
-  // applies so the auto-reset timers can always land.
-  const current = getButtonStateV2(button);
-  if (current === 'success' || current === 'error' || current === 'cancelled') {
-    if (state !== 'idle') return;
-  }
+  if (TERMINAL.has(getButtonStateV2(button)) && state !== 'idle') return;
 
   button.classList.remove(...STATE_CLASSES);
   button.classList.add(`cqd-${state}`);
   button.disabled = state === 'cancelled';
   // U7: a working button says so to assistive tech; any other state clears it.
-  if (state === 'loading' || state === 'trying' || state === 'cancel') {
-    button.setAttribute('aria-busy', 'true');
-  } else {
-    button.removeAttribute('aria-busy');
-  }
+  if (BUSY.has(state)) button.setAttribute('aria-busy', 'true');
+  else button.removeAttribute('aria-busy');
 
-  switch (state) {
-    case 'idle':
-      if (label) label.textContent = uiText.download();
-      if (errorDetail) errorDetail.textContent = '';
-      break;
-    case 'loading':
-    case 'trying':
-      if (label) label.textContent = state === 'trying' ? uiText.trying() : uiText.downloading();
-      if (errorDetail) errorDetail.textContent = '';
-      break;
-    case 'success':
-      if (label) label.textContent = uiText.downloaded();
-      if (errorDetail) errorDetail.textContent = '';
-      break;
-    case 'error':
-      if (label) label.textContent = options?.message || uiText.error();
-      if (errorDetail) errorDetail.textContent = options?.message || '';
-      break;
-    case 'cancel':
-      if (label) label.textContent = uiText.cancel();
-      break;
-    case 'cancelled':
-      if (label) label.textContent = uiText.cancelled();
-      if (errorDetail) errorDetail.textContent = '';
-      break;
+  const text = STATE_LABEL[state]();
+  // The reason goes in the detail line only. As a label too, it showed twice
+  // and stretched the button across the page.
+  const reason = (state === 'error' && options?.message) || '';
+
+  const label = button.querySelector<HTMLElement>('.cqd-label');
+  if (label) {
+    label.textContent = text;
+    // The hover and focus styles show this word in place of the label.
+    label.dataset.cqdCancel = uiText.cancel();
   }
+  const errorDetail = button.querySelector<HTMLElement>('.cqd-error-detail');
+  if (errorDetail) errorDetail.textContent = reason;
+  // The accessible name has to follow the state: it replaces the visible text.
+  button.setAttribute('aria-label', [text, button.dataset.cqdName, reason].filter(Boolean).join(' '));
 }

@@ -918,24 +918,15 @@ function App() {
     }
   }, []);
 
-  function handleEngineModeSelect(nextMode: 'legacy' | 'v2' | 'v3' | 'auto') {
-    // Any engine decision closes the confirm card first (surface 03 T2:
-    // picking another engine while the card is open is a decline + switch).
+  function handleEngineModeSelect(nextMode: PopupEngineMode) {
+    // Picking an engine while the API card is open declines the card.
     if (apiConfirmOpen) dispatch({ type: 'engine-confirm-closed' });
-    // Legal round 2, surface 03 Treatment 2: the FIRST API (beta) pick opens
-    // the confirm card — the three facts as choices, with the way back named.
-    // The previous engine stays selected until the user confirms; later picks
-    // (apiBetaConfirmed persisted) skip the card.
-    if (nextMode === 'v3' && !settings?.apiBetaConfirmed) {
-      dispatch({ type: 'engine-confirm-opened' });
-      return;
-    }
     if (nextMode === engineMode) return;
     commitEngineMode(nextMode);
   }
 
   /** The shared persistence + live-switch path for an engine decision. */
-  function commitEngineMode(nextMode: 'legacy' | 'v2' | 'v3' | 'auto') {
+  function commitEngineMode(nextMode: PopupEngineMode) {
     dispatch({ type: 'engine-mode-committed', mode: nextMode });
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const browserApi = (globalThis as any).chrome;
@@ -952,20 +943,22 @@ function App() {
     }
   }
 
-  /** Confirm on the API-beta card: persist the flat consent key, then run
-   *  the v3 switch the user asked for (legal round 2, surface 03 T2). */
-  function handleApiBetaConfirm() {
+  /**
+   * V4's API assist. Turning it on asks first (legal round 2, surface 03 T2);
+   * turning it off is one click. apiBetaConfirmed is the consent itself: V4
+   * reads it before every API call (src/engines/v4/engine-v4.ts).
+   */
+  function setApiAssist(on: boolean) {
     dispatch({ type: 'engine-confirm-closed' });
     if (settings) {
-      dispatch({ type: 'settings-patched', settings: { ...settings, apiBetaConfirmed: true } });
+      dispatch({ type: 'settings-patched', settings: { ...settings, apiBetaConfirmed: on } });
     }
-    void saveSetting('apiBetaConfirmed', true);
-    commitEngineMode('v3');
+    void saveSetting('apiBetaConfirmed', on);
   }
 
-  /** Decline (Stay on New): close the card; the selection never moved. */
-  function handleApiBetaDecline() {
-    dispatch({ type: 'engine-confirm-closed' });
+  function handleApiAssistToggle() {
+    if (settings?.apiBetaConfirmed) setApiAssist(false);
+    else dispatch({ type: apiConfirmOpen ? 'engine-confirm-closed' : 'engine-confirm-opened' });
   }
 
   function handleOpenClassroomClick() {
@@ -1636,47 +1629,56 @@ function App() {
                           <EngineModeRow
                             mode={engineRow.phase === 'ready' ? engineRow.mode : engineMode}
                             loading={engineRow.phase === 'loading'}
-                            apiConfigured={apiConfigured}
                             onSelect={handleEngineModeSelect}
                           />
+                          <div className="cqd-settings-section-note">
+                            {ENGINE_NOTE[engineMode]}
+                          </div>
+                          {/* Only where the browser can sign in to the API. */}
+                          {apiConfigured && engineMode === 'v4' && (
+                            <ToggleRow
+                              label={popupMessage('popupEngineModeApi')}
+                              description="Checks student work against Google Classroom's own file list."
+                              checked={settings?.apiBetaConfirmed ?? false}
+                              loading={isLoadingSettings}
+                              onToggle={handleApiAssistToggle}
+                              disabled={isLoadingSettings}
+                            />
+                          )}
                           {/* Legal round 2, surface 03 Treatment 2
                               (legal-round2.html .confirm, ask state): one
                               explicit "try it" with the way back shown first.
                               Copy verbatim from the approved prototype;
                               hardcoded English per popup convention. */}
                           {engineRow.phase === 'ready' && engineRow.confirmOpen && (
-                            <div className="cqd-api-confirm" role="group" aria-label="Before you switch to the beta">
-                              <h5>Before you switch to the beta</h5>
+                            <div className="cqd-api-confirm" role="group" aria-label="Before you turn on the beta">
+                              <h5>Before you turn on the beta</h5>
                               <ul>
                                 <li>Google asks for permission on Google's own screen.</li>
                                 <li>
                                   Your sign-in is used only while you run a
                                   beta download — never in the background.
                                 </li>
-                                <li>One click returns you to New at any time.</li>
+                                <li>You can turn it off here at any time.</li>
                               </ul>
                               <div className="cqd-api-confirm-actions">
                                 <button
                                   type="button"
                                   className="cqd-api-confirm-stay"
-                                  onClick={handleApiBetaDecline}
+                                  onClick={() => dispatch({ type: 'engine-confirm-closed' })}
                                 >
-                                  Stay on New
+                                  Not now
                                 </button>
                                 <button
                                   type="button"
                                   className="cqd-api-confirm-try"
-                                  onClick={handleApiBetaConfirm}
+                                  onClick={() => setApiAssist(true)}
                                 >
-                                  Try the beta
+                                  Turn on
                                 </button>
                               </div>
                             </div>
                           )}
-                          <div className="cqd-settings-section-note">
-                            New runs the rewritten engine. Switch back to Legacy any time — one
-                            click rolls everything back.
-                          </div>
                         </div>
                       </div>
 
@@ -2167,62 +2169,30 @@ export function PrivacyLedger() {
   );
 }
 
-/** The engine modes the popup exposes (#684). The type lives in
- *  src/ui/popup/view-state.ts (bead 0fvf); re-exported here for the
- *  popup-engine-mode contract tests. S13: the API (beta) option is
- *  the CONSENT surface (#398) — it renders only as a disabled, tooltip'd
- *  hint until the install is OAuth-configured (isApiConfigured(): identity
- *  permission + oauth2 client_id, docs/engine/api-assist-setup.md), and
- *  selecting it while enabled is the user's explicit consent that sets
- *  cqdV2Mode 'v3'. */
 export type { PopupEngineMode };
 
+/** What the picked engine means for the user, shown under the control. */
+const ENGINE_NOTE: Record<PopupEngineMode, string> = {
+  v4: 'V4 is the recommended engine. It works in every supported browser.',
+  v2: 'V2 is the engine before V4. Use it only if V4 fails on a page.',
+  legacy: 'Legacy is the first engine. It gets no new fixes.',
+};
+
 /**
- * Resolve the popup's engine-mode display from raw storage — the same
- * fallback the runtime applies (mode-controller.ts readMode): a saved mode
- * wins; a missing, empty or invalid value (fresh install, corruption, key
- * removal) falls back to DEFAULT_MODE 'v2'. 'shadow' is not a popup mode
- * (the selector never offered it), so it resolves to the default too.
- * The old `res.cqdV2Mode || 'legacy'` read showed Legacy selected on fresh
- * installs while the runtime ran v2 — the documented label quirk (audit
- * finding 12).
+ * The popup's view of the stored engine mode. Same rule as the runtime
+ * (engine-profile.ts resolveStoredMode), for the modes the popup offers: a
+ * stored 'v3' or 'auto' comes from an older version, and V4 replaced both.
  */
 export function resolveEngineMode(stored: unknown): PopupEngineMode {
-  if (stored === 'legacy' || stored === 'v2' || stored === 'v3' || stored === 'auto') {
-    return stored;
-  }
-  return 'v2';
+  return stored === 'legacy' || stored === 'v2' ? stored : 'v4';
 }
-
-/** Tooltip shown while the API option is disabled — the owner setup path. */
-const API_SETUP_TOOLTIP = 'Requires OAuth setup (see docs)';
-
-/** Tooltip on the enabled API option — the privacy model in one line (#398):
- *  no background token acquisition; the Classroom API is only queried on
- *  student-work views while v3 is active. Full model: docs/engine/
- *  api-assist-setup.md. */
-const API_PRIVACY_TOOLTIP =
-  'Queries the Classroom API only on student-work views while active — no background token requests. Requires OAuth setup (see docs).';
 
 interface EngineModeRowProps {
   mode: string;
   loading?: boolean;
-  /** S13: whether this install can run the API engine at all (manifest
-   *  identity permission + oauth2 client_id). Gates the API option. */
-  apiConfigured?: boolean;
   onSelect: (mode: PopupEngineMode) => void;
 }
 
-/** Separate Engine Mode control (#684 decision: not folded into flag
- *  toggles — engine selection changes the whole page pipeline, flags tune
- *  one feature). Stillwater SEGMENTED control (prototypes/components.html
- *  option 1, owner-approved): a radiogroup whose three segments carry
- *  role="radio" + aria-checked, roving tabindex, and arrow-key selection —
- *  selection follows focus, ←/→/↑/↓ wrap and skip the disabled API segment.
- *  Labels resolve via chrome.i18n with en fallback (bead 770).
- *  The API (beta) option is disabled-with-tooltip until OAuth is configured
- *  (S13) — a hidden option is not a shipped option, and neither is an
- *  option that silently does nothing. */
 export interface HistoryRow {
   id: string;
   ts: number;
@@ -2252,9 +2222,11 @@ export function HistoryPanel({
     <>
       <div className="cqd-history-head">
         <span className="cqd-history-title">History</span>
-        <button type="button" className="cqd-history-clear" onClick={onClear}>
-          Clear all
-        </button>
+        {rows.length > 0 && (
+          <button type="button" className="cqd-history-clear" onClick={onClear}>
+            Clear all
+          </button>
+        )}
       </div>
       <input
         type="search"
@@ -2265,7 +2237,7 @@ export function HistoryPanel({
         aria-label="Search download history"
       />
       {rows.length === 0 ? (
-        <div className="cqd-history-empty">No downloads yet</div>
+        <div className="cqd-history-empty">{query ? 'No file with that name' : 'No downloads yet'}</div>
       ) : (
         <ul className="cqd-history-list">
           {rows.map((row) => (
@@ -2276,7 +2248,7 @@ export function HistoryPanel({
               >
                 {row.status === 'success' ? '✓' : '✕'}
               </span>
-              <span className="cqd-history-name" title={row.host}>
+              <span className="cqd-history-name" title={row.filename}>
                 {row.filename}
               </span>
               <span className="cqd-history-date">{new Date(row.ts).toLocaleDateString()}</span>
@@ -2296,35 +2268,27 @@ export function HistoryPanel({
   );
 }
 
-export function EngineModeRow({ mode, loading, apiConfigured, onSelect }: EngineModeRowProps) {
-  const options: Array<{ value: PopupEngineMode; label: string; disabled: boolean; title: string }> = [
-    { value: 'legacy', label: popupMessage('popupEngineModeLegacy'), disabled: false, title: '' },
-    { value: 'v2', label: popupMessage('popupEngineModeNew'), disabled: false, title: '' },
-    {
-      value: 'v3',
-      label: popupMessage('popupEngineModeApi'),
-      disabled: !apiConfigured,
-      title: apiConfigured ? API_PRIVACY_TOOLTIP : API_SETUP_TOOLTIP,
-    },
-    {
-      value: 'auto',
-      label: 'Auto',
-      disabled: false,
-      title: 'Picks the best engine for you from your own download results. Never sends page data.',
-    },
+/**
+ * The engine picker: a radio group shown as one segmented control. Arrow keys
+ * move the selection and wrap. V4 comes first; the other two are rollbacks.
+ */
+export function EngineModeRow({ mode, loading, onSelect }: EngineModeRowProps) {
+  const options: Array<{ value: PopupEngineMode; label: string }> = [
+    { value: 'v4', label: 'V4' },
+    { value: 'v2', label: 'V2' },
+    { value: 'legacy', label: popupMessage('popupEngineModeLegacy') },
   ];
 
   /** Arrow-key selection (radio pattern): ←/↑ step back, →/↓ step forward,
-   *  wrapping; disabled segments are skipped. Selection follows focus. */
+   *  wrapping. Selection follows focus. */
   const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight' && e.key !== 'ArrowUp' && e.key !== 'ArrowDown') {
       return;
     }
-    const enabled = options.filter((option) => !option.disabled);
-    if (enabled.length === 0) return;
+    if (loading) return;
     const delta = e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 1;
-    const next = (enabled.findIndex((option) => option.value === mode) + delta + enabled.length) % enabled.length;
-    const target = enabled[next];
+    const next = (options.findIndex((option) => option.value === mode) + delta + options.length) % options.length;
+    const target = options[next];
     e.preventDefault();
     e.currentTarget.querySelector<HTMLButtonElement>(`[data-mode="${target.value}"]`)?.focus();
     onSelect(target.value);
@@ -2348,9 +2312,8 @@ export function EngineModeRow({ mode, loading, apiConfigured, onSelect }: Engine
             data-mode={option.value}
             aria-checked={checked}
             tabIndex={checked ? 0 : -1}
-            disabled={!!loading || option.disabled}
-            title={option.title || undefined}
-            onClick={() => { if (!option.disabled) onSelect(option.value); }}
+            disabled={!!loading}
+            onClick={() => onSelect(option.value)}
           >
             {option.label}
           </button>

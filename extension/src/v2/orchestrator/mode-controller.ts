@@ -8,7 +8,7 @@
  * from chrome.storage, and wiring it to the EngineRegistry.
  *
  * The mode is stored in chrome.storage.local under the key 'cqdV2Mode'.
- * Possible values: 'legacy' | 'shadow' | 'v2' | 'v3'
+ * Possible values: 'legacy' | 'shadow' | 'v2' | 'v3' | 'v4'
  *
  * Why chrome.storage.local instead of .sync?
  * Because shadow mode is a per-device debugging tool. I don't want
@@ -17,7 +17,7 @@
  * independent for testing purposes.
  *
  * The flow:
- * 1. Extension loads → readMode() reads from storage (default: 'v2',
+ * 1. Extension loads → readMode() reads from storage (default: 'v4',
  *    DEFAULT_MODE below)
  * 2. Mode is set in the EngineRegistry
  * 3. User changes mode via the popup's engine control → setMode() writes to storage
@@ -40,14 +40,12 @@
 import type { EngineMode } from '../../engines/types';
 import { engineRegistry } from '../../engines/engine-registry';
 import { loadEngineBase } from '../../engines/engine-base';
-import { isApiConfigured } from '../../engines/v3/api/config';
-import { decideRoute, type CandidateInput } from '../../engines/router/router-policy';
-import { ROUTER_STATS_STORAGE_KEY, type RouterStatsState } from '../../engines/router/router-stats';
+import { MODE_STORAGE_KEY } from '../../engines/engine-mode-key';
+import { DEFAULT_ENGINE_MODE, isEngineMode, resolveStoredMode } from '../../engines/engine-profile';
 
 /**
- * A stored mode may be 'auto' (bead hhpa.3): the router resolves it to a
- * concrete EngineMode from the local outcome stats before the registry
- * sees it. The registry API stays concrete-only by design.
+ * A stored mode may still be 'auto', from versions that chose between engines.
+ * It now runs V4 (resolveStoredMode); the registry only sees concrete modes.
  */
 export type StoredEngineMode = EngineMode | 'auto';
 
@@ -64,7 +62,7 @@ export type StoredEngineMode = EngineMode | 'auto';
  */
 /** The chrome.storage key for the engine mode. Single source of truth:
  * content/mode-gate.ts and the popup read mode through this module. */
-export const MODE_STORAGE_KEY = 'cqdV2Mode';
+export { MODE_STORAGE_KEY };
 
 /**
  * The default mode when no setting is found in storage.
@@ -88,7 +86,9 @@ export const MODE_STORAGE_KEY = 'cqdV2Mode';
  *    after fresh-build QA acceptance failed (interactive parity gap)
  * 3. Re-flipped to 'v2' (z57) once V2 reached interactive parity and the
  *    qa-chromium journeys passed on a fresh v2-default build
- * 4. 'v3' stays behind a flag until the identity permission lands
+ * 4. Default moved to 'v4' (2026-12): V2's page work with resilient post and
+ *    file discovery, V3's API assist where allowed, the new download engine.
+ *    'v2' and 'legacy' stay as rollback modes.
  *
  * To roll back: set cqdV2Mode='legacy' in chrome.storage.local
  * (or use the popup's engine-mode control).
@@ -97,7 +97,7 @@ export const MODE_STORAGE_KEY = 'cqdV2Mode';
  * The shipped default mode, exported so tests (and docs) can assert it:
  * docs and code must never disagree about this again (D9).
  */
-export const DEFAULT_MODE: EngineMode = 'v2';
+export const DEFAULT_MODE: EngineMode = DEFAULT_ENGINE_MODE;
 
 // ============================================================================
 // READ / WRITE
@@ -126,77 +126,9 @@ export async function readMode(): Promise<EngineMode> {
     }
 
     const result = await chrome.storage.local.get(MODE_STORAGE_KEY);
-    const stored = result[MODE_STORAGE_KEY];
-
-    if (stored === 'auto') {
-      return resolveAutoMode();
-    }
-
-    if (isValidMode(stored)) {
-      return stored;
-    }
-
-    return DEFAULT_MODE;
+    return resolveStoredMode(result[MODE_STORAGE_KEY]);
   } catch (e) {
     console.warn(`[CQD Mode] Failed to read mode from storage:`, e);
-    return DEFAULT_MODE;
-  }
-}
-
-/**
- * Resolve the stored 'auto' mode (bead hhpa.3) into a concrete EngineMode
- * from the router's local outcome stats. Availability: legacy and v2 are
- * always candidates; v3 only when the API is configured. Any failure —
- * storage, junk state, policy surprise — falls back to DEFAULT_MODE, so
- * selecting Auto can never leave a tab without an engine.
- *
- * The factory default stays 'v2'; 'auto' is a per-device opt-in the user
- * picks in the popup. Default-on awaits the owner's review of shadow data.
- */
-export async function resolveAutoMode(): Promise<EngineMode> {
-  try {
-    if (typeof chrome === 'undefined' || !chrome?.storage?.local) return DEFAULT_MODE;
-    const got = await chrome.storage.local.get(ROUTER_STATS_STORAGE_KEY);
-    const state = got?.[ROUTER_STATS_STORAGE_KEY] as RouterStatsState | undefined;
-    const modes: Array<'legacy' | 'v2' | 'v3'> = ['legacy', 'v2', 'v3'];
-    const candidates: CandidateInput[] = modes.map((mode) => {
-      const modeStats = state?.ring?.[mode];
-      let attempts = 0;
-      let saved = 0;
-      let failureStreak = 0;
-      if (Array.isArray(modeStats)) {
-        for (let i = modeStats.length - 1; i >= 0; i -= 1) {
-          const status = modeStats[i]?.status;
-          if (status === 'cancelled') continue;
-          attempts += 1;
-          if (status === 'saved') saved += 1;
-        }
-        // Streak: trailing consecutive non-saved counted outcomes.
-        for (let i = modeStats.length - 1; i >= 0; i -= 1) {
-          const status = modeStats[i]?.status;
-          if (status === 'cancelled') continue;
-          if (status === 'saved') break;
-          failureStreak += 1;
-        }
-      }
-      return {
-        mode,
-        available: mode === 'v3' ? isApiConfigured() : true,
-        attempts,
-        saved,
-        failureStreak,
-      };
-    });
-    const totalAttempts = candidates.reduce((sum, candidate) => sum + candidate.attempts, 0);
-    if (totalAttempts === 0) {
-      // No data yet (fresh Auto opt-in): keep the factory default instead
-      // of the policy's arbitrary first pick among unproven candidates.
-      return DEFAULT_MODE;
-    }
-    const decision = decideRoute({ candidates, currentMode: null, lastSwitchAt: null, now: Date.now() });
-    return decision.chosen ?? DEFAULT_MODE;
-  } catch (e) {
-    console.warn('[CQD Mode] auto resolution failed, using default:', e);
     return DEFAULT_MODE;
   }
 }
@@ -211,7 +143,7 @@ export async function resolveAutoMode(): Promise<EngineMode> {
  */
 export async function setMode(mode: EngineMode): Promise<void> {
   if (!isValidMode(mode)) {
-    console.error(`[CQD Mode] Invalid mode: "${mode}". Must be: legacy, shadow, v2, v3`);
+    console.error(`[CQD Mode] Invalid mode: "${mode}". Must be: legacy, shadow, v2, v3, v4`);
     return;
   }
 
@@ -256,25 +188,8 @@ export async function initModeController(): Promise<void> {
   if (typeof chrome !== 'undefined' && chrome?.runtime?.onMessage) {
     chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
       if (message?.type === 'cqd-set-mode' && isValidStoredMode(message.mode)) {
-        const apply = async (): Promise<EngineMode> => {
-          if (message.mode === 'auto') return resolveAutoMode();
-          return message.mode;
-        };
-        void apply()
-          .then((resolved) => {
-            if (message.mode === 'auto') {
-              // 'auto' stays the persisted choice (the popup already wrote it
-              // to MODE_STORAGE_KEY): apply the resolved engine in memory only.
-              // Persisting it here would clobber the stored 'auto' and auto
-              // would never re-evaluate.
-              engineRegistry.setMode(resolved);
-              return resolved;
-            }
-            return setMode(resolved).then(() => resolved);
-          })
-          .then((resolved) => {
-            sendResponse({ success: true, mode: resolved });
-          });
+        const mode = resolveStoredMode(message.mode);
+        void setMode(mode).then(() => sendResponse({ success: true, mode }));
         return true; // Keep the message channel open for async response
       }
     });
@@ -285,15 +200,10 @@ export async function initModeController(): Promise<void> {
     chrome.storage.onChanged.addListener((changes, areaName) => {
       if (areaName === 'local' && changes[MODE_STORAGE_KEY]) {
         const newMode = changes[MODE_STORAGE_KEY].newValue;
-        if (newMode === 'auto') {
-          void resolveAutoMode().then((resolved) => {
-            engineRegistry.setMode(resolved);
-            console.log(`[CQD Mode] Auto resolved to: ${resolved}`);
-          });
-        } else if (isValidMode(newMode)) {
-          engineRegistry.setMode(newMode);
-          console.log(`[CQD Mode] Mode updated from storage change: ${newMode}`);
-        }
+        // A removed key means the default again (the V4 adoption removes it).
+        const mode = resolveStoredMode(newMode);
+        engineRegistry.setMode(mode);
+        console.log(`[CQD Mode] Mode updated from storage change: ${mode}`);
       }
     });
   }
@@ -307,10 +217,7 @@ export async function initModeController(): Promise<void> {
  * Validate that a value is a valid EngineMode.
  */
 export function isValidMode(value: unknown): value is EngineMode {
-  return (
-    typeof value === 'string' &&
-    ['legacy', 'shadow', 'v2', 'v3'].includes(value)
-  );
+  return isEngineMode(value);
 }
 
 /** Storage validity: concrete modes plus the router's 'auto' opt-in. */

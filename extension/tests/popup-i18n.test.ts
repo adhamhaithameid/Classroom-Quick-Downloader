@@ -18,7 +18,7 @@ import { createElement } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { EngineModeRow } from '../entrypoints/popup/App';
+import { EngineModeRow, type PopupEngineMode } from '../entrypoints/popup/App';
 import { POPUP_MESSAGES, popupMessage, type PopupMessageKey } from '../entrypoints/popup/i18n';
 
 const EXTENSION_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -97,14 +97,13 @@ describe('EngineModeRow renders through chrome.i18n', () => {
     container.remove();
   });
 
-  function renderRow(props: { mode?: string; loading?: boolean; apiConfigured?: boolean; onSelect?: (mode: 'legacy' | 'v2' | 'v3' | 'auto') => void } = {}) {
+  function renderRow(props: { mode?: string; loading?: boolean; onSelect?: (mode: PopupEngineMode) => void } = {}) {
     const onSelect = props.onSelect ?? vi.fn();
     flushSync(() => {
       root.render(
         createElement(EngineModeRow, {
           mode: props.mode ?? 'legacy',
           loading: props.loading ?? false,
-          apiConfigured: props.apiConfigured ?? false,
           onSelect,
         }),
       );
@@ -118,8 +117,8 @@ describe('EngineModeRow renders through chrome.i18n', () => {
     );
     renderRow();
     const buttons = [...container.querySelectorAll<HTMLButtonElement>('.cqd-engine-mode-option')];
-    // The API label has no catalog entry in this stub — the en fallback shows.
-    expect(buttons.map((b) => b.textContent)).toEqual(['Klassisch', 'Neu', 'API (beta)', 'Auto']);
+    // V4 and V2 are version names: the same in every language.
+    expect(buttons.map((b) => b.textContent)).toEqual(['V4', 'V2', 'Klassisch']);
   });
 
   it('marks the group with the translated aria-label', () => {
@@ -133,14 +132,7 @@ describe('EngineModeRow renders through chrome.i18n', () => {
     stubGetMessage(() => '');
     renderRow();
     const buttons = [...container.querySelectorAll<HTMLButtonElement>('.cqd-engine-mode-option')];
-    expect(buttons.map((b) => b.textContent)).toEqual(['Legacy', 'New', 'API (beta)', 'Auto']);
+    expect(buttons.map((b) => b.textContent)).toEqual(['V4', 'V2', 'Legacy']);
     expect(container.querySelector('.cqd-engine-mode')?.getAttribute('aria-label')).toBe('Engine Mode');
-  });
-
-  it('resolves the API option label through the catalog when present', () => {
-    stubGetMessage((name) => (name === 'popup_engine_mode_api' ? 'API (Beta)' : ''));
-    renderRow();
-    const buttons = [...container.querySelectorAll<HTMLButtonElement>('.cqd-engine-mode-option')];
-    expect(buttons.map((b) => b.textContent)).toEqual(['Legacy', 'New', 'API (Beta)', 'Auto']);
   });
 });

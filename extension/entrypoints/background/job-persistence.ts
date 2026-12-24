@@ -66,23 +66,27 @@ function getJobs(): Promise<JobMap> {
   });
 }
 
-function setJobs(jobs: JobMap): Promise<void> {
+/** Resolves false when storage did not take the write. */
+function setJobs(jobs: JobMap): Promise<boolean> {
   const s = storage();
-  if (!s) return Promise.resolve();
+  if (!s) return Promise.resolve(false);
   return new Promise((resolve) => {
     try {
       s.set({ [PENDING_JOBS_KEY]: jobs }, () => {
         // best-effort: a quota or transient failure is logged, never thrown
         const err = (globalThis as { chrome?: { runtime?: { lastError?: { message?: string } } } }).chrome?.runtime?.lastError;
         if (err) console.warn('[cqd] job-persistence: write failed', err.message);
-        resolve();
+        resolve(!err);
       });
     } catch (error) {
       console.warn('[cqd] job-persistence: write threw', error);
-      resolve();
+      resolve(false);
     }
   });
 }
+
+/** Worker restarts one waiting request may survive before it is dropped. */
+const MAX_REQUEUES = 3;
 
 /** A link whose storage callback never fires is abandoned after this long. */
 const WRITE_LINK_TIMEOUT_MS = 5_000;
@@ -97,27 +101,28 @@ const WRITE_LINK_TIMEOUT_MS = 5_000;
  * callback never fires, the link resolves (and skips its write when the read
  * hung) so later writes still proceed instead of queueing forever.
  */
-let writeChain: Promise<void> = Promise.resolve();
-function mutateJobs(fn: (jobs: JobMap) => JobMap | null): Promise<void> {
+let writeChain: Promise<boolean> = Promise.resolve(true);
+function mutateJobs(fn: (jobs: JobMap) => JobMap | null): Promise<boolean> {
   writeChain = writeChain.then(
     () =>
-      new Promise<void>((resolve) => {
+      new Promise<boolean>((resolve) => {
         let timedOut = false;
+        let saved = false;
         const timer = setTimeout(() => {
           timedOut = true;
           console.warn('[cqd] job-persistence: storage call timed out, skipping link');
-          resolve();
+          resolve(false);
         }, WRITE_LINK_TIMEOUT_MS);
         (async () => {
           const current = await getJobs();
           if (timedOut) return;
           const next = fn(current);
-          if (next) await setJobs(next);
+          saved = next ? await setJobs(next) : true;
         })()
           .catch((error) => console.warn('[cqd] job-persistence: mutation failed', error))
           .finally(() => {
             clearTimeout(timer);
-            resolve();
+            resolve(saved);
           });
       })
   );
@@ -129,17 +134,17 @@ function mutateJobs(fn: (jobs: JobMap) => JobMap | null): Promise<void> {
  * waiting) has settled.
  */
 export async function pendingJobsIdle(): Promise<void> {
-  let tail: Promise<void>;
+  let tail: Promise<boolean>;
   do {
     tail = writeChain;
     await tail;
   } while (tail !== writeChain);
 }
 
-const upsertJob = (pending: PendingDownload): Promise<void> =>
+const upsertJob = (pending: PendingDownload): Promise<boolean> =>
   mutateJobs((jobs) => ({ ...jobs, [pending.requestId]: pending }));
 
-const removeJob = (requestId: string): Promise<void> =>
+const removeJob = (requestId: string): Promise<boolean> =>
   mutateJobs((jobs) => {
     if (!(requestId in jobs)) return null;
     const next = { ...jobs };
@@ -219,9 +224,12 @@ export async function reconcilePersistedJobs(deps: ReconcileDeps = {}): Promise<
       // of dropping the request on the floor.
       // Queue the row removal BEFORE the host callback so a re-register
       // (listener upsert) lands after it on the same chain.
-      void removeJob(requestId);
-      if (deps.onRequeue) {
-        deps.onRequeue(pending);
+      // The removal must be on disk first. If storage refuses it (full), the
+      // row survives and every worker start would download the file again.
+      const removed = await removeJob(requestId);
+      const requeues = (pending.requeues ?? 0) + 1;
+      if (removed && requeues <= MAX_REQUEUES && deps.onRequeue) {
+        deps.onRequeue({ ...pending, requeues });
         rebound += 1;
       } else {
         dropped += 1;

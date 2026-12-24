@@ -186,6 +186,18 @@ function loadMoreTemplateHtml(route: Extract<RouteSpec, { kind: "stream" | "clas
  * (router.ts) clones the matching template into #page on navigation.
  */
 export function buildRouteTemplates(scenario: Scenario): string {
+  const html = routeTemplates(scenario);
+  return scenario.redesigned ? redesign(html) : html;
+}
+
+/** What a Google redesign does to the markup: new class names, new marker. */
+function redesign(html: string): string {
+  return html
+    .replace(/data-stream-item-id=/g, "data-card-key=")
+    .replace(/class="([^"]+)"/g, (_all, names: string) => `class="${names.split(/\s+/).map((n) => `r-${n}`).join(" ")}"`);
+}
+
+function routeTemplates(scenario: Scenario): string {
   return scenario.routes
     .map((route) => {
       const isFeed = route.kind === "stream" || route.kind === "classwork";

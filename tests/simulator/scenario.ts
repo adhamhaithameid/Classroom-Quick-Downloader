@@ -83,6 +83,11 @@ export interface Scenario {
   initialPath: string;
   routes: RouteSpec[];
   courseName?: string;
+  /**
+   * Serve the pages as after a Google redesign: every class name changed and
+   * the post marker (data-stream-item-id) renamed.
+   */
+  redesigned?: boolean;
 }
 
 // ---------------------------------------------------------------------------

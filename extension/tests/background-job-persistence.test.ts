@@ -444,5 +444,30 @@ describe('job persistence (bead 0h4d.1.1)', () => {
     const result = await mod.reconcilePersistedJobs({ search, now: () => now });
     expect(result).toEqual({ rebound: 1, dropped: 0 });
   });
+
+  it('never re-queues a request whose saved row cannot be removed', async () => {
+    const mod = await loadPersistenceModule();
+    const { calls } = installStorageMock({
+      cqd_pending_jobs_v1: { 'req-stuck': makePending({ requestId: 'req-stuck' }) },
+    });
+    calls.failSet = true;
+    const onRequeue = vi.fn();
+    for (let boot = 0; boot < 5; boot += 1) await mod.reconcilePersistedJobs({ onRequeue });
+    expect(onRequeue).not.toHaveBeenCalled();
+  });
+
+  it('gives up on a request after three worker restarts', async () => {
+    const mod = await loadPersistenceModule();
+    const { data } = installStorageMock({
+      cqd_pending_jobs_v1: { 'req-crash': makePending({ requestId: 'req-crash' }) },
+    });
+    // The host saves the row again each time, as registerPending does.
+    const onRequeue = vi.fn((pending: PendingDownload) => {
+      data.cqd_pending_jobs_v1 = { [pending.requestId]: pending };
+    });
+    for (let boot = 0; boot < 10; boot += 1) await mod.reconcilePersistedJobs({ onRequeue });
+    expect(onRequeue).toHaveBeenCalledTimes(3);
+    expect(data.cqd_pending_jobs_v1).toEqual({});
+  });
 });
 
