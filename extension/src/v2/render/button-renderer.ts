@@ -36,6 +36,7 @@ import { getFileIdAttr, getInjectedAttr } from '../decision/file-placement';
 import { createDownloadButton, setDownloadButtonState, settleOnCard } from '../../ui/download-button/button';
 import { findMenu, findMenuBefore, placeInHeader } from '../../ui/download-button/header-place';
 import { resolveDownloadUrl } from '../decision/download-url';
+import { POST_ROOT_SELECTOR } from '../../detect/structure/post-root';
 
 /**
  * The user-facing markup contract (z57 S1): v2 buttons carry the SAME class
@@ -301,6 +302,19 @@ export function renderDownloadAllButton(
 }
 
 /**
+ * The "Download post" button of a post. On a post's own page the button is in
+ * the page header, outside the element that holds the files. Google keeps
+ * earlier pages in the document, so the search stays in the same main part.
+ */
+export function findGroupButton(postEl: HTMLElement, postId: string): HTMLButtonElement | null {
+  const selector = `[${getFileIdAttr()}="${safeCssEscape(`download-all:${postId}`)}"]`;
+  const inside = postEl.querySelector<HTMLButtonElement>(selector);
+  if (inside) return inside;
+  const page = postEl.closest('main, [role="main"]') ?? document.body;
+  return [...page.querySelectorAll<HTMLButtonElement>(selector)].find((btn) => !btn.closest(POST_ROOT_SELECTOR)) ?? null;
+}
+
+/**
  * Sync an already-placed Download All button with a FRESH decision count
  * (round-1 stale-count fix): data-cqd-group-count used to be written once at
  * render, and the placement engine's isAlreadyPlaced check blocks re-render,
@@ -337,13 +351,8 @@ export function syncDownloadAllCount(
   deferVisuals: boolean = false,
   matchWithoutInjectedMarker: boolean = false,
 ): void {
-  const escapedId = safeCssEscape(`download-all:${postId}`);
-  const btn = postEl.querySelector<HTMLButtonElement>(
-    matchWithoutInjectedMarker
-      ? `[${getFileIdAttr()}="${escapedId}"]`
-      : `[${getInjectedAttr()}][${getFileIdAttr()}="${escapedId}"]`,
-  );
-  if (!btn) return;
+  const btn = findGroupButton(postEl, postId);
+  if (!btn || !(matchWithoutInjectedMarker || btn.hasAttribute(getInjectedAttr()))) return;
 
   // V1 refresh parity: below the threshold the group button goes away.
   if (count < minFilesForDownloadAll) {

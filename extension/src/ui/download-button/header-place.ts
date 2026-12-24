@@ -5,10 +5,13 @@
  *
  * The header is found from the menu and the text around it, not from Google's
  * class names. After layout the place is measured. A button that would cover
- * text or the menu, leave the header, or cut the title short does not stay: the
- * post button gets its own line right under the header, the class button shows
- * its icon only. It is measured again when the width changes.
+ * text or the menu, leave the header, or cut the title short tries again without
+ * its number of files, so it needs less room, and then in the gap before the due
+ * date, where it takes no room at all. If nothing fits, the post button gets its own line right under the header, and the class button
+ * shows its icon only. It is measured again when the width changes.
  */
+
+import { POST_ROOT_SELECTOR } from '../../detect/structure/post-root';
 
 const MENU = [
   '[data-guided-help-id="streamItemActionMenuGH"]',
@@ -42,7 +45,9 @@ function textNodes(root: Element): Text[] {
   const found: Text[] = [];
   while (walker.nextNode()) {
     const text = walker.currentNode as Text;
-    if (text.data.trim() && !text.parentElement?.closest(NOT_TEXT)) found.push(text);
+    // Google marks a whole page aria-hidden when it hides it. Only marks inside count.
+    const notText = text.parentElement?.closest(NOT_TEXT);
+    if (text.data.trim() && !(notText && root.contains(notText))) found.push(text);
   }
   return found;
 }
@@ -74,15 +79,22 @@ export function findMenuBefore(content: Element): HTMLElement | null {
   return null;
 }
 
+/** The whole post: Google also marks parts inside a post as posts. */
+function postAround(el: Element): Element | null {
+  const post = el.closest(POST_ROOT_SELECTOR);
+  return post && (postAround(post.parentElement ?? document.body) ?? post);
+}
+
 function planPlace(btn: HTMLElement, menu: HTMLElement): Place | null {
   // Climb from the menu to the row that also holds text: the title, the name.
+  // Never past the post, or the button ends up at the top of the whole page.
+  const edge = postAround(menu) ?? menu.closest('main, [role="main"]') ?? document.body;
   let slot = menu;
-  while (slot.parentElement && ![...slot.parentElement.children].some((el) => el !== slot && hasText(el))) {
+  while (slot !== edge && slot.parentElement && ![...slot.parentElement.children].some((el) => el !== slot && hasText(el))) {
     slot = slot.parentElement;
-    if (slot === document.body) return null;
   }
   const row = slot.parentElement;
-  if (!row || row === document.documentElement) return null;
+  if (slot === edge || !row || row === document.body) return null;
 
   const ownLine = (header: HTMLElement) => () => {
     btn.classList.add('cqd-own-line');
@@ -102,58 +114,88 @@ function planPlace(btn: HTMLElement, menu: HTMLElement): Place | null {
   return { btn, header, keepClear: MENU, width: 0, inRow, noRoom: ownLine(header) };
 }
 
-function put({ btn, inRow, noRoom }: Place, inHeader: boolean): void {
+/** In the row; there without the number of files; in the gap before the date; or not in the row. */
+type Mode = 'row' | 'tight' | 'gap' | 'out';
+
+function put({ btn, inRow, noRoom }: Place, mode: Mode): void {
   btn.classList.remove('cqd-own-line', 'cqd-beside-menu', 'cqd-compact', 'cqd-over-space');
-  if (inHeader && inRow) inRow();
+  btn.classList.toggle('cqd-tight', mode === 'tight' || mode === 'gap');
+  btn.classList.toggle('cqd-in-gap', mode === 'gap');
+  btn.style.insetInlineEnd = '';
+  if (mode !== 'out' && inRow) inRow();
   else noRoom();
 }
 
 const overlaps = (a: DOMRect, b: DOMRect) =>
   b.width > 0 && b.height > 0 && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
 
+const isClipBox = (el: Element) => getComputedStyle(el).overflowX !== 'visible' && el.getBoundingClientRect().width > 1;
+
 /** The title is cut short: its text goes past the box that clips it. */
 function isCut(text: DOMRect, from: Element, header: Element): boolean {
-  for (let el: Element | null = from; el && header.contains(el); el = el.parentElement) {
-    if (getComputedStyle(el).overflowX === 'visible') continue;
+  for (let el = from; header.contains(el); el = el.parentElement!) {
+    if (!isClipBox(el)) continue;
     const clip = el.getBoundingClientRect();
-    if (clip.width > 1 && (text.right > clip.right + 1 || text.left < clip.left - 1)) return true;
+    if (text.right > clip.right + 1 || text.left < clip.left - 1) return true;
   }
   return false;
+}
+
+/** The header's text keeps its place and stays whole. */
+function leavesText(box: DOMRect, header: Element): boolean {
+  const range = document.createRange();
+  return textNodes(header).every((text) => {
+    range.selectNodeContents(text);
+    return [...range.getClientRects()].every((rect) => !overlaps(box, rect) && !isCut(rect, text.parentElement!, header));
+  });
 }
 
 function fits({ btn, header, keepClear }: Place): boolean {
   const box = btn.getBoundingClientRect();
   const limits = header.getBoundingClientRect();
   if (box.left < limits.left - 1 || box.right > limits.right + 1) return false;
-
-  const range = document.createRange();
-  for (const text of textNodes(header)) {
-    range.selectNodeContents(text);
-    if ([...range.getClientRects()].some((rect) => overlaps(box, rect) || isCut(rect, text.parentElement!, header))) return false;
-  }
-  return ![...(header.parentElement ?? header).querySelectorAll(keepClear)].some(
-    (el) => el !== btn && overlaps(box, el.getBoundingClientRect()),
-  );
+  const near = [...(header.parentElement ?? header).querySelectorAll(keepClear)];
+  return leavesText(box, header) && !near.some((el) => el !== btn && overlaps(box, el.getBoundingClientRect()));
 }
 
-/** Runs after layout, for all changed headers at once: write, read, write. */
-function measure(headers: Iterable<Element>): void {
-  const changed: Place[] = [];
-  for (const el of headers) {
-    const place = places.get(el);
-    const width = el.getBoundingClientRect().width;
-    if (!place || !width || Math.abs(width - place.width) < 1) continue;
-    place.width = width;
-    if (place.inRow && place.btn.isConnected) changed.push(place);
+/** How far the last text of the header, the due date, starts from the header's end. */
+function lastTextStart(header: Element): number {
+  const range = document.createRange();
+  range.selectNodeContents(textNodes(header).at(-1) ?? header);
+  const text = range.getBoundingClientRect();
+  const box = header.getBoundingClientRect();
+  return getComputedStyle(header).direction === 'rtl' ? text.right - box.left : box.right - text.left;
+}
+
+/** Tries one mode for all places at once: write, read, write. Gives back those with no room. */
+function withoutRoom(tried: Place[], mode: Mode): Place[] {
+  tried.forEach((place) => put(place, mode));
+  if (mode === 'gap') {
+    const ends = tried.map(({ header }) => lastTextStart(header));
+    tried.forEach(({ btn }, i) => (btn.style.insetInlineEnd = `${ends[i]}px`));
   }
-  for (const place of changed) {
-    put(place, true);
-  }
-  const widths = changed.map(({ btn }) => btn.getBoundingClientRect().width);
-  changed.forEach(({ btn }, i) => (btn.style.minWidth = `${widths[i] + ROOM}px`));
-  const failed = changed.filter((place) => !fits(place));
-  changed.forEach(({ btn }) => (btn.style.minWidth = ''));
-  failed.forEach((place) => put(place, false));
+  const widths = tried.map(({ btn }) => btn.getBoundingClientRect().width);
+  const room = mode === 'row' ? ROOM : 0;
+  tried.forEach(({ btn }, i) => (btn.style.minWidth = `${widths[i] + room}px`));
+  const failed = tried.filter((place) => !fits(place));
+  tried.forEach(({ btn }) => (btn.style.minWidth = ''));
+  return failed;
+}
+
+/** The place of this header, when its width is not the one we measured before. */
+function changedPlace(header: Element): Place[] {
+  const place = places.get(header);
+  const width = header.getBoundingClientRect().width;
+  if (!place || !width || Math.abs(width - place.width) < 1) return [];
+  place.width = width;
+  return place.inRow && place.btn.isConnected ? [place] : [];
+}
+
+/** Runs after layout, for all changed headers at once. */
+function measure(headers: Element[]): void {
+  let left = headers.flatMap(changedPlace);
+  for (const mode of ['row', 'tight', 'gap'] as const) left = withoutRoom(left, mode);
+  left.forEach((place) => put(place, 'out'));
 }
 
 /** Put `btn` in the header that holds `menu`. False: there is no such header. */
@@ -183,7 +225,7 @@ export function placeAfterTitle(btn: HTMLElement, title: HTMLElement): boolean {
 
 function start(place: Place): void {
   place.btn.classList.add('cqd-in-header');
-  put(place, true);
+  put(place, 'row');
   places.set(place.header, place);
   if (typeof ResizeObserver === 'undefined') return;
   observer ??= new ResizeObserver((entries) => measure(entries.map((entry) => entry.target)));

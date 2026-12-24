@@ -29,11 +29,16 @@ export function isAutoChoice(stored: unknown): boolean {
   return !isEngineMode(stored);
 }
 
-/** True when the page shows file cards and no engine put a button on any. */
+const isShown = (el: Element) => el.getClientRects().length > 0;
+
+/**
+ * True when the page shows file cards and no engine put a button on any. Google
+ * keeps earlier pages in the document, so a button that is not shown does not count.
+ */
 export function pageLacksButtons(root: ParentNode = document): boolean {
-  if (root.querySelector(ANY_FILE_BUTTON)) return false;
+  if ([...root.querySelectorAll(ANY_FILE_BUTTON)].some(isShown)) return false;
   return [...root.querySelectorAll<HTMLAnchorElement>(CARD_LINKS)].some(
-    (link) => FILE_URL.test(link.href) && link.getClientRects().length > 0,
+    (link) => FILE_URL.test(link.href) && isShown(link),
   );
 }
 

@@ -111,6 +111,23 @@ describe('v2 Download All group machine (z57 S3)', () => {
     vi.useRealTimers();
   });
 
+  it('runs from the page header, outside the post, with only the files of that post', () => {
+    makePost(3, 'earlier-page');
+    const { group, files } = makePost(2, 'details');
+    const post = files[0].parentElement!;
+    const main = document.createElement('main');
+    const header = document.createElement('header');
+    header.append(group);
+    main.append(header, post);
+    document.body.append(main);
+
+    ensurePostClickWiring(post, 'details');
+    ensurePostClickWiring(post, 'details');
+    group.click();
+    vi.advanceTimersByTime(PER_FILE_STAGGER_MS * 6);
+    expect(requested).toHaveLength(2);
+  });
+
   it('starts a staggered run: one download:requested per file, 1 s apart', () => {
     const { group } = makePost(3);
     handleDownloadAllClickV2('post-1', group);

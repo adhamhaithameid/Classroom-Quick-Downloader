@@ -854,12 +854,16 @@ function applyInitialAccordionVisibility(postElement: HTMLElement, button: HTMLE
   }
 }
 
+/** After a run with failures the button says "Try again": only those files. */
+function filesToRun(group: GroupState) {
+  const files = [...group.files.values()];
+  return group.activated ? files.filter((file) => file.failed) : files;
+}
+
 function handleDownloadAllClick(group: GroupState): void {
   if (group.isBusy) return;
-  // After a run with failures the button says "Try again": only those files.
-  const failed = [...group.files.values()].filter((file) => file.failed);
-  if (group.activated && failed.length === 0) return;
-  const files = group.activated ? failed : [...group.files.values()];
+  const files = filesToRun(group);
+  if (files.length === 0) return;
 
   group.activated = true;
   group.isBusy = true;

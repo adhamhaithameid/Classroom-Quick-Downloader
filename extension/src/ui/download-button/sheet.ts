@@ -363,6 +363,14 @@ export const BUTTON_SHEET = `
 /* No room beside the title: a line of its own under the header. */
 .cqd-btn${GROUP}.cqd-own-line { display: flex; margin-block: 8px; margin-inline: auto 8px; }
 
+/* A closed Classwork row stays one line high. */
+:has([aria-expanded="false"]:not([aria-haspopup])) + .cqd-btn${GROUP}.cqd-own-line { display: none; }
+/* Room for the words only: the number of files stays in the label. */
+.cqd-btn${GROUP}.cqd-tight .cqd-download-all-sub { display: none; }
+/* In the gap before the due date: over the row, so no text moves. */
+.cqd-btn${GROUP}.cqd-in-gap { position: absolute; inset-block: 0; margin-block: auto; }
+:has(> .cqd-btn.cqd-in-gap) { position: relative; }
+
 /* Beside the class name, over the empty part of the bar: it takes no room, so
    the class name keeps its full width. */
 .cqd-btn${GROUP}.cqd-over-space { margin-inline-end: -400px; }

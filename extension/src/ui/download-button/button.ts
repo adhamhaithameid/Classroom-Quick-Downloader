@@ -237,13 +237,20 @@ export function setDownloadButtonState(
   }
   if (sub) sub.textContent = words.sub;
 
-  // The name has to hold the visible words (WCAG 2.5.3), the file, and what a
-  // click does while the button works.
-  const name = [words.label, scope === 'file' ? button.dataset.cqdName : '', words.sub, busy ? uiText.cancel() : ''];
-  button.setAttribute('aria-label', name.filter(Boolean).join(', '));
-  button.title = scope === 'file' ? [button.dataset.cqdName, words.sub].filter(Boolean).join('\n') : '';
+  setName(button, words, busy);
 
   if (state !== previous && button === document.activeElement) announce(button.getAttribute('aria-label') ?? '');
+}
+
+/**
+ * The name has to hold the visible words (WCAG 2.5.3), the file, and what a
+ * click does while the button works.
+ */
+function setName(button: HTMLElement, words: { label: string; sub: string }, busy: boolean): void {
+  const isFile = scopeOf(button) === 'file';
+  const file = isFile ? button.dataset.cqdName : '';
+  button.setAttribute('aria-label', [words.label, file, words.sub, busy ? uiText.cancel() : ''].filter(Boolean).join(', '));
+  button.title = isFile ? [file, words.sub].filter(Boolean).join('\n') : '';
 }
 
 /** How far the green fills a post or class button, 0 to 1. */

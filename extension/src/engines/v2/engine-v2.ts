@@ -87,6 +87,7 @@ import { getEngineBase } from '../engine-base';
 import { profileOf } from '../engine-profile';
 import { accountFromUrl } from '../../core/acquire/resolve-target';
 import { fileLinkOf, fileTitleOf, findFileElements } from '../../detect/structure/file-link';
+import { findShownPage, isOnHiddenPage, samePage, type ShownPage } from '../../detect/structure/shown-page';
 import { clearFoundPosts, POST_ROOT_SELECTOR, postIdOf, stampFoundPosts } from '../../detect/structure/post-root';
 import { renderFlagBadge, removeAllV2Badges } from '../../v2/render/flag-renderer';
 import { removeFlagStyles } from '../../v2/render/flag-styles';
@@ -147,6 +148,9 @@ const POST_READY_SELECTOR = '[data-stream-item-id]';
 const DETAILS_READY_SELECTOR =
   '[data-stream-item-id], a[href*="drive.google.com"], a[href*="docs.google.com"]';
 
+/** Google can swap the pages after the address changed: look again, a few times. */
+const SHOWN_PAGE_CHECKS_MS = [300, 1000, 2500, 5000];
+
 /** Pages that list many posts. */
 const FEED_VIEWS: ReadonlySet<string> = new Set(['stream', 'classwork_list', 'classwork_topic']);
 
@@ -185,6 +189,8 @@ export class EngineV2 implements CQDEngine {
   /** v3-base: posts that ever carried API-only files (marker-free label match). */
   private postsWithApiFiles: Set<string> = new Set();
   private elementToPostId: WeakMap<HTMLElement, string> = new WeakMap();
+  /** The page on screen at the last full scan. Earlier pages stay in the document. */
+  private shownPage: ShownPage = { root: null, hidden: new Set() };
   /** Plan P4: counter for ids of post elements without data-stream-item-id. */
   private fallbackSeq = 0;
 
@@ -280,7 +286,17 @@ export class EngineV2 implements CQDEngine {
       await this.waitForContentReady(signal);
       if (!signal.aborted) {
         this.fullScan();
+        this.recheckShownPage(signal);
       }
+    }
+  }
+
+  private recheckShownPage(signal: AbortSignal): void {
+    for (const delay of SHOWN_PAGE_CHECKS_MS) {
+      setTimeout(() => {
+        if (signal.aborted || !this.isActive || this.signal !== signal) return;
+        if (!samePage(this.shownPage, findShownPage())) this.fullScan();
+      }, delay);
     }
   }
 
@@ -517,7 +533,8 @@ export class EngineV2 implements CQDEngine {
 
     // 1. INGEST the touched posts (same per-post pipeline as fullScan).
     for (const postEl of affectedPosts) {
-      this.ingestPost(postEl);
+      if (isOnHiddenPage(this.shownPage, postEl)) affectedPosts.delete(postEl);
+      else this.ingestPost(postEl);
     }
 
     // 2. CLEANUP — drop posts whose element left the DOM (removal parity
@@ -644,7 +661,11 @@ export class EngineV2 implements CQDEngine {
     // The scorer tries L1 (data-attr) first, falls back through L2-L5
     const postResult = this.postScorer.queryAll(document.body);
     const foundPosts = this.stampPostsGoogleDidNotMark();
-    const postElements = foundPosts.length > 0 ? foundPosts : postResult.allElements;
+    const page = (this.shownPage = findShownPage());
+    for (const box of page.hidden) removeAllV2Buttons(box as HTMLElement);
+    const postElements = (foundPosts.length > 0 ? foundPosts : postResult.allElements).filter(
+      (el) => !isOnHiddenPage(page, el),
+    );
 
     // Track which posts we've seen this scan (for cleanup)
     const seenPostIds = new Set<string>();
@@ -678,6 +699,7 @@ export class EngineV2 implements CQDEngine {
         v3Keys ? driveFileKeys(f) : [f.canonicalId];
       const covered = new Set<string>();
       for (const p of this.postMap.values()) {
+        if (isOnHiddenPage(page, p.element)) continue;
         if (
           v3Keys &&
           !p.id.startsWith('details:') &&
@@ -692,9 +714,9 @@ export class EngineV2 implements CQDEngine {
           for (const k of keysOf(f)) covered.add(k);
         }
       }
-      const bodyFiles = this.discoverFiles(document.body);
+      const bodyFiles = page.root ? this.discoverFiles(page.root) : [];
       const uncovered = bodyFiles.filter((f) => !keysOf(f).some((k) => covered.has(k)));
-      if (uncovered.length > 0) {
+      if (page.root && uncovered.length > 0) {
         // The synthetic post OWNS the details page ("the post is the entire
         // page content"). Drop the empty leftover SPA posts: their per-post
         // stale-button cleanup runs AFTER render and would delete the
@@ -714,16 +736,16 @@ export class EngineV2 implements CQDEngine {
         if (!post) {
           post = {
             id: detailsId,
-            element: document.body,
+            element: page.root,
             viewKind: this.currentView,
             files: [],
             flags: null,
             lastScannedAt: 0,
           };
           this.postMap.set(detailsId, post);
-          this.elementToPostId.set(document.body, detailsId);
         }
-        post.element = document.body;
+        post.element = page.root;
+        this.elementToPostId.set(page.root, detailsId);
         post.lastScannedAt = Date.now();
         // v3-base: carry the post's API-only files (no DOM anchor, so the
         // body scan never sees them); canonical ids make the covered/known
@@ -734,7 +756,7 @@ export class EngineV2 implements CQDEngine {
           ...uncovered,
           ...keptApi.filter((f) => !driveFileKeys(f).some((k) => uncoveredKeys.has(k))),
         ];
-        post.flags = this.detectFlags(document.body, detailsId);
+        post.flags = this.detectFlags(page.root, detailsId);
         seenPostIds.add(detailsId);
       }
     }
@@ -1186,9 +1208,9 @@ export class EngineV2 implements CQDEngine {
       return;
     }
 
-    // A details page has no post element, only <body>: a frame around the whole
-    // window says nothing, and its badge is cut off in the corner.
-    if (postNode.element === document.body) return;
+    // This post is the whole details page: a frame around the window says
+    // nothing, and its badge is cut off in the corner.
+    if (postId.startsWith('details:')) return;
 
     try {
       renderFlagBadge(decision, postNode.element);
@@ -1547,7 +1569,7 @@ export class EngineV2 implements CQDEngine {
     // delegated handler routing clicks into the download pipeline.
     for (const post of postList) {
       try {
-        ensurePostClickWiring(post.element);
+        ensurePostClickWiring(post.element, post.id);
       } catch (err) {
         console.warn(`[Engine V2] Click wiring failed for post ${post.id}:`, err);
       }

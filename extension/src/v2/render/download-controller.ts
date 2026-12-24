@@ -31,7 +31,7 @@ import {
   isCancelArmed,
   setDownloadButtonState,
 } from '../../ui/download-button/button';
-import { setupDelegatedClickHandler } from './button-renderer';
+import { findGroupButton, setupDelegatedClickHandler } from './button-renderer';
 
 // ============================================================================
 // MODULE STATE — one page-wide instance, wired by v2_bootstrap
@@ -144,9 +144,22 @@ export function onSettled(
  * EngineV2.renderPlacedButtons: the render step owns the button lifecycle,
  * so the click wiring lives in the same seam.
  */
-export function ensurePostClickWiring(postEl: HTMLElement): void {
+export function ensurePostClickWiring(postEl: HTMLElement, postId?: string): void {
+  wireClicks(postEl);
+  const group = postId ? findGroupButton(postEl, postId) : null;
+  if (!group) return;
+  groupPosts.set(group, postEl);
+  // In the page header, outside the post: the post's listener cannot hear it.
+  if (!postEl.contains(group)) wireClicks(group);
+}
+
+/** The post each "Download post" button belongs to, wherever the button is. */
+const groupPosts = new WeakMap<HTMLButtonElement, HTMLElement>();
+export const postOfGroupButton = (button: HTMLButtonElement): HTMLElement | undefined => groupPosts.get(button);
+
+function wireClicks(root: HTMLElement): void {
   setupDelegatedClickHandler(
-    postEl,
+    root,
     (fileId, url, name, ext, button) => {
       handleSingleDownloadClickV2(button, fileId, url, name, ext);
     },

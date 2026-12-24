@@ -41,6 +41,7 @@ import {
   handleSingleDownloadClickV2,
   isRequestInFlight,
   onSettled,
+  postOfGroupButton,
   setDownloadAllHandler,
   type DownloadRuntime,
 } from './download-controller';
@@ -288,8 +289,9 @@ function startRun(postId: string, groupButton: HTMLButtonElement): boolean {
   // parentElement fallback scoped the enumeration to the button's own
   // wrapper — zero files, no run. Body is the correct scope there ("the
   // post is the entire page content"); closest() still wins in post views.
-  const root =
-    groupButton.closest<HTMLElement>(POST_ROOT_SELECTOR) ?? document.body;
+  // A button in the page header knows its post, so files of an earlier page
+  // that Google keeps in the document never join the run.
+  const root = postOfGroupButton(groupButton) ?? groupButton.closest<HTMLElement>(POST_ROOT_SELECTOR) ?? document.body;
 
   // Enumerate the group's single-file buttons from the DOM (self-contained —
   // no engine coupling), deduped by canonical file id.
