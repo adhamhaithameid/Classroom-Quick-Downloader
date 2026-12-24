@@ -2254,7 +2254,7 @@ export class DownloadsDurable {
   private state: DurableObjectState;
   private env: Env;
   private data: DurableStateShape | null = null;
-  private loaded: Promise<void>;
+  private loaded: Promise<void> | null = null;
 
   // Live stats websocket bookkeeping (in-memory only; never persisted).
   // livePushLastAt bounds pushes to one per LIVE_PUSH_MIN_INTERVAL_MS;
@@ -2266,7 +2266,18 @@ export class DownloadsDurable {
   constructor(state: DurableObjectState, env: Env) {
     this.state = state;
     this.env = env;
-    this.loaded = this.load();
+    // The first request reports a failure; without this catch it is unhandled.
+    this.ensureLoaded().catch(() => {});
+  }
+
+  /* A failed load must not stay cached. When storage refuses one read (daily
+   * row quota), every later request would fail until the object restarts. */
+  private ensureLoaded(): Promise<void> {
+    this.loaded ??= this.load().catch((error: unknown) => {
+      this.loaded = null;
+      throw error;
+    });
+    return this.loaded;
   }
 
   // ---------------------------------------------------------------------------
@@ -3569,7 +3580,7 @@ export class DownloadsDurable {
   // ---------------------------------------------------------------------------
 
   async fetch(request: Request): Promise<Response> {
-    await this.loaded;
+    await this.ensureLoaded();
 
     // Quota guard counts EVERY request to this singleton (not just /track) so
     // the emergency cutoff lands before Cloudflare's account-level wall.
@@ -3761,7 +3772,7 @@ export class DownloadsDurable {
   // ---------------------------------------------------------------------------
 
   async alarm(): Promise<void> {
-    await this.loaded;
+    await this.ensureLoaded();
     const now = Date.now();
     this.ensureRequestDay();
 
@@ -3874,6 +3885,16 @@ export class DownloadsDurable {
     this.state.waitUntil(this.notifyHealthIfNeeded(health).catch(() => {}));
   }
 
+  private nextDailyFlushAt(): number {
+    const now = Date.now();
+    const next = new Date(now);
+    next.setUTCHours(0, 15, 0, 0);
+    if (next.getTime() <= now) {
+      next.setUTCDate(next.getUTCDate() + 1);
+    }
+    return next.getTime();
+  }
+
   /**
    * Schedule an alarm for the next 00:15 UTC daily flush — shortly after the
    * free-plan request quota resets at midnight, so the flush lands in a fresh
@@ -3881,14 +3902,7 @@ export class DownloadsDurable {
    * Called after each alarm to ensure continuous scheduling.
    */
   private async scheduleNextMidnightAlarm(): Promise<void> {
-    const now = new Date();
-    const next = new Date(now);
-    next.setUTCHours(0, 15, 0, 0);
-    if (next.getTime() <= now.getTime()) {
-      next.setUTCDate(next.getUTCDate() + 1);
-    }
-
-    const alarmTime = next.getTime();
+    const alarmTime = this.nextDailyFlushAt();
 
     // Only set if no alarm is scheduled, if this is earlier, or if the stored
     // alarm is already in the past (fired or missed) — a stale past alarm must
@@ -3896,7 +3910,7 @@ export class DownloadsDurable {
     const currentAlarm = await this.state.storage.getAlarm();
     if (!currentAlarm || currentAlarm < Date.now() || currentAlarm > alarmTime) {
       await this.state.storage.setAlarm(alarmTime);
-      logEvent("info", "alarm_scheduled_next_daily_flush", { at: next.toISOString() });
+      logEvent("info", "alarm_scheduled_next_daily_flush", { at: new Date(alarmTime).toISOString() });
     }
   }
 
@@ -3943,8 +3957,11 @@ export class DownloadsDurable {
   }
 
   private async scheduleAlarmAtEarliest(targetAt: number): Promise<void> {
-    const safeTarget = clampInt(targetAt, 1, Number.MAX_SAFE_INTEGER, 0);
-    if (safeTarget <= 0) return;
+    const requestedAt = clampInt(targetAt, 1, Number.MAX_SAFE_INTEGER, 0);
+    if (requestedAt <= 0) return;
+    // The daily flush alarm is never later than this, and alarm() arms the
+    // other deadlines again, so one write covers both schedules.
+    const safeTarget = Math.min(requestedAt, this.nextDailyFlushAt());
     const currentAlarm = await this.state.storage.getAlarm();
     // A stored alarm in the past is stale (missed while the DO was evicted),
     // not an "earlier deadline": keeping it would block the new target here,
