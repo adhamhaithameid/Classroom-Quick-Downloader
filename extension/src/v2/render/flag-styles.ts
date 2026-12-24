@@ -24,6 +24,8 @@
  * @since v4.0.0
  */
 
+import { FLAG_BADGE_CSS } from '../../ui/flag-badge-css';
+
 // ============================================================================
 // STYLE ID — Prevents duplicate injection
 // ============================================================================
@@ -37,11 +39,10 @@ const V2_FLAG_STYLE_ID = 'cqd-v2-flag-styles';
 const V2_FLAG_CSS = `
 /* ====================================================================
    CQD V2 — Flag Badge Styles (V1 .cqd-flag markup contract, z57 S4)
-   Edge-ribbon pills, overlay frames, hover expansion, dark + RTL.
+   The badges come from src/ui/flag-badge-css.ts; this adds the frames.
    ==================================================================== */
 
 :root {
-  --cqd-flag-transition: height 0.25s ease, border-radius 0.25s ease, box-shadow 0.25s ease;
   --cqd-color-comment: #9B00FF;
   --cqd-color-edited: #007F8D;
 }
@@ -51,95 +52,7 @@ body.cqd-theme-dark {
   --cqd-color-edited: #00D6EE;
 }
 
-/* --- Base edge-ribbon pill (V1 .cqd-flag) --- */
-.cqd-flag {
-  position: absolute;
-  top: 7px;
-  z-index: 9999;
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-  height: 30px;
-  width: 30px;
-  border-radius: 9999px;
-  border: none;
-  cursor: pointer;
-  overflow: hidden;
-  padding: 0;
-  transition: var(--cqd-flag-transition);
-  white-space: nowrap;
-}
-
-.cqd-flag:hover {
-  height: 60px;
-  border-radius: 15px;
-  z-index: 10000;
-}
-
-.cqd-flag-icon {
-  flex-shrink: 0;
-  width: 30px;
-  height: 30px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.cqd-flag-text {
-  opacity: 0;
-  max-height: 0;
-  overflow: hidden;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  font-size: 13px;
-  font-weight: 600;
-  text-align: center;
-  transition: opacity 0.25s ease, max-height 0.25s ease;
-}
-
-.cqd-flag:hover .cqd-flag-text {
-  opacity: 1;
-  max-height: 20px;
-}
-
-/* --- Comment badge (purple) --- */
-.cqd-comment-badge {
-  background-color: var(--cqd-color-comment);
-  color: #ffffff;
-}
-
-body[data-cqd-dir="ltr"] .cqd-comment-badge {
-  left: 0;
-  transform: translateX(-50%);
-}
-
-body[data-cqd-dir="rtl"] .cqd-comment-badge {
-  right: 0;
-  transform: translateX(50%);
-}
-
-/* --- Edited badge (teal) --- */
-.cqd-edited-badge {
-  background-color: var(--cqd-color-edited);
-  color: #ffffff;
-}
-
-body[data-cqd-dir="ltr"] .cqd-edited-badge {
-  left: 0;
-  transform: translateX(-50%);
-}
-
-body[data-cqd-dir="rtl"] .cqd-edited-badge {
-  right: 0;
-  transform: translateX(50%);
-}
-
-.cqd-edited-icon svg {
-  width: 18px;
-  height: 18px;
-  stroke: currentColor;
-}
-
+${FLAG_BADGE_CSS}
 /* --- Overlay frame (inset ring around the post) --- */
 .cqd-overlay-container {
   position: absolute;
@@ -167,54 +80,6 @@ body[data-cqd-dir="rtl"] .cqd-edited-badge {
   box-shadow:
     inset 0 0 0 2px #FF4036,
     0 0 12px rgba(255, 64, 54, 0.70);
-}
-
-/* --- Both badge (combined pill inside the overlay) --- */
-.cqd-both-badge {
-  background: #FF4036;
-  color: #ffffff;
-  flex-direction: row;
-  align-items: center;
-  width: auto;
-  min-width: 30px;
-  padding: 0 8px;
-  gap: 2px;
-}
-
-body[data-cqd-dir="ltr"] .cqd-both-badge {
-  left: 0;
-  transform: translateX(-50%);
-}
-
-body[data-cqd-dir="rtl"] .cqd-both-badge {
-  right: 0;
-  transform: translateX(50%);
-}
-
-.cqd-both-section {
-  display: inline-flex;
-  align-items: center;
-}
-
-.cqd-both-icon {
-  width: 18px;
-  height: 18px;
-  background-size: 18px 18px;
-  background-repeat: no-repeat;
-  background-position: center;
-}
-
-.cqd-both-value {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  font-size: 12px;
-  font-weight: 600;
-  margin-inline-start: 2px;
-}
-
-.cqd-both-plus {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  font-size: 12px;
-  font-weight: 600;
 }
 
 /* --- Dark theme (badges carry .cqd-theme-dark) --- */
