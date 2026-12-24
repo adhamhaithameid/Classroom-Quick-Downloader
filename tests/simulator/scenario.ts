@@ -33,6 +33,10 @@ export interface LinkSpec {
 export type AttachmentSpec = LinkSpec;
 
 export interface PostSpec {
+  /** Classwork only: draws the row as the live page does, with this due text. */
+  due?: string;
+  /** Title of a Classwork row. */
+  title?: string;
   id: string;
   author?: string;
   body?: string;
@@ -129,7 +133,7 @@ export function streamPath(courseId = COURSE_ID): string {
 }
 
 export function classworkPath(courseId = COURSE_ID): string {
-  return `/u/0/c/${courseId}/t/all`;
+  return `/u/0/w/${courseId}/t/all`;
 }
 
 export function assignmentDetailsPath(assignmentId: string, courseId = COURSE_ID): string {

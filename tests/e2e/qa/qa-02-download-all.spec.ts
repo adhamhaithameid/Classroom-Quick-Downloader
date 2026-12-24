@@ -19,10 +19,11 @@ import {
   SELECTORS,
   projectBrowser,
 } from "./harness";
-import { createScenario, streamPath, drive } from "../../simulator/scenario";
+import { classworkPath, createScenario, streamPath, drive } from "../../simulator/scenario";
 import { installSimulator } from "../../simulator/server";
 
 const STREAM = streamPath();
+const CLASSWORK = classworkPath();
 const RUNBOOK_REF = "RUNBOOK Download All behavior; GOLDEN surfaces";
 
 function scenario() {
@@ -60,6 +61,21 @@ function scenario() {
           },
         ],
       },
+      {
+        path: CLASSWORK,
+        kind: "classwork",
+        posts: [
+          { id: "cw-short", title: "Week 1", due: "Edited Aug 14", attachments: [drive("cw-1", "one.pdf"), drive("cw-2", "two.pdf")] },
+          {
+            id: "cw-long",
+            title: "Chapter 7 reading, worksheet and answers for the group that meets on Thursday",
+            due: "Due Dec 18, 2026, 11:59 PM",
+            comments: 3,
+            attachments: [drive("cw-3", "three.pdf"), drive("cw-4", "four.pdf")],
+          },
+          { id: "cw-no-date", title: "Slides", due: "", attachments: [drive("cw-5", "five.pdf"), drive("cw-6", "six.pdf")] },
+        ],
+      },
     ],
   });
 }
@@ -90,9 +106,9 @@ test.describe("qa-02 download all", () => {
     await closeQa?.();
   });
 
-  test("Download post is in the same free place in every engine, wide and narrow", async () => {
+  for (const [surface, path] of [["Stream", STREAM], ["Classwork", CLASSWORK]]) test(`${surface}: Download post is in the same free place in every engine, wide and narrow`, async () => {
     test.setTimeout(180_000);
-    await runCheck(test.info(), page, capture, "qa-02-place", RUNBOOK_REF, async (check) => {
+    await runCheck(test.info(), page, capture, `qa-02-place-${surface.toLowerCase()}`, RUNBOOK_REF, async (check) => {
       if (projectBrowser(test.info().project.name) !== "chromium") {
         check.skip("HARNESS: switching the engine from the test needs the extension service worker (Chromium only)");
         return;
@@ -104,7 +120,7 @@ test.describe("qa-02 download all", () => {
         await worker.evaluate((m) => chrome.storage.local.set({ cqdV2Mode: m }), mode);
         for (const width of [size.width, 380]) {
           await page.setViewportSize({ width, height: size.height });
-          await page.reload({ waitUntil: "domcontentloaded" });
+          await page.goto(`https://classroom.google.com${path}`, { waitUntil: "domcontentloaded" });
           await expect(page.locator(SELECTORS.downloadAllButton)).toHaveCount(3, { timeout: 20_000 });
           await page.waitForTimeout(1_000);
           const places = await page.evaluate((sel) => {
@@ -113,23 +129,28 @@ test.describe("qa-02 download all", () => {
             return [...document.querySelectorAll<HTMLElement>(sel)].map((btn) => {
               const box = btn.getBoundingClientRect();
               const card = btn.closest("[data-stream-item-id]")!;
-              const others = [...card.querySelectorAll<HTMLElement>(".author-row, .meta-row, p, a, [aria-haspopup]")];
+              const others = [...card.querySelectorAll<HTMLElement>(".author-row, .meta-row, .Cx437e, .wCDkmf, p, a, [aria-haspopup]")];
               const range = document.createRange();
               const covered = others.filter((el) => {
                 range.selectNodeContents(el);
                 return [...range.getClientRects(), ...(el.matches("p, div") ? [] : [el.getBoundingClientRect()])].some((r) => hit(box, r as DOMRect));
               });
               const edge = card.getBoundingClientRect();
+              btn.scrollIntoView({ block: "center" });
+              const now = btn.getBoundingClientRect();
+              const top = document.elementFromPoint(now.left + now.width / 2, now.top + now.height / 2);
               return {
                 x: Math.round(edge.right - box.right),
                 y: Math.round(box.top - edge.top),
                 free: covered.length === 0 && box.left >= edge.left && box.right <= edge.right,
+                clickable: btn.contains(top),
               };
             });
           }, SELECTORS.downloadAllButton);
           check.assert(`${mode}, ${width}px: nothing is covered`, places.every((p) => p.free), JSON.stringify(places));
+          check.assert(`${mode}, ${width}px: a click reaches the button`, places.every((p) => p.clickable), JSON.stringify(places));
           seen[`${mode}-${width}`] = JSON.stringify(places);
-          await check.screenshot(`place-${mode}-${width}`);
+          await check.screenshot(`place-${surface}-${mode}-${width}`);
         }
       }
       await page.setViewportSize(size);
@@ -137,7 +158,7 @@ test.describe("qa-02 download all", () => {
         const at = (mode: string) => seen[`${mode}-${width}`];
         check.assert(`one place for all engines at ${width}px`, at("legacy") === at("auto") && at("v2") === at("auto"), `${at("auto")} / ${at("legacy")}`);
       }
-      await page.reload({ waitUntil: "domcontentloaded" });
+      await page.goto(`https://classroom.google.com${STREAM}`, { waitUntil: "domcontentloaded" });
       await expect(page.locator(SELECTORS.downloadAllButton)).toHaveCount(3, { timeout: 20_000 });
     });
   });

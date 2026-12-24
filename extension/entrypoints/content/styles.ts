@@ -231,18 +231,6 @@ export function injectStyles(): void {
       z-index: 1;
     }
 
-    /* Classwork tab: ensure header row has proper flex display for button placement */
-    li[data-stream-item-id] .jWCzBe.gmNu1d {
-      display: flex !important;
-      flex-wrap: wrap !important;
-      align-items: center !important;
-    }
-
-    /* Classwork tab: button styling within header */
-    li[data-stream-item-id] .cqd-download-all-btn {
-      margin-inline-end: 8px;
-    }
-
 ${FLAG_SHEET}
   `.trim();
   (document.head || document.documentElement).appendChild(style);
