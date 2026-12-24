@@ -144,6 +144,8 @@ describe('background/index', () => {
     start();
     await flushAsyncWork();
 
+    // 82gr: the worker reads the stored engineBase itself.
+    expect(chrome.storage.local.get).toHaveBeenCalledWith('cqdEngineBase');
     expect(ensureAnalyticsAlarm).toHaveBeenCalledTimes(1);
     // Free model: the startup remote-config fetch is removed entirely
     // (free-fleet /config traffic dropped to zero; Pro re-enables later).
