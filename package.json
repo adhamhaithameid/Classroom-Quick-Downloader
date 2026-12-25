@@ -65,6 +65,11 @@
     "test:live:unit": "playwright test --project=live-chromium tests/e2e/live/parse.spec.ts",
     "test:live:langs": "node tools/capture-classroom-languages.mjs",
     "test:live:langs:audit": "playwright test --project=live-chromium tests/e2e/live/language-reconcile.spec.ts",
+    "lab:build": "NODE_ENV=production pnpm -C extension exec wxt build -c wxt.lab.config.ts --mode lab -b chrome && NODE_ENV=production pnpm -C extension exec wxt build -c wxt.lab.config.ts --mode lab -b firefox",
+    "lab:signin": "node tests/e2e/live/lab/accounts.mjs open",
+    "lab:accounts": "node tests/e2e/live/lab/accounts.mjs check",
+    "lab:all": "node tests/e2e/live/lab/all.mjs",
+    "lab:selfcheck": "node tests/e2e/live/lab/selfcheck.mjs",
     "test:gate": "pnpm run test:strict && pnpm run test:e2e && pnpm run test:e2e:edge",
     "prepare": "husky"
   },
