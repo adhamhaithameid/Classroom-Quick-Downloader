@@ -4,6 +4,7 @@ import {
   buildDriveDownloadUrl,
   extractAuthUserFromClassroomPath,
   extractDriveIdFromClassroomUrl,
+  submissionTokenOfViewer,
 } from './url-classifier';
 import { STUDENT_WORK_HINT_EXT_PARAM, STUDENT_WORK_HINT_NAME_PARAM } from './constants';
 import { decodeHintToken, resolveStudentWorkUserHint } from './hint-token';
@@ -38,6 +39,11 @@ function resolveSubmissionHintCandidates(currentHref: string): string[] {
   const decoded = decodeHintToken(trimmed);
   if (decoded) out.add(decoded);
   return Array.from(out);
+}
+
+function submissionIdOfViewer(href: string): string | null {
+  const token = submissionTokenOfViewer(href);
+  return token && decodeHintToken(token);
 }
 
 function normalizeHintToken(value: string): string {
@@ -156,6 +162,22 @@ function scoreStringAgainstHints(haystackRaw: string, hints: ResolverHints): num
   if (hints.name && haystack.includes(hints.name)) score += 6;
   if (hints.ext && haystack.includes(`.${hints.ext}`)) score += 2;
   return score;
+}
+
+/**
+ * The new viewer (.../student/<id>/tg): the address names the submission, and
+ * the page marks the parts of that submission with the same id. A link outside
+ * of them can be the work of another student, so it is never used.
+ */
+function extractOfSubmission(doc: Document, submissionId: string): ExtractResolvedUrlResult | null {
+  const urls = new Set<string>();
+  for (const anchor of doc.querySelectorAll<HTMLAnchorElement>(`[data-submission-id="${CSS.escape(submissionId)}"] a[href]`)) {
+    if (!DRIVE_LINK_RE.test(anchor.href) && !DOCS_LINK_RE.test(anchor.href)) continue;
+    const url = normalizeCandidateUrl(anchor.href);
+    if (url) urls.add(url);
+  }
+  const [url] = urls;
+  return url && urls.size === 1 ? { url, source: 'anchor' } : null;
 }
 
 // scraping the DOM to find links, pls google don't change your HTML class names
@@ -410,6 +432,9 @@ export function extractResolvedDownloadUrl(
   doc: Document,
   currentHref: string,
 ): ExtractResolvedUrlResult | null {
+  const submissionId = submissionIdOfViewer(currentHref);
+  if (submissionId) return extractOfSubmission(doc, submissionId);
+
   const hints = resolveHintsFromHref(currentHref);
   const strictHintResolution = resolveStudentWorkUserHint(currentHref) !== null;
   const submissionHints = strictHintResolution

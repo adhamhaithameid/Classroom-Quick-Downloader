@@ -10,7 +10,7 @@ import { getSingleButtonState } from './utils';
 import { handleCancelAllClick, resetGroupVisuals } from './cancel-handler';
 import { createDownloadButton } from '../ui/download-button/button';
 import { findMenu, placeInHeader } from '../ui/download-button/header-place';
-import { isPageDark } from '../../entrypoints/content/theme';
+import { isPageDark } from '../ui/theme';
 
 // Forward declaration for circular dependency
 let scheduleRefreshFn: () => void;

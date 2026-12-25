@@ -131,7 +131,7 @@ async function loadDownloadAll() {
 
   vi.doMock('../entrypoints/content/styles', () => ({ injectStyles: vi.fn() }));
   vi.doMock('../entrypoints/content/i18n', () => ({ t: (key: string) => key }));
-  vi.doMock('../entrypoints/content/theme', () => ({ isPageDark: () => false }));
+  vi.doMock('../src/ui/theme', () => ({ isPageDark: () => false }));
   vi.doMock('../entrypoints/content/icons', () => ({
     CANCEL_ICON_SVG_URL: 'cancel',
     DOWNLOAD_ICON_SVG_URL: 'download',

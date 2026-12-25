@@ -1,9 +1,8 @@
 // filepath: extension/tests/v4-mode-gate.test.ts
 /**
  * S10 Task 4 — the engine-mode gate. The V1 self-starting stacks stay
- * inert while the engine mode is 'v2' (V2 renders), start normally on
- * every other mode ('legacy', 'shadow', and 'v3' — which the registry
- * runs as the V1+V2 shadow pair), and hot start/stop on live cqdV2Mode
+ * inert while V2 renders ('v2', 'v3', 'v4'), start normally in
+ * 'legacy' and 'shadow', and hot start/stop on live cqdV2Mode
  * storage flips. Uses the v1-entrypoint-domport.test.ts load idiom.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -129,11 +128,11 @@ describe('isV1Suppressed', () => {
     await expect(again()).resolves.toBe(false);
   });
 
-  it('is false for v3 — the registry falls back to the V1+V2 shadow pair', async () => {
+  it('is true for v3 — the V2 layer draws there, with or without the API', async () => {
     vi.resetModules();
     storedMode('v3');
     const { isV1Suppressed } = await import('../entrypoints/content/mode-gate');
-    await expect(isV1Suppressed()).resolves.toBe(false);
+    await expect(isV1Suppressed()).resolves.toBe(true);
   });
 
   it('empty storage follows DEFAULT_MODE (v4), so the V1 stacks stay off', async () => {
@@ -445,7 +444,7 @@ async function loadDownloadAllStack() {
 
   vi.doMock('../entrypoints/content/styles', () => ({ injectStyles: vi.fn() }));
   vi.doMock('../entrypoints/content/i18n', () => ({ t: (key: string) => key }));
-  vi.doMock('../entrypoints/content/theme', () => ({ isPageDark: () => false }));
+  vi.doMock('../src/ui/theme', () => ({ isPageDark: () => false }));
   vi.doMock('../entrypoints/content/icons', () => ({
     CANCEL_ICON_SVG_URL: 'cancel',
     DOWNLOAD_ICON_SVG_URL: 'download',
@@ -478,7 +477,7 @@ async function loadCommentFrameStack() {
   vi.doMock('../entrypoints/content/smart-detector', () => ({
     detectComments: vi.fn(() => ({ count: 0 })),
   }));
-  vi.doMock('../entrypoints/content/theme', () => ({ isPageDark: () => false }));
+  vi.doMock('../src/ui/theme', () => ({ isPageDark: () => false }));
   vi.doMock('../entrypoints/content/flags', () => ({
     subscribeToGlobalState,
     createCommentBadge: vi.fn(),
@@ -511,7 +510,7 @@ async function loadEditedFrameStack() {
     appendSvgFromString: vi.fn(),
   }));
   vi.doMock('../entrypoints/content/styles', () => ({ injectStyles: vi.fn() }));
-  vi.doMock('../entrypoints/content/theme', () => ({ isPageDark: () => false }));
+  vi.doMock('../src/ui/theme', () => ({ isPageDark: () => false }));
   vi.doMock('../entrypoints/content/i18n', () => ({
     t: (key: string) => key,
     getCurrentCachedLanguage: () => 'en',

@@ -21,7 +21,7 @@ vi.mock('../entrypoints/content/icons', () => ({
   CANCEL_ICON_SVG_URL: 'cancel.svg',
   DOWNLOAD_ICON_SVG_URL: 'download.svg',
 }));
-vi.mock('../entrypoints/content/theme', () => ({ isPageDark: () => false }));
+vi.mock('../src/ui/theme', () => ({ isPageDark: () => false }));
 
 function makeGroup(fileCount: number): { group: GroupState; buttons: HTMLButtonElement[] } {
   const root = document.createElement('div');

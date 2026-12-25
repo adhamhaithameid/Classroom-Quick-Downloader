@@ -65,4 +65,19 @@ describe('RouteWatcher (plan P1)', () => {
     vi.advanceTimersByTime(400);
     expect(calls).toEqual(['/c/COURSE_A', '/c/COURSE_C']);
   });
+
+  it('a page that never stops changing does not hold the route back', async () => {
+    document.head.innerHTML = '<title>Class</title>';
+    const calls: string[] = [];
+    watcher = new RouteWatcher((_k, _p, url) => calls.push(new URL(url).pathname));
+    watcher.start();
+    expect(calls).toEqual(['/c/COURSE_A']);
+
+    window.history.pushState({}, '', '/c/COURSE_B');
+    for (let ms = 0; ms < 600; ms += 100) {
+      document.body.append(document.createElement('i'));
+      await vi.advanceTimersByTimeAsync(100);
+    }
+    expect(calls).toEqual(['/c/COURSE_A', '/c/COURSE_B']);
+  });
 });

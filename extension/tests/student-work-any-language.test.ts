@@ -75,4 +75,20 @@ describe('student work in any language, with any class names', () => {
       expect(names()[0]).toContain('Unit 3: notes.pdf');
     },
   );
+
+  it('puts a button on every student file at the new address of the viewer', () => {
+    const base = 'https://classroom.google.com/u/1/c/C/a/A/submissions/by-status/and-sort-name';
+    const work = (student: string, label: string, title: string) => `
+      <div class="WkZsyc" data-submission-id="${student}"><div data-submission-id="${student}">
+        <a class="JkIgWb" aria-label="${label}" href="${base}/student/${student}/tg?hl=en"><div>${title}</div></a></div></div>`;
+    open(`${base}/all/all`, work('S1', 'Attachment: Image: a.png', 'a.png') + work('S2', 'Anhang: PDF: b.pdf', 'b.pdf')
+      + `<a href="${base}/student/S1">Student One</a>`);
+    expect(buttons()).toHaveLength(2);
+    byStatus.scanStudentWorkByStatus(document);
+    byStatus.scanStudentWorkByStatus(document);
+    expect(buttons()).toHaveLength(2); // it added two more with every scan
+    expect(buttons().every((btn) => btn.classList.contains('cqd-on-card'))).toBe(true); // else half of it is cut off
+    expect(names().join()).toContain('a.png');
+    expect(names().join()).toContain('b.pdf');
+  });
 });

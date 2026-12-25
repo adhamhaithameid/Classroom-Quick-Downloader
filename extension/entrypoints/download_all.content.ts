@@ -4,7 +4,7 @@ import { createDownloadButton, setDownloadButtonState } from '../src/ui/download
 import { showGroup } from '../src/ui/download-button/group-view';
 import { findMenu, placeInHeader } from '../src/ui/download-button/header-place';
 import { t } from './content/i18n';
-import { isPageDark } from './content/theme';
+import { isPageDark } from '../src/ui/theme';
 import { isClassworkPost, isTopicView } from './content/tab-detector';
 
 

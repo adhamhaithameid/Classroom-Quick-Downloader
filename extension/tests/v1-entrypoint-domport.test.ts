@@ -255,7 +255,7 @@ async function loadCommentFrame() {
     detectComments: () => ({ count: 0 }),
     detectEdited: () => ({ isEdited: false }),
   }));
-  vi.doMock('../entrypoints/content/theme', () => ({
+  vi.doMock('../src/ui/theme', () => ({
     isPageDark: () => false,
   }));
   vi.doMock('../entrypoints/content/flags', () => ({
@@ -399,7 +399,7 @@ async function loadEditedFrame() {
     detectComments: () => ({ count: 0 }),
     detectEdited: () => ({ isEdited: false }),
   }));
-  vi.doMock('../entrypoints/content/theme', () => ({
+  vi.doMock('../src/ui/theme', () => ({
     isPageDark: () => false,
   }));
   vi.doMock('../entrypoints/content/flags', () => ({

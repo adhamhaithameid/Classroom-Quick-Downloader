@@ -60,6 +60,7 @@ import { RouteWatcher, isClassroomUrl } from '../context/route-classifier';
 import { ShadowComparator, type ShadowCompareResult } from '../compat/shadow-compare';
 import { createEventBus, type EventBus } from '../../bus/event-bus';
 import type { CorrectionItem, PageTopicMap } from '../../contracts/topics';
+import { THEME_ATTRIBUTES, canChangeTheme, syncTheme } from '../../ui/theme';
 import { getPageDomPort } from '../../adapters/dom/mutation-observer-dom-port';
 import { DetectEngine } from '../../roles/detect-engine';
 import { ComputeEngine } from '../../roles/compute-engine';
@@ -464,10 +465,13 @@ export class Orchestrator {
           'aria-label',
           'class',
           'style',
+          ...THEME_ATTRIBUTES,
         ],
       },
       (mutations) => {
         if (!this.running) return;
+
+        if (mutations.some(canChangeTheme)) syncTheme();
 
         // Feed mutations to ALL active engines
         for (const engine of this.activeEngines) {

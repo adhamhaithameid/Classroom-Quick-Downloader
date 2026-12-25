@@ -153,4 +153,17 @@ describe('student_work/url-classifier', () => {
     expect(updated).toContain('cqd_sw_mode=iframe');
     expect(updated).not.toContain('cqd_sw_req=old');
   });
+
+  // Live lab, 2026-12-25: Google moved the viewer of student files to this address.
+  it.each([
+    ['/u/1/c/C/a/A/submissions/by-status/and-sort-name/student/S/tg?hl=en', true],
+    ['/u/1/c/C/a/A/submissions/by-status/and-sort-name/student/S/m/NTk3', true],
+    ['/c/C/a/A/submissions/by-status/and-sort-name/student/S/tg', true],
+    ['/u/1/c/C/a/A/submissions/flat/and-sort-name/student/S/m/NTk3?authuser=1', true],
+    ['/u/1/c/C/a/A/submissions/by-status/and-sort-name/student/S', false],
+    ['/u/1/c/C/a/A/submissions/by-status/and-sort-name/all/all', false],
+    ['/u/1/c/C/a/A/submissions/by-status/and-sort-name/done/all/tg', false],
+  ])('knows the file viewer at its new address: %s', (path, isFile) => {
+    expect(isStudentWorkAttachmentUrl(`https://classroom.google.com${path}`)).toBe(isFile);
+  });
 });

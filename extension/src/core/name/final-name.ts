@@ -21,7 +21,7 @@
  */
 
 import { renderNamingTemplate } from './template';
-import { deriveFileNameFromUrl, fileNameExtension, sanitizeFileName } from './sanitize';
+import { deriveFileNameFromUrl, fileNameExtension, sanitizeFileName, toSavablePath } from './sanitize';
 
 export const FALLBACK_BASE_NAME = 'classroom_download';
 
@@ -82,15 +82,15 @@ export function baseFileName(input: Omit<FinalNameInput, 'template' | 'now' | 'i
 /** The final relative path: template folders + the flat file name. */
 export function finalFileName(input: FinalNameInput): string {
   const base = baseFileName(input);
-  if (!input.template || !input.template.includes('{')) return base;
-  return (
+  if (!input.template || !input.template.includes('{')) return toSavablePath(base);
+  return toSavablePath(
     renderNamingTemplate(input.template, {
       course: input.course,
       type: input.kind,
       filename: base,
       now: input.now,
       index: input.index,
-    }) || base
+    }) || base,
   );
 }
 

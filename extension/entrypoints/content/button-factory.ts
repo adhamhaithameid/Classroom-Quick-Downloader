@@ -10,7 +10,7 @@ import { extractFileMeta } from './file-meta';
 import { getButtonState } from './button-state';
 import { handleCancelClick, handleSingleDownloadClick } from './download-handler';
 import { createDownloadButton as createSharedButton, isCancelArmed, settleOnCard } from '../../src/ui/download-button/button';
-import { isPageDark } from './theme';
+import { isPageDark } from '../../src/ui/theme';
 
 /**
  * Create a download button for an attachment.

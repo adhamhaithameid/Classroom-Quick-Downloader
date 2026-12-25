@@ -9,11 +9,7 @@
  * not start. Every other mode lets V1 behave exactly as before:
  *   - 'legacy' → V1 renders (rollback mode)
  *   - 'shadow' → V1 renders, V2 compares silently
- *   - 'v3'     → flag OFF: the registry falls back to the V1+V2 shadow
- *                pair until the identity permission lands, so V1 keeps
- *                rendering. Flag ON (engineBase='v3', engine-base.ts):
- *                the fallback is V2-only and V3 renders through the V2
- *                render layer, so the V1 stacks stay inert here too.
+ *   - 'v3'     → the V2 render layer draws, so the V1 stacks stay inert
  *
  * The flow:
  * 1. A V1 entrypoint wraps its start/stop pair in gateV1Stack()
@@ -42,7 +38,6 @@ import {
 import {
   ENGINE_BASE_STORAGE_KEY,
   applyStoredEngineBase,
-  getEngineBase,
 } from '../../src/engines/engine-base';
 import { profileOf } from '../../src/engines/engine-profile';
 import { isPageOnFallback, onPageFallbackChange } from '../../src/engines/auto/page-fallback';
@@ -51,23 +46,17 @@ import type { EngineMode } from '../../src/engines/types';
 export type { EngineMode };
 
 /**
- * The registry-alignment rule for V1 suppression: 'v2' always suppresses
- * (V2 runs alone there). 'v3' suppresses only when the engineBase flag is
- * ON — the registry's 'v3' fallback is then V2-only and V3 renders through
- * the V2 render layer, so the V1 stacks have no rendering job in 'v3'
- * (this also fixes the double-UI defect in v3 mode). With the flag OFF
- * this reduces to exactly the historical rule: mode === 'v2'.
+ * One engine draws, never two. In 'v3' the V2 render layer draws in every case,
+ * also when the API is not available. V1 used to start there as well, and each
+ * file got two buttons, one of them hidden.
  */
 function suppressesV1(mode: EngineMode): boolean {
-  if (mode === 'v3') return getEngineBase() === 'v3';
   return profileOf(mode).renderer === 'v2';
 }
 
 /**
  * True when the V1 self-starting stacks must stay inert (V2 renders).
  *
- * Suppression mirrors the registry's getActiveEngines() semantics via
- * suppressesV1(): mode 'v2', plus mode 'v3' when engineBase is 'v3'.
  * Storage-empty and invalid values fall back to DEFAULT_MODE.
  */
 export async function isV1Suppressed(): Promise<boolean> {

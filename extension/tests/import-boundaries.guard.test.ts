@@ -23,7 +23,6 @@ import { dirname, join, relative, resolve, sep } from 'node:path';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 const KNOWN_SRC_OFFENDERS = new Set([
-  'src/download-all/button-controller.ts',
   'src/student_work/button.ts',
   'src/v2/decision/keyword-loader.ts',
 ]);

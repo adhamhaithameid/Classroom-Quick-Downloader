@@ -29,6 +29,12 @@ describe('#940 Firefox filename', () => {
     expect(downloadOptions(0).filename).toBe('Lecture 1.pdf');
   });
 
+  it('passes a Mac screenshot name in a form that Firefox accepts', async () => {
+    const h = await loadFlowHarness({ isFirefox: true });
+    h.requestDownload(undefined, 'ff-202f', { name: 'Screenshot at 10.49.17\u202fPM.png', ext: 'png' });
+    expect(downloadOptions(0).filename).toBe('Screenshot at 10.49.17 PM.png');
+  });
+
   it('keeps an extension that is already in the title', async () => {
     const h = await loadFlowHarness({ isFirefox: true });
 

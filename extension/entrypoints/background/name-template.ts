@@ -17,6 +17,7 @@
  * the S1 chokepoint, never bypass it).
  */
 
+import { toSavablePath } from '../../src/core/name/sanitize';
 import { renderNamingTemplate } from '../../src/core/name/template';
 import { loadSettings, watchSettings } from '../../src/ui/settings/store';
 import { composeSuggestedFilename } from './url-helpers';
@@ -123,9 +124,8 @@ export function resolveDownloadFilename(
     knownExt: facts.finalExtension || facts.ext,
     mime: response.mime,
   });
-  return applyNamingTemplate(
-    { baseName, courseTitle: facts.courseTitle, kind: facts.kind },
-    getNamingTemplateSync(),
+  return toSavablePath(
+    applyNamingTemplate({ baseName, courseTitle: facts.courseTitle, kind: facts.kind }, getNamingTemplateSync()),
   );
 }
 

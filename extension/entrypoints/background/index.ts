@@ -41,9 +41,9 @@ import { createUpdateDotController, ensureUpdateCheckAlarm } from './update-dot'
 import { createIconUpdaters, isClassroomUrl, setActionIcon, GRAY_ICON_PATHS } from './icon-manager';
 import { extractDriveFileId } from './auth-utils';
 import { loadEngineBase } from '../../src/engines/engine-base';
-import { composeSuggestedFilename, getFilenameExt, buildUrlWithAuthUser } from './url-helpers';
+import { getFilenameExt, buildUrlWithAuthUser } from './url-helpers';
 import { sanitizeFileName } from '../../src/core/name/sanitize';
-import { applyNamingTemplate, getNamingTemplateSync, startNameTemplateWatcher } from './name-template';
+import { resolveDownloadFilename, startNameTemplateWatcher } from './name-template';
 import { cleanup, cleanupOrphanedPendingDownloads } from './cleanup';
 import { createProgressPoller, isTruncatedDownload } from './progress-poll';
 import { ensureAnalyticsAlarm } from './analytics-alarm';
@@ -103,6 +103,7 @@ import {
   STUDENT_WORK_RESOLVE_PUBLISH_TYPE,
   STUDENT_WORK_RESOLVE_RELAY_TYPE,
 } from '../../src/student_work/constants';
+import { isStudentWorkViewerPath } from '../../src/student_work/url-classifier';
 
 // =====================================================
 // MAIN ENTRYPOINT
@@ -158,7 +159,15 @@ interface StudentWorkResolvePublishMessage {
   payload: StudentWorkResolveResultPayload;
 }
 
-const STUDENT_WORK_VIEWER_URL_RE = /^https:\/\/classroom\.google\.com\/(?:u\/\d+\/)?g\/tg\//;
+/** Only the viewer of a student file may answer a resolve request. */
+function isStudentWorkViewerUrl(url: string): boolean {
+  try {
+    const { origin, pathname } = new URL(url);
+    return origin === 'https://classroom.google.com' && isStudentWorkViewerPath(pathname);
+  } catch {
+    return false;
+  }
+}
 
 function isStudentWorkResolvePublishMessage(value: unknown): value is StudentWorkResolvePublishMessage {
   if (!value || typeof value !== 'object') return false;
@@ -340,7 +349,7 @@ export default defineBackground(() => {
     if (sender.tab?.id == null) return false;
 
     const senderUrl = sender.url || sender.tab.url || '';
-    if (!STUDENT_WORK_VIEWER_URL_RE.test(senderUrl)) return false;
+    if (!isStudentWorkViewerUrl(senderUrl)) return false;
 
     try {
       chrome.tabs.sendMessage(sender.tab.id, {
@@ -629,21 +638,16 @@ export default defineBackground(() => {
       // template only adds the folder shape around it. Template-off users
       // (the default, and every free user until they pick one) see zero
       // change.
-      const baseName = composeSuggestedFilename({
-        name: pending.fileMeta?.name,
-        fallbackName: item.filename ? sanitizeFileName(item.filename) : undefined,
-        knownExt: pending.finalExtension || pending.fileMeta?.ext,
-        mime: actualMime,
-      });
-      const template = getNamingTemplateSync();
       suggest({
-        filename: applyNamingTemplate(
+        filename: resolveDownloadFilename(
           {
-            baseName,
+            name: pending.fileMeta?.name,
+            ext: pending.fileMeta?.ext,
+            finalExtension: pending.finalExtension,
             courseTitle: pending.fileMeta?.courseTitle,
             kind: pending.fileMeta?.kind,
           },
-          template,
+          { fallbackName: item.filename ? sanitizeFileName(item.filename) : undefined, mime: actualMime },
         ),
         conflictAction: 'uniquify',
       });

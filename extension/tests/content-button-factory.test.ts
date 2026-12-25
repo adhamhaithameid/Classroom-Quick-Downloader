@@ -29,7 +29,7 @@ async function loadButtonFactoryModule() {
     handleCancelClick,
     handleSingleDownloadClick,
   }));
-  vi.doMock('../entrypoints/content/theme', () => ({
+  vi.doMock('../src/ui/theme', () => ({
     isPageDark: () => false,
   }));
 
