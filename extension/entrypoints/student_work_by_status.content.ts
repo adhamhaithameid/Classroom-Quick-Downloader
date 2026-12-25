@@ -3,6 +3,7 @@ import { installReduceMotion } from './content/reduce-motion';
 import { extractFileMeta } from './content/file-meta';
 import { applyAttachmentName, isFolderLink, isSubmissionAttachment } from '../src/student_work/attachment-link';
 import { createStudentWorkButton } from '../src/student_work/button';
+import { settleOnCard } from '../src/ui/download-button/button';
 import {
   extractAuthUserFromClassroomPath,
   buildDriveDownloadUrl,
@@ -250,8 +251,8 @@ function placeButton(
 ): void {
   button.dataset.cqdSwBs = 'true';
   const host = resolveButtonHost(container, anchor);
-  ensurePositionedContainer(host);
   host.appendChild(button);
+  settleOnCard(button);
 }
 
 function getAttachmentCards(root: ParentNode): HTMLElement[] {
@@ -439,9 +440,11 @@ export function scanStudentWorkByStatus(root: ParentNode = document): void {
     const sourceUrl = resolvedDriveId
       ? buildDriveDownloadUrl(resolvedDriveId, authUser)
       : anchor.href;
+    // The button sits on the card, which can be outside of the attachment's own box.
+    const host = resolveButtonHost(container, anchor);
     const hasButton = resolvedDriveId
-      ? (hasButtonForDriveId(container, resolvedDriveId) || hasButtonForSourceUrl(container, sourceUrl))
-      : (hasButtonForAnchor(container, anchor) || hasButtonForSourceUrl(container, sourceUrl));
+      ? (hasButtonForDriveId(host, resolvedDriveId) || hasButtonForSourceUrl(host, sourceUrl))
+      : (hasButtonForAnchor(host, anchor) || hasButtonForSourceUrl(host, sourceUrl));
 
     if (anchor.getAttribute(SIDE_CAR_ATTR) === 'true') {
       if (hasButton) continue;
@@ -459,7 +462,6 @@ export function scanStudentWorkByStatus(root: ParentNode = document): void {
     button.dataset.cqdSwOriginalSourceUrl = anchor.href;
     if (resolvedDriveId) button.dataset.cqdSwFileId = resolvedDriveId;
     button.dataset.cqdName = sourceUrl;
-    const host = resolveButtonHost(container, anchor);
     button.dataset.cqdFileKey = deriveByStatusButtonFileKey(host, sourceUrl, resolvedDriveId || undefined);
     placeButton(container, anchor, button);
 

@@ -42,4 +42,10 @@ describe('new engine: final name', () => {
     expect(withResponseExtension('Biology/Lab.pdf', 'docx')).toBe('Biology/Lab.pdf');
     expect(withResponseExtension('Lab', undefined)).toBe('Lab');
   });
+
+  it('gives every browser a name it can save, in the folder too', () => {
+    const input = { name: '\u200fملخص\u202f1.pdf', course: 'Math\u200e 101', now: new Date(0) };
+    expect(finalFileName({ ...input, template: '' })).toBe('ملخص 1.pdf');
+    expect(finalFileName({ ...input, template: '{course}/{filename}' })).toBe('Math 101/ملخص 1.pdf');
+  });
 });

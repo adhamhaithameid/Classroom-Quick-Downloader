@@ -21,7 +21,6 @@ import {
   removeStaleButtons,
   removeAllV2Buttons,
   setupDelegatedClickHandler,
-  detectDarkMode,
   syncDownloadAllCount,
 } from '../src/v2/render/button-renderer';
 import { getFileIdAttr, getInjectedAttr } from '../src/v2/decision/file-placement';
@@ -640,33 +639,6 @@ describe('Button Renderer: Delegated Click Handler', () => {
 
     expect(onSingle).not.toHaveBeenCalled();
     expect(onAll).not.toHaveBeenCalled();
-  });
-});
-
-// ============================================================================
-// DARK MODE DETECTION
-// ============================================================================
-
-describe('Button Renderer: Dark Mode Detection', () => {
-  beforeEach(() => {
-    document.body.innerHTML = '';
-  });
-
-  it('returns false in default jsdom environment', () => {
-    // jsdom has no dark mode by default
-    expect(detectDarkMode()).toBe(false);
-  });
-
-  it('detects dark mode via data-theme attribute', () => {
-    document.body.setAttribute('data-theme', 'dark');
-    expect(detectDarkMode()).toBe(true);
-    document.body.removeAttribute('data-theme');
-  });
-
-  it('detects dark mode via class name', () => {
-    document.body.classList.add('dark-theme');
-    expect(detectDarkMode()).toBe(true);
-    document.body.classList.remove('dark-theme');
   });
 });
 

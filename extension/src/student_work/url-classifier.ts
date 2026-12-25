@@ -45,7 +45,17 @@ export function isStudentWorkByStatusRoute(pathname: string): boolean {
 export function isStudentWorkViewerPath(pathname: string): boolean {
   const segments = stripAuthUserPrefix(pathname);
   if (!segments) return false;
-  return segments[0] === 'g' && segments[1] === 'tg';
+  if (segments[0] === 'g' && segments[1] === 'tg') return true;
+  // Since 2026-12: .../submissions/by-status/and-sort-name/student/<id>/tg, and
+  // .../submissions/flat/and-sort-name/student/<id>/m/<file> for one exact file.
+  return hasStudentWorkBasePath(segments) && segments[7] === 'student' && (segments[9] === 'tg' || segments[9] === 'm');
+}
+
+/** The submission that a viewer at the new address shows, as it stands in the address. */
+export function submissionTokenOfViewer(rawUrl: string): string | null {
+  const { pathname } = new URL(rawUrl);
+  const segments = stripAuthUserPrefix(pathname);
+  return segments?.[0] === 'c' && isStudentWorkViewerPath(pathname) ? segments[8] : null;
 }
 
 export function isStudentWorkAttachmentUrl(rawUrl: string): boolean {

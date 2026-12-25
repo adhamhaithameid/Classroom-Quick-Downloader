@@ -12,7 +12,7 @@ import {
 } from '../../entrypoints/content/download-handler';
 import { createDownloadButton, isCancelArmed } from '../ui/download-button/button';
 import { t } from '../../entrypoints/content/i18n';
-import { isPageDark } from '../../entrypoints/content/theme';
+import { isPageDark } from '../ui/theme';
 import { pendingButtons } from '../../entrypoints/content/state';
 import { isStudentWorkAttachmentUrl } from './url-classifier';
 import { STUDENT_WORK_HINT_EXT_PARAM, STUDENT_WORK_HINT_NAME_PARAM } from './constants';

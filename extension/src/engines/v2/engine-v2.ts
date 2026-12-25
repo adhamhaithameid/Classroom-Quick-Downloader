@@ -70,10 +70,11 @@ import {
 } from '../../v2/selectors/selector-registry';
 import { engineRegistry } from '../engine-registry';
 import type { SelectorScorer } from '../../v2/selectors/selector-scorer';
-import { computePlacement, countSingleButtonEligibleFiles } from '../../v2/decision/file-placement';
+import { computePlacement, countSingleButtonEligibleFiles, getFileIdAttr } from '../../v2/decision/file-placement';
 import { scoreFlagsForPost } from '../../v2/decision/flag-scoring';
 import type { Detector } from '../../contracts/detection';
 import { keywordDetector } from '../../detect/keyword/keyword-detector';
+import { COMMENT_SECTION } from '../../detect/keyword/keyword-scoring';
 import { runComparison, installCompareGlobals } from '../../compare/compare-runner';
 import type { ScannedPost, ScannedFile } from '../../v2/model/dom-scanner';
 import { renderBatch, removeStaleButtons, removeAllV2Buttons, syncDownloadAllCount } from '../../v2/render/button-renderer';
@@ -160,6 +161,34 @@ export function readySelectorFor(view: ViewKind | null): string {
     view === 'announcement_detail'
     ? DETAILS_READY_SELECTOR
     : POST_READY_SELECTOR;
+}
+
+const isDownloadButton = (node: Node): boolean => (node as Element).matches('.cqd-download-btn, .cqd-download-all-btn');
+
+/** The user's own typing in the comment box does not change the count. */
+function changesCommentCount({ type }: MutationRecord, target: HTMLElement): boolean {
+  if (type === 'attributes' && target.tagName !== 'H2') return false;
+  return !!target.closest?.(COMMENT_SECTION) && !target.closest('[contenteditable="true"]');
+}
+
+const isShown = (el: Element): boolean => el.getClientRects().length > 0;
+
+/**
+ * True when `el` shows the same file somewhere else on the page. A card can also
+ * hold two links to its file, one of them hidden: that is one place, not two.
+ */
+function isHiddenCopy(hidden: Element, el: Element): boolean {
+  if (isShown(hidden)) return false;
+  let box: Element | null = hidden;
+  while (box && !isShown(box)) box = box.parentElement;
+  return !box?.contains(el) || box === document.body;
+}
+
+/** A button on a hidden copy of a file would count as "already placed". */
+function removeHiddenButtons(root: HTMLElement, fileId: string): void {
+  for (const button of root.querySelectorAll(`[${getFileIdAttr()}]`)) {
+    if (button.getAttribute(getFileIdAttr()) === fileId && !isShown(button)) button.remove();
+  }
 }
 
 // ============================================================================
@@ -432,6 +461,9 @@ export class EngineV2 implements CQDEngine {
       const target = mutation.target as HTMLElement;
       if (target.hasAttribute?.('data-cqd-injected')) continue;
 
+      // Google loads the comments of a post after the post itself.
+      if (changesCommentCount(mutation, target)) this.collectTouchedPosts(target, posts);
+
       if (mutation.type === 'childList') {
         for (const node of mutation.addedNodes) {
           if (node.nodeType !== 1) continue;
@@ -446,6 +478,14 @@ export class EngineV2 implements CQDEngine {
         }
         for (const node of mutation.removedNodes) {
           if (node.nodeType !== 1) continue;
+          // Google redraws the inside of a file card and wipes our button with it.
+          if (isDownloadButton(node) && target.isConnected) {
+            const post = target.closest<HTMLElement>(POST_ROOT_SELECTOR);
+            // On a details page the button can belong to the whole page.
+            if (!post || readySelectorFor(this.currentView) === DETAILS_READY_SELECTOR) return null;
+            this.collectTouchedPosts(post, posts);
+            continue;
+          }
           if (!this.isRelevantNode(node)) continue;
           hadRemovals = true;
           // The removed node is already detached (closest() can't reach
@@ -478,31 +518,20 @@ export class EngineV2 implements CQDEngine {
   }
 
   /**
-   * Add the post card(s) an element belongs to or contains to the touched
-   * set. Applies the same nested-card skip fullScan uses (material cards
-   * nested inside assignment cards) so only top-level cards are ingested.
+   * Add the post an element belongs to, or else the posts it contains, to the
+   * touched set. Google repeats the post id on elements inside a post, so the
+   * post is always the outermost one, the same one that fullScan reads.
    */
   private collectTouchedPosts(el: HTMLElement, posts: Set<HTMLElement>): void {
-    if (posts.size > TARGETED_SCAN_MAX_POSTS) return; // escalation already decided
-
-    if (postIdOf(el)) {
-      if (!el.parentElement?.closest(POST_ROOT_SELECTOR)) {
-        posts.add(el);
-      }
+    let post = el.closest<HTMLElement>(POST_ROOT_SELECTOR);
+    for (let outer = post; outer; outer = outer.parentElement?.closest<HTMLElement>(POST_ROOT_SELECTOR) ?? null) post = outer;
+    if (post) {
+      posts.add(post);
+      return;
     }
-
-    const containing = el.closest?.(POST_ROOT_SELECTOR) as HTMLElement | null;
-    if (containing && containing !== el) {
-      if (!containing.parentElement?.closest(POST_ROOT_SELECTOR)) {
-        posts.add(containing);
-      }
-    }
-
-    if (el.querySelectorAll) {
-      for (const nested of el.querySelectorAll(POST_ROOT_SELECTOR)) {
-        if (posts.size > TARGETED_SCAN_MAX_POSTS) return;
-        this.collectTouchedPosts(nested as HTMLElement, posts);
-      }
+    for (const inside of el.querySelectorAll<HTMLElement>(POST_ROOT_SELECTOR)) {
+      if (posts.size > TARGETED_SCAN_MAX_POSTS) return;
+      if (!inside.parentElement?.closest(POST_ROOT_SELECTOR)) posts.add(inside);
     }
   }
 
@@ -695,10 +724,11 @@ export class EngineV2 implements CQDEngine {
         v3Keys ? driveFileKeys(f) : [f.canonicalId];
       const covered = new Set<string>();
       for (const p of this.postMap.values()) {
-        if (isOnHiddenPage(page, p.element)) continue;
+        // The synthetic post of the scan before is not another post. Counting it
+        // made every second scan find no file, drop the post and its buttons.
+        if (p.id.startsWith('details:') || isOnHiddenPage(page, p.element)) continue;
         if (
           v3Keys &&
-          !p.id.startsWith('details:') &&
           (!seenPostIds.has(p.id) || !p.element.isConnected)
         ) {
           continue;
@@ -978,7 +1008,13 @@ export class EngineV2 implements CQDEngine {
       const byId = new Map<string, FileNode>();
       for (const el of findFileElements(postEl)) {
         const file = this.extractFileNode(el);
-        if (file && !byId.has(file.canonicalId)) byId.set(file.canonicalId, file);
+        if (!file) continue;
+        const known = byId.get(file.canonicalId);
+        // Google draws "Your work" twice, in the main column and at the side,
+        // and hides one of them. The button belongs on the copy the user sees.
+        if (known && !(isShown(el) && isHiddenCopy(known.element, el))) continue;
+        if (known) removeHiddenButtons(postEl, file.canonicalId);
+        byId.set(file.canonicalId, file);
       }
       return [...byId.values()];
     }
@@ -1516,6 +1552,9 @@ export class EngineV2 implements CQDEngine {
       const validIds = new Set(post.files.map(f => f.canonicalId));
       // Also keep the Download All button
       validIds.add(`download-all:${post.id}`);
+      // On a details page the button of the whole page sits in Google's header,
+      // which is a post of its own. A scan of the header must not delete it.
+      validIds.add(`download-all:details:${location.pathname}`);
       removeStaleButtons(post.element, validIds);
 
       // Round-1 stale-count fix: data-cqd-group-count is written once at

@@ -33,6 +33,7 @@
 import type { PlacementDecision } from '../../engines/types';
 import type { ScannedFile } from '../model/dom-scanner';
 import { getFileIdAttr, getInjectedAttr } from '../decision/file-placement';
+import { isPageDark } from '../../ui/theme';
 import { createDownloadButton, setDownloadButtonState, settleOnCard } from '../../ui/download-button/button';
 import { findMenu, findMenuBefore, placeInHeader } from '../../ui/download-button/header-place';
 import { resolveDownloadUrl } from '../decision/download-url';
@@ -64,55 +65,6 @@ function safeCssEscape(value: string): string {
     return CSS.escape(value);
   }
   return value.replace(/([!"#$%&'()*+,./:;<=>?@[\\\]^`{|}~])/g, '\\$1');
-}
-
-// ============================================================================
-// DARK MODE — Detect once, apply to all buttons
-// ============================================================================
-
-/**
- * Detect if the page is using dark mode.
- *
- * We check multiple signals:
- * 1. Google's own dark mode class on <body> or <html>
- * 2. The prefers-color-scheme media query
- * 3. Background color brightness analysis
- *
- * This is checked once per render batch, not per button.
- */
-export function detectDarkMode(): boolean {
-  if (typeof document === 'undefined') return false;
-
-  // Google Classroom adds a specific attribute when in dark mode
-  const body = document.body;
-  if (!body) return false;
-
-  // Check for Google's dark mode attribute
-  if (body.getAttribute('data-theme') === 'dark') return true;
-
-  // Check for common dark mode class names
-  const darkClasses = ['dark-theme', 'dark-mode', 'theme-dark'];
-  for (const cls of darkClasses) {
-    if (body.classList.contains(cls) || document.documentElement.classList.contains(cls)) {
-      return true;
-    }
-  }
-
-  // Check prefers-color-scheme
-  if (typeof matchMedia !== 'undefined' && matchMedia('(prefers-color-scheme: dark)').matches) {
-    // Also check that the page is actually using dark colors
-    // (user might prefer dark but page might not support it)
-    const bg = getComputedStyle(body).backgroundColor;
-    if (bg) {
-      const match = bg.match(/\d+/g);
-      if (match && match.length >= 3) {
-        const brightness = (parseInt(match[0]) + parseInt(match[1]) + parseInt(match[2])) / 3;
-        if (brightness < 128) return true;
-      }
-    }
-  }
-
-  return false;
 }
 
 // ============================================================================
@@ -232,7 +184,7 @@ export function renderBatch(
   if (decisions.length === 0) return [];
 
   // Detect dark mode once for the whole batch
-  const isDark = detectDarkMode();
+  const isDark = isPageDark();
   // Building the index reads the whole page once, which only pays off when
   // the batch would otherwise run many subtree queries.
   const placed = decisions.length >= INDEX_MIN_DECISIONS ? indexPlacedButtons() : undefined;

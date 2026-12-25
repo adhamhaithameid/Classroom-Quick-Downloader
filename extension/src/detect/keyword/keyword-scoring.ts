@@ -194,6 +194,40 @@ function expandParentContext(node: Node): { text: string; hasDate: boolean; leve
 // COMMENT DETECTION LAYERS
 // ============================================================================
 
+/** Google's comment section of a post. The same attributes in every language. */
+export const COMMENT_SECTION = '[data-type="2"][data-visibility]';
+
+/**
+ * Read the count from the shape of Google's comment section, not from its words
+ * (live lab, 2026-12-25, 48 languages). Without comments the section is empty or
+ * its heading is hidden. One comment is a shown heading, often without a digit
+ * ("En klasskommentar"). More comments are a button with the number.
+ */
+function readCommentSection(post: HTMLElement, keywords: CommentKeywords): { count: number; text: string } | 'none' | null {
+  const section = post.querySelector<HTMLElement>(COMMENT_SECTION);
+  if (!section) return null;
+
+  const chip = parseCountChip(section.textContent ?? '');
+  if (chip) return chip;
+
+  // Only a heading right in the section counts comments. The one deeper down is
+  // the title "Class comments" of a details page.
+  const heading = section.querySelector<HTMLElement>(':scope > h2');
+  const label = heading ?? section.querySelector<HTMLElement>('button');
+  const text = normalizeText(label?.textContent ?? '');
+  if (!label || !text) return null;
+
+  if (heading && getComputedStyle(heading).display === 'none') return 'none';
+  const number = extractCount(text);
+  if (!heading && number === null) {
+    // Without a number this is "one comment" in words, or a link to add the first.
+    if (section.hasAttribute('data-show-add-comments-link')) return 'none';
+    if (!containsCommentKeyword(text, keywords)) return null;
+  }
+  const count = number ?? 1;
+  return count > 0 && count < PLAUSIBLE_COMMENT_COUNT ? { count, text } : null;
+}
+
 /**
  * LAYER 0: DOM TRUTH — Google's own comment container.
  *
@@ -211,6 +245,7 @@ function expandParentContext(node: Node): { text: string; hasDate: boolean; leve
  * S0 via the same core helper.
  */
 function commentLayer0_DOMTruth(post: HTMLElement, keywords: CommentKeywords): CommentLayerResult {
+
   // Primary: .qCWAqb .huI6Cb
   const huI6Cb = post.querySelector<HTMLElement>('.qCWAqb .huI6Cb');
   if (huI6Cb) {
@@ -795,6 +830,14 @@ export function scoreComments(
   lang: string,
 ): { score: number; count: number | null; matchedText: string | null; layers: CommentLayerResult[] } {
   const combined = getCombinedCommentKeywords(lang);
+
+  // Google's comment section decides alone. The word layers below would read a
+  // number in its "Add a comment" button, which holds the word for "one".
+  const section = readCommentSection(post, combined);
+  if (section) {
+    const found = section === 'none' ? { score: 0, count: null, matchedText: null } : { score: 100, count: section.count, matchedText: section.text };
+    return { ...found, layers: [{ ...found, details: `L0-Section: ${found.matchedText ?? 'no comments'}` }] };
+  }
 
   // Layer 0: DOM Truth — if found, return immediately
   const l0 = commentLayer0_DOMTruth(post, combined);

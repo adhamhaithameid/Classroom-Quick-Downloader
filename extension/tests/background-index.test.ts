@@ -332,7 +332,10 @@ describe('background/index', () => {
     }
   });
 
-  it('relays student-work resolver publish messages back to the originating tab', async () => {
+  it.each([
+    'https://classroom.google.com/g/tg/a/b/c?cqd_sw_req=relay-req-1&cqd_sw_mode=iframe',
+    'https://classroom.google.com/u/1/c/C/a/A/submissions/by-status/and-sort-name/student/S/m/NTk3?hl=en',
+  ])('relays student-work resolver publish messages back to the originating tab: %s', async (viewerUrl) => {
     vi.resetModules();
 
     vi.doMock('../entrypoints/background/state', () => makeStateModule({ isFirefox: false }));
@@ -413,7 +416,7 @@ describe('background/index', () => {
         {
           id: chrome.runtime.id,
           tab: { id: 55, url: 'https://classroom.google.com/c/C/a/A/submissions' },
-          url: 'https://classroom.google.com/g/tg/a/b/c?cqd_sw_req=relay-req-1&cqd_sw_mode=iframe',
+          url: viewerUrl,
         },
       );
     }

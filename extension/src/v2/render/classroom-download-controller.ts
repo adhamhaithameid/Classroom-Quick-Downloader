@@ -39,7 +39,7 @@ import {
   setDownloadButtonState,
 } from '../../ui/download-button/button';
 import { placeAfterTitle } from '../../ui/download-button/header-place';
-import { detectDarkMode } from './button-renderer';
+import { isPageDark } from '../../ui/theme';
 import { ensureCopyrightReminderAcknowledged } from './copyright-reminder';
 import {
   CourseInventoryService,
@@ -181,7 +181,7 @@ export function ensureClassroomButton(href: string = window.location.href): void
   const title = findClassTitle(context.courseId);
   if (!title) return;
 
-  const button = createDownloadButton('class', { dark: detectDarkMode() });
+  const button = createDownloadButton('class', { dark: isPageDark() });
   button.id = BUTTON_ID;
   button.dataset.cqdCourseId = context.courseId;
   button.addEventListener('click', () => {

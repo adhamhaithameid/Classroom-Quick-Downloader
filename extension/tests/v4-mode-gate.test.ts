@@ -445,7 +445,7 @@ async function loadDownloadAllStack() {
 
   vi.doMock('../entrypoints/content/styles', () => ({ injectStyles: vi.fn() }));
   vi.doMock('../entrypoints/content/i18n', () => ({ t: (key: string) => key }));
-  vi.doMock('../entrypoints/content/theme', () => ({ isPageDark: () => false }));
+  vi.doMock('../src/ui/theme', () => ({ isPageDark: () => false }));
   vi.doMock('../entrypoints/content/icons', () => ({
     CANCEL_ICON_SVG_URL: 'cancel',
     DOWNLOAD_ICON_SVG_URL: 'download',
@@ -478,7 +478,7 @@ async function loadCommentFrameStack() {
   vi.doMock('../entrypoints/content/smart-detector', () => ({
     detectComments: vi.fn(() => ({ count: 0 })),
   }));
-  vi.doMock('../entrypoints/content/theme', () => ({ isPageDark: () => false }));
+  vi.doMock('../src/ui/theme', () => ({ isPageDark: () => false }));
   vi.doMock('../entrypoints/content/flags', () => ({
     subscribeToGlobalState,
     createCommentBadge: vi.fn(),
@@ -511,7 +511,7 @@ async function loadEditedFrameStack() {
     appendSvgFromString: vi.fn(),
   }));
   vi.doMock('../entrypoints/content/styles', () => ({ injectStyles: vi.fn() }));
-  vi.doMock('../entrypoints/content/theme', () => ({ isPageDark: () => false }));
+  vi.doMock('../src/ui/theme', () => ({ isPageDark: () => false }));
   vi.doMock('../entrypoints/content/i18n', () => ({
     t: (key: string) => key,
     getCurrentCachedLanguage: () => 'en',

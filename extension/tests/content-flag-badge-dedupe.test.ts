@@ -81,7 +81,7 @@ function mockSharedModules(
     t: (key: string) => key,
     getCurrentCachedLanguage: () => 'en',
   }));
-  vi.doMock('../entrypoints/content/theme', () => ({ isPageDark: () => false }));
+  vi.doMock('../src/ui/theme', () => ({ isPageDark: () => false }));
   vi.doMock('../entrypoints/content/smart-detector', () => ({
     detectComments: () => ({ count: detector.commentCount }),
     detectEdited: () => ({ isEdited: detector.isEdited }),

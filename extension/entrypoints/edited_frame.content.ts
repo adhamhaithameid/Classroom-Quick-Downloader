@@ -1,7 +1,7 @@
 // filepath: entrypoints/edited_frame.content.ts
 import { EDIT_ICON_SVG_RAW, appendSvgFromString } from './content/icons';
 import { injectStyles } from './content/styles';
-import { isPageDark } from './content/theme';
+import { isPageDark } from '../src/ui/theme';
 import { t, getCurrentCachedLanguage } from './content/i18n';
 import { detectEdited } from './content/smart-detector';
 import { subscribeToGlobalState, createEditedBadge } from './content/flags';

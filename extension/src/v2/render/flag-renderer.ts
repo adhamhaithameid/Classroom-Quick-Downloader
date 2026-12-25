@@ -29,6 +29,7 @@
 
 import type { FlagDecision } from '../../engines/types';
 import { POST_ROOT_SELECTOR } from '../../detect/structure/post-root';
+import { isPageDark } from '../../ui/theme';
 import { injectFlagStyles } from './flag-styles';
 import { commentsLabel, uiText } from './ui-text';
 
@@ -89,7 +90,7 @@ export function renderFlagBadge(decision: FlagDecision, post: HTMLElement): void
   // that get a badge need it, so 'none' verdicts skip the style read.
   applyDirection(post.ownerDocument || document);
 
-  const dark = isDarkMode();
+  const dark = isPageDark();
   const existing = post.querySelector<HTMLElement>(`[${V2_FLAG_ATTR}="badge"]`);
 
   // Bug 2.4 anchoring (V1 parity): artifacts are position:absolute, so a
@@ -411,14 +412,4 @@ function applyDirection(doc: Document): void {
   if (doc.body && doc.body.getAttribute('data-cqd-dir') !== direction) {
     doc.body.setAttribute('data-cqd-dir', direction);
   }
-}
-
-function isDarkMode(): boolean {
-  if (typeof document === 'undefined') return false;
-  const body = document.body;
-  return body?.classList.contains('cqd-theme-dark') ||
-    body?.getAttribute('data-theme') === 'dark' ||
-    document.documentElement?.classList.contains('cqd-theme-dark') ||
-    document.documentElement?.classList.contains('gm3-dark-theme') ||
-    false;
 }

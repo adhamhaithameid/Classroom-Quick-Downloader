@@ -27,7 +27,7 @@ function setupModule(options: SetupModuleOptions = {}) {
     t: (key: string) => key,
   }));
 
-  vi.doMock('../entrypoints/content/theme', () => ({
+  vi.doMock('../src/ui/theme', () => ({
     isPageDark: () => false,
   }));
 

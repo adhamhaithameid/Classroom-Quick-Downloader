@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import {
   MAX_FILE_NAME_LENGTH,
   sanitizeFileName,
+  toSavablePath,
   toPortableFileName,
 } from '../../../src/core/name/sanitize';
 
@@ -36,5 +37,18 @@ describe('portable file names (plan R7)', () => {
 
   it('a name of only forbidden characters becomes empty, so callers fall back', () => {
     expect(sanitizeFileName('???')).toBe('');
+  });
+});
+
+describe('names that every browser accepts (live lab, 2026-12-25)', () => {
+  it.each([
+    ['a Mac screenshot', 'Screenshot 2026-02-16 at 10.49.17\u202fPM.png', 'Screenshot 2026-02-16 at 10.49.17 PM.png'],
+    ['a non-breaking space', 'Week\u00a01.pdf', 'Week 1.pdf'],
+    ['Arabic with direction marks', '\u200fمحاضرة\u200e 1.pdf', 'محاضرة 1.pdf'],
+    ['Persian with a joiner', 'می\u200cخواهم.pdf', 'میخواهم.pdf'],
+    ['a folder and a file', 'Math\u00a0101\u200e/\u200eNotes\u202f.pdf', 'Math 101/Notes .pdf'],
+    ['a normal name', 'Übung 1 (final) 😀.pdf', 'Übung 1 (final) 😀.pdf'],
+  ])('%s', (_what, name, expected) => {
+    expect(toSavablePath(name)).toBe(expected);
   });
 });
