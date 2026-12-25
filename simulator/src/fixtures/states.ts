@@ -287,57 +287,7 @@ export const POPUP_STATES: PopupState[] = [
       }),
   },
 
-  // --- Engine selector ---
-  {
-    id: 'engine-legacy',
-    label: 'Engine: Legacy',
-    group: 'Engine selector',
-    description: 'cqdV2Mode "legacy" — the Legacy segment is selected.',
-    createFixture: () =>
-      fixtureWith({ storage: { ...settingsStorage(), cqdV2Mode: 'legacy' } }),
-  },
-  {
-    id: 'engine-new',
-    label: 'Engine: V4 (default)',
-    group: 'Engine selector',
-    description: 'No saved mode: resolveEngineMode falls back to "v4" (V4 selected).',
-    createFixture: () => firstRunFixture(),
-  },
-  {
-    id: 'engine-api-gated',
-    label: 'Engine: API gated',
-    group: 'Engine selector',
-    description:
-      'No OAuth client: V4 shows no API (beta) switch.',
-    createFixture: () => firstRunFixture(),
-  },
-  {
-    id: 'engine-api-confirmed',
-    label: 'Engine: API confirmed',
-    group: 'Engine selector',
-    description:
-      'OAuth configured and apiBetaConfirmed saved: the API (beta) switch is on.',
-    createFixture: () =>
-      fixtureWith({
-        apiConfigured: true,
-        storage: settingsStorage({ apiBetaConfirmed: true }),
-      }),
-  },
-
   // --- Legal ---
-  {
-    id: 'api-beta-confirm',
-    label: 'API beta confirm card',
-    group: 'Legal',
-    description:
-      'API switch without consent: the real confirm card opens on the click.',
-    createFixture: () =>
-      fixtureWith({
-        apiConfigured: true,
-        storage: settingsStorage({ apiBetaConfirmed: false }),
-      }),
-    drive: (root) => click(root, 'input[aria-label="API (beta)"]'),
-  },
   {
     id: 'privacy-ledger-expanded',
     label: 'Privacy ledger expanded',

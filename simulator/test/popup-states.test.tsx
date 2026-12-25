@@ -207,9 +207,10 @@ describe('simulator route A — real popup App', () => {
     expect(edited?.getAttribute('aria-pressed')).toBe('false');
   });
 
-  it('engine API gated: Auto is selected and offers no API switch', async () => {
-    const el = await renderApp(firstRunFixture());
-    expect(el.querySelector('button[data-mode="auto"]')?.getAttribute('aria-checked')).toBe('true');
+  it('has no engine section, also when an archived engine is stored', async () => {
+    const el = await renderApp({ ...firstRunFixture(), storage: { ...firstRunFixture().storage, cqdV2Mode: 'legacy' } });
+    expect(el.querySelector('button[data-flag]')).not.toBeNull();
+    expect(el.querySelector('[data-mode]')).toBeNull();
     expect(el.querySelector('input[aria-label="API (beta)"]')).toBeNull();
   });
 
