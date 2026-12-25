@@ -59,3 +59,25 @@ How to repeat it: [LIVE_CLASSROOM_TESTING.md](../LIVE_CLASSROOM_TESTING.md).
 
 The raw results, screenshots, browser profiles and the chat. They hold names,
 email addresses, class ids and Google sessions, and this repository is public.
+
+## 2026-12-26: V4 only
+
+The production build without the old engines ran on real classes, once with
+nothing stored and once with "Legacy" stored from an old install.
+
+| Browser | Account | Pages | Files with a button | Post buttons | Light or dark |
+|---|---|---|---|---|---|
+| Chrome | Student | 30 of 30 | 68 of 68 | 14 of 14 | 116 of 116 |
+| Chrome | Teacher | 16 of 16 | 11 of 11 | 4 of 4 | 15 of 15 |
+| Brave | Student | 18 of 18 | 30 of 30 | 8 of 8 | 55 of 55 |
+| Brave | Teacher | 16 of 16 | 12 of 12 | 4 of 4 | 16 of 16 |
+| Firefox | Student | 20 of 20 | 58 of 58 | 14 of 14 | 90 of 90 |
+| Firefox | Teacher | 16 of 16 | 12 of 12 | 4 of 4 | 16 of 16 |
+
+No double buttons, no button in a wrong place, and V4 never had to start again.
+This was a part of the classes. The full run of the day before covers the rest.
+Not tested here: real downloads with this exact build, and Edge.
+
+Two faults came up during the archive work, both of the kind "two engines draw at
+the same time": the Legacy start gate ignored the archive, and V3 without its API
+drew together with Legacy. The browser QA found both, and both are fixed.
