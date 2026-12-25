@@ -155,6 +155,12 @@ export function serializeMessages(messages) {
 }
 
 /**
+ * Second names of languages. Firefox asks for these and does not know ours,
+ * so a Norwegian or Filipino Firefox showed English (#617).
+ */
+export const LOCALE_ALIASES = { nb: 'no', tl: 'fil' };
+
+/**
  * Build every locale from TRANSLATIONS.
  * Returns { dirName -> messages.json content } for all locales that have at
  * least one non-empty translation.
@@ -168,6 +174,9 @@ export function buildAllLocales(translations) {
     const hasNonEmpty = Object.values(table).some((v) => typeof v === 'string' && v.length > 0);
     if (!hasNonEmpty) continue;
     files[toDirName(locale)] = serializeMessages(buildLocaleMessages(locale, table));
+  }
+  for (const [alias, locale] of Object.entries(LOCALE_ALIASES)) {
+    if (files[locale]) files[alias] = files[locale];
   }
   return files;
 }
