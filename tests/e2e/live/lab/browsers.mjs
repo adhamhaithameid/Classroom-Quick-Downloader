@@ -195,8 +195,10 @@ async function launchFirefox({ headless, profileDir, downloadDir, proxy }) {
   await send('browsingContext.setViewport', { context, viewport: { width: 1280, height: 900 } }).catch(() => undefined);
 
   const run = async (target, fn, arg) => {
-    const r = await send('script.evaluate', {
-      expression: `(async () => JSON.stringify(await (${fn})(${JSON.stringify(arg) ?? ''})) ?? 'null')()`,
+    // The value travels as an argument, never as code.
+    const r = await send('script.callFunction', {
+      functionDeclaration: `async (json) => JSON.stringify(await (${fn})(json && JSON.parse(json))) ?? 'null'`,
+      arguments: [arg === undefined ? { type: 'undefined' } : { type: 'string', value: JSON.stringify(arg) }],
       target: { context: target },
       awaitPromise: true,
     });
