@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CHECK_DELAYS_MS, MAX_UPDATE_ERRORS, createAutoEngine, isAutoChoice } from '../../src/engines/auto/auto-engine';
 import { isPageOnFallback, onPageFallbackChange, setPageFallback } from '../../src/engines/auto/page-fallback';
+import { resolveStoredMode } from '../../src/engines/engine-profile';
 import { engineRegistry } from '../../src/engines/engine-registry';
 
 const CARD = '<a aria-label="Attachment: PDF: a.pdf" href="https://drive.google.com/file/d/abc/view">a.pdf</a>';
@@ -25,8 +26,8 @@ afterEach(() => {
 
 describe('Auto', () => {
   it('is the choice when nothing, or no engine, is stored', () => {
-    expect([undefined, 'auto', 'old'].every(isAutoChoice)).toBe(true);
-    expect(['v4', 'v2', 'legacy'].some(isAutoChoice)).toBe(false);
+    expect([undefined, 'auto', 'old'].every((stored) => isAutoChoice(stored))).toBe(true);
+    expect(['v4', 'v2', 'legacy'].some((stored) => isAutoChoice(stored))).toBe(false);
   });
 
   it('gives a page with file cards but no buttons to Legacy, and tells the Legacy scripts', () => {
@@ -88,5 +89,29 @@ describe('Auto', () => {
     auto.engineFailed('start');
     auto.setAuto(true);
     expect(isPageOnFallback()).toBe(false);
+  });
+
+  describe('in a shipped build, where the old engines are archived', () => {
+    const shipped = false;
+
+    it('runs V4 for every stored choice', () => {
+      for (const stored of [undefined, 'auto', 'legacy', 'shadow', 'v2', 'v3', 'v4', 'old']) {
+        expect(resolveStoredMode(stored, shipped)).toBe('v4');
+        expect(isAutoChoice(stored, shipped)).toBe(true);
+      }
+    });
+
+    it('starts V4 again, once per page, when it leaves file cards without a button', () => {
+      const restart = vi.spyOn(engineRegistry, 'restart');
+      const auto = createAutoEngine(true, shipped);
+      auto.viewReady();
+      vi.advanceTimersByTime(LAST);
+      expect(restart).toHaveBeenCalledTimes(1);
+      auto.viewReady(); // the new start
+      vi.advanceTimersByTime(LAST);
+      expect(restart).toHaveBeenCalledTimes(1);
+      expect(engineRegistry.getMode()).toBe('v4');
+      expect(isPageOnFallback()).toBe(false);
+    });
   });
 });

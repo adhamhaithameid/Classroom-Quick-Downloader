@@ -99,9 +99,9 @@ test.describe("qa-10 engine v4", () => {
     });
   });
 
-  test("every engine draws the same buttons", async () => {
+  test("a stored choice of an archived engine still gets V4", async () => {
     test.setTimeout(120_000);
-    await runCheck(test.info(), page, capture, "qa-10-same-buttons", "One button for all engines", async (check) => {
+    await runCheck(test.info(), page, capture, "qa-10-same-buttons", "Archived engines never run", async (check) => {
       if (browser !== "chromium") {
         check.skip("HARNESS: switching the engine from the test needs the extension service worker (Chromium only)");
         return;
@@ -124,7 +124,7 @@ test.describe("qa-10 engine v4", () => {
         }, SELECTORS.downloadButton);
         await check.screenshot(`engine-${mode}`);
       }
-      check.assert("Legacy draws what V4 draws", seen.legacy === seen.v4, seen.legacy);
+      check.assert("a stored Legacy choice draws what V4 draws", seen.legacy === seen.v4, seen.legacy);
     });
   });
 });

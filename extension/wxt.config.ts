@@ -58,24 +58,11 @@ export default defineConfig({
       'downloads',
       'storage',
       'alarms',
-      // S13 API assist (docs/engine/api-assist-setup.md): exposes
-      // chrome.identity. Together with the oauth2 block below this
-      // activates the v3 ApiDetector engine (isApiConfigured() requires
-      // both).
-      'identity'
     ],
-    oauth2: {
-      client_id: "1002516920728-9lsgcjbbk2rvheeibaktfoigm0t02goi.apps.googleusercontent.com",
-      // csaa.7: fine-grained least-privilege scopes. Exactly the three the v3
-      // API client needs (classroom-api-client.ts): courseWork.list,
-      // courseWorkMaterials.list, and studentSubmissions.list. A scope change
-      // triggers a Chrome consent re-prompt on update.
-      scopes: [
-        "https://www.googleapis.com/auth/classroom.coursework.me.readonly",
-        "https://www.googleapis.com/auth/classroom.coursework.students.readonly",
-        "https://www.googleapis.com/auth/classroom.courseworkmaterials.readonly",
-      ],
-    },
+    // ON HOLD (2026-12-26): "Download all classroom" and the API option need the
+    // `identity` permission and the oauth2 block. Without them both stay hidden.
+    // To bring them back, see docs/engine/ARCHIVED_ENGINES.md. The lab build
+    // (wxt.lab.config.ts) can add them for a test.
     // Optional, never required: a required permission would disable the
     // extension for existing users on update. Lets the download engine
     // read a tab's cookie store id (Firefox/Zen containers).

@@ -19,7 +19,7 @@
  *    stack hot-starts if the entrypoint's own gating wanted it running
  *
  * The single source of truth for the storage key and the default mode is
- * mode-controller.ts, which exports MODE_STORAGE_KEY and isValidMode — this
+ * mode-controller.ts and engine-profile.ts (resolveStoredMode) — this
  * module consumes them instead of holding its own copy (#887).
  *
  * @author Adham — one gate to keep the rollback honest
@@ -32,14 +32,13 @@ declare const chrome: any;
 import {
   DEFAULT_MODE,
   MODE_STORAGE_KEY,
-  isValidMode,
   readMode,
 } from '../../src/v2/orchestrator/mode-controller';
 import {
   ENGINE_BASE_STORAGE_KEY,
   applyStoredEngineBase,
 } from '../../src/engines/engine-base';
-import { profileOf } from '../../src/engines/engine-profile';
+import { profileOf, resolveStoredMode } from '../../src/engines/engine-profile';
 import { isPageOnFallback, onPageFallbackChange } from '../../src/engines/auto/page-fallback';
 import type { EngineMode } from '../../src/engines/types';
 
@@ -74,7 +73,7 @@ export async function isV1Suppressed(): Promise<boolean> {
  */
 export function onEngineModeChange(cb: (suppressed: boolean) => void): () => void {
   const suppressedFrom = (mode: unknown): boolean =>
-    suppressesV1(isValidMode(mode) ? mode : DEFAULT_MODE);
+    suppressesV1(resolveStoredMode(mode));
 
   const safeCb = (suppressed: boolean): void => {
     try {

@@ -35,11 +35,18 @@ export function profileOf(mode: EngineMode): EngineProfile {
   return PROFILES[mode];
 }
 
-/** The engine every user gets until they pick another one. */
+/** The one engine that users get. */
 export const DEFAULT_ENGINE_MODE: EngineMode = 'v4';
 
+/**
+ * ARCHIVE (2026-12-26): Legacy (V1), V2, V3 and Shadow are kept in the code but
+ * never run in a shipped build. The unit tests and the lab build still start
+ * them, to compare. V4 is built on the V2 and V3 classes, so those two files
+ * stay in use as parts of V4. See docs/engine/ARCHIVED_ENGINES.md.
+ */
+export const ARCHIVED_ENGINES_RUN: boolean = import.meta.env.MODE !== 'production';
+
 /** Turn a raw storage value into the mode that runs. */
-export function resolveStoredMode(stored: unknown): EngineMode {
-  // 'auto' chose between engines. V4 is the one engine that covers them all.
-  return isEngineMode(stored) ? stored : DEFAULT_ENGINE_MODE;
+export function resolveStoredMode(stored: unknown, archivedRun = ARCHIVED_ENGINES_RUN): EngineMode {
+  return archivedRun && isEngineMode(stored) ? stored : DEFAULT_ENGINE_MODE;
 }

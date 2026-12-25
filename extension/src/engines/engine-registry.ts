@@ -131,6 +131,11 @@ export class EngineRegistry {
     }
   }
 
+  /** Start the engine of the current mode again on the page as it is now. */
+  restart(): void {
+    this.onModeChange?.(this.mode);
+  }
+
   /**
    * Get the current mode.
    */

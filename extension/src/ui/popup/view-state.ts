@@ -9,9 +9,6 @@
 
 import { DEFAULT_SETTINGS, type Settings } from '../settings/store';
 
-/** What the popup offers: Auto (V4, checked on the page) and two rollbacks. */
-export type PopupEngineMode = 'auto' | 'v2' | 'legacy';
-
 /**
  * Top-level view decision (was: bare isClassroomTab reads at the body
  * ternary and the brand dot). Loading is deliberately NOT a view here —
@@ -40,31 +37,10 @@ export function deriveExtensionStatus(inputs: {
   return inputs.isEnabled ? 'enabled' : 'disabled';
 }
 
-/**
- * Engine-control decision (was: bare engineModeLoading + apiConfirmOpen
- * reads at the EngineModeRow and confirm card).
- */
-export type EngineRowView =
-  | { phase: 'loading' }
-  | { phase: 'ready'; mode: PopupEngineMode; confirmOpen: boolean };
-
-export function deriveEngineRowView(inputs: {
-  engineModeLoading: boolean;
-  engineMode: PopupEngineMode;
-  apiConfirmOpen: boolean;
-}): EngineRowView {
-  if (inputs.engineModeLoading) return { phase: 'loading' };
-  return {
-    phase: 'ready',
-    mode: inputs.engineMode,
-    confirmOpen: inputs.apiConfirmOpen,
-  };
-}
-
 // ============================================================================
 // CORE VIEW STATE (bead r5bu, 0fvf phase B): the six scattered hooks
-// (settings, loadingState, isClassroomTab, engineMode, engineModeLoading,
-// apiConfirmOpen) become one reducer with atomic transitions. Every action
+// (settings, loadingState, isClassroomTab and three for the engine picker, which
+// went with the archive of the old engines) became one reducer with atomic transitions. Every action
 // mirrors exactly one writer pair from App.tsx; the truth tables are pinned
 // by tests/popup-core-reducer.test.ts.
 // ============================================================================
@@ -74,18 +50,12 @@ export interface PopupCoreState {
   settings: Settings | null;
   settingsLoading: boolean;
   isClassroomTab: boolean;
-  engine: {
-    mode: PopupEngineMode;
-    loading: boolean;
-    confirmOpen: boolean;
-  };
 }
 
 export const POPUP_CORE_INITIAL: PopupCoreState = {
   settings: null,
   settingsLoading: true,
   isClassroomTab: false,
-  engine: { mode: 'auto', loading: true, confirmOpen: false },
 };
 
 export type PopupCoreAction =
@@ -97,19 +67,7 @@ export type PopupCoreAction =
   | { type: 'settings-synced'; settings: Settings }
   /** A handler already holding a full next Settings object. */
   | { type: 'settings-patched'; settings: Settings }
-  | { type: 'tab-detected'; isClassroomTab: boolean }
-  /** The cqdV2Mode storage read lands: mode + loading flip atomically. */
-  | { type: 'engine-resolved'; mode: PopupEngineMode }
-  /** No storage API (dev): loading flips without touching the default. */
-  | { type: 'engine-load-skipped' }
-  /** The storage listener updates ONLY the mode, never the loading flag. */
-  | { type: 'engine-remote-updated'; mode: PopupEngineMode }
-  /** Any engine pick while the card is open, or the decline button. */
-  | { type: 'engine-confirm-closed' }
-  /** The first unconfirmed v3 pick opens the card. */
-  | { type: 'engine-confirm-opened' }
-  /** commitEngineMode: the selection moved (persist + notify stay callers'). */
-  | { type: 'engine-mode-committed'; mode: PopupEngineMode };
+  | { type: 'tab-detected'; isClassroomTab: boolean };
 
 export function popupCoreReducer(
   state: PopupCoreState,
@@ -134,17 +92,5 @@ export function popupCoreReducer(
       return { ...state, settings: action.settings };
     case 'tab-detected':
       return { ...state, isClassroomTab: action.isClassroomTab };
-    case 'engine-resolved':
-      return { ...state, engine: { ...state.engine, mode: action.mode, loading: false } };
-    case 'engine-load-skipped':
-      return { ...state, engine: { ...state.engine, loading: false } };
-    case 'engine-remote-updated':
-      return { ...state, engine: { ...state.engine, mode: action.mode } };
-    case 'engine-confirm-closed':
-      return { ...state, engine: { ...state.engine, confirmOpen: false } };
-    case 'engine-confirm-opened':
-      return { ...state, engine: { ...state.engine, confirmOpen: true } };
-    case 'engine-mode-committed':
-      return { ...state, engine: { ...state.engine, mode: action.mode } };
   }
 }

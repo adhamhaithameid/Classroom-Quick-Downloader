@@ -293,6 +293,10 @@ async function withSession<T>(
 // Journeys
 // ---------------------------------------------------------------------------
 
+// V3 is archived and its API sign-in is on hold (docs/engine/ARCHIVED_ENGINES.md).
+// Remove this line to bring the test back together with the engine.
+test.skip(true, "V3 is archived");
+
 test.describe("v3-base flag-on", () => {
   test.skip(projectBrowser("") === "firefox", "chromium-only journey");
 
