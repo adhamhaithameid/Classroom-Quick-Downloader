@@ -1,19 +1,17 @@
 // filepath: extension/src/engines/auto/auto-engine.ts
 /**
- * AUTO: the default engine choice. It runs V4 and checks the result on the
- * real page. When V4 fails there, Legacy takes over until the page reloads.
+ * AUTO: the default. It runs V4 and checks the result on the real page. When V4
+ * fails there, V4 starts again, once per page.
  *
  * V4 fails when it throws while it starts, throws again and again while it
  * follows the page, or leaves a page with file cards without one button.
  *
- * The browser is part of V4 itself (the API assist and the save path ask what
- * the browser can do), so Auto does not read the browser name. A failed
- * download is no reason to change the engine: Legacy saves through the same
- * download engine, and the classic one started a refused file many times.
+ * Before the archive of 2026-12-26, Legacy took over instead. The unit tests and
+ * the lab build still do that, because the archived engines run there.
  */
 
 import { engineRegistry } from '../engine-registry';
-import { isEngineMode } from '../engine-profile';
+import { ARCHIVED_ENGINES_RUN, isEngineMode } from '../engine-profile';
 import { setPageFallback } from './page-fallback';
 
 /** Files of the page that need no Classroom class name to be recognised. */
@@ -25,8 +23,8 @@ const ANY_FILE_BUTTON = '.cqd-download-btn';
 export const CHECK_DELAYS_MS = [4000, 8000] as const;
 export const MAX_UPDATE_ERRORS = 3;
 
-export function isAutoChoice(stored: unknown): boolean {
-  return !isEngineMode(stored);
+export function isAutoChoice(stored: unknown, archivedRun = ARCHIVED_ENGINES_RUN): boolean {
+  return !archivedRun || !isEngineMode(stored);
 }
 
 const isShown = (el: Element) => el.getClientRects().length > 0;
@@ -53,8 +51,9 @@ export interface AutoEngine {
   setAuto(auto: boolean): void;
 }
 
-export function createAutoEngine(auto: boolean): AutoEngine {
+export function createAutoEngine(auto: boolean, archivedRun = ARCHIVED_ENGINES_RUN): AutoEngine {
   let isAuto = auto;
+  let restartedOn = '';
   let updateErrors = 0;
   let timers: ReturnType<typeof setTimeout>[] = [];
 
@@ -67,6 +66,13 @@ export function createAutoEngine(auto: boolean): AutoEngine {
   function fallBack(reason: string): void {
     if (!active()) return;
     stopChecks();
+    if (!archivedRun) {
+      if (restartedOn === window.location.href) return;
+      restartedOn = window.location.href;
+      console.warn(`[CQD Auto] V4 failed on this page (${reason}). It starts again.`);
+      engineRegistry.restart();
+      return;
+    }
     console.warn(`[CQD Auto] V4 failed on this page (${reason}). Legacy takes over until the next reload.`);
     // V4 cleans up first, then the Legacy scripts start.
     engineRegistry.setMode('legacy');

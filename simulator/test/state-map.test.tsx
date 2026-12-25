@@ -43,7 +43,6 @@ describe('state map', () => {
       'History',
       'Changelog',
       'Storage integrity',
-      'Engine selector',
       'Flag pills',
       'Legal',
       'Reduce motion',

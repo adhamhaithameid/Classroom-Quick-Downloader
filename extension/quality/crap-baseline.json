@@ -60,7 +60,7 @@
     "src/v2/debug/debug-panel.ts::refresh#1": 43,
     "src/v2/orchestrator/orchestrator.ts::getSummary#1": 42,
     "src/v2/orchestrator/orchestrator.ts::startShadowComparison>(anonymous)#1": 42,
-    "entrypoints/popup/App.tsx::App>(anonymous)#33": 49.8,
-    "entrypoints/popup/App.tsx::App>(anonymous)#35": 56
+    "entrypoints/popup/App.tsx::App>(anonymous)#30": 49.8,
+    "entrypoints/popup/App.tsx::App>(anonymous)#32": 56
   }
 }

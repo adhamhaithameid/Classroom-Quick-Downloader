@@ -119,45 +119,9 @@
     "message": "General",
     "description": "popupSettingsSectionGeneral"
   },
-  "popup_settings_section_engine": {
-    "message": "Engine",
-    "description": "popupSettingsSectionEngine"
-  },
   "popup_settings_section_flags": {
     "message": "Flags",
     "description": "popupSettingsSectionFlags"
-  },
-  "popup_engine_mode": {
-    "message": "Engine Mode",
-    "description": "popupEngineMode"
-  },
-  "popup_engine_mode_auto": {
-    "message": "Auto (recommended)",
-    "description": "popupEngineModeAuto"
-  },
-  "popup_engine_note_auto": {
-    "message": "Uses the newest engine. If a page fails, it switches by itself.",
-    "description": "popupEngineNoteAuto"
-  },
-  "popup_engine_note_v2": {
-    "message": "The engine before. Use it if Auto gives you trouble.",
-    "description": "popupEngineNoteV2"
-  },
-  "popup_engine_mode_legacy": {
-    "message": "Legacy",
-    "description": "popupEngineModeLegacy"
-  },
-  "popup_engine_note_legacy": {
-    "message": "The first engine. It gets no new fixes.",
-    "description": "popupEngineNoteLegacy"
-  },
-  "popup_engine_mode_new": {
-    "message": "New",
-    "description": "popupEngineModeNew"
-  },
-  "popup_engine_mode_api": {
-    "message": "API (beta)",
-    "description": "popupEngineModeApi"
   },
   "popup_use_containers": {
     "message": "Use Firefox container accounts",

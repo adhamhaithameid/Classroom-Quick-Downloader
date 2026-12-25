@@ -74,51 +74,6 @@ test.afterAll(async () => {
   await new Promise<void>((r) => server?.close(() => r()));
 });
 
-test('classic engine: a hanging download host settles CQD_DOWNLOAD honestly within the start timeout', async () => {
-  test.setTimeout(120_000);
-  const worker = context.serviceWorkers().find((w) => w.url().includes(extId))!;
-  // V2 saves with the classic engine, which answers once the start is decided.
-  // The install step moves old engine choices to V4 once: pick V2 after that.
-  await expect
-    .poll(() => worker.evaluate(async () => (await chrome.storage.local.get('cqdV4Adopted')).cqdV4Adopted))
-    .toBe(true);
-  await worker.evaluate(() => chrome.storage.local.set({ cqdV2Mode: 'v2' }));
-  const popup = await context.newPage();
-  await popup.bringToFront();
-  await popup.goto(`chrome-extension://${extId}/popup.html`);
-  await popup.waitForLoadState('domcontentloaded');
-
-  // Race on the NODE side: in-page setTimeout gets intensively throttled in
-  // headless/hidden pages, so the settle-wait must not live in the page.
-  const started = Date.now();
-  const evaluateSettle = popup.evaluate(() => new Promise<{ settled: boolean; resp?: { started?: boolean; userMessage?: string } }>((resolve) => {
-    chrome.runtime.sendMessage(
-      {
-        type: 'CQD_DOWNLOAD',
-        url: 'https://drive.usercontent.google.com/download?id=hang-guard&export=download&confirm=t',
-        fileMeta: { name: 'hang-guard.pdf', ext: 'pdf' },
-        requestId: 'hang-guard-1',
-      },
-      (resp) => resolve({ settled: true, resp }),
-    );
-  }));
-  const nodeTimeout = sleep(30_000).then(() => ({ settled: false as const }));
-  const raced = await Promise.race([evaluateSettle, nodeTimeout]);
-  const result = { ...raced, elapsedMs: Date.now() - started };
-
-  // THE contract: the response settles (pre-fix it never did) within the
-  // start-timeout budget (+ generous CI slack), with an honest started:false.
-  expect(result.settled, JSON.stringify(result)).toBe(true);
-  expect(result.elapsedMs).toBeLessThan(25_000);
-  expect(result.resp?.started).toBe(false);
-  expect(String(result.resp?.userMessage)).toMatch(/never responded|try again/i);
-
-  // The extension must still be alive and serving messages afterwards.
-  const sw = context.serviceWorkers().find((w) => w.url().includes(extId));
-  expect(sw).toBeTruthy();
-  await popup.close();
-});
-
 test('V4: a hanging download host is accepted at once, then ends as a start timeout', async () => {
   test.setTimeout(120_000);
   const worker = context.serviceWorkers().find((w) => w.url().includes(extId))!;

@@ -1,6 +1,8 @@
 # Engine Modes: capabilities map
 
-Current as of 2026-12-23. Setup steps and OAuth details live in
+Current as of 2026-12-26: only V4 ships, and the popup has no engine choice. The
+other engines are archived, and the API part is on hold, see
+[ARCHIVED_ENGINES.md](ARCHIVED_ENGINES.md). Setup steps and OAuth details live in
 [api-assist-setup.md](api-assist-setup.md). This page is the what-exists map.
 
 ## V4, the default engine

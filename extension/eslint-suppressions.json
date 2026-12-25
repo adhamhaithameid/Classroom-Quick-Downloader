@@ -70,7 +70,7 @@
   },
   "entrypoints/popup/App.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 15
+      "count": 14
     },
     "@typescript-eslint/no-unused-vars": {
       "count": 3

@@ -184,6 +184,22 @@ describe('onEngineModeChange', () => {
     expect(cb).toHaveBeenCalledWith(false);
   });
 
+  it('shipped build: a stored archived engine never starts V1 beside V4', async () => {
+    vi.resetModules();
+    storedMode('legacy');
+    vi.doMock('../src/engines/engine-profile', async (original) => {
+      const real = await original<typeof import('../src/engines/engine-profile')>();
+      return { ...real, resolveStoredMode: (stored: unknown) => real.resolveStoredMode(stored, false) };
+    });
+    const { onEngineModeChange } = await import('../entrypoints/content/mode-gate');
+    vi.doUnmock('../src/engines/engine-profile');
+    const cb = vi.fn();
+    onEngineModeChange(cb);
+    expect(cb).toHaveBeenLastCalledWith(true);
+    onChangedListeners[0]!({ cqdV2Mode: { newValue: 'shadow' } }, 'local');
+    expect(cb).toHaveBeenLastCalledWith(true);
+  });
+
   it('refires on cqdV2Mode storage changes and ignores other keys/areas', async () => {
     vi.resetModules();
     storedMode('v2');

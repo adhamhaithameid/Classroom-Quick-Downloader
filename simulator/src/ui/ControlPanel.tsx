@@ -59,12 +59,6 @@ export function ControlPanel({
     bump();
   }
 
-  async function writeEngineMode(mode: string) {
-    const chromeRef = (globalThis as { chrome?: { storage?: { local?: { set: (items: Record<string, unknown>, cb?: () => void) => void } } } }).chrome;
-    chromeRef?.storage?.local?.set({ cqdV2Mode: mode }, () => {});
-    bump();
-  }
-
   async function writeStats(count: number, pending: number | null, last: number | null) {
     const stats = {
       ...createEmptyStats(),
@@ -164,30 +158,6 @@ export function ControlPanel({
             <span>{SETTING_LABELS[key]}</span>
           </label>
         ))}
-      </fieldset>
-
-      <fieldset className="sim-group">
-        <legend>Engine (live)</legend>
-        <label className="sim-field">
-          <span>cqdV2Mode storage</span>
-          <select
-            defaultValue={String(fixture().storage.cqdV2Mode ?? 'v4')}
-            onChange={(event) => void writeEngineMode(event.target.value)}
-            key={`engine-${String(fixture().storage.cqdV2Mode ?? 'v4')}`}
-          >
-            <option value="v4">v4 (default)</option>
-            <option value="v2">v2</option>
-            <option value="legacy">legacy</option>
-          </select>
-        </label>
-        <label className="sim-check">
-          <input
-            type="checkbox"
-            checked={current.apiConfigured}
-            onChange={(event) => replaceFixture({ apiConfigured: event.target.checked })}
-          />
-          <span>OAuth configured (remounts)</span>
-        </label>
       </fieldset>
 
       <fieldset className="sim-group">

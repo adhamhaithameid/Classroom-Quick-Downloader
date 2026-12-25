@@ -33,7 +33,6 @@ import {
 import { updateTarget } from '../../src/update/update-state';
 import { popupMessage } from './i18n';
 import { CHANGELOG_SITE_URL, WEBSITE_BASE_URL } from '../utils/analytics/constants';
-import { isApiConfigured } from '../../src/engines/v3/api/config';
 import {
   loadSettings,
   saveSetting,
@@ -43,12 +42,10 @@ import {
 import { MilestoneCelebration } from './MilestoneCelebration';
 import { LifetimeTrackerCard } from './LifetimeTrackerCard';
 import {
-  deriveEngineRowView,
   deriveExtensionStatus,
   derivePopupView,
   POPUP_CORE_INITIAL,
   popupCoreReducer,
-  type PopupEngineMode,
 } from '../../src/ui/popup/view-state';
 import { QUEUE_PORT_NAME, type QueueView } from '../../src/ui/popup/queue-port';
 import { downloadOnlyTotals } from '../utils/analytics/download-counts';
@@ -359,9 +356,6 @@ function App() {
   const settings = core.settings;
   const isClassroomTab = core.isClassroomTab;
   const loadingState = core.settingsLoading;
-  const engineMode = core.engine.mode;
-  const engineModeLoading = core.engine.loading;
-  const apiConfirmOpen = core.engine.confirmOpen;
 
   const [error, setError] = useState<string | null>(null);
   const [version, setVersion] = useState<string | null>(null);
@@ -424,13 +418,6 @@ function App() {
       browserApi.storage.onChanged.removeListener(listener);
     };
   }, [version]);
-
-  // ENGINE MODE STATE — lives in the core reducer above (bead r5bu); the
-  // initial value mirrors the runtime default (mode-controller.ts
-  // DEFAULT_MODE 'v2': fresh installs run v2, audit finding 12).
-  // S13: read once — the manifest's identity/oauth2 setup does not change
-  // while the popup is open (a reload picks up a redelivered manifest).
-  const [apiConfigured] = useState(isApiConfigured);
 
   // COLLAPSIBLE SETTINGS STATE (persisted)
   const [settingsCollapsed, setSettingsCollapsed] = useState(true);
@@ -891,76 +878,6 @@ function App() {
     }
   }
 
-  // --- ENGINE MODE LOADING ---
-  useEffect(() => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const browserApi = (globalThis as any).chrome;
-    if (!browserApi?.storage?.local) {
-      dispatch({ type: 'engine-load-skipped' });
-      return;
-    }
-    browserApi.storage.local.get('cqdV2Mode', (res: { cqdV2Mode?: string }) => {
-      // Same source of truth as the runtime (mode-controller.ts readMode):
-      // a saved mode wins, no/invalid saved value falls back to DEFAULT_MODE.
-      dispatch({ type: 'engine-resolved', mode: resolveEngineMode(res.cqdV2Mode) });
-    });
-
-    // Listen for mode changes from content script or other tabs
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const listener = (changes: any, area: string) => {
-      if (area === 'local' && changes.cqdV2Mode) {
-        dispatch({ type: 'engine-remote-updated', mode: resolveEngineMode(changes.cqdV2Mode.newValue) });
-      }
-    };
-    if (browserApi.storage.onChanged) {
-      browserApi.storage.onChanged.addListener(listener);
-      return () => browserApi.storage.onChanged.removeListener(listener);
-    }
-  }, []);
-
-  function handleEngineModeSelect(nextMode: PopupEngineMode) {
-    // Picking an engine while the API card is open declines the card.
-    if (apiConfirmOpen) dispatch({ type: 'engine-confirm-closed' });
-    if (nextMode === engineMode) return;
-    commitEngineMode(nextMode);
-  }
-
-  /** The shared persistence + live-switch path for an engine decision. */
-  function commitEngineMode(nextMode: PopupEngineMode) {
-    dispatch({ type: 'engine-mode-committed', mode: nextMode });
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const browserApi = (globalThis as any).chrome;
-    if (browserApi?.storage?.local) {
-      browserApi.storage.local.set({ cqdV2Mode: nextMode });
-    }
-    // Live-switch: notify the Classroom tab's mode controller (no reload).
-    if (browserApi?.tabs?.query) {
-      browserApi.tabs.query({ active: true, currentWindow: true }, (tabs: any[]) => {
-        if (tabs?.[0]?.id) {
-          browserApi.tabs.sendMessage(tabs[0].id, { type: 'cqd-set-mode', mode: nextMode }, () => { void chrome.runtime.lastError; });
-        }
-      });
-    }
-  }
-
-  /**
-   * V4's API assist. Turning it on asks first (legal round 2, surface 03 T2);
-   * turning it off is one click. apiBetaConfirmed is the consent itself: V4
-   * reads it before every API call (src/engines/v4/engine-v4.ts).
-   */
-  function setApiAssist(on: boolean) {
-    dispatch({ type: 'engine-confirm-closed' });
-    if (settings) {
-      dispatch({ type: 'settings-patched', settings: { ...settings, apiBetaConfirmed: on } });
-    }
-    void saveSetting('apiBetaConfirmed', on);
-  }
-
-  function handleApiAssistToggle() {
-    if (settings?.apiBetaConfirmed) setApiAssist(false);
-    else dispatch({ type: apiConfirmOpen ? 'engine-confirm-closed' : 'engine-confirm-opened' });
-  }
-
   function handleOpenClassroomClick() {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const browserApi = (globalThis as any).chrome as typeof chrome | undefined;
@@ -1074,11 +991,6 @@ function App() {
     settingsLoaded: !isLoadingSettings,
     isClassroomTab,
     isEnabled,
-  });
-  const engineRow = deriveEngineRowView({
-    engineModeLoading,
-    engineMode,
-    apiConfirmOpen,
   });
 
   const extensionStatusLabel: string =
@@ -1625,62 +1537,6 @@ function App() {
                         </div>
 
                         <div className="cqd-settings-section">
-                          <div className="cqd-settings-section-label">{popupMessage('popupSettingsSectionEngine')}</div>
-                          <div className="cqd-toggle-group">
-                            <EngineModeRow
-                              mode={engineRow.phase === 'ready' ? engineRow.mode : engineMode}
-                              loading={engineRow.phase === 'loading'}
-                              onSelect={handleEngineModeSelect}
-                            />
-                            {/* Only where the browser can sign in to the API. */}
-                            {apiConfigured && engineMode === 'auto' && (
-                              <ToggleRow
-                                label={popupMessage('popupEngineModeApi')}
-                                description="Checks student work against Google Classroom's own file list."
-                                checked={settings?.apiBetaConfirmed ?? false}
-                                loading={isLoadingSettings}
-                                onToggle={handleApiAssistToggle}
-                                disabled={isLoadingSettings}
-                              />
-                            )}
-                            {/* Legal round 2, surface 03 Treatment 2
-                                (legal-round2.html .confirm, ask state): one
-                                explicit "try it" with the way back shown first.
-                                Copy verbatim from the approved prototype;
-                                hardcoded English per popup convention. */}
-                            {engineRow.phase === 'ready' && engineRow.confirmOpen && (
-                              <div className="cqd-api-confirm" role="group" aria-label="Before you turn on the beta">
-                                <h5>Before you turn on the beta</h5>
-                                <ul>
-                                  <li>Google asks for permission on Google's own screen.</li>
-                                  <li>
-                                    Your sign-in is used only while you run a
-                                    beta download — never in the background.
-                                  </li>
-                                  <li>You can turn it off here at any time.</li>
-                                </ul>
-                                <div className="cqd-api-confirm-actions">
-                                  <button
-                                    type="button"
-                                    className="cqd-api-confirm-stay"
-                                    onClick={() => dispatch({ type: 'engine-confirm-closed' })}
-                                  >
-                                    Not now
-                                  </button>
-                                  <button
-                                    type="button"
-                                    className="cqd-api-confirm-try"
-                                    onClick={() => setApiAssist(true)}
-                                  >
-                                    Turn on
-                                  </button>
-                                </div>
-                              </div>
-                            )}
-                          </div>
-                        </div>
-
-                        <div className="cqd-settings-section">
                           <div className="cqd-settings-section-label">{popupMessage('popupSettingsSectionFlags')}</div>
                           <div className="cqd-toggle-group">
                             {/* Stillwater pills (A design): one pill per flat
@@ -2170,23 +2026,6 @@ export function PrivacyLedger() {
   );
 }
 
-export type { PopupEngineMode };
-
-/**
- * The popup's view of the stored engine mode. Same rule as the runtime
- * (engine-profile.ts resolveStoredMode), for the choices the popup offers:
- * everything that is not a rollback runs V4, and that is Auto.
- */
-export function resolveEngineMode(stored: unknown): PopupEngineMode {
-  return stored === 'legacy' || stored === 'v2' ? stored : 'auto';
-}
-
-interface EngineModeRowProps {
-  mode: string;
-  loading?: boolean;
-  onSelect: (mode: PopupEngineMode) => void;
-}
-
 export interface HistoryRow {
   id: string;
   ts: number;
@@ -2262,73 +2101,6 @@ export function HistoryPanel({
         </ul>
       )}
     </>
-  );
-}
-
-/**
- * The engine picker: a list of radios. Each says what it does, so nobody has
- * to know the version names. Arrow keys move the selection and wrap.
- */
-export function EngineModeRow({ mode, loading, onSelect }: EngineModeRowProps) {
-  const options: Array<{ value: PopupEngineMode; label: string; note: string }> = [
-    {
-      value: 'auto',
-      label: popupMessage('popupEngineModeAuto'),
-      note: popupMessage('popupEngineNoteAuto'),
-    },
-    { value: 'v2', label: 'V2', note: popupMessage('popupEngineNoteV2') },
-    { value: 'legacy', label: popupMessage('popupEngineModeLegacy'), note: popupMessage('popupEngineNoteLegacy') },
-  ];
-
-  /** Arrow-key selection (radio pattern): ←/↑ step back, →/↓ step forward,
-   *  wrapping. Selection follows focus. */
-  const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight' && e.key !== 'ArrowUp' && e.key !== 'ArrowDown') {
-      return;
-    }
-    if (loading) return;
-    const delta = e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 1;
-    const next = (options.findIndex((option) => option.value === mode) + delta + options.length) % options.length;
-    const target = options[next];
-    e.preventDefault();
-    e.currentTarget.querySelector<HTMLButtonElement>(`[data-mode="${target.value}"]`)?.focus();
-    onSelect(target.value);
-  };
-
-  return (
-    <div
-      className="cqd-engine-mode"
-      role="radiogroup"
-      aria-label={popupMessage('popupEngineMode')}
-      onKeyDown={handleKeyDown}
-    >
-      {options.map((option) => {
-        const checked = mode === option.value;
-        return (
-          <button
-            key={option.value}
-            type="button"
-            role="radio"
-            className="cqd-engine-mode-option"
-            data-mode={option.value}
-            aria-checked={checked}
-            aria-label={option.label}
-            aria-describedby={`cqd-engine-note-${option.value}`}
-            tabIndex={checked ? 0 : -1}
-            disabled={!!loading}
-            onClick={() => onSelect(option.value)}
-          >
-            <span className="cqd-engine-mode-dot" aria-hidden="true" />
-            <span className="cqd-engine-mode-text">
-              <span className="cqd-engine-mode-label">{option.label}</span>
-              <span className="cqd-engine-mode-note" id={`cqd-engine-note-${option.value}`}>
-                {option.note}
-              </span>
-            </span>
-          </button>
-        );
-      })}
-    </div>
   );
 }
 

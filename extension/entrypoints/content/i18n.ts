@@ -57,16 +57,7 @@ export const TRANSLATIONS: Record<string, Record<string, string>> = {
     // at runtime; TRANSLATIONS stays the single source of truth.
     popupExtensionSettings: 'Extension Settings',
     popupSettingsSectionGeneral: 'General',
-    popupSettingsSectionEngine: 'Engine',
     popupSettingsSectionFlags: 'Flags',
-    popupEngineMode: 'Engine Mode',
-    popupEngineModeAuto: 'Auto (recommended)',
-    popupEngineNoteAuto: 'Uses the newest engine. If a page fails, it switches by itself.',
-    popupEngineNoteV2: 'The engine before. Use it if Auto gives you trouble.',
-    popupEngineModeLegacy: 'Legacy',
-    popupEngineNoteLegacy: 'The first engine. It gets no new fixes.',
-    popupEngineModeNew: 'New',
-    popupEngineModeApi: 'API (beta)',
     popupUseContainers: 'Use Firefox container accounts',
     popupUseContainersDescription:
       'Downloads from a container tab use that container\u2019s Google account. Firefox asks for the cookies permission once.',
