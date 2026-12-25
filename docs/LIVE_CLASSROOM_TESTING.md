@@ -1,6 +1,6 @@
 # Live Real-Classroom Testing Runbook
 
-Last updated: 2026-09-19
+Last updated: 2026-12-25
 
 ## Goal
 
@@ -125,6 +125,37 @@ pnpm test:live:teacher    # teacher role only
 pnpm test:live:auth       # profile/session check only
 pnpm test:live:unit       # offline parser tests (no Google, no gate) — CI-safe
 ```
+
+## Engine lab: every engine, in real Chrome, Brave and Firefox
+
+The lab (`tests/e2e/live/lab/`) compares what an engine draws with what is on
+the page. Its page probe uses no code of the extension, so an engine cannot
+mark its own work. It is read-only, it sends nothing to our analytics, and its
+results stay in `qa-artifacts/live/lab/` (gitignored: they hold class ids).
+
+| Step | Command |
+| --- | --- |
+| Sign in, once per browser: student first, then teacher (a person) | `pnpm lab:signin` |
+| Check that both accounts are still signed in | `pnpm lab:accounts` |
+| Build the extension with logs and function names | `pnpm lab:build` |
+| **Everything below, without a person and without a window** | `pnpm lab:all` (exit code 0 only when all is right) |
+| Prove that the lab itself is right (simulator, no account) | `pnpm lab:selfcheck` |
+| List all classes and pages of an account | `node tests/e2e/live/lab/survey.mjs chrome 0` |
+| Test pages with engines | `node tests/e2e/live/lab/run.mjs <label> <browser> <role> auto,legacy` |
+| Table of results, and all functions that ran | `node tests/e2e/live/lab/report.mjs <file.jsonl> [functions]` |
+| Same posts in many languages | `node tests/e2e/live/lab/languages.mjs <label> <browser> <role> auto <class index>` |
+| A summary without ids, for a commit | `node tests/e2e/live/lab/summary.mjs <out.json> <label>` |
+| Sign out: delete a test profile | `node tests/e2e/live/lab/accounts.mjs signout <browser>` |
+| Real downloads, checked on the disk | `node tests/e2e/live/lab/downloads.mjs <label> <browser> <role> auto <class index> file,post,class,work` |
+
+- Each browser has its own signed-in profile: `tests/e2e/.live-profile/lab-<browser>`.
+  Google does not accept a session that is copied from another browser.
+- `LAB_BUILD=before` tests a copy of the build in `extension/.output/before-<browser>`.
+  Use it to compare a change with the version before it.
+- Real Google Chrome works: DevTools `Extensions.loadUnpacked` replaces the
+  `--load-extension` flag that Chrome ignores since version 137.
+- Do not run the unit suite at the same time. On a busy computer the numbers are wrong.
+- "Download all classroom" opens a Google permission window, so it needs a person.
 
 ## What each suite proves
 
