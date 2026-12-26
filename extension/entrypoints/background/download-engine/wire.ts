@@ -28,7 +28,7 @@ import { delayForMs, DEFAULT_RETRY_POLICY } from '../../../src/retry/backoff';
 import { ARCHIVED_ENGINES_RUN, profileOf, resolveStoredMode } from '../../../src/engines/engine-profile';
 import { MODE_STORAGE_KEY } from '../../../src/engines/engine-mode-key';
 import { loadSettings, type DownloadEngineChoice } from '../../../src/ui/settings/store';
-import { getNamingTemplateSync } from '../name-template';
+import { getDownloadFolderSync, getNamingTemplateSync } from '../name-template';
 import { getQueueSnapshot } from '../queue';
 import { mapStatusToOutcome } from '../bridge-download-service';
 import { recordDownloadEvent } from '../../utils/analytics';
@@ -200,6 +200,7 @@ export async function startDownloadEngine(options: StartOptions): Promise<Engine
     now: () => Date.now(),
     newId: () => `job-${Date.now().toString(36)}-${(counter += 1)}`,
     template: getNamingTemplateSync,
+    folder: getDownloadFolderSync,
     isAllowedUrl: (url) => validateDownloadUrl(url).valid,
     fetchPage: fetchFailurePage,
     retryDelay: (n) => delayForMs(n, DEFAULT_RETRY_POLICY),

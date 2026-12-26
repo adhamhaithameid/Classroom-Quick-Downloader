@@ -2316,10 +2316,20 @@ input {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 8px;
 }
-/* .p-label, light-surface adaptation. */
+#cqd-history-body { margin-top: 8px; }
+/* .p-label, light-surface adaptation. The whole row opens and closes. */
 .cqd-history-title {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 0;
+  border: none;
+  background: none;
+  font-family: inherit;
+  cursor: pointer;
   font-size: var(--cqd-fs-micro);
   font-weight: 600;
   letter-spacing: 0.08em;

@@ -64,7 +64,7 @@ export type PopupCoreAction =
   /** Initial load completes: settings land AND loading flips atomically. */
   | { type: 'settings-loaded'; settings: Settings }
   /** Live watch sync — ignored while the initial load is in flight. */
-  | { type: 'settings-synced'; settings: Settings }
+  | { type: 'settings-synced'; settings: Partial<Settings> }
   /** A handler already holding a full next Settings object. */
   | { type: 'settings-patched'; settings: Settings }
   | { type: 'tab-detected'; isClassroomTab: boolean };
@@ -87,7 +87,7 @@ export function popupCoreReducer(
     case 'settings-synced':
       // Was: setSettings(prev => (prev ? updated : prev)) — syncs are
       // ignored until the initial load landed.
-      return state.settings == null ? state : { ...state, settings: action.settings };
+      return state.settings == null ? state : { ...state, settings: { ...state.settings, ...action.settings } };
     case 'settings-patched':
       return { ...state, settings: action.settings };
     case 'tab-detected':

@@ -25,12 +25,23 @@
  * The renderer never throws on any input.
  */
 
-import { stripPathCharacters } from './sanitize';
+import { stripPathCharacters, toPortableFileName } from './sanitize';
 
 export const DEFAULT_NAMING_TEMPLATE = '{course}/{filename}';
 
 /** Folder depth cap (bead design): keep the sink predictable. */
 export const MAX_TEMPLATE_DEPTH = 2;
+
+/** One folder name that every desktop file system accepts, or '' (#865). */
+export function cleanFolder(name: string): string {
+  return toPortableFileName(stripPathCharacters(name));
+}
+
+/** Put a download path inside the user's folder. */
+export function inFolder(folder: string, path: string): string {
+  const clean = cleanFolder(folder);
+  return clean ? `${clean}/${path}` : path;
+}
 
 export interface TemplateParts {
   course?: string;

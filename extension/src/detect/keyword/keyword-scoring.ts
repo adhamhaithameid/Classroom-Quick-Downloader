@@ -653,6 +653,9 @@ function editedLayer2_Semantic(post: HTMLElement, keywords: string[]): EditedLay
   return { score: 0, matchedText: null, hasDateProximity: false, usedParentContext: false, details: 'EditedL2: No semantic match' };
 }
 
+/** "Dec 11 (Edited 12:10 AM)": a number, then the word and a number in brackets. */
+const EDITED_DATE_LINE = /^[^()（）]*\p{N}[^()（）]*[(（][^()（）]*\p{N}[^()（）]*[)）]$/u;
+
 /**
  * EDITED LAYER 3: TreeWalker with parent context expansion.
  *
@@ -695,7 +698,13 @@ function editedLayer3_TreeWalker(post: HTMLElement, keywords: string[]): EditedL
         }
       }
 
-      let score = CONFIDENCE_WEIGHTS.LAYER_3_STRUCTURAL;
+      // Google's own line, on every page and in every language. Google may
+      // write it as two text nodes, so read the element.
+      const line = normalizeText(node.parentElement?.textContent || '');
+      const isDateLine = line.length <= 80 && EDITED_DATE_LINE.test(line);
+      if (isDateLine) datePresent = true;
+
+      let score = isDateLine ? CONFIDENCE_WEIGHTS.LAYER_1_GOLDEN : CONFIDENCE_WEIGHTS.LAYER_3_STRUCTURAL;
       if (datePresent) score += CONFIDENCE_WEIGHTS.DATE_PROXIMITY_BONUS;
       if (usedParentContext) score += CONFIDENCE_WEIGHTS.PARENT_CONTEXT_BONUS;
 

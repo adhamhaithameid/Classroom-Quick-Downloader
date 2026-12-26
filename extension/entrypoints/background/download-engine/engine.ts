@@ -55,6 +55,8 @@ export interface EngineDeps {
   newId(): string;
   /** Current naming template ('' = flat). */
   template(): string;
+  /** The user's folder inside Downloads ('' = Downloads itself). */
+  folder?(): string;
   /** Shared download URL check (v2 download-validator). */
   isAllowedUrl(url: string): boolean;
   /** Fetch the attempt URL once to see what page Drive served. */
@@ -282,6 +284,7 @@ export function createDownloadEngine(deps: EngineDeps): DownloadEngine {
           course: ask.course,
           kind: ask.kind,
           template: deps.template(),
+          folder: deps.folder?.(),
           index: renderIndex,
           now: new Date(deps.now()),
         });

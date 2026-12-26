@@ -20,7 +20,7 @@
  * Pure: the clock and the render ordinal are parameters.
  */
 
-import { renderNamingTemplate } from './template';
+import { inFolder, renderNamingTemplate } from './template';
 import { deriveFileNameFromUrl, fileNameExtension, sanitizeFileName, toSavablePath } from './sanitize';
 
 export const FALLBACK_BASE_NAME = 'classroom_download';
@@ -38,6 +38,8 @@ export interface FinalNameInput {
   kind?: string;
   /** Naming template from settings; '' means flat names. */
   template: string;
+  /** The user's folder inside Downloads. */
+  folder?: string;
   /** Render ordinal for {index}. */
   index?: number;
   /** Render time for {date}. */
@@ -55,7 +57,7 @@ function cleanExt(ext: string | undefined | null): string | undefined {
 }
 
 /** The flat file name (no folders), with an extension whenever one is known. */
-export function baseFileName(input: Omit<FinalNameInput, 'template' | 'now' | 'index'>): string {
+export function baseFileName(input: Omit<FinalNameInput, 'template' | 'folder' | 'now' | 'index'>): string {
   const fromTitle = input.name ? sanitizeFileName(input.name, input.lang) : '';
   const fromUrl = !fromTitle && input.url ? deriveFileNameFromUrl(input.url) : null;
   const base = fromTitle || (fromUrl ? sanitizeFileName(fromUrl, input.lang) : '') || FALLBACK_BASE_NAME;
@@ -82,8 +84,9 @@ export function baseFileName(input: Omit<FinalNameInput, 'template' | 'now' | 'i
 /** The final relative path: template folders + the flat file name. */
 export function finalFileName(input: FinalNameInput): string {
   const base = baseFileName(input);
-  if (!input.template || !input.template.includes('{')) return toSavablePath(base);
-  return toSavablePath(
+  const inside = (path: string): string => toSavablePath(inFolder(input.folder ?? '', path));
+  if (!input.template || !input.template.includes('{')) return inside(base);
+  return inside(
     renderNamingTemplate(input.template, {
       course: input.course,
       type: input.kind,

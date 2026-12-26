@@ -1,47 +1,94 @@
 /* AUTO-GENERATED FILE. DO NOT EDIT DIRECTLY. */
 export const WEBSITE_MANUAL_CHANGELOG = {
-  "generatedAt": 1798243432523,
+  "generatedAt": 1798278039254,
   "source": "manual",
   "entries": [
     {
-      "id": "manual-1.9.24-1",
-      "version": "1.9.24",
-      "title": "Release 1.9.24",
-      "summary": "One engine for every browser. Buttons, badges and downloads were tested on real classes in Chrome, Brave and Firefox, and the extension now tells us when something breaks.",
+      "id": "manual-1.9.27-1",
+      "version": "1.9.27",
+      "title": "Release 1.9.27",
+      "summary": "The classic flags are back, and the toolbar icon shows how your downloads end.",
       "highlights": [
-        "Error reports: when the extension itself fails, it tells us the place in our code. A report never holds a file name, a class name or a page address. \"Share anonymous usage stats\" turns it off.",
-        "The Diagnostics page now lists recent problems, so a bug report shows us what happened.",
-        "Buttons and badges in Norwegian and Filipino on Firefox.",
-        "One engine does the work in every browser. The engine choice in the popup is gone.",
-        "One \"Download post\" button, in the header of the post.",
-        "Classroom pages load over a third less extension code, and the extension writes nothing to the browser console.",
-        "Buttons appear at once, stay after Google redraws a file card, and use the right light or dark colors.",
-        "Comment badges count correctly in every language, and wrong badges are gone.",
-        "Download buttons work on student work again after Google changed its address.",
-        "One click starts one download. A file that Google refuses is no longer started again and again.",
-        "Files with unusual characters in their name can be saved in Firefox."
+        "Save every file in one folder: Options, \"Download folder\".",
+        "The download history in the popup opens and closes, and remembers your choice.",
+        "Flags are round badges on the edge of a post again, with a colored frame. Point at one to see the number, or click it to open the post.",
+        "When a download fails, the toolbar icon turns red and stays red for a few seconds.",
+        "Changing one setting no longer makes the other settings look reset.",
+        "The edited flag also shows on a post's own page."
       ],
       "added": [
-        "Error reports: when the extension itself fails, it tells us the place in our code. A report never holds a file name, a class name or a page address. \"Share anonymous usage stats\" turns it off.",
-        "The Diagnostics page now lists recent problems, so a bug report shows us what happened.",
-        "Buttons and badges in Norwegian and Filipino on Firefox."
+        "Save every file in one folder: Options, \"Download folder\".",
+        "The download history in the popup opens and closes, and remembers your choice."
       ],
       "changed": [
-        "One engine does the work in every browser. The engine choice in the popup is gone.",
-        "One \"Download post\" button, in the header of the post.",
-        "Classroom pages load over a third less extension code, and the extension writes nothing to the browser console."
+        "Flags are round badges on the edge of a post again, with a colored frame. Point at one to see the number, or click it to open the post.",
+        "When a download fails, the toolbar icon turns red and stays red for a few seconds."
       ],
       "fixed": [
-        "Buttons appear at once, stay after Google redraws a file card, and use the right light or dark colors.",
-        "Comment badges count correctly in every language, and wrong badges are gone.",
-        "Download buttons work on student work again after Google changed its address.",
-        "One click starts one download. A file that Google refuses is no longer started again and again.",
-        "Files with unusual characters in their name can be saved in Firefox."
+        "Changing one setting no longer makes the other settings look reset.",
+        "The edited flag also shows on a post's own page."
       ],
-      "releasedAtUtc": 1798243432520
+      "releasedAtUtc": 1798278039251
     },
     {
-      "id": "manual-1.9.23-2",
+      "id": "manual-1.9.26-2",
+      "version": "1.9.26",
+      "title": "Release 1.9.26",
+      "summary": "Badges are right in every language.",
+      "highlights": [
+        "Comment badges count correctly in every language, and wrong badges are gone.",
+        "Buttons and badges use the right light or dark colors, and speak Norwegian and Filipino on Firefox."
+      ],
+      "added": [],
+      "changed": [],
+      "fixed": [
+        "Comment badges count correctly in every language, and wrong badges are gone.",
+        "Buttons and badges use the right light or dark colors, and speak Norwegian and Filipino on Firefox."
+      ],
+      "releasedAtUtc": 1798191639251
+    },
+    {
+      "id": "manual-1.9.25-3",
+      "version": "1.9.25",
+      "title": "Release 1.9.25",
+      "summary": "Downloads are more reliable on real classes.",
+      "highlights": [
+        "One \"Download post\" button, in the header of the post.",
+        "Buttons appear at once, and stay after Google redraws a file card.",
+        "Download buttons work on student work again.",
+        "One click starts one download, and files with unusual characters in their name can be saved."
+      ],
+      "added": [],
+      "changed": [
+        "One \"Download post\" button, in the header of the post."
+      ],
+      "fixed": [
+        "Buttons appear at once, and stay after Google redraws a file card.",
+        "Download buttons work on student work again.",
+        "One click starts one download, and files with unusual characters in their name can be saved."
+      ],
+      "releasedAtUtc": 1798105239251
+    },
+    {
+      "id": "manual-1.9.24-4",
+      "version": "1.9.24",
+      "title": "Release 1.9.24",
+      "summary": "One fast engine for every browser, and the extension tells us when something breaks.",
+      "highlights": [
+        "Error reports: the place in our code that failed, never a file name, class name or page address. \"Share anonymous usage stats\" turns them off.",
+        "The engine choice in the popup is gone, and Classroom pages load over a third less extension code."
+      ],
+      "added": [
+        "Error reports: the place in our code that failed, never a file name, class name or page address. \"Share anonymous usage stats\" turns them off."
+      ],
+      "changed": [
+        "The engine choice in the popup is gone, and Classroom pages load over a third less extension code."
+      ],
+      "fixed": [],
+      "releasedAtUtc": 1798018839251
+    },
+    {
+      "id": "manual-1.9.23-5",
       "version": "1.9.23",
       "title": "Release 1.9.23",
       "summary": "Faster flag detection on busy class pages. Your install now shares its total download count (with a random install ID), so the website shows the real number of downloads.",
@@ -49,10 +96,10 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1798157032520
+      "releasedAtUtc": 1797932439251
     },
     {
-      "id": "manual-1.9.22-3",
+      "id": "manual-1.9.22-6",
       "version": "1.9.22",
       "title": "Release 1.9.22",
       "summary": "The update check uses far less network: after a failed check it waits an hour instead of retrying on every wake.",
@@ -60,10 +107,10 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1798070632520
+      "releasedAtUtc": 1797846039251
     },
     {
-      "id": "manual-1.9.21-4",
+      "id": "manual-1.9.21-7",
       "version": "1.9.21",
       "title": "Release 1.9.21",
       "summary": "Works everywhere in Classroom now — every page, in your language, including right-to-left layouts.",
@@ -71,10 +118,10 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1797984232520
+      "releasedAtUtc": 1797759639251
     },
     {
-      "id": "manual-1.9.20-5",
+      "id": "manual-1.9.20-8",
       "version": "1.9.20",
       "title": "Release 1.9.20",
       "summary": "Downloads are far more reliable: automatic retries and resume, Office-file exports for Docs, Sheets and Slides, clean file names on every system, and a retry button when a group download fails.",
@@ -82,10 +129,10 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1797897832520
+      "releasedAtUtc": 1797673239251
     },
     {
-      "id": "manual-1.9.19-6",
+      "id": "manual-1.9.19-9",
       "version": "1.9.19",
       "title": "Release 1.9.19",
       "summary": "Fixes for several broken behaviors (batch 1).",
@@ -93,10 +140,10 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1797811432520
+      "releasedAtUtc": 1797586839251
     },
     {
-      "id": "manual-1.9.18-7",
+      "id": "manual-1.9.18-10",
       "version": "1.9.18",
       "title": "Release 1.9.18",
       "summary": "A much smaller download and a lighter background — better battery life.",
@@ -104,10 +151,10 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1797725032520
+      "releasedAtUtc": 1797500439251
     },
     {
-      "id": "manual-1.9.17-8",
+      "id": "manual-1.9.17-11",
       "version": "1.9.17",
       "title": "Release 1.9.17",
       "summary": "Comment badges no longer show wrong numbers.",
@@ -115,10 +162,10 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1797638632520
+      "releasedAtUtc": 1797414039251
     },
     {
-      "id": "manual-1.9.16-9",
+      "id": "manual-1.9.16-12",
       "version": "1.9.16",
       "title": "Release 1.9.16",
       "summary": "Internal cleanup; no behavior change.",
@@ -126,10 +173,10 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1797552232520
+      "releasedAtUtc": 1797327639251
     },
     {
-      "id": "manual-1.9.15-10",
+      "id": "manual-1.9.15-13",
       "version": "1.9.15",
       "title": "Release 1.9.15",
       "summary": "Safer file names for downloaded files.",
@@ -137,10 +184,10 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1797465832520
+      "releasedAtUtc": 1797241239251
     },
     {
-      "id": "manual-1.9.14-11",
+      "id": "manual-1.9.14-14",
       "version": "1.9.14",
       "title": "Release 1.9.14",
       "summary": "Security hardening around internal messaging.",
@@ -148,10 +195,10 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1797379432520
+      "releasedAtUtc": 1797154839251
     },
     {
-      "id": "manual-1.9.13-12",
+      "id": "manual-1.9.13-15",
       "version": "1.9.13",
       "title": "Release 1.9.13",
       "summary": "Security hardening around file download links.",
@@ -159,10 +206,10 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1797293032520
+      "releasedAtUtc": 1797068439251
     },
     {
-      "id": "manual-1.9.12-13",
+      "id": "manual-1.9.12-16",
       "version": "1.9.12",
       "title": "Release 1.9.12",
       "summary": "A refreshed look for the popup, options page, and the buttons inside Classroom.",
@@ -170,10 +217,10 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1797206632520
+      "releasedAtUtc": 1796982039251
     },
     {
-      "id": "manual-1.9.11-14",
+      "id": "manual-1.9.11-17",
       "version": "1.9.11",
       "title": "Release 1.9.11",
       "summary": "On Firefox we now ask before sending anonymous usage stats, and you can turn them off completely.",
@@ -181,10 +228,10 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1797120232520
+      "releasedAtUtc": 1796895639251
     },
     {
-      "id": "manual-1.9.10-15",
+      "id": "manual-1.9.10-18",
       "version": "1.9.10",
       "title": "Release 1.9.10",
       "summary": "Badges and download buttons now work with the keyboard alone.",
@@ -192,10 +239,10 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1797033832520
+      "releasedAtUtc": 1796809239251
     },
     {
-      "id": "manual-1.9.9-16",
+      "id": "manual-1.9.9-19",
       "version": "1.9.9",
       "title": "Release 1.9.9",
       "summary": "Buttons appear faster on busy class pages.",
@@ -203,10 +250,10 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1796947432520
+      "releasedAtUtc": 1796722839251
     },
     {
-      "id": "manual-1.9.8-17",
+      "id": "manual-1.9.8-20",
       "version": "1.9.8",
       "title": "Release 1.9.8",
       "summary": "Highlight overlays look right on right-to-left pages, and the page layout is left alone.",
@@ -214,10 +261,10 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1796861032520
+      "releasedAtUtc": 1796636439251
     },
     {
-      "id": "manual-1.9.7-18",
+      "id": "manual-1.9.7-21",
       "version": "1.9.7",
       "title": "Release 1.9.7",
       "summary": "Internal quality work; no behavior change.",
@@ -225,10 +272,10 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1796774632520
+      "releasedAtUtc": 1796550039251
     },
     {
-      "id": "manual-1.9.6-19",
+      "id": "manual-1.9.6-22",
       "version": "1.9.6",
       "title": "Release 1.9.6",
       "summary": "Snappier detection on long Classroom pages.",
@@ -236,10 +283,10 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1796688232520
+      "releasedAtUtc": 1796463639251
     },
     {
-      "id": "manual-1.9.5-20",
+      "id": "manual-1.9.5-23",
       "version": "1.9.5",
       "title": "Release 1.9.5",
       "summary": "Several behind-the-scenes download bugs fixed.",
@@ -247,10 +294,10 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1796601832520
+      "releasedAtUtc": 1796377239251
     },
     {
-      "id": "manual-1.9.4-21",
+      "id": "manual-1.9.4-24",
       "version": "1.9.4",
       "title": "Release 1.9.4",
       "summary": "Brave is detected correctly again.",
@@ -258,10 +305,10 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1796515432520
+      "releasedAtUtc": 1796290839251
     },
     {
-      "id": "manual-1.8.7-22",
+      "id": "manual-1.8.7-25",
       "version": "1.8.7",
       "title": "Release 1.8.7",
       "summary": "The site catches up with months of shipped work: a warmer look, real social proof, and live numbers — with the privacy copy now stating exactly what is true.",
@@ -283,10 +330,10 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "fixed": [
         "Fixed the support button rendering as an empty image in production (the SVG asset was referenced but never committed)."
       ],
-      "releasedAtUtc": 1796429032520
+      "releasedAtUtc": 1796204439251
     },
     {
-      "id": "manual-1.8.1-23",
+      "id": "manual-1.8.1-26",
       "version": "1.8.1",
       "title": "Release 1.8.1",
       "summary": "The site gets a calmer, more personal feel: the background follows your cursor and the footer blends into the page.",
@@ -305,10 +352,10 @@ export const WEBSITE_MANUAL_CHANGELOG = {
         "Fixed a duplicated static grid showing on the FAQ, Privacy, and Changelog pages.",
         "Fixed a slight horizontal scroll caused by decorative background glow bleeding past the screen edge."
       ],
-      "releasedAtUtc": 1796342632520
+      "releasedAtUtc": 1796118039251
     },
     {
-      "id": "manual-1.8.0-24",
+      "id": "manual-1.8.0-27",
       "version": "1.8.0",
       "title": "Release 1.8.0",
       "summary": "The no-dead-ends release: every download either succeeds or tells you exactly what to do next — with automatic retries, honest timeouts, and an adversarial test program proving it.",
@@ -330,10 +377,10 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "fixed": [
         "Fixed Sheets attachment downloads being rejected as invalid URLs."
       ],
-      "releasedAtUtc": 1796256232520
+      "releasedAtUtc": 1796031639251
     },
     {
-      "id": "manual-1.7.9-25",
+      "id": "manual-1.7.9-28",
       "version": "1.7.9",
       "title": "Release 1.7.9",
       "summary": "Firefox download reporting is now fully honest: success is only reported when the browser confirms the file finished.",
@@ -345,10 +392,10 @@ export const WEBSITE_MANUAL_CHANGELOG = {
         "Firefox downloads report success only on actual completion — no more phantom successes that later vanish."
       ],
       "fixed": [],
-      "releasedAtUtc": 1796169832520
+      "releasedAtUtc": 1795945239251
     },
     {
-      "id": "manual-1.7.8-26",
+      "id": "manual-1.7.8-29",
       "version": "1.7.8",
       "title": "Release 1.7.8",
       "summary": "Stalled downloads now resolve honestly, and sign-in/error pages are never saved as fake downloads.",
@@ -363,10 +410,10 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "fixed": [
         "Fixed sign-in and error pages being saved as fake download files — they are now detected and reported as sign-in errors."
       ],
-      "releasedAtUtc": 1796083432520
+      "releasedAtUtc": 1795858839251
     },
     {
-      "id": "manual-1.7.7-27",
+      "id": "manual-1.7.7-30",
       "version": "1.7.7",
       "title": "Release 1.7.7",
       "summary": "Every download failure now has a classified, actionable outcome.",
@@ -383,10 +430,10 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "fixed": [
         "Fixed cancellations made from the browser's own download panel showing as errors — they now correctly show as cancelled."
       ],
-      "releasedAtUtc": 1795997032520
+      "releasedAtUtc": 1795772439251
     },
     {
-      "id": "manual-1.7.6-28",
+      "id": "manual-1.7.6-31",
       "version": "1.7.6",
       "title": "Release 1.7.6",
       "summary": "Internal hardening: a corpus of eleven real-world download failure scenarios now runs against both the engine's brain and its implementation, and they must agree on every outcome.",
@@ -394,10 +441,10 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1795910632520
+      "releasedAtUtc": 1795686039251
     },
     {
-      "id": "manual-1.7.5-29",
+      "id": "manual-1.7.5-32",
       "version": "1.7.5",
       "title": "Release 1.7.5",
       "summary": "The test simulator learned six new real-world failure shapes — server errors, sign-in redirects, mid-download connection drops, slow streams, empty files and quota pages — so the engine can be verified against them.",
@@ -405,10 +452,10 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1795824232520
+      "releasedAtUtc": 1795599639251
     },
     {
-      "id": "manual-1.7.4-30",
+      "id": "manual-1.7.4-33",
       "version": "1.7.4",
       "title": "Release 1.7.4",
       "summary": "Rendering groundwork for the next engine generation: all page observation now flows through one shared, throttled observer.",
@@ -416,10 +463,10 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1795737832520
+      "releasedAtUtc": 1795513239251
     },
     {
-      "id": "manual-1.7.3-31",
+      "id": "manual-1.7.3-34",
       "version": "1.7.3",
       "title": "Release 1.7.3",
       "summary": "Download All is now fully stabilized and the automated QA suite covers the entire manual runbook.",
@@ -433,10 +480,10 @@ export const WEBSITE_MANUAL_CHANGELOG = {
         "Fixed the root cause of Download All groups hanging on \"Downloading…\" forever.",
         "Fixed Download All progress not updating when the Classroom tab was in the background."
       ],
-      "releasedAtUtc": 1795651432520
+      "releasedAtUtc": 1795426839251
     },
     {
-      "id": "manual-1.7.2-32",
+      "id": "manual-1.7.2-35",
       "version": "1.7.2",
       "title": "Release 1.7.2",
       "summary": "The Engine Mode switch shipped in popup settings (Legacy / New) with live switching and one-click rollback, and page detection is now wired to the download engine through one typed bridge.",
@@ -444,10 +491,10 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1795565032520
+      "releasedAtUtc": 1795340439251
     },
     {
-      "id": "manual-1.7.1-33",
+      "id": "manual-1.7.1-36",
       "version": "1.7.1",
       "title": "Release 1.7.1",
       "summary": "The engine's internals now communicate through a typed event bus — the architectural groundwork that lets every later change be measured and rolled back independently.",
@@ -455,10 +502,10 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1795478632520
+      "releasedAtUtc": 1795254039251
     },
     {
-      "id": "manual-1.7.0-34",
+      "id": "manual-1.7.0-37",
       "version": "1.7.0",
       "title": "Release 1.7.0",
       "summary": "Zero-window downloads verified end-to-end: the old background-tab workaround is fully removed, and a locked test file proves the invisible account fallback completes real downloads.",
@@ -466,10 +513,10 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1795392232520
+      "releasedAtUtc": 1795167639251
     },
     {
-      "id": "manual-1.6.9-35",
+      "id": "manual-1.6.9-38",
       "version": "1.6.9",
       "title": "Release 1.6.9",
       "summary": "The fix for the most-reported download bug: files that start but fail now quietly try your other signed-in accounts, and downloads go straight through Google's direct file endpoint.",
@@ -483,10 +530,10 @@ export const WEBSITE_MANUAL_CHANGELOG = {
         "Fixed \"files start but fail\" reports on Firefox-family browsers (zen) and Brave.",
         "Fixed Download All groups with one broken file hanging instead of settling."
       ],
-      "releasedAtUtc": 1795305832520
+      "releasedAtUtc": 1795081239251
     },
     {
-      "id": "manual-1.6.8-36",
+      "id": "manual-1.6.8-39",
       "version": "1.6.8",
       "title": "Release 1.6.8",
       "summary": "The automated QA pipeline now replays the entire manual test runbook in real browsers — including real downloads verified byte-for-byte.",
@@ -494,10 +541,10 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1795219432520
+      "releasedAtUtc": 1794994839251
     },
     {
-      "id": "manual-1.6.7-37",
+      "id": "manual-1.6.7-40",
       "version": "1.6.7",
       "title": "Release 1.6.7",
       "summary": "Foundation for the automated QA program: a local, deterministic Google Classroom simulator that serves real downloadable files under the real Classroom origins.",
@@ -505,10 +552,10 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1795133032520
+      "releasedAtUtc": 1794908439251
     },
     {
-      "id": "manual-1.6.6-38",
+      "id": "manual-1.6.6-41",
       "version": "1.6.6",
       "title": "Release 1.6.6",
       "summary": "Detection and naming hardening: localized type labels no longer leak into filenames, download state races are fixed, and Sheets attachments get their buttons back.",
@@ -524,10 +571,10 @@ export const WEBSITE_MANUAL_CHANGELOG = {
         "Fixed download state races where concurrent downloads of the same file could cross wires.",
         "Fixed Google Sheets attachments not getting download buttons."
       ],
-      "releasedAtUtc": 1795046632520
+      "releasedAtUtc": 1794822039251
     },
     {
-      "id": "manual-1.6.5-39",
+      "id": "manual-1.6.5-42",
       "version": "1.6.5",
       "title": "Release 1.6.5",
       "summary": "More detection accuracy fixes: comment counts survive markup drift, exclusions match whole tokens, and localized dates parse correctly.",
@@ -535,10 +582,10 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1794960232520
+      "releasedAtUtc": 1794735639251
     },
     {
-      "id": "manual-1.6.4-40",
+      "id": "manual-1.6.4-43",
       "version": "1.6.4",
       "title": "Release 1.6.4",
       "summary": "Exclusion matching now operates on whole words, eliminating a family of false-positive detections.",
@@ -546,10 +593,10 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1794873832520
+      "releasedAtUtc": 1794649239251
     },
     {
-      "id": "manual-1.6.3-41",
+      "id": "manual-1.6.3-44",
       "version": "1.6.3",
       "title": "Release 1.6.3",
       "summary": "Detection defenses: number extraction now sanity-checks the page before trusting it.",
@@ -557,10 +604,10 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1794787432520
+      "releasedAtUtc": 1794562839251
     },
     {
-      "id": "manual-1.6.2-42",
+      "id": "manual-1.6.2-45",
       "version": "1.6.2",
       "title": "Release 1.6.2",
       "summary": "Detection accuracy across scripts: Armenian keywords, exact word-number matching, and Arabic diacritic folding fixed.",
@@ -568,10 +615,10 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1794701032520
+      "releasedAtUtc": 1794476439251
     },
     {
-      "id": "manual-1.6.1-43",
+      "id": "manual-1.6.1-46",
       "version": "1.6.1",
       "title": "Release 1.6.1",
       "summary": "The Engine V4 foundation: a measurable accuracy standard for the detection engine, a pure download state machine, and hardened release gates. Everything after this version is measured against a fixed corpus.",
@@ -585,10 +632,10 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       ],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1794614632520
+      "releasedAtUtc": 1794390039251
     },
     {
-      "id": "manual-1.6.0-44",
+      "id": "manual-1.6.0-47",
       "version": "1.6.0",
       "title": "Release 1.6.0",
       "summary": "The Engine V4 foundation: a measurable accuracy standard for the detection engine, a pure download state machine, and hardened release gates — plus the security-audit roll-up that closed the 1.5 line. Everything after this version is measured against a fixed corpus.",
@@ -609,10 +656,10 @@ export const WEBSITE_MANUAL_CHANGELOG = {
         "Fixed a race condition where concurrent downloads of the same file could cross wires.",
         "Removed an unused browser permission (least privilege)."
       ],
-      "releasedAtUtc": 1794528232520
+      "releasedAtUtc": 1794303639251
     },
     {
-      "id": "manual-1.5.9-45",
+      "id": "manual-1.5.9-48",
       "version": "1.5.9",
       "title": "Release 1.5.9",
       "summary": "A batch of reviewed, low-risk fixes and cleanups rolled into one stable release.",
@@ -620,10 +667,10 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1794441832520
+      "releasedAtUtc": 1794217239251
     },
     {
-      "id": "manual-1.5.8-46",
+      "id": "manual-1.5.8-49",
       "version": "1.5.8",
       "title": "Release 1.5.8",
       "summary": "Faster page scanning and a fully accessible popup.",
@@ -635,10 +682,10 @@ export const WEBSITE_MANUAL_CHANGELOG = {
         "Optimized DOM traversal with combined CSS selectors for faster scans on busy pages."
       ],
       "fixed": [],
-      "releasedAtUtc": 1794355432520
+      "releasedAtUtc": 1794130839251
     },
     {
-      "id": "manual-1.5.7-47",
+      "id": "manual-1.5.7-50",
       "version": "1.5.7",
       "title": "Release 1.5.7",
       "summary": "A security-hardening release: the developer debug surface now escapes all runtime values before rendering.",
@@ -646,10 +693,10 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1794269032520
+      "releasedAtUtc": 1794044439251
     },
     {
-      "id": "manual-1.5.6-48",
+      "id": "manual-1.5.6-51",
       "version": "1.5.6",
       "title": "Release 1.5.6",
       "summary": "A security-and-accessibility release: cryptographically secure download identifiers, fully labeled controls, and deeper Student Work test coverage.",
@@ -657,10 +704,10 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1794182632520
+      "releasedAtUtc": 1793958039251
     },
     {
-      "id": "manual-1.5.5-49",
+      "id": "manual-1.5.5-52",
       "version": "1.5.5",
       "title": "Release 1.5.5",
       "summary": "A leaner packaging release focused on reducing extension size while preserving the same classroom behavior.",
@@ -678,10 +725,10 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "fixed": [
         "Fixed extension package bloat that increased install and update cost on slower networks."
       ],
-      "releasedAtUtc": 1794096232520
+      "releasedAtUtc": 1793871639251
     },
     {
-      "id": "manual-1.5.4-50",
+      "id": "manual-1.5.4-53",
       "version": "1.5.4",
       "title": "Release 1.5.4",
       "summary": "A performance-focused release with two measurable speed upgrades in scan and download orchestration paths.",
@@ -701,10 +748,10 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "fixed": [
         "Fixed repeated heavy-pass work that could slow down larger Classroom pages."
       ],
-      "releasedAtUtc": 1794009832520
+      "releasedAtUtc": 1793785239251
     },
     {
-      "id": "manual-1.5.3-51",
+      "id": "manual-1.5.3-54",
       "version": "1.5.3",
       "title": "Release 1.5.3",
       "summary": "Introduced a new detection layer for flags and files to keep ownership mapping stable across complex Classroom layouts.",
@@ -722,10 +769,10 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "fixed": [
         "Fixed edge cases where shared wrappers could cause mis-scoped file or flag decisions."
       ],
-      "releasedAtUtc": 1793923432520
+      "releasedAtUtc": 1793698839251
     },
     {
-      "id": "manual-1.5.2-52",
+      "id": "manual-1.5.2-55",
       "version": "1.5.2",
       "title": "Release 1.5.2",
       "summary": "A focused stabilization release delivering bug fixes and stronger security hardening for production classrooms.",
@@ -743,10 +790,10 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "fixed": [
         "Fixed download-state and mapping regressions that could impact reliability under mixed attachment sets."
       ],
-      "releasedAtUtc": 1793837032520
+      "releasedAtUtc": 1793612439251
     },
     {
-      "id": "manual-1.5.1-53",
+      "id": "manual-1.5.1-56",
       "version": "1.5.1",
       "title": "Release 1.5.1",
       "summary": "Expanded real-world support for the Student Work tap so teachers can download attached files and media directly from submissions.",
@@ -764,10 +811,10 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "fixed": [
         "Fixed early Student Work gaps where some submissions were not reachable through the normal download UX."
       ],
-      "releasedAtUtc": 1793750632520
+      "releasedAtUtc": 1793526039251
     },
     {
-      "id": "manual-1.5.0-54",
+      "id": "manual-1.5.0-57",
       "version": "1.5.0",
       "title": "Release 1.5.0",
       "summary": "This is the best and most reliable state the extension has reached so far. Download buttons, flag placement, and post detection are now much more accurate in real Google Classroom usage.",
@@ -795,10 +842,10 @@ export const WEBSITE_MANUAL_CHANGELOG = {
         "Fixed duplicate or nested flag borders on some posts.",
         "Fixed download states that could stay stuck even after the browser finished the file."
       ],
-      "releasedAtUtc": 1793664232520
+      "releasedAtUtc": 1793439639251
     },
     {
-      "id": "manual-1.4.0-55",
+      "id": "manual-1.4.0-58",
       "version": "1.4.0",
       "title": "Release 1.4.0",
       "summary": "A major under-the-hood release that introduced the V2 engine foundation. It made the extension safer to improve without breaking the stable experience you already rely on.",
@@ -818,10 +865,10 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "fixed": [
         "Fixed several fragile internal paths by giving the extension clearer runtime boundaries."
       ],
-      "releasedAtUtc": 1793577832520
+      "releasedAtUtc": 1793353239251
     },
     {
-      "id": "manual-1.3.9-56",
+      "id": "manual-1.3.9-59",
       "version": "1.3.9",
       "title": "Release 1.3.9",
       "summary": "Improved release consistency and user-facing clarity across the website and extension experiences.",
@@ -845,10 +892,10 @@ export const WEBSITE_MANUAL_CHANGELOG = {
         "Fixed issues where changelog visibility could be inconsistent across surfaces.",
         "Fixed multiple reliability edge cases in update-state handling."
       ],
-      "releasedAtUtc": 1793491432520
+      "releasedAtUtc": 1793266839251
     },
     {
-      "id": "manual-1.3.8-57",
+      "id": "manual-1.3.8-60",
       "version": "1.3.8",
       "title": "Release 1.3.8",
       "summary": "Improved changelog reliability so users always receive updates, even when the version number stays the same.",
@@ -872,10 +919,10 @@ export const WEBSITE_MANUAL_CHANGELOG = {
         "Fixed same-version publish cases where users could miss new changelog updates.",
         "Fixed stale version-pill and changelog content after changelog updates."
       ],
-      "releasedAtUtc": 1793405032520
+      "releasedAtUtc": 1793180439251
     },
     {
-      "id": "manual-1.3.7-58",
+      "id": "manual-1.3.7-61",
       "version": "1.3.7",
       "title": "Release 1.3.7",
       "summary": "Improved daily reliability and clearer release communication for normal users.",
@@ -899,10 +946,10 @@ export const WEBSITE_MANUAL_CHANGELOG = {
         "Fixed cancelled-download accounting edge cases.",
         "Fixed intermittent long-run progress-state inconsistencies."
       ],
-      "releasedAtUtc": 1793318632520
+      "releasedAtUtc": 1793094039251
     },
     {
-      "id": "manual-1.3.6-59",
+      "id": "manual-1.3.6-62",
       "version": "1.3.6",
       "title": "Release 1.3.6",
       "summary": "Focused on stability and compatibility hardening for heavy classroom workloads.",
@@ -926,10 +973,10 @@ export const WEBSITE_MANUAL_CHANGELOG = {
         "Fixed stuck-progress scenarios during long runs.",
         "Fixed dependency-path compatibility friction."
       ],
-      "releasedAtUtc": 1793232232520
+      "releasedAtUtc": 1793007639251
     },
     {
-      "id": "manual-1.3.0-60",
+      "id": "manual-1.3.0-63",
       "version": "1.3.0",
       "title": "Release 1.3.0",
       "summary": "Delivered major reliability, remote-config, and analytics improvements.",
@@ -953,10 +1000,10 @@ export const WEBSITE_MANUAL_CHANGELOG = {
         "Fixed remote-config application issues on key limits and timing.",
         "Fixed queue integrity mismatch handling to avoid data drops."
       ],
-      "releasedAtUtc": 1793145832520
+      "releasedAtUtc": 1792921239251
     },
     {
-      "id": "manual-1.2.7-61",
+      "id": "manual-1.2.7-64",
       "version": "1.2.7",
       "title": "Release 1.2.7",
       "summary": "Broad security and reliability hardening across extension behavior.",
@@ -980,10 +1027,10 @@ export const WEBSITE_MANUAL_CHANGELOG = {
         "Fixed multiple reliability edge cases found during hardening.",
         "Fixed several production stability regressions."
       ],
-      "releasedAtUtc": 1793059432520
+      "releasedAtUtc": 1792834839251
     },
     {
-      "id": "manual-1.2.3-62",
+      "id": "manual-1.2.3-65",
       "version": "1.2.3",
       "title": "Release 1.2.3",
       "summary": "Usability and telemetry consistency release.",
@@ -1001,10 +1048,10 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "fixed": [
         "Fixed inconsistent telemetry fields in specific event paths."
       ],
-      "releasedAtUtc": 1792973032520
+      "releasedAtUtc": 1792748439251
     },
     {
-      "id": "manual-1.2.2-63",
+      "id": "manual-1.2.2-66",
       "version": "1.2.2",
       "title": "Release 1.2.2",
       "summary": "Cancel-flow polish release.",
@@ -1022,10 +1069,10 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "fixed": [
         "Fixed inconsistent cleanup after cancellation."
       ],
-      "releasedAtUtc": 1792886632520
+      "releasedAtUtc": 1792662039251
     },
     {
-      "id": "manual-1.2.1-64",
+      "id": "manual-1.2.1-67",
       "version": "1.2.1",
       "title": "Release 1.2.1",
       "summary": "Unified cancel-system iteration release.",
@@ -1043,10 +1090,10 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "fixed": [
         "Fixed slow cancel-state reflection edge cases."
       ],
-      "releasedAtUtc": 1792800232520
+      "releasedAtUtc": 1792575639251
     },
     {
-      "id": "manual-1.2.0-65",
+      "id": "manual-1.2.0-68",
       "version": "1.2.0",
       "title": "Release 1.2.0",
       "summary": "Cancel feature baseline release.",
@@ -1064,10 +1111,10 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "fixed": [
         "Fixed flow limitations where in-flight operations could not be interrupted."
       ],
-      "releasedAtUtc": 1792713832520
+      "releasedAtUtc": 1792489239251
     },
     {
-      "id": "manual-1.1.10-66",
+      "id": "manual-1.1.10-69",
       "version": "1.1.10",
       "title": "Release 1.1.10",
       "summary": "Late 1.1 line reliability release.",
@@ -1085,10 +1132,10 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "fixed": [
         "Fixed regressions discovered across prolonged usage sessions."
       ],
-      "releasedAtUtc": 1792627432520
+      "releasedAtUtc": 1792402839251
     },
     {
-      "id": "manual-1.1.5-67",
+      "id": "manual-1.1.5-70",
       "version": "1.1.5",
       "title": "Release 1.1.5",
       "summary": "Mid 1.1 quality and compatibility release.",
@@ -1106,10 +1153,10 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "fixed": [
         "Fixed minor behavior mismatches in repeated task flows."
       ],
-      "releasedAtUtc": 1792541032520
+      "releasedAtUtc": 1792316439251
     },
     {
-      "id": "manual-1.1.1-68",
+      "id": "manual-1.1.1-71",
       "version": "1.1.1",
       "title": "Release 1.1.1",
       "summary": "Post-1.1 stabilization release.",
@@ -1127,10 +1174,10 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "fixed": [
         "Fixed early 1.1 edge-case runtime failures."
       ],
-      "releasedAtUtc": 1792454632520
+      "releasedAtUtc": 1792230039251
     },
     {
-      "id": "manual-1.1.0-69",
+      "id": "manual-1.1.0-72",
       "version": "1.1.0",
       "title": "Release 1.1.0",
       "summary": "Feature and packaging expansion release.",
@@ -1148,10 +1195,10 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "fixed": [
         "Fixed packaging and configuration mismatches."
       ],
-      "releasedAtUtc": 1792368232520
+      "releasedAtUtc": 1792143639251
     },
     {
-      "id": "manual-1.0.1-70",
+      "id": "manual-1.0.1-73",
       "version": "1.0.1",
       "title": "Release 1.0.1",
       "summary": "Post-launch stabilization release.",
@@ -1169,10 +1216,10 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "fixed": [
         "Fixed first-wave regressions after 1.0.0 rollout."
       ],
-      "releasedAtUtc": 1792281832520
+      "releasedAtUtc": 1792057239251
     },
     {
-      "id": "manual-1.0.0-71",
+      "id": "manual-1.0.0-74",
       "version": "1.0.0",
       "title": "Release 1.0.0",
       "summary": "First stable production release.",
@@ -1190,7 +1237,7 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "fixed": [
         "Fixed pre-stable blockers before public release."
       ],
-      "releasedAtUtc": 1792195432520
+      "releasedAtUtc": 1791970839251
     }
   ]
 } as const;

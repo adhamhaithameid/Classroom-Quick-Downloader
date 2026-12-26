@@ -45,6 +45,7 @@ const V2_FLAG_CSS = `
 :root {
   --cqd-color-comment: #9B00FF;
   --cqd-color-edited: #007F8D;
+  --cqd-color-both: #FF4036;
 }
 
 body.cqd-theme-dark {
@@ -53,39 +54,34 @@ body.cqd-theme-dark {
 }
 
 ${FLAG_BADGE_CSS}
-/* --- Overlay frame (inset ring around the post) --- */
+/* --- Overlay frame (ring and glow around the post) --- */
 .cqd-overlay-container {
+  --cqd-frame: var(--cqd-color-comment);
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  inset: 0;
   pointer-events: none;
   z-index: 10;
   box-sizing: border-box;
   border-radius: var(--cqd-overlay-radius, 16px);
   overflow: visible !important;
-  box-shadow:
-    inset 0 0 0 2px var(--cqd-color-comment),
-    0 0 12px rgba(99, 102, 241, 0.5);
+  box-shadow: inset 0 0 0 2px var(--cqd-frame), 0 0 12px color-mix(in srgb, var(--cqd-frame) 50%, transparent);
 }
+.cqd-overlay-container.cqd-edited { --cqd-frame: var(--cqd-color-edited); }
+.cqd-overlay-container.cqd-both { --cqd-frame: var(--cqd-color-both); }
 
-.cqd-overlay-container.cqd-edited {
-  box-shadow:
-    inset 0 0 0 2px var(--cqd-color-edited),
-    0 0 12px rgba(0, 214, 238, 0.50);
-}
-
-.cqd-overlay-container.cqd-both {
-  box-shadow:
-    inset 0 0 0 2px #FF4036,
-    0 0 12px rgba(255, 64, 54, 0.70);
+/* A click on the badge sends one ring outward. */
+.cqd-overlay-container.cqd-pulse { animation: cqd-flag-pulse 0.9s ease-out; }
+@keyframes cqd-flag-pulse {
+  0% { box-shadow: inset 0 0 0 2px var(--cqd-frame), 0 0 0 0 color-mix(in srgb, var(--cqd-frame) 60%, transparent); }
+  70% { box-shadow: inset 0 0 0 2px var(--cqd-frame), 0 0 0 14px transparent; }
 }
 
 /* --- Dark theme (badges carry .cqd-theme-dark) --- */
 .cqd-flag.cqd-theme-dark {
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
 }
+/* White on the bright teal is too weak. */
+.cqd-edited-badge.cqd-theme-dark { color: #00363D; }
 
 /* ====================================================================
    REDUCE MOTION (Phase 4 batch D1)

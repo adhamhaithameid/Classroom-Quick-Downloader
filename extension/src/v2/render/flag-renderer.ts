@@ -7,7 +7,7 @@
  * V2's flag-scoring engine decides; this module renders. The markup is V1's
  * exact badge contract (the QA journeys pin it):
  *
- *   comment → <div class="cqd-flag cqd-comment-badge">  icon + count + tooltip
+ *   comment → <div class="cqd-flag cqd-comment-badge">  icon + count + overlay
  *   edited  → <div class="cqd-flag cqd-edited-badge">   icon + ✓ + overlay
  *   both    → ONE .cqd-overlay-container (red frame) holding ONE
  *             .cqd-flag.cqd-both-badge (comment • + edit) — never two pills
@@ -117,20 +117,36 @@ export function renderFlagBadge(decision: FlagDecision, post: HTMLElement): void
 
   // Read the card radius BEFORE the writes below: a style read after a DOM
   // write forces the browser to recalculate style for the page.
-  const radius = kind === 'comment' ? 0 : readBorderRadius(post);
+  const radius = readBorderRadius(post);
 
   removeFlagArtifacts(post);
 
-  if (kind === 'comment') {
-    post.appendChild(buildCommentBadge(commentCount ?? 0, dark));
-  } else if (kind === 'edited') {
-    post.appendChild(buildOverlay('edited', dark, radius));
-    post.appendChild(buildEditedBadge(dark));
-  } else {
-    const overlay = buildOverlay('both', dark, radius);
-    overlay.appendChild(buildBothBadge(commentCount ?? 0, dark));
-    post.appendChild(overlay);
-  }
+  const overlay = buildOverlay(kind, dark, radius);
+  const badge =
+    kind === 'both'
+      ? buildBothBadge(commentCount ?? 0, dark)
+      : kind === 'edited' ? buildEditedBadge(dark) : buildCommentBadge(commentCount ?? 0, dark);
+  makeClickable(badge, overlay, post);
+  post.appendChild(overlay);
+  (kind === 'both' ? overlay : post).appendChild(badge);
+}
+
+/** A click, Enter or Space pulses the frame and opens the post, as in the early design. */
+function makeClickable(badge: HTMLElement, overlay: HTMLElement, post: HTMLElement): void {
+  badge.setAttribute('role', 'button');
+  badge.tabIndex = 0;
+  const activate = (event: Event): void => {
+    event.preventDefault();
+    event.stopPropagation();
+    overlay.classList.add('cqd-pulse');
+    // A Classwork row has no link of its own: its button opens the row.
+    post.querySelector<HTMLElement>('a[href*="/c/"][href*="/details"], [data-expandable-row-id] [role="button"][aria-expanded]')?.click();
+  };
+  overlay.addEventListener('animationend', () => overlay.classList.remove('cqd-pulse'));
+  badge.addEventListener('click', activate);
+  badge.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' || event.key === ' ') activate(event);
+  });
 }
 
 /** Remove badges + overlay from one post (verdict 'none' or kind change). */
@@ -190,14 +206,12 @@ export function applyFlagToggle(
 // BADGE BUILDERS — the V1 pill structures
 // ============================================================================
 
-const COMMENT_ICON_URL =
-  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ffffff'%3E%3Cpath d='M21.99 4c0-1.1-.89-2-1.99-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h14l4 4-.01-18z'/%3E%3C/svg%3E";
+const COMMENT_ICON_SVG =
+  '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10.968 18.769C15.495 18.107 19 14.434 19 9.938a8.49 8.49 0 0 0-.216-1.912C20.718 9.178 22 11.188 22 13.475a6.1 6.1 0 0 1-1.113 3.506c.06.949.396 1.781 1.01 2.497a.43.43 0 0 1-.36.71c-1.367-.111-2.485-.426-3.354-.945A7.434 7.434 0 0 1 15 19.95a7.36 7.36 0 0 1-4.032-1.181z"/><path d="M7.625 16.657c.6.142 1.228.218 1.875.218 4.142 0 7.5-3.106 7.5-6.938C17 6.107 13.642 3 9.5 3 5.358 3 2 6.106 2 9.938c0 1.946.866 3.705 2.262 4.965a4.406 4.406 0 0 1-1.045 2.29.46.46 0 0 0 .386.76c1.7-.138 3.041-.57 4.022-1.296z"/></svg>';
 
-// Inserted with innerHTML, not as a data: URL, so the fill is a plain '#'
-// colour. A URL-escaped '%23ffffff' is an invalid paint: the pencil drew
-// black on the teal badge (#999).
+// 'currentColor' takes the badge's text colour, so the icon follows the theme (#999).
 const EDIT_ICON_SVG =
-  "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='#ffffff'><path d='M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34a.9959.9959 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z'/></svg>";
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6M18.414 8.414 19.5 7.328A2 2 0 0 0 16.672 4.5l-1.086 1.086M18.414 8.414l-6.036 6.037a2 2 0 0 1-1.022.547l-2.942.588.589-2.942a2 2 0 0 1 .547-1.022l6.036-6.036M18.414 8.414l-2.828-2.828"/></svg>';
 
 function commentLabel(count: number): string {
   return commentsLabel(count);
@@ -214,11 +228,7 @@ function buildCommentBadge(count: number, dark: boolean): HTMLElement {
 
   const icon = document.createElement('div');
   icon.className = 'cqd-flag-icon';
-  icon.style.backgroundImage = `url("${COMMENT_ICON_URL}")`;
-  icon.style.backgroundSize = '18px 18px';
-  icon.style.backgroundRepeat = 'no-repeat';
-  icon.style.backgroundPosition = 'center';
-  icon.style.filter = 'brightness(0) invert(1)';
+  icon.innerHTML = COMMENT_ICON_SVG;
 
   const text = document.createElement('span');
   text.className = 'cqd-flag-text';
@@ -229,7 +239,6 @@ function buildCommentBadge(count: number, dark: boolean): HTMLElement {
 
   const tooltip = commentLabel(count);
   badge.title = tooltip;
-  badge.setAttribute('role', 'img');
   badge.setAttribute('aria-label', tooltip);
   return badge;
 }
@@ -255,23 +264,20 @@ function buildEditedBadge(dark: boolean): HTMLElement {
 
   const tooltip = uiText.edited();
   badge.title = tooltip;
-  badge.setAttribute('role', 'img');
   badge.setAttribute('aria-label', tooltip);
   return badge;
 }
 
-/** The frame overlay a post gets for edited/both verdicts (V1 structure). */
-function buildOverlay(kind: 'edited' | 'both', dark: boolean, postRadius: number): HTMLElement {
+/** The frame around a post with a flag (V1 structure). */
+function buildOverlay(kind: 'comment' | 'edited' | 'both', dark: boolean, postRadius: number): HTMLElement {
   const overlay = document.createElement('div');
   overlay.className = `cqd-overlay-container cqd-${kind}`;
   overlay.setAttribute('data-cqd-injected', 'true');
   overlay.setAttribute(V2_FLAG_ATTR, 'overlay');
   if (dark) overlay.classList.add('cqd-theme-dark');
 
-  // V1 parity (content/flags.ts): the card's own radius, at least 16px.
-  // The old code read overlay.parentElement here, which is always null for a
-  // new element, so every overlay got 16px.
-  overlay.style.setProperty('--cqd-overlay-radius', `${Math.max(postRadius, 16)}px`);
+  // The card no longer cuts the frame, so the two corners must match.
+  overlay.style.setProperty('--cqd-overlay-radius', `${postRadius || 16}px`);
   return overlay;
 }
 
@@ -289,11 +295,7 @@ function buildBothBadge(count: number, dark: boolean): HTMLElement {
   commentSection.className = 'cqd-both-section';
   const commentIcon = document.createElement('div');
   commentIcon.className = 'cqd-both-icon cqd-both-icon-comment';
-  commentIcon.style.backgroundImage = `url("${COMMENT_ICON_URL}")`;
-  commentIcon.style.backgroundSize = '18px 18px';
-  commentIcon.style.backgroundRepeat = 'no-repeat';
-  commentIcon.style.backgroundPosition = 'center';
-  commentIcon.style.filter = 'brightness(0) invert(1)';
+  commentIcon.innerHTML = COMMENT_ICON_SVG;
   const commentValue = document.createElement('span');
   commentValue.className = 'cqd-both-value';
   commentValue.textContent = String(count);
@@ -321,7 +323,6 @@ function buildBothBadge(count: number, dark: boolean): HTMLElement {
 
   const tooltip = `${commentLabel(count)} | ${uiText.edited()}`;
   badge.title = tooltip;
-  badge.setAttribute('role', 'img');
   badge.setAttribute('aria-label', tooltip);
   return badge;
 }

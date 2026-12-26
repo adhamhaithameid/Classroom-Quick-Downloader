@@ -90,9 +90,10 @@ export function getIconAnimationController(): IconAnimationController | null {
   return activeController;
 }
 
-function repaintTabs(): void {
+/** The toolbar shows one tab per window, so an animation frame paints only those. */
+function repaintTabs(which: chrome.tabs.QueryInfo = { active: true }): void {
   if (typeof chrome === 'undefined' || !chrome.tabs?.query) return;
-  chrome.tabs.query({}, (tabs) => {
+  chrome.tabs.query(which, (tabs) => {
     for (const tab of tabs) {
       if (tab.id !== undefined) setActionIcon(tab.id, isClassroomUrl(tab.url));
     }
@@ -108,7 +109,7 @@ export function createIconAnimationController(deps?: {
   let activeCount = 0;
   let applySeq = 0;
 
-  const applyFramePaths = (paths: Record<number, string> | null): void => {
+  const applyFramePaths = (paths: Record<number, string>): void => {
     setIconOverrideImageData(null);
     setIconOverridePaths(paths);
     repaintTabs();
@@ -168,13 +169,14 @@ export function createIconAnimationController(deps?: {
     }
 
     hideBadge();
-    applyFramePaths(
-      render.phase === 'success-flash'
-        ? SUCCESS_ICON_PATHS
-        : render.phase === 'error-flash'
-          ? ERROR_ICON_PATHS
-          : null,
-    );
+    if (render.phase === 'idle') {
+      // Every tab that was active during the animation still shows a frame.
+      setIconOverrideImageData(null);
+      setIconOverridePaths(null);
+      repaintTabs({});
+      return;
+    }
+    applyFramePaths(render.phase === 'success-flash' ? SUCCESS_ICON_PATHS : ERROR_ICON_PATHS);
   };
 
   const machine = createIconStateMachine({ timers, onChange: apply });

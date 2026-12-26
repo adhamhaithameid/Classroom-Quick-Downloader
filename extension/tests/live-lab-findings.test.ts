@@ -21,6 +21,25 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+describe('the edited mark on a post page of its own', () => {
+  const page = (date: string) => post(`<div><h1>Project Submission</h1></div><div><div>Teacher</div><div>•</div><div>${date}</div></div>`);
+  it.each([
+    ['en', 'Dec 11&nbsp;(Edited 12:10 AM)'], ['en', 'Dec 11 (Edited Dec 12)'], ['ar', '21 ديسمبر (وقت آخر تعديل: 21 ديسمبر)'],
+  ])('%s: %s', (lang, date) => {
+    document.documentElement.lang = lang;
+    expect(scoreFlagsForPost(page(date), 'p', ViewKind.ASSIGNMENT_DETAILS).finalVerdict).toBe('edited');
+    document.documentElement.lang = '';
+  });
+  it('the line in two text nodes, as Google writes it', () => {
+    const el = page('Dec 11&nbsp;');
+    [...el.querySelectorAll('div')].find((d) => d.textContent === 'Dec 11\u00a0')!.append('(Edited 12:10\u202fAM)');
+    expect(scoreFlagsForPost(el, 'p', ViewKind.ASSIGNMENT_DETAILS).finalVerdict).toBe('edited');
+  });
+  it('a post without the mark stays clean', () => {
+    expect(scoreFlagsForPost(page('Dec 11'), 'p', ViewKind.ASSIGNMENT_DETAILS).finalVerdict).toBe('none');
+  });
+});
+
 describe('comment count of a post, in the language of the page', () => {
   /** Google's comment section. The words are the ones Classroom wrote on 2026-12-25. */
   const section = (inner: string) => post(`<p>Read this.</p><div data-type="2" data-visibility="2">${inner}</div>`);
