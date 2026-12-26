@@ -91,6 +91,18 @@
     "message": "Annuller alle",
     "description": "cancelAll"
   },
+  "download_post": {
+    "message": "Download opslag",
+    "description": "downloadPost"
+  },
+  "download_class": {
+    "message": "Download kursus",
+    "description": "downloadClass"
+  },
+  "try_again": {
+    "message": "Prøv igen",
+    "description": "tryAgain"
+  },
   "modified": {
     "message": "Ændret",
     "description": "modified"

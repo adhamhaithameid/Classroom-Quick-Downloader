@@ -1,9 +1,8 @@
 // filepath: extension/tests/v4-mode-gate.test.ts
 /**
  * S10 Task 4 — the engine-mode gate. The V1 self-starting stacks stay
- * inert while the engine mode is 'v2' (V2 renders), start normally on
- * every other mode ('legacy', 'shadow', and 'v3' — which the registry
- * runs as the V1+V2 shadow pair), and hot start/stop on live cqdV2Mode
+ * inert while V2 renders ('v2', 'v3', 'v4'), start normally in
+ * 'legacy' and 'shadow', and hot start/stop on live cqdV2Mode
  * storage flips. Uses the v1-entrypoint-domport.test.ts load idiom.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -129,22 +128,18 @@ describe('isV1Suppressed', () => {
     await expect(again()).resolves.toBe(false);
   });
 
-  it('is false for v3 — the registry falls back to the V1+V2 shadow pair', async () => {
+  it('is true for v3 — the V2 layer draws there, with or without the API', async () => {
     vi.resetModules();
     storedMode('v3');
     const { isV1Suppressed } = await import('../entrypoints/content/mode-gate');
-    await expect(isV1Suppressed()).resolves.toBe(false);
+    await expect(isV1Suppressed()).resolves.toBe(true);
   });
 
-  it('empty storage follows DEFAULT_MODE — v2 after the z57 parity flip', async () => {
+  it('empty storage follows DEFAULT_MODE (v4), so the V1 stacks stay off', async () => {
     vi.resetModules();
     storedMode(undefined);
     const { isV1Suppressed } = await import('../entrypoints/content/mode-gate');
-    // z57 (2026-09-17): the flip to 'v2' is restored — v2 owns the full
-    // interactive download path now, so a fresh install lands on V2 and the
-    // V1 self-starting stacks stay inert. Legacy remains the explicit
-    // rollback mode via cqdV2Mode='legacy'.
-    expect(DEFAULT_MODE).toBe('v2');
+    expect(DEFAULT_MODE).toBe('v4');
     await expect(isV1Suppressed()).resolves.toBe(true);
   });
 
@@ -187,6 +182,22 @@ describe('onEngineModeChange', () => {
     onEngineModeChange(cb);
     expect(cb).toHaveBeenCalledTimes(1);
     expect(cb).toHaveBeenCalledWith(false);
+  });
+
+  it('shipped build: a stored archived engine never starts V1 beside V4', async () => {
+    vi.resetModules();
+    storedMode('legacy');
+    vi.doMock('../src/engines/engine-profile', async (original) => {
+      const real = await original<typeof import('../src/engines/engine-profile')>();
+      return { ...real, resolveStoredMode: (stored: unknown) => real.resolveStoredMode(stored, false) };
+    });
+    const { onEngineModeChange } = await import('../entrypoints/content/mode-gate');
+    vi.doUnmock('../src/engines/engine-profile');
+    const cb = vi.fn();
+    onEngineModeChange(cb);
+    expect(cb).toHaveBeenLastCalledWith(true);
+    onChangedListeners[0]!({ cqdV2Mode: { newValue: 'shadow' } }, 'local');
+    expect(cb).toHaveBeenLastCalledWith(true);
   });
 
   it('refires on cqdV2Mode storage changes and ignores other keys/areas', async () => {
@@ -336,6 +347,20 @@ describe('gate integration: observers.ts scan stack', () => {
     expect(injectButtonIntoAttachment).toHaveBeenCalled();
   });
 
+  it('Auto starts the stack on a page where V4 failed, and stops it again', async () => {
+    storedMode(undefined);
+    const { setPageFallback } = await import('../src/engines/auto/page-fallback');
+    const { gateV1Stack } = await import('../entrypoints/content/mode-gate');
+    const stack = { start: vi.fn(), stop: vi.fn() };
+    gateV1Stack(stack).start();
+    expect(stack.start).not.toHaveBeenCalled();
+    setPageFallback(true);
+    expect(stack.start).toHaveBeenCalledTimes(1);
+    stack.stop.mockClear();
+    setPageFallback(false);
+    expect(stack.stop).toHaveBeenCalledTimes(1);
+  });
+
   it('a live storage flip legacy → v2 hot-stops the stack', async () => {
     storedMode('legacy');
     const { mod } = await loadObservers();
@@ -399,7 +424,6 @@ async function loadByStatusStack() {
   const createStudentWorkButton = vi.fn(() => makeSwButtonMarker(true));
 
   vi.doMock('../entrypoints/content/flags', () => ({ subscribeToGlobalState }));
-  vi.doMock('../entrypoints/content/styles', () => ({ injectStudentWorkStyles: vi.fn() }));
   vi.doMock('../entrypoints/content/file-meta', () => ({
     extractFileMeta: vi.fn(() => ({ name: 'F', ext: 'pdf', kind: 'other' })),
   }));
@@ -419,7 +443,6 @@ async function loadSidecarStack() {
   const createStudentWorkButton = vi.fn(() => makeSwButtonMarker(false));
 
   vi.doMock('../entrypoints/content/flags', () => ({ subscribeToGlobalState }));
-  vi.doMock('../entrypoints/content/styles', () => ({ injectStudentWorkStyles: vi.fn() }));
   vi.doMock('../entrypoints/content/file-meta', () => ({
     extractFileMeta: vi.fn(() => ({ name: 'F', ext: 'pdf', kind: 'other' })),
   }));
@@ -437,7 +460,7 @@ async function loadDownloadAllStack() {
 
   vi.doMock('../entrypoints/content/styles', () => ({ injectStyles: vi.fn() }));
   vi.doMock('../entrypoints/content/i18n', () => ({ t: (key: string) => key }));
-  vi.doMock('../entrypoints/content/theme', () => ({ isPageDark: () => false }));
+  vi.doMock('../src/ui/theme', () => ({ isPageDark: () => false }));
   vi.doMock('../entrypoints/content/icons', () => ({
     CANCEL_ICON_SVG_URL: 'cancel',
     DOWNLOAD_ICON_SVG_URL: 'download',
@@ -470,7 +493,7 @@ async function loadCommentFrameStack() {
   vi.doMock('../entrypoints/content/smart-detector', () => ({
     detectComments: vi.fn(() => ({ count: 0 })),
   }));
-  vi.doMock('../entrypoints/content/theme', () => ({ isPageDark: () => false }));
+  vi.doMock('../src/ui/theme', () => ({ isPageDark: () => false }));
   vi.doMock('../entrypoints/content/flags', () => ({
     subscribeToGlobalState,
     createCommentBadge: vi.fn(),
@@ -503,7 +526,7 @@ async function loadEditedFrameStack() {
     appendSvgFromString: vi.fn(),
   }));
   vi.doMock('../entrypoints/content/styles', () => ({ injectStyles: vi.fn() }));
-  vi.doMock('../entrypoints/content/theme', () => ({ isPageDark: () => false }));
+  vi.doMock('../src/ui/theme', () => ({ isPageDark: () => false }));
   vi.doMock('../entrypoints/content/i18n', () => ({
     t: (key: string) => key,
     getCurrentCachedLanguage: () => 'en',

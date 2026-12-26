@@ -235,4 +235,26 @@ describe('student_work/extractor', () => {
     expect(result?.url).toContain('id=FALLBACK_FILE_1');
     expect(result?.url).toContain('authuser=4');
   });
+
+  describe('viewer at its new address (live lab, 2026-12-25)', () => {
+    // The address holds the submission id in base64: 100000000002.
+    const viewer = 'https://classroom.google.com/u/1/c/C/a/A/submissions/by-status/and-sort-name/student/MTAwMDAwMDAwMDAy/tg?cqd_sw_hint_name=essay.pdf';
+    const open = (submission: string, id: string) =>
+      `<div data-submission-id="${submission}"><a aria-label="Open in new window" href="https://drive.google.com/file/d/${id}/view"></a></div>`;
+
+    it('takes the file of this student', () => {
+      document.body.innerHTML = open('100000000002', 'RIGHT_FILE_ID');
+      expect(extractResolvedDownloadUrl(document, viewer)?.url).toContain('id=RIGHT_FILE_ID');
+    });
+
+    it('never takes the file of another student', () => {
+      document.body.innerHTML = open('111111111111', 'OTHER_STUDENT') + '<a href="https://drive.google.com/file/d/LOOSE_LINK_ID/view">x</a>';
+      expect(extractResolvedDownloadUrl(document, viewer)).toBeNull();
+    });
+
+    it('waits while two files are on the page', () => {
+      document.body.innerHTML = open('100000000002', 'FILE_ONE_ID') + open('100000000002', 'FILE_TWO_ID');
+      expect(extractResolvedDownloadUrl(document, viewer)).toBeNull();
+    });
+  });
 });

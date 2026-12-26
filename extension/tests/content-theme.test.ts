@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { isPageDark } from '../entrypoints/content/theme';
+import { isPageDark } from '../src/ui/theme';
 
 describe('content/theme', () => {
   beforeEach(() => {

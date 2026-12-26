@@ -112,17 +112,16 @@ describe('content reduce-motion mirror (in-app setting)', () => {
 });
 
 describe('reduce-motion CSS is shipped on every injected surface', () => {
-  // The four sheets a Classroom page can carry, by injected style-element id.
-  const SHEET_IDS = ['cqd-style', 'cqd-sw-style', 'cqd-v2-button-styles', 'cqd-v2-flag-styles'];
+  // The three sheets a Classroom page can carry, by injected style-element id.
+  const SHEET_IDS = ['cqd-style', 'cqd-button-sheet', 'cqd-v2-flag-styles'];
 
-  /** Render all four real sheets into jsdom (fresh modules, no mocks). */
+  /** Render all three real sheets into jsdom (fresh modules, no mocks). */
   async function injectAllSheets(): Promise<void> {
     vi.resetModules();
     const styles = await import('../entrypoints/content/styles');
     styles.injectStyles();
-    styles.injectStudentWorkStyles();
-    const buttonStyles = await import('../src/v2/render/button-styles');
-    buttonStyles.injectV2Styles();
+    const buttons = await import('../src/ui/download-button/sheet');
+    buttons.injectButtonSheet();
     const flagStyles = await import('../src/v2/render/flag-styles');
     flagStyles.injectFlagStyles();
   }

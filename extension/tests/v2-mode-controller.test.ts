@@ -45,19 +45,19 @@ describe('Mode Controller', () => {
     // bridge → background machine, Download All group machine, docs
     // anchors, V1-contract badges). Verified by the qa-chromium journeys
     // on a fresh v2-default build.
-    it('returns "v2" as default mode (z57 parity flip)', async () => {
+    it('returns "v4" as default mode', async () => {
       const { modeController } = await loadModeControllerModule();
       const mode = await modeController.readMode();
-      expect(mode).toBe('v2');
+      expect(mode).toBe('v4');
     });
 
     // Docs and code must assert the same constant — the shipped default is
     // 'v2' (D9 rule stands).
-    it('ships DEFAULT_MODE = "v2", matching the docs (D9/z57)', async () => {
+    it('ships DEFAULT_MODE = "v4", matching the docs', async () => {
       const { modeController } = await loadModeControllerModule();
       expect(
         (modeController as { DEFAULT_MODE?: string }).DEFAULT_MODE,
-      ).toBe('v2');
+      ).toBe('v4');
     });
 
     it('reads mode from chrome.storage.local', async () => {
@@ -71,22 +71,22 @@ describe('Mode Controller', () => {
       expect(mode).toBe('shadow');
     });
 
-    it('returns the default "v2" for invalid stored value', async () => {
+    it('returns the default "v4" for invalid stored value', async () => {
       chrome.storage.local.get = vi.fn().mockResolvedValue({
         cqdV2Mode: 'invalid-mode',
       });
 
       const { modeController } = await loadModeControllerModule();
       const mode = await modeController.readMode();
-      expect(mode).toBe('v2');
+      expect(mode).toBe('v4');
     });
 
-    it('returns the default "v2" when storage read fails', async () => {
+    it('returns the default "v4" when storage read fails', async () => {
       chrome.storage.local.get = vi.fn().mockRejectedValue(new Error('quota exceeded'));
 
       const { modeController } = await loadModeControllerModule();
       const mode = await modeController.readMode();
-      expect(mode).toBe('v2');
+      expect(mode).toBe('v4');
     });
 
     it('reads v2 and v3 modes correctly', async () => {
@@ -191,13 +191,13 @@ describe('Mode Controller', () => {
       expect(addListenerSpy).toHaveBeenCalled();
     });
 
-    it('defaults to v2 when storage is empty (z57 parity flip)', async () => {
+    it('defaults to v4 when storage is empty', async () => {
       chrome.storage.local.get = vi.fn().mockResolvedValue({});
 
       const { modeController, registry } = await loadModeControllerModule();
       await modeController.initModeController();
 
-      expect(registry.getMode()).toBe('v2');
+      expect(registry.getMode()).toBe('v4');
     });
   });
 });

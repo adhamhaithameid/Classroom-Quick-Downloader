@@ -74,40 +74,41 @@ test.afterAll(async () => {
   await new Promise<void>((r) => server?.close(() => r()));
 });
 
-test('a hanging download host settles CQD_DOWNLOAD honestly within the start timeout', async () => {
+test('V4: a hanging download host is accepted at once, then ends as a start timeout', async () => {
   test.setTimeout(120_000);
+  const worker = context.serviceWorkers().find((w) => w.url().includes(extId))!;
+  await worker.evaluate(() => chrome.storage.local.remove('cqdV2Mode'));
   const popup = await context.newPage();
-  await popup.bringToFront();
   await popup.goto(`chrome-extension://${extId}/popup.html`);
-  await popup.waitForLoadState('domcontentloaded');
 
-  // Race on the NODE side: in-page setTimeout gets intensively throttled in
-  // headless/hidden pages, so the settle-wait must not live in the page.
-  const started = Date.now();
-  const evaluateSettle = popup.evaluate(() => new Promise<{ settled: boolean; resp?: { started?: boolean; userMessage?: string } }>((resolve) => {
-    chrome.runtime.sendMessage(
-      {
-        type: 'CQD_DOWNLOAD',
-        url: 'https://drive.usercontent.google.com/download?id=hang-guard&export=download&confirm=t',
-        fileMeta: { name: 'hang-guard.pdf', ext: 'pdf' },
-        requestId: 'hang-guard-1',
-      },
-      (resp) => resolve({ settled: true, resp }),
+  const reply = await popup.evaluate(
+    () =>
+      new Promise<{ started?: boolean }>((resolve) =>
+        chrome.runtime.sendMessage(
+          {
+            type: 'CQD_DOWNLOAD',
+            url: 'https://drive.usercontent.google.com/download?id=hang-v4&export=download&confirm=t',
+            fileMeta: { name: 'hang-v4.pdf', ext: 'pdf' },
+            requestId: 'hang-v4-1',
+          },
+          resolve,
+        ),
+      ),
+  );
+  expect(reply.started).toBe(true);
+
+  // The job must end by itself, with the true reason and nothing left running.
+  const failures = () =>
+    popup.evaluate(
+      () =>
+        new Promise<string[]>((resolve) =>
+          chrome.runtime.sendMessage({ type: 'CQD_HISTORY_GET', query: 'hang-v4' }, (r) =>
+            resolve((r?.rows ?? []).map((row: { errorCode?: string }) => row.errorCode ?? '')),
+          ),
+        ),
     );
-  }));
-  const nodeTimeout = sleep(30_000).then(() => ({ settled: false as const }));
-  const raced = await Promise.race([evaluateSettle, nodeTimeout]);
-  const result = { ...raced, elapsedMs: Date.now() - started };
-
-  // THE contract: the response settles (pre-fix it never did) within the
-  // start-timeout budget (+ generous CI slack), with an honest started:false.
-  expect(result.settled, JSON.stringify(result)).toBe(true);
-  expect(result.elapsedMs).toBeLessThan(25_000);
-  expect(result.resp?.started).toBe(false);
-  expect(String(result.resp?.userMessage)).toMatch(/never responded|try again/i);
-
-  // The extension must still be alive and serving messages afterwards.
-  const sw = context.serviceWorkers().find((w) => w.url().includes(extId));
-  expect(sw).toBeTruthy();
+  await expect.poll(failures, { timeout: 30_000 }).toEqual(['DOWNLOAD_START_TIMEOUT']);
+  const live = await popup.evaluate(() => chrome.storage.local.get('cqd_download_jobs_v5'));
+  expect(live.cqd_download_jobs_v5).toEqual([]);
   await popup.close();
 });

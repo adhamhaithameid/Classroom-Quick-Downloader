@@ -95,7 +95,7 @@ export const seoPages = {
     eyebrow: 'Use Case',
     h1: 'How to download all attachments from Google Classroom',
     intro:
-      'To download all attachments from Google Classroom in one pass, install a bulk-download extension such as Classroom Quick Downloader (CQD), open the assignment or class, and click Download All — every attached file saves to your device in one queued run. Manually, you would open each file\'s preview and save it one at a time.',
+      'To download all attachments from Google Classroom in one pass, install a bulk-download extension such as Classroom Quick Downloader (CQD), open the class or the assignment, and click "Download post" — every file of that post saves to your device in one queued run. Manually, you would open each file\'s preview and save it one at a time.',
     keywords:
       'download all google classroom attachments, bulk download google classroom files, classroom quick downloader',
     showProductStats: true,
@@ -105,7 +105,7 @@ export const seoPages = {
         'Install Classroom Quick Downloader from the Chrome Web Store, Firefox Add-ons, or Edge Add-ons — no account required.',
         'Open classroom.google.com and go to the class with the files you need.',
         'Open the Classwork tab; CQD detects downloadable attachments on every post automatically.',
-        'Click Download All on the assignment whose attachments you want.',
+        'Click "Download post" on the assignment whose attachments you want.',
         'Let the browser queue and save every file to your Downloads folder under original names.'
       ]
     },
@@ -216,7 +216,7 @@ export const seoPages = {
           'No account creation — install from your browser\'s store and you are done.',
           'No external file proxy — files stream straight from Google to your device.',
           'Browser-native download flow — your browser\'s own download manager handles queueing, retries, and pauses.',
-          'Per-post controls — grab one assignment\'s files or sweep every post on the page without leaving Classroom.'
+          'Per-post controls — grab all files of one assignment, or go from post to post without leaving Classroom.'
         ]
       },
       {
@@ -241,7 +241,7 @@ export const seoPages = {
       {
         heading: 'Term-end archiving',
         paragraphs: [
-          'Classroom access often ends when the term does — and with it, every attachment you never saved. The last week of term is the highest-value moment for a bulk pass: sweep all classes once, copy the folders to an external drive or secondary cloud location, and future-you inherits a complete offline record of every handout and slide deck.',
+          'Classroom access often ends when the term does — and with it, every attachment you never saved. The last week of term is the best moment for a bulk pass: go through each class once, copy the folders to an external drive or secondary cloud location, and future-you inherits a complete offline record of every handout and slide deck.',
           'Students who lost access to a class know exactly how much those files were worth. The archive takes minutes while it is still possible.'
         ]
       },
@@ -263,7 +263,7 @@ export const seoPages = {
       {
         question: 'Can I bulk download entire classes at once?',
         answer:
-          'You can sweep every post on the Classwork tab in one pass, and repeat per class. CQD works within what Classroom loads on screen, so very long class histories may need scrolling first so every post is detected.'
+          'Not with one button yet. CQD downloads all files of one post in one click, and every post with files has its own button. For a whole class, go through its posts one by one. Very long class pages may need scrolling first, so that every post is on the page.'
       },
       {
         question: 'Do bulk downloads slow down my browser?',
@@ -857,10 +857,12 @@ export const seoPages = {
         bullets: [
           '"downloads" — saves files to your device through your browser\'s normal download flow.',
           '"storage" — keeps your in-extension preferences and download state on your own device.',
-          '"alarms" — schedules routine cleanup of stale internal download records.',
+          '"alarms" — schedules background work: cleanup of old download records, the check for a new version, and the anonymous usage and error reports.',
           'Host access to classroom.google.com — detects attachments and adds download buttons inside Classroom.',
           'Host access to drive.google.com and drive.usercontent.google.com — used only when a bulk download has to fetch a file through Drive, including the "can\'t scan for viruses" interstitial.',
-          'Host access to accounts.google.com — resolves which of your signed-in accounts can access a file during bulk downloads.',
+          'Host access to docs.google.com — saves Google Docs, Sheets and Slides as Office files.',
+          'Host access to our own service — receives the anonymous usage and error reports, and sends the release notes.',
+          '"cookies" is optional and never requested at install. It is reserved for downloads in Firefox containers.',
           'No "tabs", "history", "bookmarks", or "activeTab" permissions are requested.'
         ]
       },
@@ -869,7 +871,9 @@ export const seoPages = {
         paragraphs: [
           'CQD does not read or upload classroom file contents.',
           'Files travel directly from Google\'s servers to your browser — they are never proxied through a CQD server.',
-          'Operational reliability metrics are aggregate-only and designed to avoid personal profiling.'
+          'Operational reliability metrics are aggregate-only and designed to avoid personal profiling.',
+          'When the extension itself fails, it reports the place in our code and the kind of error. The report holds no error text, page address, file name or class name.',
+          'You can turn all of this off with "Share anonymous usage stats" on the Options page.'
         ]
       },
       {
@@ -888,7 +892,7 @@ export const seoPages = {
       {
         question: 'What data does CQD send anywhere?',
         answer:
-          'Only aggregate reliability counters: download outcomes (success, fail, cancel), file type, browser and extension version, and country-level totals. No file contents, file names, credentials, or personal identifiers. The full list is on the privacy page.'
+          'Only aggregate reliability counters: download outcomes (success, fail, cancel), file type, browser and extension version, country-level totals, error reports from our own code, and your total number of downloads with a random install ID. No file contents, file names, credentials, or personal details. The full list is on the privacy page.'
       },
       {
         question: 'Can I verify any of this myself?',

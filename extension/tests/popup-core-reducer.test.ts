@@ -62,38 +62,3 @@ describe('popupCoreReducer — tab detection', () => {
     expect(run(POPUP_CORE_INITIAL, { type: 'tab-detected', isClassroomTab: false }).isClassroomTab).toBe(false);
   });
 });
-
-describe('popupCoreReducer — engine', () => {
-  it('the storage read resolves mode and loading TOGETHER', () => {
-    const next = run(POPUP_CORE_INITIAL, { type: 'engine-resolved', mode: 'v3' });
-    expect(next.engine).toEqual({ mode: 'v3', loading: false, confirmOpen: false });
-  });
-
-  it('a skipped load flips loading without touching the default mode', () => {
-    const next = run(POPUP_CORE_INITIAL, { type: 'engine-load-skipped' });
-    expect(next.engine).toEqual({ mode: 'v2', loading: false, confirmOpen: false });
-  });
-
-  it('the storage listener updates ONLY the mode, never the loading flag', () => {
-    const mid = run(POPUP_CORE_INITIAL, { type: 'engine-load-skipped' });
-    const next = run(mid, { type: 'engine-remote-updated', mode: 'legacy' });
-    expect(next.engine).toEqual({ mode: 'legacy', loading: false, confirmOpen: false });
-    // And while still loading, a remote update must not clear the loading flag.
-    const early = run(POPUP_CORE_INITIAL, { type: 'engine-remote-updated', mode: 'legacy' });
-    expect(early.engine.loading).toBe(true);
-  });
-
-  it('the confirm card opens for the first v3 pick and closes on any pick', () => {
-    const opened = run(POPUP_CORE_INITIAL, { type: 'engine-confirm-opened' });
-    expect(opened.engine.confirmOpen).toBe(true);
-    const closed = run(opened, { type: 'engine-confirm-closed' });
-    expect(closed.engine.confirmOpen).toBe(false);
-  });
-
-  it('committing a mode moves the selection and leaves the card alone', () => {
-    const opened = run(POPUP_CORE_INITIAL, { type: 'engine-confirm-opened' });
-    const next = run(opened, { type: 'engine-mode-committed', mode: 'legacy' });
-    expect(next.engine.mode).toBe('legacy');
-    expect(next.engine.confirmOpen).toBe(true);
-  });
-});

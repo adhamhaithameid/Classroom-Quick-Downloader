@@ -36,12 +36,13 @@ export function getPageAuthUser(): string | null {
  * Convert a discovered file URL into the direct download URL using the
  * current page's authuser. Pure-rule wrapper — see core/acquire/download-url.
  */
-export function resolveDownloadUrl(originalUrl: string): string {
+export function resolveDownloadUrl(originalUrl: string, linkAccount: number | null = null): string {
   let authUser: string | null;
   try {
     authUser = getPageAuthUser();
   } catch {
     authUser = null;
   }
-  return toDownloadUrlFrom(originalUrl, authUser);
+  // The page's account wins; the account named in the link is the next best.
+  return toDownloadUrlFrom(originalUrl, authUser ?? linkAccount?.toString() ?? null);
 }

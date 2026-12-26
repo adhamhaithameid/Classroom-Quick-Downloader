@@ -7,9 +7,11 @@
  * flag, so the detector is proved to work and not merely silent.
  */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { scoreEdited } from '../../src/detect/keyword/keyword-scoring';
 import { KeywordDetector } from '../../src/detect/keyword/keyword-detector';
 import { clearKeywordCache } from '../../src/v2/decision/keyword-loader';
 import { ViewKind } from '../../src/engines/types';
+import { THRESHOLDS } from '../../src/decide/thresholds';
 
 function createPost(html: string): HTMLElement {
   const div = document.createElement('div');
@@ -83,5 +85,66 @@ describe('comment count labels in plain text (#614)', () => {
     const obs = new KeywordDetector().observe(post, { postId: 'long', viewKind: ViewKind.STREAM, lang: 'en' });
 
     expect(obs.comment.present).toBe(false);
+  });
+});
+
+/** Markup copied from the live Stream and post pages in December 2026. */
+describe('file names and typed comments are not Classroom metadata (#614)', () => {
+  const verdict = (html: string) => {
+    const obs = new KeywordDetector().observe(createPost(html), {
+      postId: 'u4',
+      viewKind: ViewKind.STREAM,
+      lang: 'en',
+    });
+    return { comment: obs.comment.present, edited: obs.edited.present };
+  };
+  const file = (name: string) =>
+    `<div jsaction="click:x"><a href="https://drive.google.com/file/d/abc/view" title="${name}" aria-label="Attachment: PDF: ${name}"><div>${name}</div><div>PDF</div></a></div>`;
+  const typedComment = (text: string) =>
+    `<div class="IMeGIf"><div class="VSWCL QUEiXc j70YMc"><span>${text}</span></div></div>`;
+
+  beforeEach(() => {
+    clearKeywordCache();
+    document.body.innerHTML = '';
+  });
+
+  it.each(['3 comments on Hamlet.pdf', 'Essay edited 5 May.pdf', 'Modified syllabus 2026.pdf'])(
+    'ignores the file name "%s"',
+    (name) => {
+      expect(verdict(file(name))).toEqual({ comment: false, edited: false });
+    },
+  );
+
+  it.each(['3 comments please', 'The teacher edited the file yesterday, 5 May 2026'])(
+    'ignores the typed comment "%s"',
+    (text) => {
+      expect(verdict(typedComment(text))).toEqual({ comment: false, edited: false });
+    },
+  );
+
+  it('still reads the real labels beside such names and comments', () => {
+    const html = `<span class="IMvYId Vu2fZd">Edited Mar 10</span>${file('Essay.pdf')}
+      <a href="https://classroom.google.com/c/1/p/2"><span>5 class comments</span></a>${typedComment('2 comments')}`;
+
+    expect(verdict(html)).toEqual({ comment: true, edited: true });
+  });
+});
+
+describe('a Classwork row: the date column decides, not the title', () => {
+  const row = (title: string, date: string) => {
+    document.body.innerHTML = `<ul><li data-stream-item-id="row"><div class="jWCzBe gmNu1d">
+      <div class="lio3ib"><div class="kByKEb gmNu1d qoXqmb"><span class="Vu2fZd Cx437e">${title}</span></div></div>
+      <span class="nZCyt T3FW5d qoXqmb"><div class="Vu2fZd HM4nYe"></div></span>
+      <div class="wCDkmf T3FW5d Vu2fZd qoXqmb">${date}</div></div></li></ul>`;
+    const post = document.querySelector<HTMLElement>('li')!;
+    return scoreEdited(post, 'en').score >= THRESHOLDS.edited_show;
+  };
+
+  it('shows the edited badge on a row that says when it was edited', () => {
+    expect(row('Week 1', 'Edited Aug 14')).toBe(true);
+  });
+
+  it.each(['Edited essays', 'Modified syllabus 5 May'])('shows none for the title "%s"', (title) => {
+    expect(row(title, 'Due Dec 18, 2026, 11:59 PM')).toBe(false);
   });
 });

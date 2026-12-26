@@ -181,6 +181,12 @@ test.describe("qa-05 navigation", () => {
         .poll(async () => page.locator(SELECTORS.downloadAllButton).count(), { timeout: 10_000 })
         .toBe(1);
       check.assert("assignment details initializes per-file buttons and Download All", true);
+
+      // The button is in the page header, outside the files. It must still work.
+      const post = page.locator(SELECTORS.downloadAllButton);
+      await post.click();
+      await expect.poll(() => post.getAttribute("data-state"), { timeout: 15_000 }).not.toBe("idle");
+      check.assert("Download post on the details page starts a run", true);
       await check.screenshot("navigation-details");
 
       // details → submissions. Row buttons are injected by the student-work

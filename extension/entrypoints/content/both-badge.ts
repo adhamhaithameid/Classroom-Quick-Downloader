@@ -6,6 +6,7 @@
  * Uses vertical expansion on hover with combined info display.
  */
 
+import { isPageDark } from '../../src/ui/theme';
 import { COMMENT_ICON_URL, EDIT_ICON_SVG_RAW, appendSvgFromString } from './icons';
 import { t } from './i18n';
 import { triggerPulseEffect, markTargetElements } from './pulse-effect';
@@ -96,7 +97,7 @@ export function upgradeCombinedBadge(post: HTMLElement, combinedEnabled = true):
     finalOverlay = document.createElement('div');
     finalOverlay.className = 'cqd-overlay-container';
     
-    if (document.body.classList.contains('cqd-theme-dark') || post.classList.contains('cqd-theme-dark')) {
+    if (isPageDark()) {
       finalOverlay.classList.add('cqd-theme-dark');
     }
 

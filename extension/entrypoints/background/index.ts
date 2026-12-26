@@ -41,9 +41,9 @@ import { createUpdateDotController, ensureUpdateCheckAlarm } from './update-dot'
 import { createIconUpdaters, isClassroomUrl, setActionIcon, GRAY_ICON_PATHS } from './icon-manager';
 import { extractDriveFileId } from './auth-utils';
 import { loadEngineBase } from '../../src/engines/engine-base';
-import { composeSuggestedFilename, getFilenameExt, buildUrlWithAuthUser } from './url-helpers';
+import { getFilenameExt, buildUrlWithAuthUser } from './url-helpers';
 import { sanitizeFileName } from '../../src/core/name/sanitize';
-import { applyNamingTemplate, getNamingTemplateSync, startNameTemplateWatcher } from './name-template';
+import { resolveDownloadFilename, startNameTemplateWatcher } from './name-template';
 import { cleanup, cleanupOrphanedPendingDownloads } from './cleanup';
 import { createProgressPoller, isTruncatedDownload } from './progress-poll';
 import { ensureAnalyticsAlarm } from './analytics-alarm';
@@ -59,7 +59,8 @@ import {
   eventContextFor,
 } from './download-handler';
 import { Analytics, recordDownloadEvent } from '../utils/analytics';
-import { installRuntimeErrorReporting } from '../utils/analytics/runtime-errors';
+import { installProblemLog } from './problem-log';
+import { reportProblem } from '../../src/problems/report-problem';
 import { buildUninstallUrl } from '../utils/analytics/flush';
 import { loadStats } from '../utils/analytics/storage';
 import { downloadSuccessCount } from '../utils/analytics/download-counts';
@@ -79,6 +80,7 @@ import { handleApiTokenRequest } from './api-token';
 import { EXTENSION_PAGE_ONLY_MESSAGES, isExtensionPageSender } from './sender-guard';
 import { UNINSTALL_SITE_URL } from '../utils/analytics/constants';
 import { t } from '../content/i18n';
+import { adoptV4Once } from '../../src/engines/adopt-v4';
 import { canRetry, delayForMs, DEFAULT_RETRY_POLICY } from '../../src/retry/backoff';
 import { composeFailureMessage, isTransientInterrupt } from '../../src/core/acquire/failure-copy';
 import {
@@ -102,6 +104,7 @@ import {
   STUDENT_WORK_RESOLVE_PUBLISH_TYPE,
   STUDENT_WORK_RESOLVE_RELAY_TYPE,
 } from '../../src/student_work/constants';
+import { isStudentWorkViewerPath } from '../../src/student_work/url-classifier';
 
 // =====================================================
 // MAIN ENTRYPOINT
@@ -157,7 +160,15 @@ interface StudentWorkResolvePublishMessage {
   payload: StudentWorkResolveResultPayload;
 }
 
-const STUDENT_WORK_VIEWER_URL_RE = /^https:\/\/classroom\.google\.com\/(?:u\/\d+\/)?g\/tg\//;
+/** Only the viewer of a student file may answer a resolve request. */
+function isStudentWorkViewerUrl(url: string): boolean {
+  try {
+    const { origin, pathname } = new URL(url);
+    return origin === 'https://classroom.google.com' && isStudentWorkViewerPath(pathname);
+  } catch {
+    return false;
+  }
+}
 
 function isStudentWorkResolvePublishMessage(value: unknown): value is StudentWorkResolvePublishMessage {
   if (!value || typeof value !== 'object') return false;
@@ -194,9 +205,8 @@ export default defineBackground(() => {
   // Naming templates (0h4d.3.1): keep the settings cache warm so the
   // onDeterminingFilename listener can suggest synchronously.
   startNameTemplateWatcher();
-  // Report unhandled background errors as runtime_error analytics events
-  // (rate-capped, signature-only; see utils/analytics/runtime-errors.ts).
-  installRuntimeErrorReporting();
+  // Keep and report what goes wrong, without user content (docs/ERROR_REPORTS.md).
+  installProblemLog();
   // Free model: no remote-config fetch. /config dominated the Worker's API
   // traffic (~95%) and exhausted its free-plan quota daily. Re-introduce
   // refreshRemoteAnalyticsConfig() behind a Pro entitlement gate.
@@ -209,6 +219,7 @@ export default defineBackground(() => {
     .catch(() => {});
   void initializeUninstallUrl();
   chrome.runtime.onInstalled?.addListener(() => {
+    void adoptV4Once().catch(() => undefined);
     void initializeUninstallUrl();
   });
 
@@ -244,7 +255,7 @@ export default defineBackground(() => {
     onRecovered: queueRecoverActive,
     onComplete: settleReconciledComplete,
     onRequeue: restartPending,
-  }).catch((e) => console.warn('[cqd] reconcile failed', e));
+  }).catch((e) => reportProblem('background.reconcile', e));
 
   // Create icon update closures
   const { updateTabIcon, updateGlobalIcon } = createIconUpdaters();
@@ -338,7 +349,7 @@ export default defineBackground(() => {
     if (sender.tab?.id == null) return false;
 
     const senderUrl = sender.url || sender.tab.url || '';
-    if (!STUDENT_WORK_VIEWER_URL_RE.test(senderUrl)) return false;
+    if (!isStudentWorkViewerUrl(senderUrl)) return false;
 
     try {
       chrome.tabs.sendMessage(sender.tab.id, {
@@ -627,21 +638,16 @@ export default defineBackground(() => {
       // template only adds the folder shape around it. Template-off users
       // (the default, and every free user until they pick one) see zero
       // change.
-      const baseName = composeSuggestedFilename({
-        name: pending.fileMeta?.name,
-        fallbackName: item.filename ? sanitizeFileName(item.filename) : undefined,
-        knownExt: pending.finalExtension || pending.fileMeta?.ext,
-        mime: actualMime,
-      });
-      const template = getNamingTemplateSync();
       suggest({
-        filename: applyNamingTemplate(
+        filename: resolveDownloadFilename(
           {
-            baseName,
+            name: pending.fileMeta?.name,
+            ext: pending.fileMeta?.ext,
+            finalExtension: pending.finalExtension,
             courseTitle: pending.fileMeta?.courseTitle,
             kind: pending.fileMeta?.kind,
           },
-          template,
+          { fallbackName: item.filename ? sanitizeFileName(item.filename) : undefined, mime: actualMime },
         ),
         conflictAction: 'uniquify',
       });

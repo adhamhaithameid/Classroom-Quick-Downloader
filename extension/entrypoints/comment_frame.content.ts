@@ -3,7 +3,7 @@ import { COMMENT_ICON_URL } from './content/icons';
 import { injectStyles } from './content/styles';
 import { t, getCurrentCachedLanguage } from './content/i18n';
 import { detectComments } from './content/smart-detector';
-import { isPageDark } from './content/theme';
+import { isPageDark } from '../src/ui/theme';
 import { subscribeToGlobalState, createCommentBadge } from './content/flags';
 import { gateV1Stack } from './content/mode-gate';
 import { triggerPostClick, upgradeCombinedBadge, ATTR_COMMENT_COUNT } from './content/both-badge';

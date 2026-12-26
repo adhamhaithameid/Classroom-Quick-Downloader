@@ -34,9 +34,22 @@ function publishSuccess(
   });
 }
 
+/**
+ * The address that this frame was opened with. Classroom can rewrite it before
+ * this script runs, and then our parameters are gone.
+ */
+function openedHref(): string {
+  const opened = performance.getEntriesByType?.('navigation')[0]?.name;
+  return window.location.search.includes(STUDENT_WORK_REQUEST_PARAM) || !opened ? window.location.href : opened;
+}
+
+function requestParams(): URLSearchParams {
+  return new URL(openedHref()).searchParams;
+}
+
 function resolveRequestId(): string | null {
   try {
-    const params = new URLSearchParams(window.location.search);
+    const params = requestParams();
     const value = params.get(STUDENT_WORK_REQUEST_PARAM);
     if (!value || value.trim().length === 0) return null;
     return value.trim();
@@ -56,17 +69,18 @@ export function startBridge(): void {
 
   const mode = (() => {
     try {
-      return new URLSearchParams(window.location.search).get(STUDENT_WORK_MODE_PARAM);
+      return requestParams().get(STUDENT_WORK_MODE_PARAM);
     } catch {
       return null;
     }
   })();
   if (mode !== 'iframe') return;
 
+  const href = openedHref();
   const deadline = Date.now() + BRIDGE_TIMEOUT_MS;
 
   const tick = () => {
-    const result = extractResolvedDownloadUrl(document, window.location.href);
+    const result = extractResolvedDownloadUrl(document, href);
     if (result) {
       publishSuccess(requestId, result.url, result.source);
       return true;
@@ -91,6 +105,8 @@ export default defineContentScript({
   matches: [
     'https://classroom.google.com/g/tg/*',
     'https://classroom.google.com/u/*/g/tg/*',
+    'https://classroom.google.com/c/*/a/*/submissions/*/student/*',
+    'https://classroom.google.com/u/*/c/*/a/*/submissions/*/student/*',
   ],
   allFrames: true,
   runAt: 'document_idle',

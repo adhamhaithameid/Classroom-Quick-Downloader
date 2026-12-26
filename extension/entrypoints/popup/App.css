@@ -49,6 +49,12 @@ body {
   overflow: hidden;
 }
 
+/* Form controls do not inherit the font by default. */
+button,
+input {
+  font-family: inherit;
+}
+
 #root {
   height: 100%;
   width: 100%;
@@ -608,7 +614,7 @@ body {
 .cqd-toggle-description {
   font-size: var(--cqd-fs-micro);
   color: var(--cqd-text-muted);
-  margin-top: 2px;
+  margin: 2px 0 0;
   line-height: 1.45;
 }
 
@@ -683,7 +689,7 @@ body {
 
 .cqd-designer-wrapper:hover .cqd-designer-extra {
   opacity: 1;
-  max-height: 40px;
+  max-height: 6em;
   margin-top: 2px;
 }
 
@@ -1064,22 +1070,6 @@ body {
 .cqd-priv-pill[aria-expanded="true"] {
   color: var(--cqd-text-main);
   border-color: var(--cqd-blue);
-}
-
-/* The collapse: max-height + visibility so a closed ledger leaves the tab
-   order (nothing inside is focusable while hidden). */
-.cqd-priv-ledger-wrap {
-  max-height: 0;
-  overflow: hidden;
-  visibility: hidden;
-  transition: max-height var(--cqd-transition-fast),
-    visibility 0s linear var(--cqd-transition-fast);
-}
-
-.cqd-priv-ledger-wrap.open {
-  max-height: 32rem;
-  visibility: visible;
-  transition: max-height var(--cqd-transition-fast);
 }
 
 .cqd-priv-ledger {
@@ -1921,9 +1911,7 @@ body {
   width: 100%;
   min-width: 0;
   line-height: 1.2;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 
 .cqd-cl-footer-link-subtitle {
@@ -2052,21 +2040,8 @@ body {
   transform: rotate(180deg);
 }
 
-.cqd-settings-body {
-  overflow: hidden;
-  max-height: 520px;
-  padding-top: 12px;
-  transition: max-height 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease, padding-top 0.2s ease;
-  opacity: 1;
-}
-
-.cqd-settings-body-collapsed {
-  max-height: 0;
-  opacity: 0;
-  padding-top: 0;
-}
-
 .cqd-settings-list {
+  padding-top: 12px;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -2098,128 +2073,6 @@ body {
   font-size: var(--cqd-fs-micro);
   color: var(--cqd-text-muted);
   padding: 0 4px;
-}
-
-/* ── Engine segmented control (Stillwater). Restyled to the approved
-   flag-pill language (App.css .cqd-flag-pill): three equal pills on the
-   surface token, subtle border, 999px radius, 8px touch padding. The
-   selected state keeps the prototype's violet tint + inset ring. ───────── */
-.cqd-engine-mode {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
-  background: transparent;
-  border: none;
-  border-radius: 0;
-  padding: 0;
-}
-
-.cqd-engine-mode-option {
-  border: 1px solid var(--cqd-border-subtle);
-  background: var(--cqd-surface);
-  color: var(--cqd-text-muted);
-  font-family: var(--cqd-font);
-  font-size: var(--cqd-fs-caption);
-  font-weight: 500;
-  padding: 8px 4px;
-  border-radius: 999px;
-  cursor: pointer;
-  transition: background var(--cqd-transition-fast), color var(--cqd-transition-fast),
-    border-color var(--cqd-transition-fast), box-shadow var(--cqd-transition-fast);
-}
-
-.cqd-engine-mode-option:hover:not(:disabled) {
-  border-color: var(--cqd-text-muted);
-  color: var(--cqd-text-main);
-}
-
-.cqd-engine-mode-option[aria-checked='true'] {
-  border-color: rgba(var(--cqd-accent-rgb), 0.55);
-  background: linear-gradient(180deg, rgba(var(--cqd-accent-rgb), 0.14), rgba(var(--cqd-accent-rgb), 0.08));
-  color: var(--cqd-text-main);
-  font-weight: 600;
-  box-shadow: inset 0 0 0 1px rgba(var(--cqd-accent-rgb), 0.3);
-}
-
-.cqd-engine-mode-option:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.cqd-engine-mode-option:focus-visible {
-  outline: 2px solid var(--cqd-blue);
-  outline-offset: 2px;
-}
-
-/* ===============================
- * API-beta confirm card (legal round 2, surface 03 T2)
- * =============================== */
-
-/* The .confirm of legal-round2.html, light Stillwater adaptation: one
-   explicit "try it" with the way back named first, rendered right under the
-   engine selector while the first beta pick awaits confirmation. */
-.cqd-api-confirm {
-  margin-top: 10px;
-  border: 1px solid rgba(var(--cqd-accent-rgb), 0.45);
-  border-radius: 12px;
-  background: rgba(var(--cqd-accent-rgb), 0.07);
-  padding: 12px 14px;
-}
-
-.cqd-api-confirm h5 {
-  font-size: var(--cqd-fs-caption);
-  font-weight: 600;
-  color: var(--cqd-text-main);
-  margin: 0 0 6px;
-}
-
-.cqd-api-confirm ul {
-  margin: 0 0 10px;
-  padding-left: 16px;
-}
-
-.cqd-api-confirm li {
-  font-size: var(--cqd-fs-micro);
-  color: var(--cqd-text-muted);
-  line-height: 1.55;
-  margin-bottom: 3px;
-}
-
-.cqd-api-confirm-actions {
-  display: flex;
-  gap: 8px;
-  justify-content: flex-end;
-}
-
-.cqd-api-confirm-stay,
-.cqd-api-confirm-try {
-  border: none;
-  border-radius: 8px;
-  font-family: var(--cqd-font);
-  font-size: var(--cqd-fs-micro);
-  font-weight: 600;
-  padding: 7px 12px;
-  cursor: pointer;
-  transition: background var(--cqd-transition-fast), filter var(--cqd-transition-fast);
-}
-
-.cqd-api-confirm-stay {
-  background: rgba(var(--cqd-ink-rgb), 0.06);
-  color: var(--cqd-text-muted);
-}
-
-.cqd-api-confirm-stay:hover {
-  background: rgba(var(--cqd-ink-rgb), 0.1);
-  color: var(--cqd-text-main);
-}
-
-.cqd-api-confirm-try {
-  background: var(--cqd-blue);
-  color: var(--cqd-on-accent);
-}
-
-.cqd-api-confirm-try:hover {
-  filter: brightness(1.08);
 }
 
 /* ── Flag preview pills (Stillwater, direction A "pills" + components.html
@@ -2442,9 +2295,8 @@ body {
 .cqd-queue-state-queued { background: rgba(var(--cqd-ink-rgb), 0.08); opacity: 0.75; }
 .cqd-queue-name {
   flex: 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .cqd-queue-cancel {
   border: none;
@@ -2492,7 +2344,8 @@ body {
   background: var(--cqd-surface);
 }
 .cqd-history-empty { font-size: var(--cqd-fs-caption); opacity: 0.6; padding: 4px 0; }
-.cqd-history-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+/* minmax(0, …): a long file name must wrap, not widen the row (#1023). */
+.cqd-history-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
 /* .h-row, light-surface adaptation: bordered tile, hairline deepens on hover. */
 .cqd-history-row {
   display: flex;
@@ -2524,14 +2377,9 @@ body {
 }
 .cqd-history-state-ok { background: rgba(var(--cqd-accent-rgb), 0.16); color: var(--cqd-green-text); }
 .cqd-history-state-fail { background: rgba(var(--cqd-red-rgb), 0.14); color: var(--cqd-red); }
-.cqd-history-name {
-  flex: 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-weight: 500;
-}
-.cqd-history-date { font-size: var(--cqd-fs-micro); opacity: 0.55; white-space: nowrap; }
+.cqd-history-text { flex: 1; min-width: 0; display: grid; gap: 2px; line-height: 1.35; }
+.cqd-history-name { overflow-wrap: anywhere; font-weight: 500; }
+.cqd-history-date { font-size: var(--cqd-fs-micro); color: var(--cqd-text-muted); }
 .cqd-history-redownload {
   border: none;
   background: transparent;

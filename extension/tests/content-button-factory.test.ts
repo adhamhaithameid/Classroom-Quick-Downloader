@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 async function loadButtonFactoryModule() {
   vi.resetModules();
 
-  let state: 'idle' | 'loading' | 'trying' | 'cancel' | 'cancelled' = 'idle';
+  let state: 'idle' | 'loading' | 'trying' | 'cancelled' = 'idle';
   const handleCancelClick = vi.fn(async () => {});
   const handleSingleDownloadClick = vi.fn(async () => {});
   const getButtonState = vi.fn(() => state);
@@ -29,14 +29,7 @@ async function loadButtonFactoryModule() {
     handleCancelClick,
     handleSingleDownloadClick,
   }));
-  vi.doMock('../entrypoints/content/icons', () => ({
-    DOWNLOAD_ICON_SVG_URL: 'download',
-    CANCEL_ICON_SVG_URL: 'cancel',
-  }));
-  vi.doMock('../entrypoints/content/i18n', () => ({
-    t: (key: string) => key,
-  }));
-  vi.doMock('../entrypoints/content/theme', () => ({
+  vi.doMock('../src/ui/theme', () => ({
     isPageDark: () => false,
   }));
 
@@ -56,20 +49,23 @@ describe('content/button-factory', () => {
     const button = mod.createDownloadButton(container, 'https://drive.google.com/file', { name: 'f.pdf', ext: 'pdf', kind: 'file' });
 
     expect(button.classList.contains('cqd-download-btn')).toBe(true);
-    expect(button.getAttribute('aria-label')).toContain('ariaDownload');
+    expect(button.getAttribute('aria-label')).toBe('Download, f.pdf');
     expect((button.dataset as any).cqdName).toBe('f.pdf');
 
     button.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     expect(handleSingleDownloadClick).toHaveBeenCalledTimes(1);
   });
 
-  it('routes cancel-state clicks to cancel handler', async () => {
+  it('cancels on a click while it works, but not on a double click', async () => {
     const { mod, handleCancelClick, setState } = await loadButtonFactoryModule();
     const container = document.createElement('div');
     const button = mod.createDownloadButton(container, 'https://drive.google.com/file', { name: 'f.pdf', ext: 'pdf', kind: 'file' });
 
-    setState('cancel');
-    button.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    setState('loading');
+    button.click();
+    expect(handleCancelClick).not.toHaveBeenCalled();
+    button.dataset.cqdCancelable = 'true';
+    button.click();
     expect(handleCancelClick).toHaveBeenCalledTimes(1);
   });
 

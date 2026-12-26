@@ -65,10 +65,9 @@ You can compare the contents of the `.output/firefox-mv2` directory with the sub
 
 ### Detection Engine
 
-The in-page detection/render system runs on a versioned engine model (V1 legacy,
-V2 unified, V3 API-enhanced) controlled by an `Engine Mode` setting (default:
-`shadow`). It is being migrated to a role-based architecture (Detect / Compute /
-Render / Harden) connected by a typed EventBus. Start here:
+The in-page detection and render system is one engine, V4. The older engines (V1
+legacy, V2, V3) are archived in the code and never run in a shipped build, see
+[docs/engine/ARCHIVED_ENGINES.md](../docs/engine/ARCHIVED_ENGINES.md).
 
 - **[docs/ENGINE_ARCHITECTURE.md](docs/ENGINE_ARCHITECTURE.md)** — what each engine
   does, every observer/heartbeat, data flow, and a "where do I look when X breaks"

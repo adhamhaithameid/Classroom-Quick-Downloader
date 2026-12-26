@@ -80,6 +80,22 @@ export function toPortableFileName(rawName: string): string {
 }
 
 /**
+ * A path that downloads.download() accepts. Every browser refuses invisible
+ * characters in a name (direction marks in Arabic and Hebrew, joiners in Persian
+ * and in emoji), and Firefox also refuses special spaces, such as the U+202F
+ * before "PM" in every Mac screenshot. Such a file did not download at all
+ * (live lab, 2026-12-25). The page and the popup keep the full name.
+ */
+export function toSavablePath(path: string): string {
+  return path
+    .replace(/[\p{Zs}\p{Zl}\p{Zp}]/gu, ' ')
+    .replace(/[\p{Cc}\p{Cf}]/gu, '')
+    .split('/')
+    .map((part) => part.trim())
+    .join('/');
+}
+
+/**
  * Clean an attachment name: path-harden, strip trailing type labels, collapse
  * a doubled filename ("file.txtfile.txt") and repeated extensions (".pdf.pdf"),
  * then make it portable (plan R7).

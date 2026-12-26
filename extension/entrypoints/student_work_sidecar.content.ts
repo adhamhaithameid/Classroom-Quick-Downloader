@@ -1,8 +1,10 @@
 // filepath: extension/entrypoints/student_work_sidecar.content.ts
 
 import { subscribeToGlobalState } from './content/flags';
-import { injectStudentWorkStyles } from './content/styles';
+import { installReduceMotion } from './content/reduce-motion';
+import { settleOnCard } from '../src/ui/download-button/button';
 import { extractFileMeta } from './content/file-meta';
+import { applyAttachmentName } from '../src/student_work/attachment-link';
 import { createStudentWorkButton } from '../src/student_work/button';
 import {
   extractAuthUserFromClassroomPath,
@@ -149,38 +151,6 @@ function deriveFileKey(container: HTMLElement, sourceUrl: string, fallbackId?: s
   return scopedId ? `${sourceUrl}::${scopedId}` : sourceUrl;
 }
 
-// regex is hard, hope this one doesn't break in production 🤞🏻
-function deriveAttachmentNameFromAnchor(anchor: HTMLAnchorElement): string | null {
-  const aria = (anchor.getAttribute('aria-label') || '').trim();
-  if (aria.length > 0) {
-    const parts = aria.split(':').map((part) => part.trim()).filter(Boolean);
-    if (parts.length >= 2) {
-      const candidate = parts[parts.length - 1];
-      if (candidate && !/^attachment$/i.test(candidate)) return candidate;
-    } else if (!/^attachment$/i.test(aria)) {
-      return aria;
-    }
-  }
-
-  const title = (anchor.getAttribute('title') || '').trim();
-  if (title.length > 0 && !/^attachment$/i.test(title)) return title;
-
-  const text = (anchor.textContent || '').trim();
-  if (text.length > 0 && !/^attachment$/i.test(text)) return text;
-
-  return null;
-}
-
-function applyAnchorNameHint(fileMeta: { name?: string; ext?: string }, anchor: HTMLAnchorElement): void {
-  const derivedName = deriveAttachmentNameFromAnchor(anchor);
-  if (!derivedName) return;
-  fileMeta.name = derivedName;
-  const extMatch = derivedName.match(/\.([a-zA-Z0-9]{2,10})$/);
-  if (extMatch?.[1]) {
-    fileMeta.ext = extMatch[1].toLowerCase();
-  }
-}
-
 function collectScopedDriveIds(scope: ParentNode): string[] {
   const ids = new Set<string>();
 
@@ -268,13 +238,14 @@ export function scanStudentWorkLinks(root: ParentNode = document): void {
       : anchor.href;
 
     const fileMeta = extractFileMeta(host, sourceUrl);
-    applyAnchorNameHint(fileMeta, anchor);
+    applyAttachmentName(fileMeta, anchor);
     const button = createStudentWorkButton(sourceUrl, fileMeta);
     button.dataset.cqdSwSourceUrl = sourceUrl;
     if (resolvedDriveId) button.dataset.cqdSwFileId = resolvedDriveId;
     button.dataset.cqdFileKey = deriveFileKey(host, sourceUrl, resolvedDriveId || undefined);
     ensurePositionedContainer(host);
     host.appendChild(button);
+    settleOnCard(button);
 
     anchor.setAttribute(SIDE_CAR_ATTR, 'true');
   }
@@ -309,6 +280,7 @@ export function scanStudentWorkLinks(root: ParentNode = document): void {
     button.dataset.cqdFileKey = deriveFileKey(host, downloadUrl, fileId);
     ensurePositionedContainer(host);
     host.appendChild(button);
+    settleOnCard(button);
 
     element.setAttribute(SIDE_CAR_ATTR, 'true');
   }
@@ -356,7 +328,7 @@ function startSidecar(): void {
   // z57 tail: scoped sheet — the full V1 sheet would restyle V2's own
   // .cqd-download-btn buttons (shared markup contract) and make neighbors
   // intercept each other's clicks.
-  injectStudentWorkStyles();
+  installReduceMotion();
   scanStudentWorkLinks(document);
 
   portUnsubscribe = getPageDomPort().observe(

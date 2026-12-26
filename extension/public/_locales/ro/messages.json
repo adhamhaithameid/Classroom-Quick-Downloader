@@ -91,6 +91,18 @@
     "message": "Anulează tot",
     "description": "cancelAll"
   },
+  "download_post": {
+    "message": "Descarcă postarea",
+    "description": "downloadPost"
+  },
+  "download_class": {
+    "message": "Descarcă cursul",
+    "description": "downloadClass"
+  },
+  "try_again": {
+    "message": "Încearcă din nou",
+    "description": "tryAgain"
+  },
   "modified": {
     "message": "Modificat",
     "description": "modified"

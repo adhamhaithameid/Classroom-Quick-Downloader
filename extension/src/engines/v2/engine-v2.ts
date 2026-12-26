@@ -50,6 +50,7 @@
  * @since v4.0.0
  */
 
+import { reportProblem } from '../../problems/report-problem';
 import type {
   CQDEngine,
   ViewKind,
@@ -70,10 +71,11 @@ import {
 } from '../../v2/selectors/selector-registry';
 import { engineRegistry } from '../engine-registry';
 import type { SelectorScorer } from '../../v2/selectors/selector-scorer';
-import { computePlacement, countSingleButtonEligibleFiles } from '../../v2/decision/file-placement';
+import { computePlacement, countSingleButtonEligibleFiles, getFileIdAttr } from '../../v2/decision/file-placement';
 import { scoreFlagsForPost } from '../../v2/decision/flag-scoring';
 import type { Detector } from '../../contracts/detection';
 import { keywordDetector } from '../../detect/keyword/keyword-detector';
+import { COMMENT_SECTION } from '../../detect/keyword/keyword-scoring';
 import { runComparison, installCompareGlobals } from '../../compare/compare-runner';
 import type { ScannedPost, ScannedFile } from '../../v2/model/dom-scanner';
 import { renderBatch, removeStaleButtons, removeAllV2Buttons, syncDownloadAllCount } from '../../v2/render/button-renderer';
@@ -84,7 +86,11 @@ import { resolveDownloadUrl } from '../../v2/decision/download-url';
 import { sanitizeFileName } from '../../core/name/sanitize';
 import { driveFileKeys } from '../canonical-id';
 import { getEngineBase } from '../engine-base';
-import { injectV2Styles, removeV2Styles } from '../../v2/render/button-styles';
+import { profileOf } from '../engine-profile';
+import { accountFromUrl } from '../../core/acquire/resolve-target';
+import { fileLinkOf, fileTitleOf, findFileElements } from '../../detect/structure/file-link';
+import { findShownPage, isOnHiddenPage, samePage, type ShownPage } from '../../detect/structure/shown-page';
+import { clearFoundPosts, POST_ROOT_SELECTOR, postIdOf, stampFoundPosts } from '../../detect/structure/post-root';
 import { renderFlagBadge, removeAllV2Badges } from '../../v2/render/flag-renderer';
 import { removeFlagStyles } from '../../v2/render/flag-styles';
 import { validateBatch, createInstabilityTracker, type InstabilityTracker } from '../../v2/repair/deep-validator';
@@ -144,12 +150,46 @@ const POST_READY_SELECTOR = '[data-stream-item-id]';
 const DETAILS_READY_SELECTOR =
   '[data-stream-item-id], a[href*="drive.google.com"], a[href*="docs.google.com"]';
 
+/** Google can swap the pages after the address changed: look again, a few times. */
+const SHOWN_PAGE_CHECKS_MS = [300, 1000, 2500, 5000];
+
+/** Pages that list many posts. */
+const FEED_VIEWS: ReadonlySet<string> = new Set(['stream', 'classwork_list', 'classwork_topic']);
+
 export function readySelectorFor(view: ViewKind | null): string {
   return view === 'assignment_details' ||
     view === 'material_details' ||
     view === 'announcement_detail'
     ? DETAILS_READY_SELECTOR
     : POST_READY_SELECTOR;
+}
+
+const isDownloadButton = (node: Node): boolean => (node as Element).matches('.cqd-download-btn, .cqd-download-all-btn');
+
+/** The user's own typing in the comment box does not change the count. */
+function changesCommentCount({ type }: MutationRecord, target: HTMLElement): boolean {
+  if (type === 'attributes' && target.tagName !== 'H2') return false;
+  return !!target.closest?.(COMMENT_SECTION) && !target.closest('[contenteditable="true"]');
+}
+
+const isShown = (el: Element): boolean => el.getClientRects().length > 0;
+
+/**
+ * True when `el` shows the same file somewhere else on the page. A card can also
+ * hold two links to its file, one of them hidden: that is one place, not two.
+ */
+function isHiddenCopy(hidden: Element, el: Element): boolean {
+  if (isShown(hidden)) return false;
+  let box: Element | null = hidden;
+  while (box && !isShown(box)) box = box.parentElement;
+  return !box?.contains(el) || box === document.body;
+}
+
+/** A button on a hidden copy of a file would count as "already placed". */
+function removeHiddenButtons(root: HTMLElement, fileId: string): void {
+  for (const button of root.querySelectorAll(`[${getFileIdAttr()}]`)) {
+    if (button.getAttribute(getFileIdAttr()) === fileId && !isShown(button)) button.remove();
+  }
 }
 
 // ============================================================================
@@ -159,6 +199,12 @@ export function readySelectorFor(view: ViewKind | null): string {
 export class EngineV2 implements CQDEngine {
   readonly name = 'engine-v2';
   readonly version = '4.0.0-alpha';
+
+  /**
+   * resilient (V4): read files from their links, and find posts by shape when
+   * the page has no data-stream-item-id (src/detect/structure).
+   */
+  constructor(private readonly options: { resilient?: boolean } = {}) {}
 
   // -- State --
   private isActive = false;
@@ -170,9 +216,9 @@ export class EngineV2 implements CQDEngine {
   // This is something V1 never did — it just queried the DOM every time
   // which is why V1 sometimes showed stale data for removed posts
   private postMap: Map<string, PostNode> = new Map();
-  /** v3-base: posts that ever carried API-only files (marker-free label match). */
-  private postsWithApiFiles: Set<string> = new Set();
   private elementToPostId: WeakMap<HTMLElement, string> = new WeakMap();
+  /** The page on screen at the last full scan. Earlier pages stay in the document. */
+  private shownPage: ShownPage = { root: null, hidden: new Set() };
   /** Plan P4: counter for ids of post elements without data-stream-item-id. */
   private fallbackSeq = 0;
 
@@ -239,7 +285,6 @@ export class EngineV2 implements CQDEngine {
 
     // Clear previous state
     this.postMap.clear();
-    this.postsWithApiFiles.clear();
     // Module-level API file map: init may run without a prior destroy.
     // Flag OFF: the base init never reset it (byte-identical output).
     if (getEngineBase() === 'v3') resetDownloadAllController();
@@ -268,7 +313,17 @@ export class EngineV2 implements CQDEngine {
       await this.waitForContentReady(signal);
       if (!signal.aborted) {
         this.fullScan();
+        this.recheckShownPage(signal);
       }
+    }
+  }
+
+  private recheckShownPage(signal: AbortSignal): void {
+    for (const delay of SHOWN_PAGE_CHECKS_MS) {
+      setTimeout(() => {
+        if (signal.aborted || !this.isActive || this.signal !== signal) return;
+        if (!samePage(this.shownPage, findShownPage())) this.fullScan();
+      }, delay);
     }
   }
 
@@ -280,7 +335,6 @@ export class EngineV2 implements CQDEngine {
     // Remove all V2-injected buttons from the DOM
     // This is important — V1 leaked buttons on navigation, V2 cleans up
     removeAllV2Buttons();
-    removeV2Styles();
 
     // Remove all V2-injected flag badges from the DOM
     removeAllV2Badges();
@@ -288,6 +342,8 @@ export class EngineV2 implements CQDEngine {
 
     // Let the detector drop whatever it cached for this page, to free memory
     keywordDetector.reset();
+
+    if (this.options.resilient) clearFoundPosts(document);
 
     // Drop in-flight download state (pending buttons died with the page)
     resetDownloadController();
@@ -300,7 +356,6 @@ export class EngineV2 implements CQDEngine {
 
     // Clear all state
     this.postMap.clear();
-    this.postsWithApiFiles.clear();
     this.flagDecisions.clear();
     this.placementDecisions = [];
     this.decisionTraces.clear();
@@ -407,6 +462,9 @@ export class EngineV2 implements CQDEngine {
       const target = mutation.target as HTMLElement;
       if (target.hasAttribute?.('data-cqd-injected')) continue;
 
+      // Google loads the comments of a post after the post itself.
+      if (changesCommentCount(mutation, target)) this.collectTouchedPosts(target, posts);
+
       if (mutation.type === 'childList') {
         for (const node of mutation.addedNodes) {
           if (node.nodeType !== 1) continue;
@@ -421,13 +479,21 @@ export class EngineV2 implements CQDEngine {
         }
         for (const node of mutation.removedNodes) {
           if (node.nodeType !== 1) continue;
+          // Google redraws the inside of a file card and wipes our button with it.
+          if (isDownloadButton(node) && target.isConnected) {
+            const post = target.closest<HTMLElement>(POST_ROOT_SELECTOR);
+            // On a details page the button can belong to the whole page.
+            if (!post || readySelectorFor(this.currentView) === DETAILS_READY_SELECTOR) return null;
+            this.collectTouchedPosts(post, posts);
+            continue;
+          }
           if (!this.isRelevantNode(node)) continue;
           hadRemovals = true;
           // The removed node is already detached (closest() can't reach
           // it), but the post card that HELD it is still connected and its
           // file set just shrank — re-scan that card. Removed post cards
           // themselves are dropped by the connectivity sweep.
-          const containing = target.closest?.('[data-stream-item-id]') as HTMLElement | null;
+          const containing = target.closest?.(POST_ROOT_SELECTOR) as HTMLElement | null;
           if (containing) this.collectTouchedPosts(containing, posts);
         }
       } else if (mutation.type === 'attributes') {
@@ -453,31 +519,20 @@ export class EngineV2 implements CQDEngine {
   }
 
   /**
-   * Add the post card(s) an element belongs to or contains to the touched
-   * set. Applies the same nested-card skip fullScan uses (material cards
-   * nested inside assignment cards) so only top-level cards are ingested.
+   * Add the post an element belongs to, or else the posts it contains, to the
+   * touched set. Google repeats the post id on elements inside a post, so the
+   * post is always the outermost one, the same one that fullScan reads.
    */
   private collectTouchedPosts(el: HTMLElement, posts: Set<HTMLElement>): void {
-    if (posts.size > TARGETED_SCAN_MAX_POSTS) return; // escalation already decided
-
-    if (el.hasAttribute?.('data-stream-item-id')) {
-      if (!el.parentElement?.closest('[data-stream-item-id]')) {
-        posts.add(el);
-      }
+    let post = el.closest<HTMLElement>(POST_ROOT_SELECTOR);
+    for (let outer = post; outer; outer = outer.parentElement?.closest<HTMLElement>(POST_ROOT_SELECTOR) ?? null) post = outer;
+    if (post) {
+      posts.add(post);
+      return;
     }
-
-    const containing = el.closest?.('[data-stream-item-id]') as HTMLElement | null;
-    if (containing && containing !== el) {
-      if (!containing.parentElement?.closest('[data-stream-item-id]')) {
-        posts.add(containing);
-      }
-    }
-
-    if (el.querySelectorAll) {
-      for (const nested of el.querySelectorAll('[data-stream-item-id]')) {
-        if (posts.size > TARGETED_SCAN_MAX_POSTS) return;
-        this.collectTouchedPosts(nested as HTMLElement, posts);
-      }
+    for (const inside of el.querySelectorAll<HTMLElement>(POST_ROOT_SELECTOR)) {
+      if (posts.size > TARGETED_SCAN_MAX_POSTS) return;
+      if (!inside.parentElement?.closest(POST_ROOT_SELECTOR)) posts.add(inside);
     }
   }
 
@@ -504,7 +559,8 @@ export class EngineV2 implements CQDEngine {
 
     // 1. INGEST the touched posts (same per-post pipeline as fullScan).
     for (const postEl of affectedPosts) {
-      this.ingestPost(postEl);
+      if (isOnHiddenPage(this.shownPage, postEl)) affectedPosts.delete(postEl);
+      else this.ingestPost(postEl);
     }
 
     // 2. CLEANUP — drop posts whose element left the DOM (removal parity
@@ -553,9 +609,9 @@ export class EngineV2 implements CQDEngine {
 
     // Flags — same mode gate as renderDetectedFlags.
     const mode = engineRegistry.getMode();
-    if (mode === 'v2' || mode === 'v3') {
+    if (profileOf(mode).renderer === 'v2') {
       for (const postEl of affectedPosts) {
-        const postId = postEl.getAttribute('data-stream-item-id');
+        const postId = postIdOf(postEl);
         if (!postId) continue;
         const decision = this.flagDecisions.get(postId);
         if (decision) this.renderFlagForPost(postId, decision);
@@ -566,7 +622,7 @@ export class EngineV2 implements CQDEngine {
     // engine fullScan uses.
     const affectedNodes: PostNode[] = [];
     for (const postEl of affectedPosts) {
-      const postId = postEl.getAttribute('data-stream-item-id');
+      const postId = postIdOf(postEl);
       const post = postId ? this.postMap.get(postId) : undefined;
       if (post) affectedNodes.push(post);
     }
@@ -630,7 +686,12 @@ export class EngineV2 implements CQDEngine {
     // Use the smart scorer to find post elements
     // The scorer tries L1 (data-attr) first, falls back through L2-L5
     const postResult = this.postScorer.queryAll(document.body);
-    const postElements = postResult.allElements;
+    const foundPosts = this.stampPostsGoogleDidNotMark();
+    const page = (this.shownPage = findShownPage());
+    for (const box of page.hidden) removeAllV2Buttons(box as HTMLElement);
+    const postElements = (foundPosts.length > 0 ? foundPosts : postResult.allElements).filter(
+      (el) => !isOnHiddenPage(page, el),
+    );
 
     // Track which posts we've seen this scan (for cleanup)
     const seenPostIds = new Set<string>();
@@ -664,9 +725,11 @@ export class EngineV2 implements CQDEngine {
         v3Keys ? driveFileKeys(f) : [f.canonicalId];
       const covered = new Set<string>();
       for (const p of this.postMap.values()) {
+        // The synthetic post of the scan before is not another post. Counting it
+        // made every second scan find no file, drop the post and its buttons.
+        if (p.id.startsWith('details:') || isOnHiddenPage(page, p.element)) continue;
         if (
           v3Keys &&
-          !p.id.startsWith('details:') &&
           (!seenPostIds.has(p.id) || !p.element.isConnected)
         ) {
           continue;
@@ -678,9 +741,9 @@ export class EngineV2 implements CQDEngine {
           for (const k of keysOf(f)) covered.add(k);
         }
       }
-      const bodyFiles = this.discoverFiles(document.body);
+      const bodyFiles = page.root ? this.discoverFiles(page.root) : [];
       const uncovered = bodyFiles.filter((f) => !keysOf(f).some((k) => covered.has(k)));
-      if (uncovered.length > 0) {
+      if (page.root && uncovered.length > 0) {
         // The synthetic post OWNS the details page ("the post is the entire
         // page content"). Drop the empty leftover SPA posts: their per-post
         // stale-button cleanup runs AFTER render and would delete the
@@ -700,16 +763,16 @@ export class EngineV2 implements CQDEngine {
         if (!post) {
           post = {
             id: detailsId,
-            element: document.body,
+            element: page.root,
             viewKind: this.currentView,
             files: [],
             flags: null,
             lastScannedAt: 0,
           };
           this.postMap.set(detailsId, post);
-          this.elementToPostId.set(document.body, detailsId);
         }
-        post.element = document.body;
+        post.element = page.root;
+        this.elementToPostId.set(page.root, detailsId);
         post.lastScannedAt = Date.now();
         // v3-base: carry the post's API-only files (no DOM anchor, so the
         // body scan never sees them); canonical ids make the covered/known
@@ -720,7 +783,7 @@ export class EngineV2 implements CQDEngine {
           ...uncovered,
           ...keptApi.filter((f) => !driveFileKeys(f).some((k) => uncoveredKeys.has(k))),
         ];
-        post.flags = this.detectFlags(document.body, detailsId);
+        post.flags = this.detectFlags(page.root, detailsId);
         seenPostIds.add(detailsId);
       }
     }
@@ -850,6 +913,16 @@ export class EngineV2 implements CQDEngine {
     }
   }
 
+  /**
+   * V4: on a feed page where Google marks no post, find and stamp the posts by
+   * their shape. Details pages have their own path (step 2b), and the student
+   * work pages have their own scripts, which would draw the same buttons.
+   */
+  private stampPostsGoogleDidNotMark(): HTMLElement[] {
+    if (!this.options.resilient || !this.currentView || !FEED_VIEWS.has(this.currentView)) return [];
+    return stampFoundPosts(document, findFileElements(document.body));
+  }
+
   // ========================================================================
   // PER-POST PIPELINE (shared by fullScan and targetedScan)
   // ========================================================================
@@ -868,7 +941,7 @@ export class EngineV2 implements CQDEngine {
     // on its first scan. A fresh random id on every scan made a new PostNode
     // each time, so postMap grew and the element's buttons re-rendered.
     const postId =
-      postEl.getAttribute('data-stream-item-id') ||
+      postIdOf(postEl) ||
       this.elementToPostId.get(postEl) ||
       `v2-fallback-${++this.fallbackSeq}`;
 
@@ -932,6 +1005,21 @@ export class EngineV2 implements CQDEngine {
   private discoverFiles(postEl: HTMLElement): FileNode[] {
     if (!this.fileScorer) return [];
 
+    if (this.options.resilient) {
+      const byId = new Map<string, FileNode>();
+      for (const el of findFileElements(postEl)) {
+        const file = this.extractFileNode(el);
+        if (!file) continue;
+        const known = byId.get(file.canonicalId);
+        // Google draws "Your work" twice, in the main column and at the side,
+        // and hides one of them. The button belongs on the copy the user sees.
+        if (known && !(isShown(el) && isHiddenCopy(known.element, el))) continue;
+        if (known) removeHiddenButtons(postEl, file.canonicalId);
+        byId.set(file.canonicalId, file);
+      }
+      return [...byId.values()];
+    }
+
     // z57 S2: the UNION across candidates — one post routinely mixes Drive
     // and Docs attachments, each matched by a different candidate at the same
     // priority, and queryAll's single-winner semantics would drop every kind
@@ -962,8 +1050,9 @@ export class EngineV2 implements CQDEngine {
    * (due to authuser, hl params) will get the same canonical ID.
    */
   private extractFileNode(el: HTMLElement): FileNode | null {
+    const link = this.options.resilient ? fileLinkOf(el) : null;
     // Determine the source URL — Drive AND Docs anchors qualify (z57 S2).
-    const href = el.tagName === 'A'
+    const href = link ? link.href : el.tagName === 'A'
       ? (el as HTMLAnchorElement).href
       : el.querySelector<HTMLAnchorElement>(
           'a[href*="drive.google.com"], a[href*="docs.google.com"], a[href*="classroom.google.com/drive"]',
@@ -978,7 +1067,11 @@ export class EngineV2 implements CQDEngine {
     // Priority 1: data-drive-id
     const driveId = el.getAttribute('data-drive-id') ||
       el.closest('[data-drive-id]')?.getAttribute('data-drive-id');
-    if (driveId) {
+    if (link) {
+      // The link names the file that is downloaded, so its id is the true one.
+      canonicalId = `drive-${link.id}`;
+      idSource = 'url-parse';
+    } else if (driveId) {
       canonicalId = `drive-${driveId}`;
       idSource = 'data-drive-id';
     } else {
@@ -1019,7 +1112,10 @@ export class EngineV2 implements CQDEngine {
     // never carried the prefix, so strip it to keep data-cqd-name identical.
     const ariaLabel = el.getAttribute('aria-label') ||
       el.querySelector('[aria-label]')?.getAttribute('aria-label');
-    if (ariaLabel) {
+    const title = fileTitleOf(el);
+    if (title) {
+      name = title;
+    } else if (ariaLabel) {
       name = ariaLabel.replace(/^attachment:\s*/i, '').trim() || ariaLabel;
     }
 
@@ -1043,7 +1139,7 @@ export class EngineV2 implements CQDEngine {
       // The model carries the CONVERTED direct-download URL (docs → Drive
       // byte-serving endpoint), so every downstream consumer (button dataset,
       // click request, group enumeration) sees one canonical URL.
-      downloadUrl: resolveDownloadUrl(href),
+      downloadUrl: resolveDownloadUrl(href, link ? accountFromUrl(link.href) : null),
       element: el,
       idSource,
     };
@@ -1102,6 +1198,7 @@ export class EngineV2 implements CQDEngine {
       return decision;
     } catch (err) {
       console.warn(`[Engine V2] Flag detection failed for post ${postId}:`, err);
+      reportProblem('flags.detect', err);
       return null;
     }
   }
@@ -1124,7 +1221,7 @@ export class EngineV2 implements CQDEngine {
 
     // Only render when V2 is the primary engine
     const mode = engineRegistry.getMode();
-    if (mode !== 'v2' && mode !== 'v3') {
+    if (profileOf(mode).renderer !== 'v2') {
       // Shadow/legacy mode — V1 handles rendering, V2 is detection-only
       return;
     }
@@ -1145,6 +1242,10 @@ export class EngineV2 implements CQDEngine {
       return;
     }
 
+    // This post is the whole details page: a frame around the window says
+    // nothing, and its badge is cut off in the corner.
+    if (postId.startsWith('details:')) return;
+
     try {
       renderFlagBadge(decision, postNode.element);
       // S5 additive: the flag is on the DOM — record it (inside the try,
@@ -1152,6 +1253,7 @@ export class EngineV2 implements CQDEngine {
       this.lastRenderApplied.push({ postId, kind: 'flag' });
     } catch (err) {
       console.warn(`[Engine V2] Flag render failed for post ${postId}:`, err);
+      reportProblem('flags.render', err);
     }
   }
 
@@ -1285,6 +1387,7 @@ export class EngineV2 implements CQDEngine {
       }
     } catch (err) {
       console.warn(`[Engine V2] Correction failed for ${item.id}:`, err);
+      reportProblem('engine.repair', err);
       return false;
     }
   }
@@ -1453,6 +1556,9 @@ export class EngineV2 implements CQDEngine {
       const validIds = new Set(post.files.map(f => f.canonicalId));
       // Also keep the Download All button
       validIds.add(`download-all:${post.id}`);
+      // On a details page the button of the whole page sits in Google's header,
+      // which is a post of its own. A scan of the header must not delete it.
+      validIds.add(`download-all:details:${location.pathname}`);
       removeStaleButtons(post.element, validIds);
 
       // Round-1 stale-count fix: data-cqd-group-count is written once at
@@ -1470,7 +1576,6 @@ export class EngineV2 implements CQDEngine {
         // set a group run downloads (setGroupApiFiles below). API-only files
         // are none when engineBase is OFF, so the count is unchanged there.
         const { anchored, apiFiles } = splitApiFiles(post.files);
-        if (apiFiles.length > 0) this.postsWithApiFiles.add(post.id);
         syncDownloadAllCount(
           post.element,
           post.id,
@@ -1478,12 +1583,6 @@ export class EngineV2 implements CQDEngine {
             apiFiles.length,
           recipe.downloadAll.minFilesForDownloadAll,
           isGroupRunBusy(post.id),
-          // The student-work sidecar strips data-cqd-injected, so the union
-          // label is matched by the file-id seam. Flag OFF: apiFiles is [] and
-          // the selector is unchanged.
-          // A post that EVER carried API files keeps the marker-free match,
-          // so a later loss of them still finds the stripped button.
-          apiFiles.length > 0 || this.postsWithApiFiles.has(post.id),
         );
         setGroupApiFiles(
           post.id,
@@ -1502,9 +1601,10 @@ export class EngineV2 implements CQDEngine {
     // delegated handler routing clicks into the download pipeline.
     for (const post of postList) {
       try {
-        ensurePostClickWiring(post.element);
+        ensurePostClickWiring(post.element, post.id);
       } catch (err) {
         console.warn(`[Engine V2] Click wiring failed for post ${post.id}:`, err);
+        reportProblem('engine.click-wiring', err);
       }
     }
   }
@@ -1515,7 +1615,6 @@ export class EngineV2 implements CQDEngine {
 
   /** A post left the page: forget its API-only files everywhere. */
   private dropApiFiles(postId: string): void {
-    this.postsWithApiFiles.delete(postId);
     setGroupApiFiles(postId, []);
   }
 
@@ -1807,7 +1906,8 @@ export class EngineV2 implements CQDEngine {
     // Plan P2: details pages render no data-stream-item-id wrapper (see the
     // DETAILS-VIEW SYNTHESIS step), so waiting for one always cost the full
     // 5 s timeout there. A file anchor is the ready signal on those views.
-    const readySelector = readySelectorFor(this.currentView);
+    // V4 cannot count on that wrapper on any page, so there too.
+    const readySelector = this.options.resilient ? DETAILS_READY_SELECTOR : readySelectorFor(this.currentView);
     return new Promise<void>((resolve) => {
       // Check if content is already ready
       if (document.querySelector(readySelector)) {

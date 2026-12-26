@@ -697,7 +697,7 @@ export const GOLDEN_SELECTORS = {
     // Classwork tab selectors (expanded post content area)
     '.vGGYOe.Vu2fZd',  // "Posted Dec 10, 2025 (Edited Dec 14, 2025)"
     '.vGGYOe',
-    'li[data-stream-item-id] .Vu2fZd',
+    '.wCDkmf',         // Date column of a row: "Edited Aug 14", "Due Dec 18"
   ],
   commentContainer: [
     // Primary selectors (current Classroom structure - Stream tab)
@@ -738,6 +738,8 @@ export const GOLDEN_SELECTORS = {
     '.a3j8U',
     '.gM4mlb',
     '.A6dC2c',
+    '.VSWCL',
+    'a[href^="http"]:not([href*="://classroom.google.com"])',
     '[contenteditable="true"]',
     'input',
     'textarea',

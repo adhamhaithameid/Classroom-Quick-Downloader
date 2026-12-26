@@ -33,7 +33,6 @@ import {
 import { updateTarget } from '../../src/update/update-state';
 import { popupMessage } from './i18n';
 import { CHANGELOG_SITE_URL, WEBSITE_BASE_URL } from '../utils/analytics/constants';
-import { isApiConfigured } from '../../src/engines/v3/api/config';
 import {
   loadSettings,
   saveSetting,
@@ -43,12 +42,10 @@ import {
 import { MilestoneCelebration } from './MilestoneCelebration';
 import { LifetimeTrackerCard } from './LifetimeTrackerCard';
 import {
-  deriveEngineRowView,
   deriveExtensionStatus,
   derivePopupView,
   POPUP_CORE_INITIAL,
   popupCoreReducer,
-  type PopupEngineMode,
 } from '../../src/ui/popup/view-state';
 import { QUEUE_PORT_NAME, type QueueView } from '../../src/ui/popup/queue-port';
 import { downloadOnlyTotals } from '../utils/analytics/download-counts';
@@ -359,9 +356,6 @@ function App() {
   const settings = core.settings;
   const isClassroomTab = core.isClassroomTab;
   const loadingState = core.settingsLoading;
-  const engineMode = core.engine.mode;
-  const engineModeLoading = core.engine.loading;
-  const apiConfirmOpen = core.engine.confirmOpen;
 
   const [error, setError] = useState<string | null>(null);
   const [version, setVersion] = useState<string | null>(null);
@@ -424,13 +418,6 @@ function App() {
       browserApi.storage.onChanged.removeListener(listener);
     };
   }, [version]);
-
-  // ENGINE MODE STATE — lives in the core reducer above (bead r5bu); the
-  // initial value mirrors the runtime default (mode-controller.ts
-  // DEFAULT_MODE 'v2': fresh installs run v2, audit finding 12).
-  // S13: read once — the manifest's identity/oauth2 setup does not change
-  // while the popup is open (a reload picks up a redelivered manifest).
-  const [apiConfigured] = useState(isApiConfigured);
 
   // COLLAPSIBLE SETTINGS STATE (persisted)
   const [settingsCollapsed, setSettingsCollapsed] = useState(true);
@@ -891,83 +878,6 @@ function App() {
     }
   }
 
-  // --- ENGINE MODE LOADING ---
-  useEffect(() => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const browserApi = (globalThis as any).chrome;
-    if (!browserApi?.storage?.local) {
-      dispatch({ type: 'engine-load-skipped' });
-      return;
-    }
-    browserApi.storage.local.get('cqdV2Mode', (res: { cqdV2Mode?: string }) => {
-      // Same source of truth as the runtime (mode-controller.ts readMode):
-      // a saved mode wins, no/invalid saved value falls back to DEFAULT_MODE.
-      dispatch({ type: 'engine-resolved', mode: resolveEngineMode(res.cqdV2Mode) });
-    });
-
-    // Listen for mode changes from content script or other tabs
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const listener = (changes: any, area: string) => {
-      if (area === 'local' && changes.cqdV2Mode) {
-        dispatch({ type: 'engine-remote-updated', mode: resolveEngineMode(changes.cqdV2Mode.newValue) });
-      }
-    };
-    if (browserApi.storage.onChanged) {
-      browserApi.storage.onChanged.addListener(listener);
-      return () => browserApi.storage.onChanged.removeListener(listener);
-    }
-  }, []);
-
-  function handleEngineModeSelect(nextMode: 'legacy' | 'v2' | 'v3' | 'auto') {
-    // Any engine decision closes the confirm card first (surface 03 T2:
-    // picking another engine while the card is open is a decline + switch).
-    if (apiConfirmOpen) dispatch({ type: 'engine-confirm-closed' });
-    // Legal round 2, surface 03 Treatment 2: the FIRST API (beta) pick opens
-    // the confirm card — the three facts as choices, with the way back named.
-    // The previous engine stays selected until the user confirms; later picks
-    // (apiBetaConfirmed persisted) skip the card.
-    if (nextMode === 'v3' && !settings?.apiBetaConfirmed) {
-      dispatch({ type: 'engine-confirm-opened' });
-      return;
-    }
-    if (nextMode === engineMode) return;
-    commitEngineMode(nextMode);
-  }
-
-  /** The shared persistence + live-switch path for an engine decision. */
-  function commitEngineMode(nextMode: 'legacy' | 'v2' | 'v3' | 'auto') {
-    dispatch({ type: 'engine-mode-committed', mode: nextMode });
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const browserApi = (globalThis as any).chrome;
-    if (browserApi?.storage?.local) {
-      browserApi.storage.local.set({ cqdV2Mode: nextMode });
-    }
-    // Live-switch: notify the Classroom tab's mode controller (no reload).
-    if (browserApi?.tabs?.query) {
-      browserApi.tabs.query({ active: true, currentWindow: true }, (tabs: any[]) => {
-        if (tabs?.[0]?.id) {
-          browserApi.tabs.sendMessage(tabs[0].id, { type: 'cqd-set-mode', mode: nextMode }, () => { void chrome.runtime.lastError; });
-        }
-      });
-    }
-  }
-
-  /** Confirm on the API-beta card: persist the flat consent key, then run
-   *  the v3 switch the user asked for (legal round 2, surface 03 T2). */
-  function handleApiBetaConfirm() {
-    dispatch({ type: 'engine-confirm-closed' });
-    if (settings) {
-      dispatch({ type: 'settings-patched', settings: { ...settings, apiBetaConfirmed: true } });
-    }
-    void saveSetting('apiBetaConfirmed', true);
-    commitEngineMode('v3');
-  }
-
-  /** Decline (Stay on New): close the card; the selection never moved. */
-  function handleApiBetaDecline() {
-    dispatch({ type: 'engine-confirm-closed' });
-  }
-
   function handleOpenClassroomClick() {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const browserApi = (globalThis as any).chrome as typeof chrome | undefined;
@@ -1081,11 +991,6 @@ function App() {
     settingsLoaded: !isLoadingSettings,
     isClassroomTab,
     isEnabled,
-  });
-  const engineRow = deriveEngineRowView({
-    engineModeLoading,
-    engineMode,
-    apiConfirmOpen,
   });
 
   const extensionStatusLabel: string =
@@ -1604,96 +1509,48 @@ function App() {
 
                   <div
                     id="cqd-settings-body"
-                    className={`cqd-settings-body ${settingsCollapsed ? 'cqd-settings-body-collapsed' : ''}`}
+                    className={`cqd-collapse ${settingsCollapsed ? '' : 'open'}`}
                   >
-                    <div className="cqd-settings-list">
-                      <div className="cqd-settings-section">
-                        <div className="cqd-settings-section-label">{popupMessage('popupSettingsSectionGeneral')}</div>
-                        <div className="cqd-toggle-group">
-                          <ToggleRow
-                            label="Enable Extension"
-                            description="Turn the extension on or off globally."
-                            checked={settings?.extensionEnabled ?? true}
-                            loading={isLoadingSettings}
-                            onToggle={handleToggleExtension}
-                            disabled={isLoadingSettings}
-                            primary
-                          />
-                          <ToggleRow
-                            label="Reduce motion"
-                            description="Minimize animations across the extension."
-                            checked={settings?.reducedMotionPreferred ?? false}
-                            loading={isLoadingSettings}
-                            onToggle={handleToggleReduceMotion}
-                            disabled={isLoadingSettings}
-                          />
-                        </div>
-                      </div>
-
-                      <div className="cqd-settings-section">
-                        <div className="cqd-settings-section-label">{popupMessage('popupSettingsSectionEngine')}</div>
-                        <div className="cqd-toggle-group">
-                          <EngineModeRow
-                            mode={engineRow.phase === 'ready' ? engineRow.mode : engineMode}
-                            loading={engineRow.phase === 'loading'}
-                            apiConfigured={apiConfigured}
-                            onSelect={handleEngineModeSelect}
-                          />
-                          {/* Legal round 2, surface 03 Treatment 2
-                              (legal-round2.html .confirm, ask state): one
-                              explicit "try it" with the way back shown first.
-                              Copy verbatim from the approved prototype;
-                              hardcoded English per popup convention. */}
-                          {engineRow.phase === 'ready' && engineRow.confirmOpen && (
-                            <div className="cqd-api-confirm" role="group" aria-label="Before you switch to the beta">
-                              <h5>Before you switch to the beta</h5>
-                              <ul>
-                                <li>Google asks for permission on Google's own screen.</li>
-                                <li>
-                                  Your sign-in is used only while you run a
-                                  beta download — never in the background.
-                                </li>
-                                <li>One click returns you to New at any time.</li>
-                              </ul>
-                              <div className="cqd-api-confirm-actions">
-                                <button
-                                  type="button"
-                                  className="cqd-api-confirm-stay"
-                                  onClick={handleApiBetaDecline}
-                                >
-                                  Stay on New
-                                </button>
-                                <button
-                                  type="button"
-                                  className="cqd-api-confirm-try"
-                                  onClick={handleApiBetaConfirm}
-                                >
-                                  Try the beta
-                                </button>
-                              </div>
-                            </div>
-                          )}
-                          <div className="cqd-settings-section-note">
-                            New runs the rewritten engine. Switch back to Legacy any time — one
-                            click rolls everything back.
+                    <div>
+                      <div className="cqd-settings-list">
+                        <div className="cqd-settings-section">
+                          <div className="cqd-settings-section-label">{popupMessage('popupSettingsSectionGeneral')}</div>
+                          <div className="cqd-toggle-group">
+                            <ToggleRow
+                              label="Enable Extension"
+                              description="Turn the extension on or off globally."
+                              checked={settings?.extensionEnabled ?? true}
+                              loading={isLoadingSettings}
+                              onToggle={handleToggleExtension}
+                              disabled={isLoadingSettings}
+                              primary
+                            />
+                            <ToggleRow
+                              label="Reduce motion"
+                              description="Minimize animations across the extension."
+                              checked={settings?.reducedMotionPreferred ?? false}
+                              loading={isLoadingSettings}
+                              onToggle={handleToggleReduceMotion}
+                              disabled={isLoadingSettings}
+                            />
                           </div>
                         </div>
-                      </div>
 
-                      <div className="cqd-settings-section">
-                        <div className="cqd-settings-section-label">{popupMessage('popupSettingsSectionFlags')}</div>
-                        <div className="cqd-toggle-group">
-                          {/* Stillwater pills (A design): one pill per flat
-                              flag key — Comment / Edited / Both. */}
-                          <FlagPills
-                            comments={settings?.commentsFlagEnabled ?? true}
-                            edited={settings?.editedFlagEnabled ?? true}
-                            combined={settings?.combinedFlagEnabled ?? true}
-                            disabled={isLoadingSettings}
-                            onToggle={handleToggleFlag}
-                          />
+                        <div className="cqd-settings-section">
+                          <div className="cqd-settings-section-label">{popupMessage('popupSettingsSectionFlags')}</div>
+                          <div className="cqd-toggle-group">
+                            {/* Stillwater pills (A design): one pill per flat
+                                flag key — Comment / Edited / Both. */}
+                            <FlagPills
+                              comments={settings?.commentsFlagEnabled ?? true}
+                              edited={settings?.editedFlagEnabled ?? true}
+                              combined={settings?.combinedFlagEnabled ?? true}
+                              disabled={isLoadingSettings}
+                              onToggle={handleToggleFlag}
+                            />
+                          </div>
+                          <div className="cqd-settings-section-note">Flag detection is experimental and may not always be accurate.</div>
                         </div>
-                        <div className="cqd-settings-section-note">Flag detection is experimental and may not always be accurate.</div>
                       </div>
                     </div>
                   </div>
@@ -2114,52 +1971,54 @@ export function PrivacyLedger() {
         </svg>
         Privacy &amp; data
       </button>
-      <div id="cqd-priv-ledger" className={`cqd-priv-ledger-wrap ${open ? 'open' : ''}`}>
-        <div className="cqd-priv-ledger" role="group" aria-label="Privacy and data summary">
-          <h4>Where your files and data go</h4>
-          <div className="cqd-lg-line">
-            <span className="cqd-lg-ic" aria-hidden="true">
-              <LedgerIcon kind="reads" />
-            </span>
-            <span className="cqd-lg-txt">
-              <b>Reads</b>
-              <span>The Classroom pages you open, to find posts and attachments.</span>
-            </span>
-          </div>
-          <div className="cqd-lg-line">
-            <span className="cqd-lg-ic" aria-hidden="true">
-              <LedgerIcon kind="keeps" />
-            </span>
-            <span className="cqd-lg-txt">
-              <b>Keeps on this device</b>
-              <span>Your settings and your download history. They stay on this device.</span>
-            </span>
-          </div>
-          <div className="cqd-lg-line">
-            <span className="cqd-lg-ic" aria-hidden="true">
-              <LedgerIcon kind="sends" />
-            </span>
-            <span className="cqd-lg-txt">
-              <b>Sends</b>
-              <span>
-                Anonymous usage stats — outcomes, file types, browser, system,
-                app version, language, timing, and errors. Never file names or
-                file contents. Files travel from Google to you, directly.
+      <div id="cqd-priv-ledger" className={`cqd-collapse ${open ? 'open' : ''}`}>
+        <div>
+          <div className="cqd-priv-ledger" role="group" aria-label="Privacy and data summary">
+            <h4>Where your files and data go</h4>
+            <div className="cqd-lg-line">
+              <span className="cqd-lg-ic" aria-hidden="true">
+                <LedgerIcon kind="reads" />
               </span>
-            </span>
-          </div>
-          <div className="cqd-priv-ledger-foot">
-            <a
-              href={PRIVACY_POLICY_URL}
-              target="_blank"
-              rel="noreferrer"
-              aria-label="Open the full privacy policy"
-            >
-              Full privacy policy ↗
-            </a>
-            <button type="button" className="cqd-priv-ledger-close" onClick={close}>
-              Got it
-            </button>
+              <span className="cqd-lg-txt">
+                <b>Reads</b>
+                <span>The Classroom pages you open, to find posts and attachments.</span>
+              </span>
+            </div>
+            <div className="cqd-lg-line">
+              <span className="cqd-lg-ic" aria-hidden="true">
+                <LedgerIcon kind="keeps" />
+              </span>
+              <span className="cqd-lg-txt">
+                <b>Keeps on this device</b>
+                <span>Your settings and your download history. They stay on this device.</span>
+              </span>
+            </div>
+            <div className="cqd-lg-line">
+              <span className="cqd-lg-ic" aria-hidden="true">
+                <LedgerIcon kind="sends" />
+              </span>
+              <span className="cqd-lg-txt">
+                <b>Sends</b>
+                <span>
+                  Anonymous usage stats — outcomes, file types, browser, system,
+                  app version, language, timing, and errors. Never file names or
+                  file contents. Files travel from Google to you, directly.
+                </span>
+              </span>
+            </div>
+            <div className="cqd-priv-ledger-foot">
+              <a
+                href={PRIVACY_POLICY_URL}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Open the full privacy policy"
+              >
+                Full privacy policy ↗
+              </a>
+              <button type="button" className="cqd-priv-ledger-close" onClick={close}>
+                Got it
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -2167,62 +2026,6 @@ export function PrivacyLedger() {
   );
 }
 
-/** The engine modes the popup exposes (#684). The type lives in
- *  src/ui/popup/view-state.ts (bead 0fvf); re-exported here for the
- *  popup-engine-mode contract tests. S13: the API (beta) option is
- *  the CONSENT surface (#398) — it renders only as a disabled, tooltip'd
- *  hint until the install is OAuth-configured (isApiConfigured(): identity
- *  permission + oauth2 client_id, docs/engine/api-assist-setup.md), and
- *  selecting it while enabled is the user's explicit consent that sets
- *  cqdV2Mode 'v3'. */
-export type { PopupEngineMode };
-
-/**
- * Resolve the popup's engine-mode display from raw storage — the same
- * fallback the runtime applies (mode-controller.ts readMode): a saved mode
- * wins; a missing, empty or invalid value (fresh install, corruption, key
- * removal) falls back to DEFAULT_MODE 'v2'. 'shadow' is not a popup mode
- * (the selector never offered it), so it resolves to the default too.
- * The old `res.cqdV2Mode || 'legacy'` read showed Legacy selected on fresh
- * installs while the runtime ran v2 — the documented label quirk (audit
- * finding 12).
- */
-export function resolveEngineMode(stored: unknown): PopupEngineMode {
-  if (stored === 'legacy' || stored === 'v2' || stored === 'v3' || stored === 'auto') {
-    return stored;
-  }
-  return 'v2';
-}
-
-/** Tooltip shown while the API option is disabled — the owner setup path. */
-const API_SETUP_TOOLTIP = 'Requires OAuth setup (see docs)';
-
-/** Tooltip on the enabled API option — the privacy model in one line (#398):
- *  no background token acquisition; the Classroom API is only queried on
- *  student-work views while v3 is active. Full model: docs/engine/
- *  api-assist-setup.md. */
-const API_PRIVACY_TOOLTIP =
-  'Queries the Classroom API only on student-work views while active — no background token requests. Requires OAuth setup (see docs).';
-
-interface EngineModeRowProps {
-  mode: string;
-  loading?: boolean;
-  /** S13: whether this install can run the API engine at all (manifest
-   *  identity permission + oauth2 client_id). Gates the API option. */
-  apiConfigured?: boolean;
-  onSelect: (mode: PopupEngineMode) => void;
-}
-
-/** Separate Engine Mode control (#684 decision: not folded into flag
- *  toggles — engine selection changes the whole page pipeline, flags tune
- *  one feature). Stillwater SEGMENTED control (prototypes/components.html
- *  option 1, owner-approved): a radiogroup whose three segments carry
- *  role="radio" + aria-checked, roving tabindex, and arrow-key selection —
- *  selection follows focus, ←/→/↑/↓ wrap and skip the disabled API segment.
- *  Labels resolve via chrome.i18n with en fallback (bead 770).
- *  The API (beta) option is disabled-with-tooltip until OAuth is configured
- *  (S13) — a hidden option is not a shipped option, and neither is an
- *  option that silently does nothing. */
 export interface HistoryRow {
   id: string;
   ts: number;
@@ -2252,9 +2055,11 @@ export function HistoryPanel({
     <>
       <div className="cqd-history-head">
         <span className="cqd-history-title">History</span>
-        <button type="button" className="cqd-history-clear" onClick={onClear}>
-          Clear all
-        </button>
+        {rows.length > 0 && (
+          <button type="button" className="cqd-history-clear" onClick={onClear}>
+            Clear all
+          </button>
+        )}
       </div>
       <input
         type="search"
@@ -2265,7 +2070,7 @@ export function HistoryPanel({
         aria-label="Search download history"
       />
       {rows.length === 0 ? (
-        <div className="cqd-history-empty">No downloads yet</div>
+        <div className="cqd-history-empty">{query ? 'No file with that name' : 'No downloads yet'}</div>
       ) : (
         <ul className="cqd-history-list">
           {rows.map((row) => (
@@ -2276,10 +2081,13 @@ export function HistoryPanel({
               >
                 {row.status === 'success' ? '✓' : '✕'}
               </span>
-              <span className="cqd-history-name" title={row.host}>
-                {row.filename}
+              <span className="cqd-history-text">
+                <span className="cqd-history-name">{row.filename}</span>
+                <span className="cqd-history-date">
+                  {new Date(row.ts).toLocaleDateString()}
+                  {row.status === 'success' ? '' : ' · Not saved'}
+                </span>
               </span>
-              <span className="cqd-history-date">{new Date(row.ts).toLocaleDateString()}</span>
               <button
                 type="button"
                 className="cqd-history-redownload"
@@ -2293,70 +2101,6 @@ export function HistoryPanel({
         </ul>
       )}
     </>
-  );
-}
-
-export function EngineModeRow({ mode, loading, apiConfigured, onSelect }: EngineModeRowProps) {
-  const options: Array<{ value: PopupEngineMode; label: string; disabled: boolean; title: string }> = [
-    { value: 'legacy', label: popupMessage('popupEngineModeLegacy'), disabled: false, title: '' },
-    { value: 'v2', label: popupMessage('popupEngineModeNew'), disabled: false, title: '' },
-    {
-      value: 'v3',
-      label: popupMessage('popupEngineModeApi'),
-      disabled: !apiConfigured,
-      title: apiConfigured ? API_PRIVACY_TOOLTIP : API_SETUP_TOOLTIP,
-    },
-    {
-      value: 'auto',
-      label: 'Auto',
-      disabled: false,
-      title: 'Picks the best engine for you from your own download results. Never sends page data.',
-    },
-  ];
-
-  /** Arrow-key selection (radio pattern): ←/↑ step back, →/↓ step forward,
-   *  wrapping; disabled segments are skipped. Selection follows focus. */
-  const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight' && e.key !== 'ArrowUp' && e.key !== 'ArrowDown') {
-      return;
-    }
-    const enabled = options.filter((option) => !option.disabled);
-    if (enabled.length === 0) return;
-    const delta = e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 1;
-    const next = (enabled.findIndex((option) => option.value === mode) + delta + enabled.length) % enabled.length;
-    const target = enabled[next];
-    e.preventDefault();
-    e.currentTarget.querySelector<HTMLButtonElement>(`[data-mode="${target.value}"]`)?.focus();
-    onSelect(target.value);
-  };
-
-  return (
-    <div
-      className="cqd-engine-mode"
-      role="radiogroup"
-      aria-label={popupMessage('popupEngineMode')}
-      onKeyDown={handleKeyDown}
-    >
-      {options.map((option) => {
-        const checked = mode === option.value;
-        return (
-          <button
-            key={option.value}
-            type="button"
-            role="radio"
-            className="cqd-engine-mode-option"
-            data-mode={option.value}
-            aria-checked={checked}
-            tabIndex={checked ? 0 : -1}
-            disabled={!!loading || option.disabled}
-            title={option.title || undefined}
-            onClick={() => { if (!option.disabled) onSelect(option.value); }}
-          >
-            {option.label}
-          </button>
-        );
-      })}
-    </div>
   );
 }
 

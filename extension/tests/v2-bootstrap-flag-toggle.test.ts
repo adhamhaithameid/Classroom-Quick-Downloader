@@ -39,10 +39,12 @@ async function loadBootstrap(): Promise<{
     EngineV1: FakeEngine,
     EngineV2: FakeEngineV2,
     EngineV3: FakeEngine,
+    EngineV4: FakeEngine,
     engineRegistry: registry,
   }));
   vi.doMock('../src/v2/orchestrator/mode-controller', () => ({
     initModeController: vi.fn(async () => {}),
+    readStoredChoice: vi.fn(async () => undefined),
   }));
   vi.doMock('../src/v2/orchestrator/orchestrator', () => ({
     orchestrator: { start: vi.fn(), getBus: vi.fn(() => ({})) },

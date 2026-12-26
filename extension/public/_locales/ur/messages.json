@@ -91,6 +91,18 @@
     "message": "سب منسوخ کریں",
     "description": "cancelAll"
   },
+  "download_post": {
+    "message": "پوسٹ ڈاؤن لوڈ کریں",
+    "description": "downloadPost"
+  },
+  "download_class": {
+    "message": "کلاس ڈاؤن لوڈ کریں",
+    "description": "downloadClass"
+  },
+  "try_again": {
+    "message": "دوبارہ کوشش کریں",
+    "description": "tryAgain"
+  },
   "modified": {
     "message": "تبدیل شدہ",
     "description": "modified"

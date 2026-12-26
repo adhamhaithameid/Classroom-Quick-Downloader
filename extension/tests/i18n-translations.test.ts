@@ -20,7 +20,12 @@ import {
 const T = TRANSLATIONS;
 const en = T.en;
 const LOCALES = Object.keys(T);
-const CONTENT_KEYS = Object.keys(en).filter((k) => !k.startsWith('popup'));
+/**
+ * Optional: a language without them uses its own "Download all" on the post and
+ * classroom buttons (tests/download-button.test.ts, "never falls back to English").
+ */
+const OPTIONAL = new Set(['downloadPost', 'downloadClass', 'tryAgain']);
+const CONTENT_KEYS = Object.keys(en).filter((k) => !k.startsWith('popup') && !OPTIONAL.has(k));
 
 const ALLOWLIST = new Set(SHARED_VOCAB_ALLOWLIST.map(([l, k]) => `${l}:${k}`));
 const DECLARED = new Set(

@@ -99,6 +99,18 @@
     "message": "Kanizga Yose",
     "description": "cancelAll"
   },
+  "download_post": {
+    "message": "Download post",
+    "description": "downloadPost"
+  },
+  "download_class": {
+    "message": "Download all classroom",
+    "description": "downloadClass"
+  },
+  "try_again": {
+    "message": "Try again",
+    "description": "tryAgain"
+  },
   "popup_extension_settings": {
     "message": "Extension Settings",
     "description": "popupExtensionSettings"
@@ -107,29 +119,9 @@
     "message": "General",
     "description": "popupSettingsSectionGeneral"
   },
-  "popup_settings_section_engine": {
-    "message": "Engine",
-    "description": "popupSettingsSectionEngine"
-  },
   "popup_settings_section_flags": {
     "message": "Flags",
     "description": "popupSettingsSectionFlags"
-  },
-  "popup_engine_mode": {
-    "message": "Engine Mode",
-    "description": "popupEngineMode"
-  },
-  "popup_engine_mode_legacy": {
-    "message": "Legacy",
-    "description": "popupEngineModeLegacy"
-  },
-  "popup_engine_mode_new": {
-    "message": "New",
-    "description": "popupEngineModeNew"
-  },
-  "popup_engine_mode_api": {
-    "message": "API (beta)",
-    "description": "popupEngineModeApi"
   },
   "popup_use_containers": {
     "message": "Use Firefox container accounts",

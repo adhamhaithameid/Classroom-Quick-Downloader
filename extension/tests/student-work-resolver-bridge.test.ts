@@ -154,4 +154,21 @@ describe('student_work_resolver_bridge content script', () => {
 
     expect(publishResolveResult).not.toHaveBeenCalled();
   });
+
+  it('still knows its request after Classroom rewrote the address of the page', async () => {
+    const publishResolveResult = vi.fn();
+    vi.doMock('../src/student_work/channel', () => ({ publishResolveResult }));
+    vi.doMock('../src/student_work/extractor', () => ({
+      extractResolvedDownloadUrl: vi.fn(() => ({ url: 'https://drive.google.com/uc?export=download&id=NEW', source: 'anchor' })),
+    }));
+    const viewer = 'https://classroom.google.com/u/1/c/C/a/A/submissions/by-status/and-sort-name/student/S';
+    vi.stubGlobal('location', new URL(`${viewer}/m/NTk3`));
+    vi.spyOn(performance, 'getEntriesByType').mockReturnValue([
+      { name: `${viewer}/tg?cqd_sw_req=req-new&cqd_sw_mode=iframe` } as PerformanceEntry,
+    ]);
+
+    const { startBridge } = await import('../entrypoints/student_work_resolver_bridge.content');
+    startBridge();
+    expect(publishResolveResult).toHaveBeenCalledWith(expect.objectContaining({ requestId: 'req-new', ok: true }));
+  });
 });

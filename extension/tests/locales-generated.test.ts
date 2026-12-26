@@ -20,6 +20,7 @@ import {
   buildLocaleMessages,
   diffAgainstDisk,
   fromDirName,
+  LOCALE_ALIASES,
   loadTranslationsFromSource,
   manifestDeclaresDefaultLocale,
   toDirName,
@@ -110,11 +111,17 @@ describe('generate-locales buildLocaleMessages (fixture round-trip)', () => {
 });
 
 describe('_locales tree consistency with TRANSLATIONS', () => {
-  it('has a messages.json for every locale in TRANSLATIONS and nothing else', () => {
+  it('has a messages.json for every locale in TRANSLATIONS and its second names, and nothing else', () => {
     expect(existsSync(LOCALES_DIR)).toBe(true);
     const onDisk = readdirSync(LOCALES_DIR).filter((name) => statSync(path.join(LOCALES_DIR, name)).isDirectory());
-    const expected = Object.keys(TRANSLATIONS).map(toDirName);
+    const expected = [...Object.keys(TRANSLATIONS).map(toDirName), ...Object.keys(LOCALE_ALIASES)];
     expect(onDisk.sort()).toEqual(expected.slice().sort());
+  });
+
+  it.each([['nb', 'no'], ['tl', 'fil']])('ships Firefox\'s name "%s" with the messages of "%s" (#617)', (alias, locale) => {
+    const read = (dir: string) => readFileSync(path.join(EXTENSION_ROOT, 'public', '_locales', dir, 'messages.json'), 'utf8');
+    expect(read(alias)).toBe(read(locale));
+    expect(read(alias)).not.toBe(read('en'));
   });
 
   it('matches a fresh regeneration byte-for-byte (drift guard both directions)', () => {

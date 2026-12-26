@@ -6,7 +6,7 @@
  *
  * Pins the mode-gate half of the engineBase flag (docs/audit/
  * 2026-11-18-v3-base-design.md, target-design item 3):
- * - Flag OFF: mode 'v3' does NOT suppress the V1 stacks (today, pinned).
+ * - Flag OFF: mode 'v3' suppresses the V1 stacks, because V2 draws there.
  * - Flag ON ('v3'): the registry's 'v3' fallback is V2-only and V3 renders
  *   through the V2 render layer, so the V1 stacks stay inert in 'v3' too.
  *   Modes 'v2' (always suppresses) and 'legacy' (never) keep their meaning.
@@ -71,10 +71,10 @@ afterEach(() => {
 /* ------------------------------------------------------------------ */
 
 describe('isV1Suppressed with the engineBase flag', () => {
-  it("flag OFF + mode 'v3' → false (today, pinned)", async () => {
+  it("flag OFF + mode 'v3' → true (V2 draws there too, so V1 would double the buttons)", async () => {
     storedMode('v3');
     const { gate } = await loadGateAndFlag();
-    await expect(gate.isV1Suppressed()).resolves.toBe(false);
+    await expect(gate.isV1Suppressed()).resolves.toBe(true);
   });
 
   it("flag ON + mode 'v3' → true (V2-only fallback, no V1 pair)", async () => {
@@ -114,13 +114,13 @@ describe('onEngineModeChange with the engineBase flag', () => {
     expect(cb).toHaveBeenCalledWith(true);
   });
 
-  it('flag OFF: immediate fire for stored v3 stays unsuppressed (today, pinned)', async () => {
+  it('flag OFF: immediate fire for stored v3 is suppressed too', async () => {
     storedMode('v3');
     const { gate } = await loadGateAndFlag();
     const cb = vi.fn();
     gate.onEngineModeChange(cb);
     expect(cb).toHaveBeenCalledTimes(1);
-    expect(cb).toHaveBeenCalledWith(false);
+    expect(cb).toHaveBeenCalledWith(true);
   });
 
   it('flag ON: a live flip to v3 fires suppressed, a flip to legacy does not', async () => {

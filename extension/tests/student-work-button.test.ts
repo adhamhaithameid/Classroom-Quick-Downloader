@@ -27,7 +27,7 @@ function setupModule(options: SetupModuleOptions = {}) {
     t: (key: string) => key,
   }));
 
-  vi.doMock('../entrypoints/content/theme', () => ({
+  vi.doMock('../src/ui/theme', () => ({
     isPageDark: () => false,
   }));
 
@@ -108,7 +108,7 @@ describe('student_work/button', () => {
     expect(mocks.handleSingleDownloadClick).not.toHaveBeenCalled();
   });
 
-  it('cancels in-flight resolution when clicked in cancel state', async () => {
+  it('cancels in-flight resolution when clicked again after the double-click window', async () => {
     const mocks = setupModule();
     const { createStudentWorkButton } = await import('../src/student_work/button');
     const never = () => new Promise<never>(() => {});
@@ -127,7 +127,7 @@ describe('student_work/button', () => {
 
     button.click();
     await Promise.resolve();
-    button.classList.add('cqd-cancel');
+    button.dataset.cqdCancelable = 'true';
     button.click();
     await Promise.resolve();
 

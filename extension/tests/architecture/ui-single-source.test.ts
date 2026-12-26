@@ -47,8 +47,8 @@ const EXT = resolve(process.cwd());
 const SRC = join(EXT, 'src');
 const ENTRYPOINTS_DIR = join(EXT, 'entrypoints');
 
-/** The one sanctioned creator zone: src/v2/render/** (extension-relative). */
-const SANCTIONED_ZONE_EXCLUDE = /^src\/v2\/render\//;
+/** The sanctioned creators: the V2 renderer, and the one download button. */
+const SANCTIONED_ZONE_EXCLUDE = /^src\/(v2\/render|ui\/download-button)\//;
 
 function walk(dir: string): string[] {
   if (!existsSync(dir)) return [];

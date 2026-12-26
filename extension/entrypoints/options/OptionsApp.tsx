@@ -10,6 +10,9 @@ import { useEffect, useState } from 'react';
 // sheet the popup imports; this page's surface rules live in options.css.
 import '../../src/ui/stillwater.css';
 import './options.css';
+import { profileOf } from '../../src/engines/engine-profile';
+import type { EngineMode } from '../../src/engines/types';
+import { readMode } from '../../src/v2/orchestrator/mode-controller';
 import { isApiConfigured } from '../../src/engines/v3/api/config';
 import { loadCachedEntitlementState, createChromeLocalStoragePort } from '../../src/entitlement/cache';
 import { DEFAULT_NAMING_TEMPLATE, renderNamingTemplate } from '../../src/core/name/template';
@@ -341,7 +344,7 @@ export function PermissionsExplainer() {
                 </svg>
               </span>
             </button>
-            <div id={bodyId} className={`cqd-perm-collapse ${open ? 'open' : ''}`}>
+            <div id={bodyId} className={`cqd-collapse ${open ? 'open' : ''}`}>
               <div className="cqd-perm-body">
                 <p>
                   {row.reason}
@@ -377,6 +380,12 @@ function DownloadEngineCard({
   settings: Settings;
   onChange: (update: (prev: Settings) => Settings) => void;
 }) {
+  // V4 always saves with the new engine, so the switch is only for V2 and
+  // Legacy. Until the mode is read, show nothing rather than a wrong control.
+  const [mode, setMode] = useState<EngineMode | null>(null);
+  useEffect(() => {
+    void readMode().then(setMode);
+  }, []);
   const on = settings.downloadEngine === 'new';
   const label = 'New download engine (preview)';
   const flip = (): void => {
@@ -385,6 +394,14 @@ function DownloadEngineCard({
     onChange((prev) => ({ ...prev, downloadEngine: next }));
     void saveSetting('downloadEngine', next);
   };
+  if (mode === null) return null;
+  if (profileOf(mode).save === 'new') {
+    return isFirefoxBuild() ? (
+      <section className="cqd-options-card" aria-label="Download engine">
+        <ContainerAccountsRow />
+      </section>
+    ) : null;
+  }
   return (
     <section className="cqd-options-card" aria-label="Download engine">
       <div className="cqd-options-row">

@@ -32,6 +32,7 @@ const OUTPUT_DIR = path.join(EXTENSION_DIR, ".output/chrome-mv3");
 const FIREFOX_OUTPUT_DIR = path.join(EXTENSION_DIR, ".output/firefox-mv2");
 const FIREFOX_PROFILE_DIR = path.join(REPO_ROOT, "tests/e2e/.firefox-profile");
 const BUILD_STAMP_PATH = path.join(REPO_ROOT, "tests/e2e/.build-stamp");
+const FIREFOX_STAMP_PATH = path.join(EXTENSION_DIR, ".output/firefox.build-stamp");
 
 /** Sources whose content the Chrome build depends on (repo-relative dirs). */
 const FINGERPRINT_DIRS = ["src", "public", "entrypoints"];
@@ -90,7 +91,7 @@ export function computeBuildFingerprint(): string {
  * global-setup stamped the SAME source fingerprint into
  * tests/e2e/.build-stamp (gitignored); QA_FORCE_REBUILD=1 always rebuilds.
  */
-export function shouldRebuildChrome(opts: {
+export function shouldRebuild(opts: {
   force: boolean;
   manifestExists: boolean;
   stamp: string | null;
@@ -101,9 +102,9 @@ export function shouldRebuildChrome(opts: {
   return opts.stamp !== opts.fingerprint;
 }
 
-function readBuildStamp(): string | null {
+function readBuildStamp(stampPath: string): string | null {
   try {
-    return fs.readFileSync(BUILD_STAMP_PATH, "utf-8").trim() || null;
+    return fs.readFileSync(stampPath, "utf-8").trim() || null;
   } catch {
     return null;
   }
@@ -127,8 +128,8 @@ function ensureChromeBuild(): void {
   const manifestPath = path.join(OUTPUT_DIR, "manifest.json");
   const force = process.env.QA_FORCE_REBUILD === "1";
   const fingerprint = computeBuildFingerprint();
-  const stamp = readBuildStamp();
-  if (!shouldRebuildChrome({
+  const stamp = readBuildStamp(BUILD_STAMP_PATH);
+  if (!shouldRebuild({
     force,
     manifestExists: fs.existsSync(manifestPath),
     stamp,
@@ -160,7 +161,8 @@ function ensureChromeBuild(): void {
  * install ignores signing, so no AMO-signed xpi is needed). A profile-seeded
  * xpi is pointless: Playwright's bundled Firefox sanitizes the profile at
  * startup and never scans it (w5r6, run 43708840367). This setup therefore
- * only makes sure the Firefox build exists and writes the profile prefs.
+ * only makes sure the Firefox build exists, is made from the current sources
+ * (an old one hid real failures), and writes the profile prefs.
  */
 function ensureFirefoxProfile(): void {
   const outputDir = path.join(EXTENSION_DIR, ".output");
@@ -170,9 +172,17 @@ function ensureFirefoxProfile(): void {
       ? fs.readdirSync(outputDir).filter((f) => f.endsWith("-firefox.zip"))
       : [];
   let firefoxZips = listFirefoxZips();
-  if (!fs.existsSync(manifestPath) || firefoxZips.length === 0) {
+  const fingerprint = computeBuildFingerprint();
+  const rebuild = shouldRebuild({
+    force: process.env.QA_FORCE_REBUILD === "1",
+    manifestExists: fs.existsSync(manifestPath) && firefoxZips.length > 0,
+    stamp: readBuildStamp(FIREFOX_STAMP_PATH),
+    fingerprint,
+  });
+  if (rebuild) {
     console.log("\n🔨 Building extension for Firefox (MV2)...");
     runExtensionScript("firefox"); // wxt build -b firefox && wxt zip -b firefox
+    if (fs.existsSync(manifestPath)) fs.writeFileSync(FIREFOX_STAMP_PATH, `${fingerprint}\n`);
     // Re-scan after the build: the pre-build scan is empty on fresh runners.
     firefoxZips = listFirefoxZips();
   }

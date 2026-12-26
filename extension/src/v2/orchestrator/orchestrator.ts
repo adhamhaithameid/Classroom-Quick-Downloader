@@ -48,7 +48,9 @@
  * @since v4.0.0
  */
 
+import { reportProblem } from '../../problems/report-problem';
 import { ViewKind, type CQDEngine } from '../../engines/types';
+import type { AutoEngine } from '../../engines/auto/auto-engine';
 import { engineRegistry } from '../../engines/engine-registry';
 import { isApiConfigured } from '../../engines/v3/api/config';
 import {
@@ -56,9 +58,11 @@ import {
   removeClassroomButton,
 } from '../render/classroom-download-controller';
 import { RouteWatcher, isClassroomUrl } from '../context/route-classifier';
+import { ARCHIVED_ENGINES_RUN } from '../../engines/engine-profile';
 import { ShadowComparator, type ShadowCompareResult } from '../compat/shadow-compare';
 import { createEventBus, type EventBus } from '../../bus/event-bus';
 import type { CorrectionItem, PageTopicMap } from '../../contracts/topics';
+import { THEME_ATTRIBUTES, canChangeTheme, syncTheme } from '../../ui/theme';
 import { getPageDomPort } from '../../adapters/dom/mutation-observer-dom-port';
 import { DetectEngine } from '../../roles/detect-engine';
 import { ComputeEngine } from '../../roles/compute-engine';
@@ -123,6 +127,9 @@ export class Orchestrator {
 
   /** Latest shadow comparison report (for debug panel) */
   private latestShadowReport: ShadowCompareResult | null = null;
+
+  /** What Auto listens to (src/engines/auto). Set by the bootstrap. */
+  health: Pick<AutoEngine, 'viewReady' | 'viewGone' | 'engineFailed'> | null = null;
 
   /** The page-scoped event bus (S5). Roles subscribe/publish here only. */
   private pageBus: EventBus<PageTopicMap> = createEventBus<PageTopicMap>();
@@ -309,16 +316,19 @@ export class Orchestrator {
         await engine.init(newView, signal);
       } catch (e) {
         console.error(`[CQD Orchestrator] Failed to init ${engine.name}:`, e);
+        reportProblem('engine.start', e);
+        // Auto may hand the page to another engine: this view is then over.
+        this.health?.engineFailed('start');
       }
     }
 
     // 5. Set up the shared MutationObserver
     if (!signal.aborted) {
-      this.setupDomObserver();
+      this.setupDomObserver(url);
     }
 
     // 6. Start shadow comparison if in shadow mode
-    if (!signal.aborted && engineRegistry.getMode() === 'shadow') {
+    if (ARCHIVED_ENGINES_RUN && !signal.aborted && engineRegistry.getMode() === 'shadow') {
       this.startShadowComparison();
     }
 
@@ -328,6 +338,7 @@ export class Orchestrator {
     //    syncClassroomButton for the gating and the ownership rationale.
     if (!signal.aborted) {
       this.syncClassroomButton(url);
+      this.health?.viewReady();
     }
   }
 
@@ -352,9 +363,7 @@ export class Orchestrator {
    */
   private syncClassroomButton(url: string): void {
     const primary = engineRegistry.getPrimaryEngine();
-    const domEngineIsV2 =
-      primary?.name === 'engine-v2' || primary?.name === 'engine-v3';
-    if (domEngineIsV2 && isApiConfigured()) {
+    if (primary && primary.name !== 'engine-v1' && isApiConfigured()) {
       ensureClassroomButton(url);
     } else {
       removeClassroomButton();
@@ -440,7 +449,7 @@ export class Orchestrator {
    * multiplexed behavior is identical to the old dedicated observer.
    * characterData is NOT requested — text-only batches never reach engines.
    */
-  private setupDomObserver(): void {
+  private setupDomObserver(url: string): void {
     // Drop any previous page's subscription first (idempotent).
     if (this.domUnsubscribe) {
       this.domUnsubscribe();
@@ -459,10 +468,13 @@ export class Orchestrator {
           'aria-label',
           'class',
           'style',
+          ...THEME_ATTRIBUTES,
         ],
       },
       (mutations) => {
         if (!this.running) return;
+
+        if (mutations.some(canChangeTheme)) syncTheme();
 
         // Feed mutations to ALL active engines
         for (const engine of this.activeEngines) {
@@ -472,8 +484,13 @@ export class Orchestrator {
             console.error(
               `[CQD Orchestrator] Error in ${engine.name}.handleMutations:`, e,
             );
+            reportProblem('engine.update', e);
+            this.health?.engineFailed('update');
           }
         }
+
+        // The top bar with the class name can load after the route changed.
+        this.syncClassroomButton(url);
 
         // Publish this cycle's topics through the S5 roles (page bus).
         this.publishCycleTopics();
@@ -592,6 +609,7 @@ export class Orchestrator {
   private abortCurrentPage(): void {
     // 0. Stop shadow comparison first
     this.stopShadowComparison();
+    this.health?.viewGone();
 
     // 1. Abort the signal
     if (this.pageAbortController) {

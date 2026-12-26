@@ -33,9 +33,13 @@ describe('manifest least-privilege guard (S3)', () => {
   });
 
   it('keeps exactly the required API permissions', () => {
-    for (const perm of ['downloads', 'storage', 'alarms', 'identity']) {
-      expect(wxtConfig).toContain(`'${perm}'`);
-    }
+    const required = wxtConfig.match(/\n {4}permissions: \[([^\]]*)\]/)?.[1] ?? '';
+    expect(required.match(/'\w+'/g)).toEqual(["'downloads'", "'storage'", "'alarms'"]);
+  });
+
+  // The Google sign-in is on hold with "Download all classroom" (2026-12-26).
+  it('asks for no Google sign-in while that feature is on hold', () => {
+    expect(wxtConfig).not.toMatch(/'identity'|oauth2:|auth\/classroom\./);
   });
 
   it('keeps cookies optional, never required', () => {
@@ -43,15 +47,6 @@ describe('manifest least-privilege guard (S3)', () => {
     const required = wxtConfig.match(/\n {4}permissions: \[[^\]]*\]/)?.[0] ?? '';
     expect(required).toContain("'downloads'");
     expect(required).not.toContain('cookies');
-  });
-
-  it('requests exactly the read-only Classroom scopes the API client needs', () => {
-    const scopes = wxtConfig.match(/auth\/classroom\.[A-Za-z0-9.-]+/g);
-    expect(scopes).toEqual([
-      'auth/classroom.coursework.me.readonly',
-      'auth/classroom.coursework.students.readonly',
-      'auth/classroom.courseworkmaterials.readonly',
-    ]);
   });
 
   it('still allowlists the hosts the extension actually talks to', () => {

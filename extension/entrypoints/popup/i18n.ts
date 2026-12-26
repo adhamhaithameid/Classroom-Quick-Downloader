@@ -21,12 +21,7 @@
 export const POPUP_MESSAGES = {
   popupExtensionSettings: { name: 'popup_extension_settings', fallback: 'Extension Settings' },
   popupSettingsSectionGeneral: { name: 'popup_settings_section_general', fallback: 'General' },
-  popupSettingsSectionEngine: { name: 'popup_settings_section_engine', fallback: 'Engine' },
   popupSettingsSectionFlags: { name: 'popup_settings_section_flags', fallback: 'Flags' },
-  popupEngineMode: { name: 'popup_engine_mode', fallback: 'Engine Mode' },
-  popupEngineModeLegacy: { name: 'popup_engine_mode_legacy', fallback: 'Legacy' },
-  popupEngineModeNew: { name: 'popup_engine_mode_new', fallback: 'New' },
-  popupEngineModeApi: { name: 'popup_engine_mode_api', fallback: 'API (beta)' },
   // Options page, new engine card (issue #1005): the container accounts switch.
   popupUseContainers: { name: 'popup_use_containers', fallback: 'Use Firefox container accounts' },
   popupUseContainersDescription: {

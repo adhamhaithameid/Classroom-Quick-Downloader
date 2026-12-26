@@ -135,6 +135,11 @@ function containsCommentKeyword(
   return null;
 }
 
+/** True for an element inside user text, or a clickable card around some. */
+function holdsUserText(el: Element): boolean {
+  return isInExcludedArea(el) || el.querySelector(getUserContentSelectors().join(', ')) !== null;
+}
+
 /** Extract a numeric count from text using Unicode-aware parsing */
 function extractCount(text: string): number | null {
   return parseUnicodeInteger(text);
@@ -164,17 +169,6 @@ function findEditedKeyword(text: string, keywords: string[]): string | null {
   return null;
 }
 
-/** Extract aria-label values from all elements in a post */
-function extractAriaLabels(post: HTMLElement): string[] {
-  const labels: string[] = [];
-  const elements = post.querySelectorAll('[aria-label]');
-  for (const el of elements) {
-    const label = el.getAttribute('aria-label');
-    if (label) labels.push(normalizeText(label));
-  }
-  return labels;
-}
-
 /**
  * Expand parent context — walk up the DOM to find date patterns
  * near an edited keyword. This catches cases where "Edited" and
@@ -200,6 +194,40 @@ function expandParentContext(node: Node): { text: string; hasDate: boolean; leve
 // COMMENT DETECTION LAYERS
 // ============================================================================
 
+/** Google's comment section of a post. The same attributes in every language. */
+export const COMMENT_SECTION = '[data-type="2"][data-visibility]';
+
+/**
+ * Read the count from the shape of Google's comment section, not from its words
+ * (live lab, 2026-12-25, 48 languages). Without comments the section is empty or
+ * its heading is hidden. One comment is a shown heading, often without a digit
+ * ("En klasskommentar"). More comments are a button with the number.
+ */
+function readCommentSection(post: HTMLElement, keywords: CommentKeywords): { count: number; text: string } | 'none' | null {
+  const section = post.querySelector<HTMLElement>(COMMENT_SECTION);
+  if (!section) return null;
+
+  const chip = parseCountChip(section.textContent ?? '');
+  if (chip) return chip;
+
+  // Only a heading right in the section counts comments. The one deeper down is
+  // the title "Class comments" of a details page.
+  const heading = section.querySelector<HTMLElement>(':scope > h2');
+  const label = heading ?? section.querySelector<HTMLElement>('button');
+  const text = normalizeText(label?.textContent ?? '');
+  if (!label || !text) return null;
+
+  if (heading && getComputedStyle(heading).display === 'none') return 'none';
+  const number = extractCount(text);
+  if (!heading && number === null) {
+    // Without a number this is "one comment" in words, or a link to add the first.
+    if (section.hasAttribute('data-show-add-comments-link')) return 'none';
+    if (!containsCommentKeyword(text, keywords)) return null;
+  }
+  const count = number ?? 1;
+  return count > 0 && count < PLAUSIBLE_COMMENT_COUNT ? { count, text } : null;
+}
+
 /**
  * LAYER 0: DOM TRUTH — Google's own comment container.
  *
@@ -217,6 +245,7 @@ function expandParentContext(node: Node): { text: string; hasDate: boolean; leve
  * S0 via the same core helper.
  */
 function commentLayer0_DOMTruth(post: HTMLElement, keywords: CommentKeywords): CommentLayerResult {
+
   // Primary: .qCWAqb .huI6Cb
   const huI6Cb = post.querySelector<HTMLElement>('.qCWAqb .huI6Cb');
   if (huI6Cb) {
@@ -333,7 +362,7 @@ function commentLayer1_Accessibility(post: HTMLElement, keywords: CommentKeyword
     if (isActionButton(label)) continue;
 
     const match = containsCommentKeyword(label, keywords, { attributeContext: true });
-    if (match) {
+    if (match && !isInExcludedArea(el)) {
       const count = extractCount(label);
       if (count !== null && count > 0) {
         return {
@@ -355,7 +384,7 @@ function commentLayer1_Accessibility(post: HTMLElement, keywords: CommentKeyword
     if (isActionButton(title)) continue;
 
     const match = containsCommentKeyword(title, keywords, { attributeContext: true });
-    if (match) {
+    if (match && !isInExcludedArea(el)) {
       const count = extractCount(title);
       if (count !== null && count > 0) {
         return {
@@ -387,7 +416,7 @@ function commentLayer2_ButtonHeuristic(post: HTMLElement, keywords: CommentKeywo
     if (isActionButton(text)) continue;
 
     const match = containsCommentKeyword(text, keywords);
-    if (match) {
+    if (match && !holdsUserText(el)) {
       const count = extractCount(text);
       if (count !== null && count > 0) {
         return {
@@ -403,7 +432,7 @@ function commentLayer2_ButtonHeuristic(post: HTMLElement, keywords: CommentKeywo
     const ariaLabel = normalizeText(el.getAttribute('aria-label') || '');
     if (ariaLabel && !isActionButton(ariaLabel) && !isExcludedText(ariaLabel, 'comment')) {
       const match = containsCommentKeyword(ariaLabel, keywords, { attributeContext: true });
-      if (match) {
+      if (match && !isInExcludedArea(el)) {
         const count = extractCount(ariaLabel);
         if (count !== null && count > 0) {
           return {
@@ -431,6 +460,7 @@ function commentLayer3_GoldenSelectors(post: HTMLElement, keywords: CommentKeywo
     try {
       const elements = post.querySelectorAll<HTMLElement>(selector);
       for (const element of elements) {
+        if (isInExcludedArea(element)) continue;
         // Priority 1: aria-label on the element
         const ariaLabel = element.getAttribute('aria-label');
         if (ariaLabel) {
@@ -600,11 +630,12 @@ function editedLayer1_GoldenSelectors(post: HTMLElement, keywords: string[]): Ed
  * Score: LAYER_2_SEMANTIC (35) + bonuses.
  */
 function editedLayer2_Semantic(post: HTMLElement, keywords: string[]): EditedLayerResult {
-  const ariaLabels = extractAriaLabels(post);
+  for (const attribute of ['aria-label', 'title']) {
+    for (const el of post.querySelectorAll(`[${attribute}]`)) {
+      const label = normalizeText(el.getAttribute(attribute) || '');
+      const match = findEditedKeyword(label, keywords);
+      if (!match || isInExcludedArea(el)) continue;
 
-  for (const label of ariaLabels) {
-    const match = findEditedKeyword(label, keywords);
-    if (match) {
       const datePresent = hasDatePattern(label);
       let score = CONFIDENCE_WEIGHTS.LAYER_2_SEMANTIC;
       if (datePresent) score += CONFIDENCE_WEIGHTS.DATE_PROXIMITY_BONUS;
@@ -614,27 +645,7 @@ function editedLayer2_Semantic(post: HTMLElement, keywords: string[]): EditedLay
         matchedText: match,
         hasDateProximity: datePresent,
         usedParentContext: false,
-        details: `EditedL2: "${match}" in aria-label (date: ${datePresent})`,
-      };
-    }
-  }
-
-  // Also check title attributes
-  const titleElements = post.querySelectorAll('[title]');
-  for (const el of titleElements) {
-    const title = normalizeText(el.getAttribute('title') || '');
-    const match = findEditedKeyword(title, keywords);
-    if (match) {
-      const datePresent = hasDatePattern(title);
-      let score = CONFIDENCE_WEIGHTS.LAYER_2_SEMANTIC;
-      if (datePresent) score += CONFIDENCE_WEIGHTS.DATE_PROXIMITY_BONUS;
-
-      return {
-        score,
-        matchedText: match,
-        hasDateProximity: datePresent,
-        usedParentContext: false,
-        details: `EditedL2: "${match}" in title (date: ${datePresent})`,
+        details: `EditedL2: "${match}" in ${attribute} (date: ${datePresent})`,
       };
     }
   }
@@ -819,6 +830,14 @@ export function scoreComments(
   lang: string,
 ): { score: number; count: number | null; matchedText: string | null; layers: CommentLayerResult[] } {
   const combined = getCombinedCommentKeywords(lang);
+
+  // Google's comment section decides alone. The word layers below would read a
+  // number in its "Add a comment" button, which holds the word for "one".
+  const section = readCommentSection(post, combined);
+  if (section) {
+    const found = section === 'none' ? { score: 0, count: null, matchedText: null } : { score: 100, count: section.count, matchedText: section.text };
+    return { ...found, layers: [{ ...found, details: `L0-Section: ${found.matchedText ?? 'no comments'}` }] };
+  }
 
   // Layer 0: DOM Truth — if found, return immediately
   const l0 = commentLayer0_DOMTruth(post, combined);

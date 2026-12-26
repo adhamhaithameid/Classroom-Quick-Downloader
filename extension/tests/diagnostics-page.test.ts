@@ -9,6 +9,7 @@ import { act } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { MODE_STORAGE_KEY } from '../src/v2/orchestrator/mode-controller';
 import { DiagnosticsApp } from '../entrypoints/diagnostics/DiagnosticsApp';
 
 describe('diagnostics page (0h4d.1.7)', () => {
@@ -85,6 +86,21 @@ describe('diagnostics page (0h4d.1.7)', () => {
     expect(text).toContain('1.8.7');
     // Both surfaces were queried.
     expect(sendMessages.map((m) => m.type)).toEqual(['CQD_QUEUE_SNAPSHOT', 'CQD_HISTORY_GET']);
+  });
+
+  // Support read "legacy" in every report, because the page asked for a setting
+  // that does not exist (sqa9.8.24).
+  it.each([
+    ['legacy', 'legacy'],
+    [undefined, 'v4'],
+  ])('with %s stored, names the engine that runs: %s', async (stored, mode) => {
+    const values = stored ? { [MODE_STORAGE_KEY]: stored } : {};
+    vi.spyOn(chrome.storage.local, 'get').mockImplementation(((_keys: unknown, cb?: (v: object) => void) =>
+      cb ? cb(values) : Promise.resolve(values)) as never);
+    render();
+    await settle();
+    const report = JSON.parse(container.querySelector('[data-testid="diag-report"]')!.textContent!);
+    expect(report.engineMode).toBe(mode);
   });
 
   it('copy writes the report JSON to the clipboard', async () => {

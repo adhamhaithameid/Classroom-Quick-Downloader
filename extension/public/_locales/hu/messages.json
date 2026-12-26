@@ -91,6 +91,18 @@
     "message": "Mind törlése",
     "description": "cancelAll"
   },
+  "download_post": {
+    "message": "Bejegyzés letöltése",
+    "description": "downloadPost"
+  },
+  "download_class": {
+    "message": "Kurzus letöltése",
+    "description": "downloadClass"
+  },
+  "try_again": {
+    "message": "Újra",
+    "description": "tryAgain"
+  },
   "modified": {
     "message": "Módosítva",
     "description": "modified"

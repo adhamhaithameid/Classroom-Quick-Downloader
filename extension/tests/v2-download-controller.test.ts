@@ -23,7 +23,7 @@ import {
   getPendingButton,
   type DownloadRuntime,
 } from '../src/v2/render/download-controller';
-import { setButtonStateV2, getButtonStateV2 } from '../src/v2/render/button-state';
+import { setDownloadButtonState, getDownloadButtonState } from '../src/ui/download-button/button';
 
 function makeButton(url = 'https://drive.usercontent.google.com/download?id=F1&export=download&confirm=t'): HTMLButtonElement {
   const btn = document.createElement('button');
@@ -65,7 +65,7 @@ describe('download controller (page side)', () => {
       name: 'lecture.pdf',
     });
     expect(requested[0].nameHint).toEqual({ preferredStem: 'lecture', ext: 'pdf', source: 'aria' });
-    expect(getButtonStateV2(btn)).toBe('loading');
+    expect(getDownloadButtonState(btn)).toBe('loading');
   });
 
   it('a settled saved outcome flips the button to the success state', () => {
@@ -76,7 +76,7 @@ describe('download controller (page side)', () => {
     handleSingleDownloadClickV2(btn, 'drive-F1', btn.dataset.cqdUrl!, 'lecture.pdf', 'pdf');
     bus.publish('download:settled', { requestId, outcome: { status: 'saved' } });
 
-    expect(getButtonStateV2(btn)).toBe('success');
+    expect(getDownloadButtonState(btn)).toBe('success');
     expect(isRequestInFlight(requestId)).toBe(false);
   });
 
@@ -91,7 +91,7 @@ describe('download controller (page side)', () => {
       outcome: { status: 'failed', detail: 'The file is no longer available.' },
     });
 
-    expect(getButtonStateV2(btn)).toBe('error');
+    expect(getDownloadButtonState(btn)).toBe('error');
     expect(btn.querySelector('.cqd-error-detail')?.textContent).toBe('The file is no longer available.');
   });
 
@@ -109,7 +109,7 @@ describe('download controller (page side)', () => {
     // Terminal state blocks a re-publish until the auto-reset lands.
     handleSingleDownloadClickV2(btn, 'drive-F1', btn.dataset.cqdUrl!, 'lecture.pdf', 'pdf');
     expect(requested).toHaveLength(1);
-    expect(getButtonStateV2(btn)).toBe('success');
+    expect(getDownloadButtonState(btn)).toBe('success');
   });
 
   it('no double-publish: clicking a mid-flight button cancels instead of re-publishing', () => {
@@ -120,11 +120,12 @@ describe('download controller (page side)', () => {
     handleSingleDownloadClickV2(btn, 'drive-F1', btn.dataset.cqdUrl!, 'lecture.pdf', 'pdf');
     const requestId = requested[0].requestId;
 
-    // Second click while loading → cancel path (V1 cancel affordance parity).
+    // A later click while loading → cancel path (V1 cancel affordance parity).
+    btn.dataset.cqdCancelable = 'true';
     handleSingleDownloadClickV2(btn, 'drive-F1', btn.dataset.cqdUrl!, 'lecture.pdf', 'pdf');
 
     expect(requested).toHaveLength(1); // never re-published
-    expect(getButtonStateV2(btn)).toBe('cancelled');
+    expect(getDownloadButtonState(btn)).toBe('cancelled');
     expect(isRequestInFlight(requestId)).toBe(false);
     expect(sendMessage).toHaveBeenCalledWith({ type: 'CQD_CANCEL_DOWNLOAD', requestId }, expect.any(Function));
   });
@@ -155,7 +156,7 @@ describe('download controller (page side)', () => {
 
     // The bus IS wired here — normal path applies.
     expect(requested).toHaveLength(1);
-    expect(getButtonStateV2(btn)).toBe('loading');
+    expect(getDownloadButtonState(btn)).toBe('loading');
   });
 
   it('engine destroy (reset) drops in-flight state but keeps the page-lifetime wiring alive', () => {
@@ -181,7 +182,7 @@ describe('download controller (page side)', () => {
     bus.subscribe('download:requested', (p) => requested.push(p));
     handleSingleDownloadClickV2(btn2, 'drive-F2', btn2.dataset.cqdUrl!, 'notes.pdf', 'pdf');
     expect(requested).toHaveLength(1);
-    expect(getButtonStateV2(btn2)).toBe('loading');
+    expect(getDownloadButtonState(btn2)).toBe('loading');
   });
 
   it('survives a full init→destroy→init cycle (orchestrator navigation): a click after re-init publishes and settles', async () => {
@@ -211,7 +212,7 @@ describe('download controller (page side)', () => {
       requestId: requested[0].requestId,
       outcome: { status: 'saved' },
     });
-    expect(getButtonStateV2(btn)).toBe('success');
+    expect(getDownloadButtonState(btn)).toBe('success');
     expect(isRequestInFlight(requested[0].requestId)).toBe(false);
     void secondPage;
   });
@@ -234,14 +235,14 @@ describe('download controller (page side)', () => {
     bus.subscribe('download:requested', (p) => requested.push(p));
     const btn = makeButton();
     handleSingleDownloadClickV2(btn, 'drive-F1', btn.dataset.cqdUrl!, 'lecture.pdf', 'pdf');
-    expect(getButtonStateV2(btn)).toBe('loading');
+    expect(getDownloadButtonState(btn)).toBe('loading');
 
     // No download:settled ever arrives — 45 s demotes, 90 s settles honestly.
     vi.advanceTimersByTime(45_000);
-    expect(getButtonStateV2(btn)).toBe('trying');
+    expect(getDownloadButtonState(btn)).toBe('trying');
 
     vi.advanceTimersByTime(45_000);
-    expect(getButtonStateV2(btn)).toBe('error');
+    expect(getDownloadButtonState(btn)).toBe('error');
     expect(btn.querySelector('.cqd-error-detail')?.textContent).toBe(
       'Download did not finish in time. Please retry.',
     );
@@ -254,21 +255,21 @@ describe('download controller (page side)', () => {
     const btn = makeButton();
     handleSingleDownloadClickV2(btn, 'drive-F1', btn.dataset.cqdUrl!, 'lecture.pdf', 'pdf');
     bus.publish('download:settled', { requestId: requested[0].requestId, outcome: { status: 'saved' } });
-    expect(getButtonStateV2(btn)).toBe('success');
+    expect(getDownloadButtonState(btn)).toBe('success');
 
     vi.advanceTimersByTime(45_000);
 
     // Success auto-reset (2 s) already landed; the watchdog must NOT error it.
-    expect(getButtonStateV2(btn)).toBe('idle');
+    expect(getDownloadButtonState(btn)).toBe('idle');
   });
 
   it('the terminal-state priority gate keeps terminal states sticky until reset', () => {
     const btn = makeButton();
-    setButtonStateV2(btn, 'success');
-    setButtonStateV2(btn, 'loading'); // must be blocked
-    expect(getButtonStateV2(btn)).toBe('success');
-    setButtonStateV2(btn, 'idle'); // reset always applies
-    expect(getButtonStateV2(btn)).toBe('idle');
+    setDownloadButtonState(btn, 'success');
+    setDownloadButtonState(btn, 'loading'); // must be blocked
+    expect(getDownloadButtonState(btn)).toBe('success');
+    setDownloadButtonState(btn, 'idle'); // reset always applies
+    expect(getDownloadButtonState(btn)).toBe('idle');
   });
 
     it('the first silent window demotes to trying and keeps the request in flight', () => {
@@ -279,7 +280,7 @@ describe('download controller (page side)', () => {
   
       vi.advanceTimersByTime(45_000);
   
-      expect(getButtonStateV2(btn)).toBe('trying');
+      expect(getDownloadButtonState(btn)).toBe('trying');
       expect(isRequestInFlight(requested[0].requestId)).toBe(true);
     });
   
@@ -292,7 +293,7 @@ describe('download controller (page side)', () => {
       vi.advanceTimersByTime(45_000); // demote: the queued request finally starts
       bus.publish('download:settled', { requestId: requested[0].requestId, outcome: { status: 'saved' } });
   
-      expect(getButtonStateV2(btn)).toBe('success');
+      expect(getDownloadButtonState(btn)).toBe('success');
       expect(isRequestInFlight(requested[0].requestId)).toBe(false);
     });
   
@@ -304,7 +305,7 @@ describe('download controller (page side)', () => {
   
       vi.advanceTimersByTime(90_000);
   
-      expect(getButtonStateV2(btn)).toBe('error');
+      expect(getDownloadButtonState(btn)).toBe('error');
       expect(btn.querySelector('.cqd-error-detail')?.textContent).toBe(
         'Download did not finish in time. Please retry.',
       );
@@ -320,7 +321,7 @@ describe('download controller (page side)', () => {
       vi.advanceTimersByTime(45_000); // demoted to trying
       cancelInFlight(btn);
   
-      expect(getButtonStateV2(btn)).toBe('cancelled');
+      expect(getDownloadButtonState(btn)).toBe('cancelled');
       expect(isRequestInFlight(requestId!)).toBe(false);
       expect(sendMessage).toHaveBeenCalledWith(
         { type: 'CQD_CANCEL_DOWNLOAD', requestId },

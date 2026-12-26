@@ -104,7 +104,7 @@ test.describe("simulator sanity", () => {
     await expect(page.locator('.asQXV a[href*="docs.google.com/forms"]')).toHaveCount(1);
 
     // 3. SPA navigation without reload: classwork route via the router.
-    await page.evaluate(() => (window as unknown as { __cqdSimNavigate: (p: string) => void }).__cqdSimNavigate("/u/0/c/class-123/t/all"));
+    await page.evaluate(() => (window as unknown as { __cqdSimNavigate: (p: string) => void }).__cqdSimNavigate("/u/0/w/class-123/t/all"));
     await expect(page.locator('li[data-stream-item-id="sanity-classwork-1"]')).toHaveCount(1);
 
     // 4. The built extension is loaded: MV3 service worker on Chromium.

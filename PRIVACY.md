@@ -4,7 +4,7 @@
 
 **Classroom Quick Downloader** — Privacy Policy
 
-> *Last Updated: February 2026*
+> *Last Updated: December 2026*
 
 ---
 
@@ -103,6 +103,18 @@ There is no user ID, session ID, or any mechanism to link data points back to a 
 
 Each install has a random install ID, made on your device. The extension sends this ID with your install's total number of downloaded files and your browser name. It sends this on download milestones, on every 100th download, and at most once a week. The worker keeps one counter per install ID (the highest total it has seen) to add up the real number of downloads. The install ID is not linked to your name, email, Google account or IP address. On Firefox the extension sends it only if you allow technical data. You can turn usage stats off in the extension settings to stop it.
 
+### Error reports (since extension 1.9.24)
+
+When something in the extension fails, it sends a short report to our Cloudflare Worker. A report holds:
+
+- the place in our own code and the line in our own files, for example `engine.start`, `background.js:1:2345`
+- the kind of error, for example `TypeError`, and how many times it happened
+- the extension version, the browser name and the operating system
+
+A report does **not** hold the text of the error, a page address, a file name, a class name, an install ID or an IP address. An error text can contain any of these, so the extension never sends it. An install sends a problem at most once a day. The worker adds equal reports together and deletes them after 90 days.
+
+The last 20 problems also stay on your device, for the Diagnostics page. Error reports follow the same switch as usage stats: turn off **Share anonymous usage stats** to stop them. The extension writes nothing to the browser console.
+
 ---
 
 ## 🏛️ Data Storage & Security
@@ -112,7 +124,7 @@ Each install has a random install ID, made on your device. The extension sends t
 Your anonymous telemetry flows through a **secure, privacy-respecting pipeline**:
 
 ```
-Your Browser → Cloudflare Worker (Edge) → Oracle Cloud Backend → Archived to Google Sheets
+Your Browser → Cloudflare Worker and its databases → Daily backup (counters only)
                       ↓
              (Country derived here,
               IP address DISCARDED)
@@ -124,14 +136,15 @@ Your Browser → Cloudflare Worker (Edge) → Oracle Cloud Backend → Archived 
 |---|---|
 | **Transmission** | All data is sent over **HTTPS** (TLS 1.3). |
 | **Edge Processing** | Data is processed by a **Cloudflare Worker**, benefiting from Cloudflare's enterprise-grade security. |
-| **Storage** | Aggregated data is stored in a **private SQLite database** on Oracle Cloud Infrastructure. |
+| **Storage** | Aggregated data is stored in our own **Cloudflare databases** (Durable Object and D1). |
 | **Access Control** | The backend server requires authentication for all sensitive endpoints. |
-| **Archival** | Daily summaries are archived to a **restricted Google Sheet** accessible only to the developer. |
+| **Archival** | Daily backups of the aggregated counters go to a **restricted Google Sheet** and to the project repository. They hold no user content. |
 
 ### Data Retention
 
 - **Raw event buffers** are processed and flushed within minutes.
 - **Aggregated hourly data** is retained indefinitely for trend analysis.
+- **Error reports** are deleted after 90 days.
 - **Per-install download counters** (random install ID, total count, browser, last update time) are kept for trend analysis. Turning off usage stats or uninstalling the extension stops new reports. A counter holds only a random ID, a number, a browser name and a time.
 - Apart from these counters, there are no individual-level records.
 
@@ -144,8 +157,7 @@ We use the following infrastructure providers to operate the analytics pipeline:
 | Provider | Role | Data Exposure |
 |---|---|---|
 | **Cloudflare** | Edge processing, geo-IP lookup | Cloudflare processes requests to derive country codes but does not retain user data per our Worker configuration. |
-| **Oracle Cloud** | Backend server hosting | Oracle hosts our aggregation database. No user-facing PII is stored. |
-| **Google Sheets API** | Daily summary archival | We use the Sheets API to append daily aggregate reports. No individual user data is involved. |
+| **Google Sheets API** | Daily backup | The backup holds aggregated counters. No individual user data is involved. |
 
 We do **not** use any third-party analytics services (Google Analytics, Mixpanel, etc.). All telemetry is processed by our own infrastructure.
 
@@ -192,8 +204,8 @@ We take every privacy concern seriously and will respond promptly.
 |---|---|
 | **Do you collect personal data?** | No. We collect only anonymous usage metrics. |
 | **Can you see my files?** | No. We only see the file *type* (e.g., "pdf"), never the contents. |
-| **Do you know who I am?** | No. There is no user ID, login, or tracking mechanism. |
-| **Where is my data stored?** | On secure servers operated by Cloudflare and Oracle Cloud. |
+| **Do you know who I am?** | No. There is no login. The only identifier is a random install ID for the download count. |
+| **Where is my data stored?** | On servers operated by Cloudflare. |
 | **Can I opt out?** | Yes. Turn off **Share anonymous usage stats** in the extension's Options page. On Firefox 140 and newer, the browser also asks you at install, and nothing is sent unless you allow it. |
 | **Are cancellation metrics always 100% exact?** | Almost. Very fast "near-cancel" actions right after clicking download can be undercounted; this is a known, documented limitation. |
 

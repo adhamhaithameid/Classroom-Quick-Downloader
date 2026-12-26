@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-  deriveEngineRowView,
   deriveExtensionStatus,
   derivePopupView,
 } from '../src/ui/popup/view-state';
@@ -36,25 +35,5 @@ describe('deriveExtensionStatus', () => {
   it('a loaded classroom tab reports the enabled flag', () => {
     expect(deriveExtensionStatus({ settingsLoaded: true, isClassroomTab: true, isEnabled: true })).toBe('enabled');
     expect(deriveExtensionStatus({ settingsLoaded: true, isClassroomTab: true, isEnabled: false })).toBe('disabled');
-  });
-});
-
-describe('deriveEngineRowView', () => {
-  it('stays loading while the storage read is in flight, whatever the flags say', () => {
-    expect(deriveEngineRowView({ engineModeLoading: true, engineMode: 'v2', apiConfirmOpen: false })).toEqual({ phase: 'loading' });
-    expect(deriveEngineRowView({ engineModeLoading: true, engineMode: 'v3', apiConfirmOpen: true })).toEqual({ phase: 'loading' });
-  });
-
-  it('ready carries the resolved mode and the confirm card flag', () => {
-    expect(deriveEngineRowView({ engineModeLoading: false, engineMode: 'v2', apiConfirmOpen: false })).toEqual({
-      phase: 'ready',
-      mode: 'v2',
-      confirmOpen: false,
-    });
-    expect(deriveEngineRowView({ engineModeLoading: false, engineMode: 'v3', apiConfirmOpen: true })).toEqual({
-      phase: 'ready',
-      mode: 'v3',
-      confirmOpen: true,
-    });
   });
 });

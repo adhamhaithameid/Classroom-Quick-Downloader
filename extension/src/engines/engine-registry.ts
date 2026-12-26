@@ -131,6 +131,11 @@ export class EngineRegistry {
     }
   }
 
+  /** Start the engine of the current mode again on the page as it is now. */
+  restart(): void {
+    this.onModeChange?.(this.mode);
+  }
+
   /**
    * Get the current mode.
    */
@@ -158,6 +163,7 @@ export class EngineRegistry {
    * - 'legacy' → [V1]         — business as usual
    * - 'shadow' → [V1, V2]     — V1 renders, V2 runs silently
    * - 'v2'     → [V2]         — V2 takes over
+   * - 'v4'     → [V4]         — the default: V2's page work, V3's API assist
    * - 'v3'     → [V3]         — V2 + API assist, ONLY when isApiConfigured();
    *                               otherwise [V1, V2] shadow, or [V2] DOM when
    *                               the engineBase flag is ON (engine-base.ts)
@@ -176,6 +182,9 @@ export class EngineRegistry {
 
       case 'v2':
         return this.getEnginesByNames(['engine-v2']);
+
+      case 'v4':
+        return this.getEnginesByNames(['engine-v4']);
 
       case 'v3':
         if (isApiConfigured()) {

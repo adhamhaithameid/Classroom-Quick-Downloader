@@ -29,6 +29,9 @@ export function buildLocaleMessages(
 /** Serialize one locale's messages.json exactly as the generator writes it. */
 export function serializeMessages(messages: Record<string, LocaleMessage>): string;
 
+/** Second names of languages that Firefox asks for: {alias: our code}. */
+export const LOCALE_ALIASES: Record<string, string>;
+
 /** Build every locale from TRANSLATIONS: {dirName -> messages.json content}. */
 export function buildAllLocales(
   translations: Record<string, Record<string, string>>,

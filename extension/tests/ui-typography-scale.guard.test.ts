@@ -110,11 +110,16 @@ describe('Stillwater type scale — popup + options (stillwater.css + surface sh
 });
 
 describe('Stillwater stack — injected content UI (pills, buttons, badges)', () => {
-  const SOURCES = [
-    'entrypoints/content/styles.ts',
-    'src/v2/render/button-styles.ts',
-    'src/v2/render/flag-styles.ts',
-  ];
+  const SOURCES = ['src/ui/download-button/sheet.ts', 'src/ui/flag-badge-css.ts'];
+  // The page sheets of both engines take their badges from flag-badge-css.ts.
+  const SHEETS_WITHOUT_TEXT = ['entrypoints/content/styles.ts', 'src/v2/render/flag-styles.ts'];
+
+  it('the page sheets take their text styles from the shared badge file', () => {
+    for (const file of SHEETS_WITHOUT_TEXT) {
+      expect(read(file), file).toContain('${FLAG_BADGE_CSS}');
+      expect(read(file), file).not.toMatch(/font-family|font-size|font:/);
+    }
+  });
 
   it('every font-family declaration is the single prototype stack (audit finding 5)', () => {
     for (const file of SOURCES) {

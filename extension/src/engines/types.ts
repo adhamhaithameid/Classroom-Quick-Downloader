@@ -99,7 +99,7 @@ export enum ViewKind {
  * The beautiful thing is: rolling back is just one flag flip.
  * `cqdV2.mode = 'legacy'` and we're back to the old system instantly.
  */
-export type EngineMode = 'legacy' | 'shadow' | 'v2' | 'v3';
+export type EngineMode = 'legacy' | 'shadow' | 'v2' | 'v3' | 'v4';
 
 // ============================================================================
 // CORE DATA MODELS

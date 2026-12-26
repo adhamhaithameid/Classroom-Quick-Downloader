@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from "vitest";
+import { afterEach, describe, it, expect, vi } from "vitest";
 import { DownloadsDurable } from "../src/downloads_do";
 import type { Env } from "../src/types";
 import type { DurableObjectState } from "@cloudflare/workers-types";
@@ -38,6 +38,8 @@ class CountingStorage {
   deleteAlarmCalls = 0;
   // bd uta6: simulate the free-tier row-quota lockout (every write throws).
   failWrites = false;
+  // bd 06yi: the next N reads throw, as when the daily row quota is spent.
+  failReads = 0;
 
   seed(key: string, value: unknown): void {
     this.map.set(key, value);
@@ -48,6 +50,10 @@ class CountingStorage {
   }
 
   async get<T>(key: string): Promise<T | undefined> {
+    if (this.failReads > 0) {
+      this.failReads -= 1;
+      throw new Error("Exceeded allowed rows read in Durable Objects free tier.");
+    }
     return this.map.get(key) as T | undefined;
   }
 
@@ -352,5 +358,119 @@ describe("bd v68u guard: real mutations still persist", () => {
 
     expect(storage.puts).toBeGreaterThan(0);
     vi.useRealTimers();
+  });
+});
+
+describe("bd 96oi: one alarm write per start, also near the daily flush", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it.each([
+    ["2026-10-24T12:00:00.000Z", "2026-10-24T12:30:00.000Z"],
+    ["2026-10-24T23:50:00.000Z", "2026-10-25T00:15:00.000Z"],
+    ["2026-10-25T00:05:00.000Z", "2026-10-25T00:15:00.000Z"],
+    ["2026-10-25T00:20:00.000Z", "2026-10-25T00:50:00.000Z"],
+  ])("a start at %s arms %s once", async (startsAt, alarmAt) => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(startsAt));
+    const storage = new CountingStorage();
+    storage.seed(STORAGE_KEY, autoGithubSeed(Date.now()));
+
+    await awaitLoaded(makeDO(storage));
+
+    expect(storage.setAlarmCalls).toBe(1);
+    expect(new Date((await storage.getAlarm()) ?? 0).toISOString()).toBe(alarmAt);
+  });
+});
+
+describe("bd 06yi: a failed load is tried again", () => {
+  it("answers the next request after storage recovers", async () => {
+    const storage = new CountingStorage();
+    storage.seed(STORAGE_KEY, { totalDownloads: 41, configVersion: 3 });
+    storage.failReads = 1;
+    const obj = makeDO(storage);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    const res = await obj.fetch(new Request("http://do/health", { method: "GET" }));
+
+    expect(res.status).toBe(200);
+    expect((obj as unknown as { d: { totalDownloads: number } }).d.totalDownloads).toBe(41);
+  });
+
+  it("requests that arrive together share one new load", async () => {
+    const storage = new CountingStorage();
+    storage.failReads = 1;
+    const obj = makeDO(storage);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    const load = vi.spyOn(obj as unknown as { load(): Promise<void> }, "load");
+
+    const health = () => obj.fetch(new Request("http://do/health", { method: "GET" }));
+    const all = await Promise.all([health(), health(), health()]);
+
+    expect(all.map((res) => res.status)).toEqual([200, 200, 200]);
+    expect(load).toHaveBeenCalledTimes(1);
+  });
+
+  it("still fails the request while storage is down", async () => {
+    const storage = new CountingStorage();
+    storage.failReads = 1000;
+    const obj = makeDO(storage);
+
+    await expect(obj.fetch(new Request("http://do/health"))).rejects.toThrow("rows read");
+  });
+});
+
+describe("bd cyry: an event writes only the values it changes", () => {
+  const SHARDS = ["analytics_state", "analytics_buffer", "analytics_pending_batches", "analytics_processed_ids", "analytics_website_telemetry", "analytics_changelog", "analytics_uninstall"];
+  let seq = 0;
+  const track = (obj: DownloadsDurable) => {
+    seq += 1;
+    const event = {
+      status: "success", file_type: "pdf", browser: "chrome", os: "windows", ext_version: "1.9.23",
+      duration_ms: 100, bypass_used: false, language: "en", timestamp: Date.now(), event_id: `cyry-${seq}`,
+    };
+    return obj.fetch(new Request("http://do/track", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ events: [event], clientBatchId: `cyry-batch-${seq}` }),
+    }));
+  };
+
+  it("in a burst, and also for the first event after a restart", async () => {
+    const storage = new CountingStorage();
+    const first = makeDO(storage);
+    expect((await track(first)).status).toBe(202);
+
+    let before = storage.puts;
+    for (let i = 0; i < 10; i++) expect((await track(first)).status).toBe(202);
+    // The totals, the waiting events and the seen ids.
+    expect(storage.puts - before).toBeLessThanOrEqual(30);
+
+    const restarted = new CountingStorage();
+    for (const key of SHARDS) restarted.seed(key, JSON.parse(JSON.stringify(await storage.get(key))));
+    before = restarted.puts;
+    expect((await track(makeDO(restarted))).status).toBe(202);
+    expect(restarted.puts - before).toBeLessThanOrEqual(3);
+  });
+
+  it("does not lose waiting events when only a part of the storage can be read", async () => {
+    const storage = new CountingStorage();
+    expect((await track(makeDO(storage))).status).toBe(202);
+    const waiting = JSON.stringify(await storage.get("analytics_buffer"));
+
+    const read = storage.get.bind(storage);
+    let down = true;
+    storage.get = (async (key: string) => {
+      if (down && key !== STORAGE_KEY) throw new Error("Exceeded allowed rows read");
+      return read(key);
+    }) as typeof storage.get;
+    const obj = makeDO(storage);
+    await track(obj).catch(() => undefined);
+    down = false;
+    expect((await track(obj)).status).toBe(202);
+
+    const kept = (await storage.get("analytics_buffer")) as StoredEvent[];
+    expect(kept.slice(0, 1)).toEqual(JSON.parse(waiting));
   });
 });

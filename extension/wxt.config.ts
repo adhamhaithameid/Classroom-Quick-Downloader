@@ -1,5 +1,6 @@
 // filepath: extension/wxt.config.ts
 import { defineConfig } from 'wxt';
+import { ARCHIVED_PAGE_SCRIPTS, shippedBuildFaults } from './tools/shipped-build-faults';
 
 const LOCAL_DEV_ORIGINS = ['http://localhost:3000', 'http://localhost:3001'];
 const LOCAL_DEV_SOCKETS = ['ws://localhost:3000', 'ws://localhost:3001'];
@@ -11,8 +12,11 @@ const devImageSources = isDevelopment
   ? ` ${LOCAL_DEV_ORIGINS.join(' ')}`
   : '';
 
+const WITH_SOURCE_MAPS = process.env.CQD_SOURCE_MAPS === '1';
+
 // the runner should be webExt
 export default defineConfig({
+  ...(WITH_SOURCE_MAPS && { outDirTemplate: 'maps-{{browser}}' }),
   webExt: {
     // Only configure custom browser if environment variable is set
     ...(process.env.VITE_DEV_BROWSER_PATH && {
@@ -27,15 +31,31 @@ export default defineConfig({
     startUrls: ['https://classroom.google.com'],
   },
   modules: ['@wxt-dev/module-react'],
-  // Production builds drop console.log/info/debug from the bundles. Rolldown
-  // treats these calls as pure, so tree shaking removes them. console.warn and
-  // console.error stay, because they report real problems.
+  hooks: {
+    // The page scripts of the archived Legacy engine stay out of the shipped
+    // build: each one is over 200 KB of code in every Classroom tab.
+    'entrypoints:found': (wxt, infos) => {
+      if (wxt.config.mode !== 'production') return;
+      const kept = infos.filter(({ name }) => !ARCHIVED_PAGE_SCRIPTS.includes(name));
+      infos.splice(0, infos.length, ...kept);
+    },
+    'build:done': (wxt, output) => {
+      if (wxt.config.mode !== 'production') return;
+      const faults = shippedBuildFaults(wxt.config.outDir, [...output.steps.flatMap((step) => step.chunks), ...output.publicAssets].map((file) => file.fileName));
+      if (faults.length) throw new Error(`This build must not ship:\n${faults.join('\n')}`);
+    },
+  },
+  // Production builds write nothing to the console of the user. Rolldown treats
+  // these calls as pure, so tree shaking removes them. Real problems go to
+  // reportProblem() instead (docs/ERROR_REPORTS.md).
   vite: (env) => ({
     build: {
+      // tools/problem-source.mjs turns a reported line back into a source line.
+      sourcemap: WITH_SOURCE_MAPS && 'hidden',
       rolldownOptions: {
         treeshake: {
           manualPureFunctions:
-            env.mode === 'production' ? ['console.log', 'console.info', 'console.debug'] : [],
+            env.mode === 'production' ? ['console.log', 'console.info', 'console.debug', 'console.warn', 'console.error'] : [],
         },
       },
     },
@@ -58,24 +78,11 @@ export default defineConfig({
       'downloads',
       'storage',
       'alarms',
-      // S13 API assist (docs/engine/api-assist-setup.md): exposes
-      // chrome.identity. Together with the oauth2 block below this
-      // activates the v3 ApiDetector engine (isApiConfigured() requires
-      // both).
-      'identity'
     ],
-    oauth2: {
-      client_id: "1002516920728-9lsgcjbbk2rvheeibaktfoigm0t02goi.apps.googleusercontent.com",
-      // csaa.7: fine-grained least-privilege scopes. Exactly the three the v3
-      // API client needs (classroom-api-client.ts): courseWork.list,
-      // courseWorkMaterials.list, and studentSubmissions.list. A scope change
-      // triggers a Chrome consent re-prompt on update.
-      scopes: [
-        "https://www.googleapis.com/auth/classroom.coursework.me.readonly",
-        "https://www.googleapis.com/auth/classroom.coursework.students.readonly",
-        "https://www.googleapis.com/auth/classroom.courseworkmaterials.readonly",
-      ],
-    },
+    // ON HOLD (2026-12-26): "Download all classroom" and the API option need the
+    // `identity` permission and the oauth2 block. Without them both stay hidden.
+    // To bring them back, see docs/engine/ARCHIVED_ENGINES.md. The lab build
+    // (wxt.lab.config.ts) can add them for a test.
     // Optional, never required: a required permission would disable the
     // extension for existing users on update. Lets the download engine
     // read a tab's cookie store id (Firefox/Zen containers).

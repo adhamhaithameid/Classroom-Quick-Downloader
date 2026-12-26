@@ -22,6 +22,7 @@ import type { ResolvedTarget } from '../../contracts/download';
 import {
   buildDocsExportUrlFrom,
   buildDriveDownloadUrlFrom,
+  normalizePath,
   toDownloadUrlFrom,
 } from './download-url';
 
@@ -60,7 +61,7 @@ export function accountFromUrl(url: string): number | null {
   if (!parsed) return null;
   const param = parsed.searchParams.get('authuser');
   if (param !== null && /^\d{1,2}$/.test(param)) return Number(param);
-  const path = parsed.pathname.match(/^\/u\/(\d{1,2})\//);
+  const path = parsed.pathname.match(/^(?:\/[a-z]{4,})?\/u\/(\d{1,2})\//);
   return path ? Number(path[1]) : null;
 }
 
@@ -81,7 +82,7 @@ function driveIdOf(url: string): string | undefined {
 function docsKindOf(url: string): { kind: string; id: string } | null {
   const parsed = parse(url);
   if (!parsed || parsed.hostname !== 'docs.google.com') return null;
-  const path = parsed.pathname.replace(/^\/u\/\d+(?=\/)/, '');
+  const path = normalizePath(parsed.pathname);
   const match = path.match(/^\/([a-z]+)\/d\/([^/]+)/);
   if (!match || !EXPORT_EXT[match[1]!]) return null;
   return { kind: match[1]!, id: match[2]! };

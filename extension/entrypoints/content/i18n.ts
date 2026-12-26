@@ -2,6 +2,7 @@
 declare const chrome: any;
 import { resolveLanguage } from '../../src/core/i18n/resolve';
 import { applyCompletenessPatch } from './translations/completeness';
+import { applyButtonWords } from './translations/button-words';
 /**
  * TRANSLATIONS — the single source of truth for every string the extension
  * renders on the page (button labels, tooltips, hover frames, status text).
@@ -34,6 +35,9 @@ export const TRANSLATIONS: Record<string, Record<string, string>> = {
     commentSingular: 'comment',
     edited: 'Edited',
     downloadAll: 'Download all',
+    downloadPost: 'Download post',
+    downloadClass: 'Download all classroom',
+    tryAgain: 'Try again',
     file: 'file',
     files: 'files',
     commentsTooltip: 'Number of comments on this post',
@@ -53,12 +57,7 @@ export const TRANSLATIONS: Record<string, Record<string, string>> = {
     // at runtime; TRANSLATIONS stays the single source of truth.
     popupExtensionSettings: 'Extension Settings',
     popupSettingsSectionGeneral: 'General',
-    popupSettingsSectionEngine: 'Engine',
     popupSettingsSectionFlags: 'Flags',
-    popupEngineMode: 'Engine Mode',
-    popupEngineModeLegacy: 'Legacy',
-    popupEngineModeNew: 'New',
-    popupEngineModeApi: 'API (beta)',
     popupUseContainers: 'Use Firefox container accounts',
     popupUseContainersDescription:
       'Downloads from a container tab use that container\u2019s Google account. Firefox asks for the cookies permission once.',
@@ -3731,6 +3730,7 @@ export const TRANSLATIONS: Record<string, Record<string, string>> = {
 // Completeness & correction pass (see entrypoints/content/translations/completeness.ts):
 // fills keys the table above lacks and replaces byte-identical-English leftovers.
 // Contract is enforced by tests/i18n-translations.test.ts.
+applyButtonWords(TRANSLATIONS);
 applyCompletenessPatch(TRANSLATIONS);
 
 export type LangKey = keyof typeof TRANSLATIONS.en;

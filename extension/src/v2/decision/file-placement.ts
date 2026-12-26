@@ -33,6 +33,7 @@
  */
 
 import type { PlacementDecision, ViewKind } from '../../engines/types';
+import { postIdOf } from '../../detect/structure/post-root';
 import type { ScorerResult } from '../selectors/selector-scorer';
 import { SelectorLevel } from '../selectors/selector-scorer';
 import { createHeaderScorer } from '../selectors/selector-registry';
@@ -206,10 +207,13 @@ export function computePlacement(
       // group run's self-contained enumeration finds zero single buttons.
       // Mount on the post root instead — the recipe's own fallback shape.
       const isSyntheticDetailsPost =
-        post.id.startsWith('details:') || !post.element.hasAttribute?.('data-stream-item-id');
+        post.id.startsWith('details:') || !postIdOf(post.element);
+      // Under the files: at the end of <body> it landed behind Classroom's side
+      // menu, half cut off (#941).
+      const filesBox = isSyntheticDetailsPost ? boxAroundFiles(post) : null;
       const anchor = isSyntheticDetailsPost
         ? {
-            element: post.element,
+            element: filesBox ?? post.element,
             strategy: 'post-root' as const,
             confidence: FALLBACK_CONFIDENCE,
             selectorUsed: 'post-root-fallback (synthetic details post)',
@@ -225,10 +229,10 @@ export function computePlacement(
       decisions.push({
         fileId: downloadAllId,
         targetElement: anchor.element,
-        insertionPoint: downloadAllInsertionPoint(recipe.downloadAll.insertionPoint, anchor),
+        insertionPoint: filesBox ? 'after' : downloadAllInsertionPoint(recipe.downloadAll.insertionPoint, anchor),
         anchorSelector: anchor.selectorUsed,
         confidence: anchor.confidence,
-        reasonCodes: buildReasonCodes(anchor, 'download-all', recipe),
+        reasonCodes: [...buildReasonCodes(anchor, 'download-all', recipe), ...(filesBox ? ['UNDER_FILES'] : [])],
         fallbackUsed: anchor.isFallback,
         // The "N files" label reads this — it must match the threshold the
         // decision used, even when discovery's file list is smaller.
@@ -520,6 +524,13 @@ function buildReasonCodes(
   }
 
   return codes;
+}
+
+/** The smallest element that holds all files of a post, or null for the page. */
+function boxAroundFiles(post: ScannedPost): HTMLElement | null {
+  let box: HTMLElement | null = post.files[0]?.element.parentElement ?? null;
+  while (box && !post.files.every((file) => box!.contains(file.element))) box = box.parentElement;
+  return !box || box === document.body || box === document.documentElement ? null : box;
 }
 
 /**

@@ -56,7 +56,7 @@ describe('pricing.md guard', () => {
     expect(body).toContain('chromewebstore.google.com');
     // Pinned exact date: a stale "Last verified" is worse than none, so the
     // guard fails when the date is touched without intent.
-    expect(body).toContain('Last verified: 2026-12-04');
+    expect(body).toContain('Last verified: 2026-12-26');
   });
 });
 

@@ -234,7 +234,7 @@ describe('EngineV3 v3-base file wiring (flag engineBase)', () => {
     expect(groupBtn).not.toBeNull();
     expect(groupBtn!.getAttribute('data-cqd-group-count')).toBe('3');
     expect(groupBtn!.querySelector('.cqd-download-all-sub')?.textContent).toBe('3 files');
-    expect(groupBtn!.getAttribute('aria-label')).toBe('Download all 3 files');
+    expect(groupBtn!.getAttribute('aria-label')).toBe('Download post, 3 files');
 
     // CRITICAL pin: no single-file button floats on the post for the
     // anchor-less synthetic file — placement decisions come only from files
@@ -498,7 +498,7 @@ describe('EngineV3 phase 2: download-all over the API union', () => {
 
     const groupBtn = document.querySelector<HTMLElement>('[data-cqd-file-id="download-all:post-1"]');
     expect(groupBtn?.getAttribute('data-cqd-group-count')).toBe('3');
-    expect(groupBtn?.getAttribute('aria-label')).toBe('Download all 3 files');
+    expect(groupBtn?.getAttribute('aria-label')).toBe('Download post, 3 files');
     expect(groupBtn?.querySelector('.cqd-download-all-sub')?.textContent).toBe('3 files');
   });
 

@@ -312,7 +312,15 @@ describe('new engine: page verdicts', () => {
     const job = running();
     const verdict = { kind: 'sign-in' as const, tryNextAccount: true };
     expect(nextJob(job, { type: 'page-sorted', verdict }, NOW)).toEqual({
-      job: { ...job, phase: 'queued', account: 0, downloadId: undefined, deadlineAt: undefined, updatedAt: NOW },
+      job: {
+        ...job,
+        phase: 'queued',
+        account: 0,
+        firstReason: 'sign-in',
+        downloadId: undefined,
+        deadlineAt: undefined,
+        updatedAt: NOW,
+      },
       effects: [{ type: 'report', status: { kind: 'trying', note: 'account' } }],
     });
     const allTried = running({ triedAccounts: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] });

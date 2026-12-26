@@ -10,12 +10,12 @@ version being submitted.
 | Fact | Value | Source of truth |
 | --- | --- | --- |
 | Name | Classroom Quick Downloader | `extension/wxt.config.ts` |
-| Version | 1.5.5 at time of writing | `extension/package.json` |
+| Version | 1.9.24 at time of writing | `extension/package.json` |
 | Price | Free, no account, no ads | product behavior |
-| Permissions | `downloads`, `storage`, `alarms` | manifest |
-| Host access | classroom.google.com, drive.google.com, drive.usercontent.google.com, accounts.google.com, CQD worker | manifest |
+| Permissions | `downloads`, `storage`, `alarms`; optional `cookies` | manifest |
+| Host access | classroom.google.com, drive.google.com, docs.google.com, drive.usercontent.google.com, CQD worker | manifest |
 | Manifest | V3 service worker on Chromium; Firefox build targets Gecko 109+ | wxt config |
-| Data collection | Aggregate reliability counters only (outcomes, file type, browser/extension version, country) | `PRIVACY.md` |
+| Data collection | Anonymous counters (outcomes, file type, browser/extension version, country), a random install ID with the total number of downloads, and error reports without user content | `PRIVACY.md` |
 | License | Source-available, PolyForm Noncommercial 1.0.0 — **never** "open source" or "MIT" | `LICENSE` |
 | Google affiliation | None — say so explicitly | site footer |
 | Developer | Adham Haitham | repo |
@@ -48,7 +48,7 @@ classroom, google drive classroom downloads.
 
   HOW IT WORKS
   • Install and open Google Classroom normally — buttons appear on posts with attachments.
-  • Click "Download All" on one post, or sweep every post on the page.
+  • Click "Download post" to save all files of one post, or save one file.
   • Files save through your browser's normal download flow, with original names, into your Downloads folder.
 
   WHY IT'S DIFFERENT
@@ -70,9 +70,15 @@ classroom, google drive classroom downloads.
 - **Permission justifications (required by CWS review):**
   - `downloads`: "Used to save assignment files to the user's device through the browser's standard download flow. This is the core function of the extension."
   - `storage`: "Stores extension preferences and download state locally on the device."
-  - `alarms`: "Schedules periodic cleanup of stale internal download records."
-  - Host permissions: "Content scripts must run on classroom.google.com to detect attachments and add download controls. drive.google.com and drive.usercontent.google.com are used only when a bulk download must fetch a file through Drive, including the virus-scan interstitial. accounts.google.com resolves which of the user's signed-in accounts can access a file."
+  - `alarms`: "Schedules cleanup of old download records, the check for a new version, and the anonymous usage and error reports."
+  - `cookies` (optional): "Never requested at install. Reserved for downloads in Firefox containers, where a tab has its own cookie store."
+  - Host permissions: "Content scripts must run on classroom.google.com to detect attachments and add download controls. drive.google.com and drive.usercontent.google.com are used to fetch a file through Drive, including the virus-scan interstitial. docs.google.com is used to save Docs, Sheets and Slides as Office files. The workers.dev address is our own service for anonymous usage and error reports and for release notes."
   - Single purpose: "Bulk-download file attachments from Google Classroom."
+- **Privacy practices tab.** Publishing fails with HTTP 400 until this tab is complete:
+  - Remote code: **No, I am not using remote code.**
+  - Data usage: tick **User activity** (anonymous download counts and error reports) and **Location** (the country of a request, stored as a total). Leave every other box empty.
+  - Tick the three certifications: no sale of data, no use for an unrelated purpose, no use for credit or lending.
+  - Privacy policy URL: `https://classroom-quick-downloader.adhamhaithameid.is-a.dev/privacy`
 - **Screenshots:** 1280×800. Lead with the Classroom page showing Download All
   buttons, then the one-click flow, then the privacy summary. Caption every
   screenshot. The 21s demo video (`/videos/solution.mp4` on the site) can be

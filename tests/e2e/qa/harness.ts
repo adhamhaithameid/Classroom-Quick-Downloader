@@ -261,7 +261,9 @@ export async function launchQaContext(
           // New headless (channel 'chromium') supports extensions; the bundled
           // old-headless build does not. qa-edge overrides the channel to
           // Edge stable via projectChannel().
-          channel,
+          // QA_BROWSER_PATH runs the journeys in another installed Chromium
+          // browser, for example Brave.
+          ...(process.env.QA_BROWSER_PATH ? { executablePath: process.env.QA_BROWSER_PATH } : { channel }),
           headless: true,
           acceptDownloads: true,
           ignoreHTTPSErrors: true,

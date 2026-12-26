@@ -21,15 +21,6 @@ export function getSingleButtonState(btn: HTMLButtonElement): ButtonState {
 }
 
 /**
- * Set progress visual on button.
- */
-export function setProgressVisual(btn: HTMLButtonElement, ratio: number): void {
-  const clamped = Math.max(0, Math.min(1, ratio));
-  const percent = Math.round(clamped * 100);
-  btn.style.setProperty('--cqd-progress', `${percent}%`);
-}
-
-/**
  * Get page text direction.
  */
 export function getPageDirection(): 'ltr' | 'rtl' {

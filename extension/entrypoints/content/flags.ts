@@ -68,6 +68,7 @@ export function whenExtensionEnabled(
 // SMART PILL BADGE FACTORY (Hover Intelligence)
 // ============================================================================
 
+import { isPageDark } from '../../src/ui/theme';
 import {
   COMMENT_ICON_URL,
   EDIT_ICON_SVG_RAW,
@@ -94,7 +95,7 @@ export function createCommentBadge(post: HTMLElement, count: number): HTMLElemen
   badge.setAttribute(INJECTED_ATTR, 'true');
   
   // Dark mode check
-  if (document.body.classList.contains('cqd-theme-dark') || post.classList.contains('cqd-theme-dark')) {
+  if (isPageDark()) {
     badge.classList.add('cqd-theme-dark');
   }
 
@@ -149,10 +150,7 @@ export function createEditedBadge(
   badge.className = "cqd-edited-badge cqd-flag";
   badge.setAttribute(INJECTED_ATTR, "true");
 
-  if (
-    document.body.classList.contains("cqd-theme-dark") ||
-    post.classList.contains("cqd-theme-dark")
-  ) {
+  if (isPageDark()) {
     badge.classList.add("cqd-theme-dark");
   }
 
@@ -197,10 +195,7 @@ export function createEditedBadge(
     const finalRadius = Math.max(radiusValue, 16);
     overlay.style.setProperty('--cqd-overlay-radius', `${finalRadius}px`);
 
-    if (
-      document.body.classList.contains("cqd-theme-dark") ||
-      post.classList.contains("cqd-theme-dark")
-    ) {
+    if (isPageDark()) {
       overlay.classList.add("cqd-theme-dark");
     }
 

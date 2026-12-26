@@ -30,8 +30,11 @@ export interface JobStore {
   get(id: string): DownloadJob | undefined;
   all(): DownloadJob[];
   byDownloadId(downloadId: number): DownloadJob | undefined;
-  put(job: DownloadJob): Promise<void>;
-  remove(id: string): Promise<void>;
+  /** Resolves false when storage did not take the write. */
+  put(job: DownloadJob): Promise<boolean>;
+  remove(id: string): Promise<boolean>;
+  /** True for a job an earlier worker life saved. */
+  isRestored(id: string): boolean;
 }
 
 function isJob(value: unknown): value is DownloadJob {
@@ -52,11 +55,16 @@ export function createJobStore(storage: StorageAreaLike): JobStore {
   let loading: Promise<DownloadJob[]> | null = null;
   let writing: Promise<void> = Promise.resolve();
 
-  const persist = (): Promise<void> => {
+  const restored = new Set<string>();
+
+  const persist = (): Promise<boolean> => {
     writing = writing
       .catch(() => undefined)
       .then(() => storage.set({ [JOB_STORE_KEY]: [...jobs.values()] }));
-    return writing.catch(() => undefined);
+    return writing.then(
+      () => true,
+      () => false,
+    );
   };
 
   return {
@@ -68,7 +76,9 @@ export function createJobStore(storage: StorageAreaLike): JobStore {
           if (Array.isArray(stored)) {
             for (const value of stored) {
               // A job written while this worker was already running wins.
-              if (isJob(value) && !jobs.has(value.id)) jobs.set(value.id, value);
+              if (!isJob(value) || jobs.has(value.id)) continue;
+              jobs.set(value.id, value);
+              restored.add(value.id);
             }
           }
           return [...jobs.values()];
@@ -87,8 +97,9 @@ export function createJobStore(storage: StorageAreaLike): JobStore {
       return persist();
     },
     remove(id) {
-      if (!jobs.delete(id)) return Promise.resolve();
+      if (!jobs.delete(id)) return Promise.resolve(true);
       return persist();
     },
+    isRestored: (id) => restored.has(id),
   };
 }

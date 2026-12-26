@@ -91,6 +91,18 @@
     "message": "إلغاء الكل",
     "description": "cancelAll"
   },
+  "download_post": {
+    "message": "تنزيل المنشور",
+    "description": "downloadPost"
+  },
+  "download_class": {
+    "message": "تنزيل الصف",
+    "description": "downloadClass"
+  },
+  "try_again": {
+    "message": "إعادة المحاولة",
+    "description": "tryAgain"
+  },
   "modified": {
     "message": "تم التعديل",
     "description": "modified"

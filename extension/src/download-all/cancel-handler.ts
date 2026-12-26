@@ -6,8 +6,7 @@
 import type { GroupState } from './types';
 import { GROUP_FEEDBACK_SUCCESS_MS, dirtyGroups } from './state';
 import { getPrimaryButton, markGroupDirty } from './group-manager';
-import { t } from '../../entrypoints/content/i18n';
-import { CANCEL_ICON_SVG_URL, DOWNLOAD_ICON_SVG_URL } from '../../entrypoints/content/icons';
+import { setDownloadButtonState } from '../ui/download-button/button';
 
 // Forward declaration for circular dependency
 let scheduleRefreshFn: () => void;
@@ -19,7 +18,7 @@ export function setScheduleRefresh(fn: () => void): void {
 /**
  * Schedule a group reset after completion.
  */
-export function scheduleGroupReset(group: GroupState): void {
+export function scheduleGroupReset(group: GroupState, delayMs = GROUP_FEEDBACK_SUCCESS_MS): void {
   if (group.resetTimeoutId != null) return;
   group.resetTimeoutId = window.setTimeout(() => {
     group.resetTimeoutId = undefined;
@@ -40,7 +39,7 @@ export function scheduleGroupReset(group: GroupState): void {
     
     markGroupDirty(group);
     if (scheduleRefreshFn) scheduleRefreshFn();
-  }, GROUP_FEEDBACK_SUCCESS_MS);
+  }, delayMs);
 }
 
 /**
@@ -48,26 +47,7 @@ export function scheduleGroupReset(group: GroupState): void {
  */
 export function resetGroupVisuals(group: GroupState): void {
   for (const file of group.files.values()) {
-    for (const btn of file.buttons) {
-      if (!btn.isConnected) continue;
-      
-      btn.classList.remove('cqd-loading', 'cqd-trying', 'cqd-success', 'cqd-error', 'cqd-cancel', 'cqd-cancelled');
-      btn.disabled = false;
-      
-      const label = btn.querySelector<HTMLSpanElement>('.cqd-label');
-      if (label) label.textContent = t('download') || 'Download';
-      
-      const icon = btn.querySelector<HTMLElement>('.cqd-download-icon');
-      if (icon) {
-        icon.classList.remove('cqd-spinner', 'cqd-spin');
-        icon.className = 'cqd-download-icon';
-        icon.style.backgroundImage = `url("${DOWNLOAD_ICON_SVG_URL}")`;
-        icon.style.backgroundSize = '';
-      }
-      
-      const errorDetail = btn.querySelector<HTMLElement>('.cqd-error-detail');
-      if (errorDetail) errorDetail.textContent = '';
-    }
+    for (const btn of file.buttons) if (btn.isConnected) setDownloadButtonState(btn, 'idle');
   }
 }
 
@@ -82,17 +62,7 @@ export function handleCancelAllClick(group: GroupState): void {
 
   const btn = group.downloadAllBtn;
   if (btn) {
-    btn.classList.remove('cqd-all-cancel');
-    btn.classList.add('cqd-all-cancelled');
-    const mainSpan = btn.querySelector<HTMLElement>('.cqd-download-all-main');
-    const subSpan = btn.querySelector<HTMLElement>('.cqd-download-all-sub');
-    const iconEl = btn.querySelector<HTMLElement>('.cqd-download-all-icon');
-    if (mainSpan) mainSpan.textContent = t('cancelled') || 'Cancelled';
-    if (subSpan) subSpan.textContent = '';
-    if (iconEl) {
-      iconEl.style.backgroundImage = `url("${CANCEL_ICON_SVG_URL}")`;
-      iconEl.style.backgroundSize = '18px 18px';
-    }
+    setDownloadButtonState(btn, 'cancelled');
   }
 
   // Cancel all in-progress files
@@ -113,20 +83,7 @@ export function handleCancelAllClick(group: GroupState): void {
       }
     }
     
-    primary.classList.remove('cqd-loading', 'cqd-trying', 'cqd-cancel', 'cqd-cancelled', 'cqd-success', 'cqd-error');
-    primary.classList.add('cqd-cancelled');
-    
-    const label = primary.querySelector<HTMLSpanElement>('.cqd-label');
-    const icon = primary.querySelector<HTMLElement>('.cqd-download-icon');
-    if (label) {
-      label.textContent = t('cancelled') || 'Cancelled';
-    }
-    if (icon) {
-      icon.classList.remove('cqd-spinner', 'cqd-spin');
-      icon.className = 'cqd-download-icon';
-      icon.style.backgroundImage = `url("${CANCEL_ICON_SVG_URL}")`;
-      icon.style.backgroundSize = '20px 20px';
-    }
+    setDownloadButtonState(primary, 'cancelled');
   }
 
   markGroupDirty(group);
@@ -150,9 +107,6 @@ export function handleCancelAllClick(group: GroupState): void {
       file.downloaded = false;
       file.failed = false;
       file.inProgress = false;
-    }
-    if (btn) {
-      btn.classList.remove('cqd-all-cancelled');
     }
     markGroupDirty(group);
     if (scheduleRefreshFn) scheduleRefreshFn();

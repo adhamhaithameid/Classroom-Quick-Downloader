@@ -51,9 +51,13 @@ export function buildDocsExportUrlFrom(kind: string, id: string): string | null 
   return `https://docs.google.com/${kind}/d/${encodeURIComponent(id)}/export?format=${format}`;
 }
 
-/** Strip a Classroom multi-account `/u/{n}` path prefix. */
-function normalizePath(pathname: string): string {
-  return pathname.replace(/^\/u\/\d+(?=\/)/, '');
+/**
+ * Strip what Google puts in front of or inside a file path: the account
+ * (`/u/1/file/d/…`, `/file/u/1/d/…`) and a school domain (`/a/school.edu/…`).
+ * File kinds have four letters or more; Classroom's own `/c/` and `/w/` do not.
+ */
+export function normalizePath(pathname: string): string {
+  return pathname.replace(/^\/a\/[^/]+(?=\/)/, '').replace(/^(\/[a-z]{4,})?\/u\/\d+(?=\/)/, '$1');
 }
 
 /**

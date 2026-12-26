@@ -287,57 +287,7 @@ export const POPUP_STATES: PopupState[] = [
       }),
   },
 
-  // --- Engine selector ---
-  {
-    id: 'engine-legacy',
-    label: 'Engine: Legacy',
-    group: 'Engine selector',
-    description: 'cqdV2Mode "legacy" — the Legacy segment is selected.',
-    createFixture: () =>
-      fixtureWith({ storage: { ...settingsStorage(), cqdV2Mode: 'legacy' } }),
-  },
-  {
-    id: 'engine-new',
-    label: 'Engine: New (default)',
-    group: 'Engine selector',
-    description: 'No saved mode: resolveEngineMode falls back to "v2" (New selected).',
-    createFixture: () => firstRunFixture(),
-  },
-  {
-    id: 'engine-api-gated',
-    label: 'Engine: API gated',
-    group: 'Engine selector',
-    description:
-      'No OAuth client: the API (beta) segment is disabled with the setup tooltip.',
-    createFixture: () => firstRunFixture(),
-  },
-  {
-    id: 'engine-api-confirmed',
-    label: 'Engine: API confirmed',
-    group: 'Engine selector',
-    description:
-      'OAuth configured and apiBetaConfirmed saved: the API segment selects cleanly.',
-    createFixture: () =>
-      fixtureWith({
-        apiConfigured: true,
-        storage: { ...settingsStorage({ apiBetaConfirmed: true }), cqdV2Mode: 'v3' },
-      }),
-  },
-
   // --- Legal ---
-  {
-    id: 'api-beta-confirm',
-    label: 'API beta confirm card',
-    group: 'Legal',
-    description:
-      'First v3 pick without consent: the real confirm card opens on the API segment click.',
-    createFixture: () =>
-      fixtureWith({
-        apiConfigured: true,
-        storage: { ...settingsStorage({ apiBetaConfirmed: false }), cqdV2Mode: 'v2' },
-      }),
-    drive: (root) => click(root, 'button[data-mode="v3"]'),
-  },
   {
     id: 'privacy-ledger-expanded',
     label: 'Privacy ledger expanded',

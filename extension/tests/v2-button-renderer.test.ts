@@ -21,8 +21,6 @@ import {
   removeStaleButtons,
   removeAllV2Buttons,
   setupDelegatedClickHandler,
-  resetTemplates,
-  detectDarkMode,
   syncDownloadAllCount,
 } from '../src/v2/render/button-renderer';
 import { getFileIdAttr, getInjectedAttr } from '../src/v2/decision/file-placement';
@@ -68,7 +66,6 @@ function mockDecision(
 describe('Button Renderer: renderButton', () => {
   beforeEach(() => {
     document.body.innerHTML = '';
-    resetTemplates();
   });
 
   it('creates a button with correct structure', () => {
@@ -106,7 +103,7 @@ describe('Button Renderer: renderButton', () => {
     document.body.appendChild(target);
     const btn = renderButton(mockDecision(file.canonicalId, target), file);
 
-    expect(btn!.getAttribute('aria-label')).toBe('Download important-doc.pdf');
+    expect(btn!.getAttribute('aria-label')).toBe('Download, important-doc.pdf');
   });
 
   it('stores file metadata in dataset', () => {
@@ -148,7 +145,6 @@ describe('Button Renderer: renderButton', () => {
 describe('Button Renderer: Idempotency', () => {
   beforeEach(() => {
     document.body.innerHTML = '';
-    resetTemplates();
   });
 
   it('returns null when button already exists', () => {
@@ -188,7 +184,6 @@ describe('Button Renderer: Idempotency', () => {
 describe('Button Renderer: Insertion Positions', () => {
   beforeEach(() => {
     document.body.innerHTML = '';
-    resetTemplates();
   });
 
   it('append — adds button as last child', () => {
@@ -249,7 +244,6 @@ describe('Button Renderer: Insertion Positions', () => {
 describe('Button Renderer: renderBatch', () => {
   beforeEach(() => {
     document.body.innerHTML = '';
-    resetTemplates();
   });
 
   it('renders multiple buttons in one call', () => {
@@ -409,7 +403,6 @@ describe('Button Renderer: renderBatch', () => {
 describe('Button Renderer: Download All', () => {
   beforeEach(() => {
     document.body.innerHTML = '';
-    resetTemplates();
   });
 
   it('renders Download All button with correct class', () => {
@@ -458,8 +451,7 @@ describe('Button Renderer: Download All', () => {
 
     expect(btn!.querySelector('.cqd-download-all-sub')?.textContent).toBe('2 files');
     expect(btn!.dataset.cqdGroupCount).toBe('2');
-    expect(btn!.getAttribute('aria-label')).toBe('Download all 2 files');
-    expect(btn!.title).toBe('Download all (2 files)');
+    expect(btn!.getAttribute('aria-label')).toBe('Download post, 2 files');
   });
 
   it('Download All button is idempotent', () => {
@@ -486,7 +478,6 @@ describe('Button Renderer: Download All', () => {
 describe('Button Renderer: Stale Button Cleanup', () => {
   beforeEach(() => {
     document.body.innerHTML = '';
-    resetTemplates();
   });
 
   it('removes buttons for files no longer in valid set', () => {
@@ -535,7 +526,6 @@ describe('Button Renderer: Stale Button Cleanup', () => {
 describe('Button Renderer: removeAllV2Buttons', () => {
   beforeEach(() => {
     document.body.innerHTML = '';
-    resetTemplates();
   });
 
   it('removes all V2 buttons from document', () => {
@@ -581,7 +571,6 @@ describe('Button Renderer: removeAllV2Buttons', () => {
 describe('Button Renderer: Delegated Click Handler', () => {
   beforeEach(() => {
     document.body.innerHTML = '';
-    resetTemplates();
   });
 
   it('calls onSingleClick when a single-file button is clicked', () => {
@@ -654,33 +643,6 @@ describe('Button Renderer: Delegated Click Handler', () => {
 });
 
 // ============================================================================
-// DARK MODE DETECTION
-// ============================================================================
-
-describe('Button Renderer: Dark Mode Detection', () => {
-  beforeEach(() => {
-    document.body.innerHTML = '';
-  });
-
-  it('returns false in default jsdom environment', () => {
-    // jsdom has no dark mode by default
-    expect(detectDarkMode()).toBe(false);
-  });
-
-  it('detects dark mode via data-theme attribute', () => {
-    document.body.setAttribute('data-theme', 'dark');
-    expect(detectDarkMode()).toBe(true);
-    document.body.removeAttribute('data-theme');
-  });
-
-  it('detects dark mode via class name', () => {
-    document.body.classList.add('dark-theme');
-    expect(detectDarkMode()).toBe(true);
-    document.body.classList.remove('dark-theme');
-  });
-});
-
-// ============================================================================
 // DOWNLOAD ALL COUNT SYNC — stale count on edited posts (round 1)
 // ============================================================================
 
@@ -700,7 +662,6 @@ describe('Button Renderer: syncDownloadAllCount', () => {
 
   beforeEach(() => {
     document.body.innerHTML = '';
-    resetTemplates();
   });
 
   it('updates dataset, sub-text, aria-label and title when the count changed', () => {
@@ -714,8 +675,7 @@ describe('Button Renderer: syncDownloadAllCount', () => {
     expect(btn.isConnected).toBe(true);
     expect(btn.dataset.cqdGroupCount).toBe('2');
     expect(btn.querySelector('.cqd-download-all-sub')?.textContent).toBe('2 files');
-    expect(btn.getAttribute('aria-label')).toBe('Download all 2 files');
-    expect(btn.title).toBe('Download all (2 files)');
+    expect(btn.getAttribute('aria-label')).toBe('Download post, 2 files');
   });
 
   it('uses the singular label for a count of 1', () => {
@@ -729,8 +689,7 @@ describe('Button Renderer: syncDownloadAllCount', () => {
 
     expect(btn.dataset.cqdGroupCount).toBe('1');
     expect(btn.querySelector('.cqd-download-all-sub')?.textContent).toBe('1 file');
-    expect(btn.getAttribute('aria-label')).toBe('Download all 1 file');
-    expect(btn.title).toBe('Download all (1 file)');
+    expect(btn.getAttribute('aria-label')).toBe('Download post, 1 file');
   });
 
   it('removes the group button when the count drops below the threshold (V1 refresh parity)', () => {
@@ -766,7 +725,7 @@ describe('Button Renderer: syncDownloadAllCount', () => {
     expect(post.querySelectorAll('.cqd-download-all-btn')).toHaveLength(0);
   });
 
-  it('marker stripped (student-work sidecar): default call leaves the button untouched (flag-OFF pin)', () => {
+  it('finds the button by its post id, also without the injected marker', () => {
     const post = document.createElement('article');
     document.body.appendChild(post);
     const btn = seedGroupButton(post, 2);
@@ -774,38 +733,22 @@ describe('Button Renderer: syncDownloadAllCount', () => {
 
     syncDownloadAllCount(post, 'post-sync', 3, MIN_FILES);
 
-    expect(btn.dataset.cqdGroupCount).toBe('2');
-    expect(btn.getAttribute('aria-label')).not.toBe('Download all 3 files');
-  });
-
-  it('marker stripped + matchWithoutInjectedMarker: the label is rewritten from the file-id seam', () => {
-    const post = document.createElement('article');
-    document.body.appendChild(post);
-    const btn = seedGroupButton(post, 2);
-    btn.removeAttribute('data-cqd-injected');
-
-    syncDownloadAllCount(post, 'post-sync', 3, MIN_FILES, false, true);
-
     expect(btn.dataset.cqdGroupCount).toBe('3');
     expect(btn.querySelector('.cqd-download-all-sub')?.textContent).toBe('3 files');
-    expect(btn.getAttribute('aria-label')).toBe('Download all 3 files');
-    expect(btn.title).toBe('Download all (3 files)');
+    expect(btn.getAttribute('aria-label')).toBe('Download post, 3 files');
   });
 
   it('defers the visual rewrite while a run is busy but still records the count', () => {
     const post = document.createElement('article');
     document.body.appendChild(post);
     const btn = seedGroupButton(post, 3);
-    btn.querySelector<HTMLElement>('.cqd-download-all-sub')!.textContent = '1 → 3';
+    btn.querySelector<HTMLElement>('.cqd-download-all-sub')!.textContent = '1 / 3';
 
     syncDownloadAllCount(post, 'post-sync', 2, MIN_FILES, true);
 
     // dataset updated — the post-run reset restores the idle label from it.
     expect(btn.dataset.cqdGroupCount).toBe('2');
     // progress text owned by the run machine stays untouched
-    expect(btn.querySelector('.cqd-download-all-sub')?.textContent).toBe('1 → 3');
-    // aria/title are not run-owned — kept truthful immediately
-    expect(btn.getAttribute('aria-label')).toBe('Download all 2 files');
-    expect(btn.title).toBe('Download all (2 files)');
+    expect(btn.querySelector('.cqd-download-all-sub')?.textContent).toBe('1 / 3');
   });
 });

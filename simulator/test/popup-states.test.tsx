@@ -207,12 +207,11 @@ describe('simulator route A — real popup App', () => {
     expect(edited?.getAttribute('aria-pressed')).toBe('false');
   });
 
-  it('engine API gated: the beta segment is disabled with the setup tooltip', async () => {
-    const el = await renderApp(firstRunFixture());
-    const api = el.querySelector<HTMLButtonElement>('button[data-mode="v3"]');
-    expect(api).not.toBeNull();
-    expect(api!.disabled).toBe(true);
-    expect(api!.getAttribute('title')).toContain('Requires OAuth setup');
+  it('has no engine section, also when an archived engine is stored', async () => {
+    const el = await renderApp({ ...firstRunFixture(), storage: { ...firstRunFixture().storage, cqdV2Mode: 'legacy' } });
+    expect(el.querySelector('button[data-flag]')).not.toBeNull();
+    expect(el.querySelector('[data-mode]')).toBeNull();
+    expect(el.querySelector('input[aria-label="API (beta)"]')).toBeNull();
   });
 
   it('history corrupt record: renders without crashing', async () => {

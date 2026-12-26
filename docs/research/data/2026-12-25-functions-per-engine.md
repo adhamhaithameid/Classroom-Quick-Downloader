@@ -1,0 +1,703 @@
+| Engine | Page | Pages | File buttons | Double | Wrong place | Post button | Comments | Comment wrong/false | Edited | Edited false | Light/dark | Button after file (ms) | Errors |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| auto | stream | 22 | 60/62 | 0 | 5 | 14/14 | 11/25 | 0/0 | 46/49 | 0 | 130/130 | 0 | 0 |
+| auto | classwork | 22 | 26/26 | 0 | 5 | 6/6 | 2/2 | 0/7 | 31/31 | 1 | 78/78 | -1 | 0 |
+| auto | post | 22 | 15/16 | 0 | 2 | 1/1 | 0/8 | 0/0 | 0/2 | 0 | 18/18 | 870 | 0 |
+| auto | assignment | 14 | 7/7 | 0 | 3 | 2/2 | 1/1 | 0/0 | 1/6 | 0 | 13/13 | 448 | 0 |
+| auto | material | 17 | 25/25 | 0 | 1 | 5/5 | 0/1 | 0/0 | 0/3 | 0 | 31/31 | 820 | 0 |
+| auto | all | 97 | 133/136 | 0 | 16 | 28/28 | 14/37 | 0/7 | 78/91 | 1 | 270/270 | 761 | 0 |
+| legacy | stream | 22 | 69/69 | 0 | 7 | 15/15 | 28/28 | 0/0 | 50/50 | 0 | 162/162 | 0 | 1 |
+| legacy | classwork | 22 | 25/25 | 0 | 3 | 6/6 | 1/1 | 0/8 | 31/31 | 4 | 77/77 | -1 | 0 |
+| legacy | post | 22 | 16/16 | 0 | 2 | 1/1 | 0/8 | 0/0 | 2/2 | 0 | 21/21 | 0 | 0 |
+| legacy | assignment | 14 | 6/6 | 0 | 3 | 2/2 | 1/1 | 0/0 | 6/6 | 0 | 19/19 | 0 | 0 |
+| legacy | material | 17 | 26/26 | 0 | 0 | 5/5 | - | 0/0 | 2/2 | 0 | 33/33 | 0 | 0 |
+| legacy | all | 97 | 142/142 | 0 | 15 | 29/29 | 30/38 | 0/8 | 91/91 | 4 | 312/312 | 0 | 1 |
+| v2 | stream | 10 | 46/46 | 0 | 0 | 10/10 | 6/14 | 0/0 | 25/25 | 0 | 83/83 | 0 | 0 |
+| v2 | classwork | 10 | 17/17 | 0 | 0 | 4/4 | 1/1 | 0/5 | 13/13 | 0 | 39/39 | -1 | 0 |
+| v2 | post | 10 | 13/13 | 0 | 0 | 1/1 | 0/5 | 0/0 | 0/2 | 0 | 14/14 | 761 | 0 |
+| v2 | assignment | 7 | 6/6 | 0 | 0 | 2/2 | 0/1 | 0/0 | 0/4 | 0 | 8/8 | 561 | 0 |
+| v2 | material | 8 | 16/16 | 0 | 0 | 3/3 | - | 0/0 | 0/1 | 0 | 19/19 | 662 | 0 |
+| v2 | all | 45 | 98/98 | 0 | 0 | 20/20 | 7/21 | 0/5 | 38/45 | 0 | 163/163 | 561 | 0 |
+| v3 | stream | 10 | 30/30 | 0 | 0 | 0/7 | 9/9 | 0/0 | 23/23 | 0 | 97/97 | 0 | 0 |
+| v3 | classwork | 10 | 17/17 | 0 | 0 | 0/4 | 1/1 | 0/5 | 13/13 | 2 | 59/59 | -1 | 0 |
+| v3 | post | 10 | 4/4 | 0 | 0 | - | 0/4 | 0/0 | 2/2 | 0 | 8/8 | 0 | 0 |
+| v3 | assignment | 7 | 6/6 | 0 | 0 | 0/2 | 1/1 | 0/0 | 4/4 | 0 | 18/18 | 0 | 0 |
+| v3 | material | 8 | 16/16 | 0 | 0 | 0/3 | - | 0/0 | 1/1 | 0 | 24/24 | 0 | 0 |
+| v3 | all | 45 | 73/73 | 0 | 0 | 0/16 | 11/15 | 0/5 | 43/43 | 2 | 206/206 | 0 | 0 |
+| v4 | stream | 3 | 8/8 | 0 | 0 | 2/2 | 2/4 | 0/0 | 3/3 | 0 | 14/14 | 0 | 2 |
+| v4 | classwork | 4 | 2/2 | 0 | 0 | 1/1 | 1/1 | 0/0 | 2/2 | 0 | 5/5 | -1 | 1 |
+| v4 | post | 3 | - | 0 | 0 | - | 0/1 | 0/0 | - | 0 | - | -1 | 1 |
+| v4 | assignment | 3 | 0/3 | 0 | 0 | 0/1 | 0/1 | 0/0 | 0/2 | 0 | - | -1 | 0 |
+| v4 | material | 3 | 9/10 | 0 | 0 | 2/2 | - | 0/0 | 0/1 | 0 | 11/11 | 687 | 0 |
+| v4 | all | 16 | 19/23 | 0 | 0 | 5/6 | 3/7 | 0/0 | 5/8 | 0 | 30/30 | 673 | 4 |
+| shadow | stream | 4 | 16/16 | 0 | 0 | 0/3 | 6/6 | 0/0 | 8/8 | 0 | 35/35 | 0 | 0 |
+| shadow | classwork | 4 | 10/10 | 0 | 0 | 0/2 | 1/1 | 0/0 | 5/5 | 1 | 20/20 | -1 | 0 |
+| shadow | assignment | 3 | 3/3 | 0 | 0 | 0/1 | 1/1 | 0/0 | 2/2 | 0 | 7/7 | 0 | 0 |
+| shadow | material | 3 | 10/10 | 0 | 0 | 0/2 | - | 0/0 | 1/1 | 0 | 15/15 | 0 | 0 |
+| shadow | all | 14 | 39/39 | 0 | 0 | 0/8 | 8/8 | 0/0 | 16/16 | 1 | 77/77 | 0 | 0 |
+
+## auto: 709 functions, calls per page
+
+- `src/core/detect/matching.ts`: comparisonTokens 99766, matchesNormalizedKeyword 49956, hasUnspacedScriptChar 33896
+- `src/core/detect/normalize.ts`: normalizeText 47237, normalizeForComparison 43609
+- `src/detect/keyword/keyword-scoring.ts`: containsCommentKeyword 1395, isActionButton 1394, findEditedKeyword 1318, commentLayer0_DOMTruth 81, editedLayer1_GoldenSelectors 81, editedLayer2_Semantic 81, editedLayer3_TreeWalker 81, editedLayer4_Exclusion 81, getCombinedCommentKeywords 81, getCombinedEditedKeywords 81, scoreComments 81, scoreEdited 81, commentLayer1_Accessibility 79, commentLayer2_ButtonHeuristic 79, commentLayer3_GoldenSelectors 79, commentLayer4_Nuclear 79, rejectElement 48, extractLabelCount 20, extractCount 7, expandParentContext 5, holdsUserText 1
+- `src/v2/decision/exclusion-engine.ts`: isExcludedText 2419, isInExcludedArea 204, getUserContentSelectors 171, applyExclusions 13, buildCompiledRegex 2
+- `src/student_work/url-classifier.ts`: splitPathSegments 630, stripAuthUserPrefix 630, hasStudentWorkBasePath 630, isStudentWorkRoute 630
+- `src/detect/shared/visible-text.ts`: next 2162, walkVisibleText 160, elementPasses 59, chainPasses 17, isVisible 17
+- `src/detect/structure/shown-page.ts`: hiddenBox 1165, holds 312, isOnHiddenPage 312, findShownPage 10, samePage 2
+- `entrypoints/student_work_by_status.content.ts`: isByStatusRoute 630, scanStudentWorkByStatus 630, clearPendingScan 46, scheduleScan 46, <static_initializer> 2, getUniqueEventName 2, startSidecar 1, main 1, createLocationWatcher 1, <instance_members_initializer> 1, ContentScriptContext 1, get signal 1, onInvalidated 1, stopOldScripts 1, listenForNewerScripts 1
+- `src/core/acquire/download-url.ts`: normalizePath 379, appendAuth 248, toDownloadUrlFrom 248, buildDriveDownloadUrlFrom 170, extractDriveFileId 132
+- `src/engines/v2/engine-v2.ts`: splitApiFiles 195, discoverFiles 83, detectFlags 81, ingestPost 80, renderFlagForPost 80, planPlacementForPost 80, extractFileNode 38, toScannedFile 37, isRelevantNode 35, getTrackedPosts 21, handleMutations 18, resolveAffectedPosts 18, getPlacementDecisions 18, getFlagDecisions 18, collectTouchedPosts 12, fullScan 8, stampPostsGoogleDidNotMark 8, renderDetectedFlags 8, scheduleDeepValidation 8, planPlacements 8, renderPlacedButtons 8, <instance_members_initializer> 3, EngineV2 3, runDeepValidation 3, buildFileMap 3, buildPostFilesMap 3, recordRenderedButtons 3, cleanupAndWirePosts 3, keysOf 3, init 2, handleCorrection 2, recheckShownPage 1, dropApiFiles 1, waitForContentReady 1, targetedScan 0, renderAffectedPosts 0
+- `src/detect/structure/file-link.ts`: unwrap 204, parseFileLink 204, fileLinkOf 204, findFileElements 99, fileTitleOf 38
+- `entrypoints/student_work_sidecar.content.ts`: scanStudentWorkLinks 630, clearPendingScan 46, scheduleScan 46, <static_initializer> 2, getUniqueEventName 2, startSidecar 1, main 1, createLocationWatcher 1, <instance_members_initializer> 1, ContentScriptContext 1, get signal 1, onInvalidated 1, stopOldScripts 1, listenForNewerScripts 1
+- `src/v2/decision/keyword-loader.ts`: touchActivity 166, getCommentKeywords 83, getEditedKeywords 83, detectPageLanguage 81, getShortLang 81, preloadKeywords 81
+- `src/v2/decision/file-placement.ts`: getFileIdAttr 122, countSingleButtonEligibleFiles 113, computePlacement 80, getInjectedAttr 39, safeCssEscape$1 15, isAlreadyPlaced 15, buildReasonCodes 6, findAnchorForFile 5, downloadAllInsertionPoint 1, findAnchorForHeader 1, findHeaderAnchor 1, boxAroundFiles 0
+- `src/adapters/dom/mutation-observer-dom-port.ts`: batchMatches 229, dispatch 69, observe 4, ensureObserver 4, getPageDomPort 2, <instance_members_initializer> 1, MutationObserverDomPort 1, getPageDomPort 1, getPageDomPort 1
+- `src/engines/engine-registry.ts`: getActiveEngines 91, getEnginesByNames 91, getPrimaryEngine 89, getMode 10, register 4, <instance_members_initializer> 1, <instance_members_initializer> 1, <instance_members_initializer> 1, <instance_members_initializer> 1, <instance_members_initializer> 1, setMode 1, setModeChangeCallback 1, getSummary 1
+- `src/v2/render/button-renderer.ts`: safeCssEscape 71, findGroupButton 66, syncDownloadAllCount 33, removeStaleButtons 33, setupDelegatedClickHandler 33, hasPlacedButton 6, recordPlaced 6, insertAtPosition 6, renderButton 5, detectDarkMode 3, renderBatch 3, renderDownloadAllButton 1, indexPlacedButtons 0, removeAllV2Buttons 0
+- `src/v2/render/flag-renderer.ts`: renderFlagBadge 79, removeFlagArtifacts 70, restorePostAnchoring 68, ensurePostAnchored 11, applyDirection 11, isDarkMode 11, applyFlagToggle 5, buildOverlay 2, readBorderRadius 2, buildEditedBadge 1, commentLabel 0, buildCommentBadge 0, buildBothBadge 0
+- `src/v2/repair/deep-validator.ts`: zoneOrder 72, isUnstable 54, validatePost 25, zoneToPriority 25, createInstabilityTracker 3, validateBatch 3, clear 1
+- `?`: __esmMin 114, __exportAll 21, __commonJSMin 4, __esmMin 2, __esmMin 2, __esmMin 2, __esmMin 2, __esmMin 2, __esmMin 2, __esmMin 1, __exportAll 1, defineContentScript 1, __exportAll 1, defineContentScript 1, __exportAll 1, defineContentScript 1, __exportAll 1, defineContentScript 1, __exportAll 1, defineContentScript 1, __exportAll 1, defineContentScript 1, __exportAll 1, defineContentScript 1, defineContentScript 1
+- `src/strategies/detect/api-detector.ts`: observe 81, usableSnapshotFor 81, <instance_members_initializer> 2, ApiDetector 2, reset 1
+- `src/bus/event-bus.ts`: subscribersOf 82, publish 77, subscribe 5, createEventBus 1
+- `src/core/name/sanitize.ts`: stripPathCharacters 38, toPortableFileName 38, sanitizeFileName 38, collapseRepeats 38
+- `entrypoints/content/detection-keywords.ts`: parseUnicodeInteger 46, hasDatePattern 45, parseWordNumber 40, unicodeDigitToInt 12, keywordTableFor 4, getCommentKeywords$1 2, getEditedKeywords$1 2
+- `src/detect/structure/post-root.ts`: postIdOf 93, clearFoundPosts 6, stampFoundPosts 6
+- `src/v2/orchestrator/orchestrator.ts`: syncClassroomButton 18, getTrackedPosts 18, getFlagDecisions 18, getPlacementDecisions 18, publishCycleTopics 18, getBus 4, handleViewChange 2, orchestrator 1, <instance_members_initializer> 1, start 1, stopShadowComparison 1, setupDomObserver 1, constructRoles 1, abortCurrentPage 1
+- `src/engines/v3/engine-v3.ts`: handleMutations 18, getTrackedPosts 18, getPlacementDecisions 18, getFlagDecisions 18, applyApiFileReconciliation 18, init 3, isStudentWorkView 2, <instance_members_initializer> 2, EngineV3 2, refreshApiSnapshot 1, rescanCorroboratedFlags 1, runApiCorroborationPass 1
+- `src/v2/decision/download-url.ts`: getPageAuthUser 43, resolveDownloadUrl 43
+- `src/v2/decision/placement-recipes.ts`: getRecipe 83
+- `src/detect/keyword/keyword-detector.ts`: observe 81, <instance_members_initializer> 1
+- `src/decide/decide-flags.ts`: decideFlags 81
+- `src/v2/decision/flag-scoring.ts`: scoreFlagsForPost 81
+- `src/v2/render/flag-styles.ts`: injectFlagStyles 79
+- `src/v2/selectors/selector-registry.ts`: candidate 71, createHeaderScorer 2, createPostScorer 1, createFileAnchorScorer 1, createCommentFlagScorer 1, createDateContainerScorer 1, createExclusionScorer 1
+- `src/core/acquire/resolve-target.ts`: parse 38, accountFromUrl 38, kindFromUrl 1
+- `src/v2/render/download-all-controller.ts`: setGroupApiFiles 35, isGroupRunBusy 33, installDownloadAllController 2, runDownloadAllForActiveMode 1, trackClick 1
+- `src/ui/download-button/button.ts`: scopeOf 13, template 6, createDownloadButton 6, getDownloadButtonState 6, setCancelable 6, setDownloadButtonState 6, setName 6, span 5, fileWords 5, settleOnCard 5, isSentence 5, groupWords 1, setProgress 1
+- `src/v2/render/download-controller.ts`: ensurePostClickWiring 33, wireClicks 33, wireDownloadPath 2, onSettled 1, setDownloadAllHandler 1
+- `src/roles/detect-engine.ts`: toFileRef 42, onScanComplete 18, <instance_members_initializer> 1, DetectEngine 1
+- `src/v2/telemetry/performance-monitor.ts`: startTimer 28, stopTimer 28, <instance_members_initializer> 3, reset 1
+- `src/ui/download-button/header-place.ts`: isClipBox 18, overlaps 8, textNodes 5, isCut 4, hasText 4, withoutRoom 3, postAround 2, inRow 2, put 2, findMenu 1, planPlace 1, ownLine 1, leavesText 1, fits 1, changedPlace 1, measure 1, placeInHeader 1, start 1, isRow 1, isOutOfFlow 1, placeAfterTitle 0, lastTextStart 0, findMenuBefore 0, noRoom 0
+- `src/v2/telemetry/budget-controller.ts`: _addCpuTime 11, recordFastPass 8, updatePostCount 8, isHardCapHit 8, _addViolation 7, _escalateThrottle 4, <instance_members_initializer> 3, recordDeepPass 3, <static_initializer> 1, reset 1
+- `src/core/detect/numerals.ts`: parseCountChip 52
+- `src/engines/engine-base.ts`: getEngineBase 40, loadEngineBase 2, applyStoredEngineBase 1, applyStoredEngineBase 1, applyStoredEngineBase 1, applyStoredEngineBase 1, applyStoredEngineBase 1
+- `src/v2/context/route-classifier.ts`: onPossibleUrlChange 36, checkUrlChange 3, classifyRoute 1, isClassroomUrl 1, routeKeyOf 1, <instance_members_initializer> 1, RouteWatcher 1, start 1, nav.addEventListener.signal.signal 0
+- `entrypoints/v2_bootstrap.content.ts`: main 20, mark 5, onFlagChange 3, <static_initializer> 2, getUniqueEventName 2, onEnabledChange 1, createLocationWatcher 1, <instance_members_initializer> 1, ContentScriptContext 1, get signal 1, onInvalidated 1, stopOldScripts 1, listenForNewerScripts 1
+- `src/core/name/type-labels.ts`: getTypeLabels 38
+- `src/core/name/strip.ts`: stripTrailingTypeLabel 38
+- `src/v2/render/ui-text.ts`: word 16, cancel 6, download 5, setUiTranslator 2, edited 2, setUiTranslator 1, setUiTranslator 1, setUiTranslator 1, wordOr 1, filesLabel 1, postButtonLabel 1, classButtonLabel 0, commentsLabel 0
+- `src/engines/v3/api/config.ts`: readBrandNames 18, isApiConfigured 18
+- `entrypoints/utils/language-controller.ts`: getCurrentLanguage 2, getCurrentLanguage 2, getCurrentLanguage 2, getCurrentLanguage 2, getCurrentLanguage 2, getCurrentLanguage 2, getCurrentLanguage 2, languageController 1, <instance_members_initializer> 1, initialize 1, languageController 1, <instance_members_initializer> 1, initialize 1, languageController 1, <instance_members_initializer> 1, initialize 1, languageController 1, <instance_members_initializer> 1, initialize 1, languageController 1, <instance_members_initializer> 1, initialize 1, languageController 1, <instance_members_initializer> 1, initialize 1, languageController 1, <instance_members_initializer> 1, initialize 1
+- `src/v2/selectors/selector-scorer.ts`: getEffectiveScore 12, queryAll 8, <instance_members_initializer> 6, SelectorScorer 6, queryOne 1
+- `entrypoints/content/mode-gate.ts`: apply 2, apply 2, apply 2, apply 2, suppressesV1 1, onEngineModeChange 1, suppressedFrom 1, safeCb 1, gateV1Stack 1, start 1, suppressesV1 1, onEngineModeChange 1, suppressedFrom 1, safeCb 1, gateV1Stack 1, start 1, suppressesV1 1, onEngineModeChange 1, suppressedFrom 1, safeCb 1, gateV1Stack 1, start 1, suppressesV1 1, onEngineModeChange 1, suppressedFrom 1, safeCb 1, gateV1Stack 1, start 1
+- `src/engines/v3/api/route-context.ts`: resolveClassroomApiRouteContext 18, resolveAuthUser 11
+- `src/v2/render/classroom-download-controller.ts`: ensureClassroomButton 18, removeClassroomButton 8, installClassroomDownloadController 2, findClassTitle 0
+- `entrypoints/utils/analytics/storage.ts`: loadConfig 2, getCancelHoldDelayMs 2, loadConfig 2, getCancelHoldDelayMs 2, loadConfig 2, getCancelHoldDelayMs 2, loadConfig 2, getCancelHoldDelayMs 2, storageGet 1, storageGet 1, storageGet 1, storageGet 1
+- `src/roles/compute-engine.ts`: onDecisionsComputed 18, <instance_members_initializer> 1, ComputeEngine 1
+- `src/engines/engine-profile.ts`: profileOf 8, isEngineMode 2, isEngineMode 1, profileOf 1, isEngineMode 1, profileOf 1, isEngineMode 1, profileOf 1, isEngineMode 1, profileOf 1, resolveStoredMode 1
+- `src/engines/v3/api/capability.ts`: isGoogleChromeBrand 18
+- `src/v2/repair/correction-queue.ts`: <instance_members_initializer> 3, CorrectionQueue 3, enqueue 2, _resort 2, _addHistory 2, setHandler 1, flush 1, enqueueAll 1, process 1, scheduleProcessing 1
+- `entrypoints/content/i18n.ts`: t 17
+- `src/ui/settings/store.ts`: coerce 11, loadSettings 2, migrateRawSettings 1, storage 1, watchSettings 1
+- `src/engines/auto/page-fallback.ts`: state 2, state 2, state 2, state 2, isPageOnFallback 1, onPageFallbackChange 1, isPageOnFallback 1, onPageFallbackChange 1, isPageOnFallback 1, onPageFallbackChange 1, isPageOnFallback 1, onPageFallbackChange 1
+- `entrypoints/comment_frame.content.ts`: stopCommentsFeature 2, <static_initializer> 2, getUniqueEventName 2, applyCommentsFlagState 1, applyCombinedFlagState 1, main 1, createLocationWatcher 1, <instance_members_initializer> 1, ContentScriptContext 1, get signal 1, onInvalidated 1, stopOldScripts 1, listenForNewerScripts 1
+- `entrypoints/edited_frame.content.ts`: stopEditedFeature 2, <static_initializer> 2, getUniqueEventName 2, applyEditedFlagState 1, applyCombinedFlagState 1, main 1, createLocationWatcher 1, <instance_members_initializer> 1, ContentScriptContext 1, get signal 1, onInvalidated 1, stopOldScripts 1, listenForNewerScripts 1
+- `entrypoints/celebration.content.ts`: start 3, <static_initializer> 2, getUniqueEventName 2, main 1, createLocationWatcher 1, <instance_members_initializer> 1, ContentScriptContext 1, get signal 1, onInvalidated 1, stopOldScripts 1, listenForNewerScripts 1
+- `src/v2/orchestrator/mode-controller.ts`: readStoredChoice 5, initModeController 3, readMode 3, isValidMode 1, isValidMode 1, isValidMode 1, isValidMode 1
+- `src/ui/download-button/icons.ts`: asUrl 3, asUrl 3, asUrl 3, asUrl 3, asUrl 3
+- `entrypoints/download_all.content.ts`: stopDownloadAllFeature 2, <static_initializer> 2, getUniqueEventName 2, main 1, createLocationWatcher 1, <instance_members_initializer> 1, ContentScriptContext 1, get signal 1, onInvalidated 1, stopOldScripts 1, listenForNewerScripts 1
+- `entrypoints/content/reduce-motion.ts`: installReduceMotion 2, applyReduceMotionClass 1, isOn 1, installReduceMotion 1, applyReduceMotionClass 1, isOn 1, installReduceMotion 1, applyReduceMotionClass 1, isOn 1, installReduceMotion 1, applyReduceMotionClass 1, isOn 1
+- `src/core/detect/action-buttons.ts`: findActionButtonPattern 13
+- `src/engines/auto/auto-engine.ts`: createDriver 4, createAutoEngine 2, isAutoChoice 2, stopChecks 2, active 1, viewReady 1, createStorage 1, pageLacksButtons 0, isShown 0
+- `entrypoints/content/flags.ts`: subscribeToGlobalState 1, handleState 1, subscribeToGlobalState 1, handleState 1, subscribeToGlobalState 1, handleState 1, subscribeToGlobalState 1, handleState 1, subscribeToGlobalState 1, handleState 1, subscribeToGlobalState 1, handleState 1
+- `entrypoints/content/index.ts`: <static_initializer> 2, getUniqueEventName 2, main 1, createLocationWatcher 1, <instance_members_initializer> 1, ContentScriptContext 1, get signal 1, onInvalidated 1, stopOldScripts 1, listenForNewerScripts 1
+- `entrypoints/utils/analytics/constants.ts`: resolveManifestHomepageUrl 1, normalizeBaseUrl 1, resolveManifestHomepageUrl 1, normalizeBaseUrl 1, resolveManifestHomepageUrl 1, normalizeBaseUrl 1, resolveManifestHomepageUrl 1, normalizeBaseUrl 1, resolveManifestHomepageUrl 1, normalizeBaseUrl 1
+- `src/core/i18n/resolve.ts`: normalizeLanguageTag 4, expandLanguageCandidates 4
+- `src/history/download-stats.ts`: loadDownloadStats 2, createEmptyStats 1, makeInstallId 1, storage$1 1, storageGet 1, watchDownloadStats 1
+- `entrypoints/content/translations/completeness.ts`: applyCompletenessPatch 1, applyCompletenessPatch 1, applyCompletenessPatch 1, applyCompletenessPatch 1, applyCompletenessPatch 1, applyCompletenessPatch 1, applyCompletenessPatch 1
+- `entrypoints/content/translations/button-words.ts`: applyButtonWords 1, applyButtonWords 1, applyButtonWords 1, applyButtonWords 1, applyButtonWords 1, applyButtonWords 1, applyButtonWords 1
+- `src/v2/orchestrator/settings-sync.ts`: isOn$1 4, installSettingsSync 3
+- `src/ui/download-button/sheet.ts`: injectButtonSheet 6
+- `src/engines/v3/api/classroom-api-client.ts`: <instance_members_initializer> 3, GoogleClassroomApiClient 3
+- `src/engines/v3/api/cache.ts`: <instance_members_initializer> 3, ClassroomApiSnapshotCache 2, ClassroomApiRateLimiter 1
+- `src/engines/v3/api/discovery-service.ts`: createDefaultApiDiscoveryService 2, <instance_members_initializer> 2, ClassroomApiDiscoveryService 2
+- `src/engines/index.ts`: EngineV1 1, EngineV2 1, EngineV3 1, EngineV4 1, engineRegistry 1
+- `entrypoints/content/observers.ts`: stopCQDInternal 2, isGoogleClassroom 1, startCQD 1
+- `src/adapters/bridge/runtime-bridge.ts`: createPageRuntimeBridge 2, subscribe 1, onResponse 1
+- `src/v2/debug/debug-panel.ts`: initDebugPanel 3, <instance_members_initializer> 1
+- `src/engines/canonical-id.ts`: toCanonicalDriveId 1, driveFileKeys 1, googleDriveIdFromUrl 1, query 1
+- `entrypoints/content/message-handler.ts`: recomputeEffectiveStateFromFlags 1, setupMessageListeners 1, initContentScript 1
+- `src/engines/v3/api/runtime-bridge.ts`: publishStudentWorkApiSnapshot 1, <instance_members_initializer> 1, CourseInventoryService 1
+- `entrypoints/content/state.ts`: setDesiredEnabled 1, setGlobalEnabled 1
+- `src/engines/v3/api/token-provider.ts`: <instance_members_initializer> 1, InteractiveConsentTokenProvider 1
+- `src/engines/v4/engine-v4.ts`: <instance_members_initializer> 1, EngineV4 1
+- `src/roles/render-engine.ts`: <instance_members_initializer> 1, RenderEngine 1
+- `src/roles/harden-engine.ts`: <instance_members_initializer> 1, HardenEngine 1
+- `src/v2/orchestrator/bridge-relay.ts`: wireBridgeRelay 2
+- `src/engines/router/router-shadow.ts`: createShadowRouter 2
+- `src/engines/v1/engine-v1.ts`: <instance_members_initializer> 1
+- `src/detect/structural/structural-detector.ts`: <instance_members_initializer> 1
+- `src/compare/compare-instrumentation.ts`: <instance_members_initializer> 1
+- `src/v2/render/context-lost-notice.ts`: showContextLostNotice 1
+- `entrypoints/content/file-meta.ts`: extractCourseTitle 1
+- `src/engines/router/router-stats.ts`: createRouterStats 1
+- `entrypoints/utils/analytics.ts`: Analytics 1
+
+## legacy: 653 functions, calls per page
+
+- `src/core/detect/matching.ts`: comparisonTokens 315603, comparisonTokens 315203, matchesNormalizedKeyword 162820, matchesNormalizedKeyword 158534, hasUnspacedScriptChar 94654, hasUnspacedScriptChar 34003
+- `src/core/detect/normalize.ts`: normalizeText 182394, normalizeForComparison 171300, normalizeText 170632, normalizeForComparison 167979, normalizeText 13, normalizeForComparison 13
+- `entrypoints/content/smart-detector.ts`: acceptNode 28655, findEditedKeyword 8098, extractAriaLabels 706, executeEditedLayer1 706, executeEditedLayer2 706, executeEditedLayer3 706, executeEditedLayer4 706, detectEdited 706, expandParentContext 61
+- `entrypoints/content/detection-keywords.ts`: isExcludedEditedPattern 4647, keywordTableFor 2118, getEditedKeywords 2118, isExcludedCommentPattern 1811, hasDatePattern 642, keywordTableFor 381, getCommentKeywords 381, parseUnicodeInteger 93, unicodeDigitToInt 13, parseWordNumber 2
+- `entrypoints/content/smart-detector-comments.ts`: acceptNode 5659, isActionButton 1673, containsCommentKeyword 1673, executeLayer0_DOMTruth 127, detectComments 127, executeLayer1_AccessibilityScan 124, executeLayer2_ButtonHeuristic 124, executeLayer3_GoldenSelectors 124, executeLayer4_NuclearScan 124, extractCount 93
+- `entrypoints/content/post-card-utils.ts`: isIgnoredInternalStreamItemElement 4527, isActualPostCard 2832, isIgnoredInternalStreamItemElement 790, isActualPostCard 503, queryPostCards 76, queryPostCards 21
+- `src/core/i18n/resolve.ts`: normalizeLanguageTag 2122, expandLanguageCandidates 2122, normalizeLanguageTag 381, expandLanguageCandidates 381, resolveLanguage 1
+- `src/student_work/url-classifier.ts`: splitPathSegments 658, stripAuthUserPrefix 658, hasStudentWorkBasePath 658, isStudentWorkRoute 658, splitPathSegments 76, stripAuthUserPrefix 76, hasStudentWorkBasePath 76, isStudentWorkRoute 76, splitPathSegments 21, stripAuthUserPrefix 21, hasStudentWorkBasePath 21, isStudentWorkRoute 21
+- `src/adapters/dom/mutation-observer-dom-port.ts`: batchMatches 1758, dispatch 168, observe 11, ensureObserver 11, getPageDomPort 2, getPageDomPort 2, getPageDomPort 2, getPageDomPort 2, <instance_members_initializer> 1, MutationObserverDomPort 1, getPageDomPort 1, getPageDomPort 1, getPageDomPort 1
+- `entrypoints/student_work_by_status.content.ts`: isByStatusRoute 658, scanStudentWorkByStatus 658, clearPendingScan 48, scheduleScan 48, <static_initializer> 2, getUniqueEventName 2, startSidecar 1, main 1, createLocationWatcher 1, <instance_members_initializer> 1, ContentScriptContext 1, get signal 1, onInvalidated 1, stopOldScripts 1, listenForNewerScripts 1
+- `src/engines/engine-registry.ts`: getActiveEngines 347, getEnginesByNames 347, getPrimaryEngine 345, register 4, getMode 2, <instance_members_initializer> 1, <instance_members_initializer> 1, <instance_members_initializer> 1, <instance_members_initializer> 1, <instance_members_initializer> 1, setMode 1, setModeChangeCallback 1, getSummary 1
+- `entrypoints/content/i18n.ts`: t 720, getCurrentCachedLanguage 127, getCurrentCachedLanguage 76, t 16, t 2, _detectLanguageDirectInternal 1, t 1
+- `entrypoints/download_all.content.ts`: registerButtonsInSubtree 654, cleanupRemovedButtons 76, scheduleRefresh 50, handleButtonAttributeMutations 27, flush 21, markGroupDirty 20, registerSingleButton 12, findGroupRoot 9, ensureButtonRegistered 8, getCanonicalFileKey 7, normalizeFileButtons 6, updateGroupState 4, <static_initializer> 2, getUniqueEventName 2, scrollHandler 2, main 1, startDownloadAllFeature 1, stopDownloadAllFeature 1, isPostCollapsed 1, findHeaderContainer 1, ensureDownloadAllButton 1, applyInitialAccordionVisibility 1, safeSetDirection 1, getPageDirection 1, createLocationWatcher 1, <instance_members_initializer> 1, ContentScriptContext 1, get signal 1, onInvalidated 1, stopOldScripts 1, listenForNewerScripts 1, getPrimaryButton 0
+- `entrypoints/content/both-badge.ts`: upgradeCombinedBadge 706, upgradeCombinedBadge 127
+- `entrypoints/student_work_sidecar.content.ts`: scanStudentWorkLinks 658, clearPendingScan 48, scheduleScan 48, <static_initializer> 2, getUniqueEventName 2, startSidecar 1, main 1, createLocationWatcher 1, <instance_members_initializer> 1, ContentScriptContext 1, get signal 1, onInvalidated 1, stopOldScripts 1, listenForNewerScripts 1
+- `entrypoints/content/observers.ts`: isGoogleClassroom 77, injectSingleFileButtons 75, scanForAttachments 75, handleMutations 48, hasInjectedButton 38, scheduleScan 37, getDistinctRoots 34, hasAttachmentSignals 25, resolveAttachmentContainer 25, setupObservers 1, applyEffectiveState 1, startCQDInternal 1, stopCQDInternal 1, startCQD 1
+- `src/bus/event-bus.ts`: subscribersOf 213, publish 208, subscribe 5, createEventBus 1
+- `src/v2/orchestrator/orchestrator.ts`: syncClassroomButton 70, getTrackedPosts 69, getFlagDecisions 69, getPlacementDecisions 69, publishCycleTopics 69, getBus 4, handleViewChange 2, orchestrator 1, <instance_members_initializer> 1, start 1, stopShadowComparison 1, setupDomObserver 1, constructRoles 1, abortCurrentPage 1
+- `src/engines/v1/engine-v1.ts`: handleMutations 69, getTrackedPosts 69, getPlacementDecisions 69, getFlagDecisions 69, <instance_members_initializer> 1, init 1
+- `entrypoints/edited_frame.content.ts`: isStudentWorkPage 76, scanForEditedPosts 76, getPageDirection 76, <static_initializer> 2, getUniqueEventName 2, applyEditedFlagState 1, applyCombinedFlagState 1, main 1, startEditedFeature 1, stopEditedFeature 1, createLocationWatcher 1, <instance_members_initializer> 1, ContentScriptContext 1, get signal 1, onInvalidated 1, stopOldScripts 1, listenForNewerScripts 1
+- `?`: __esmMin 115, __exportAll 21, __commonJSMin 4, __esmMin 2, __esmMin 2, __esmMin 2, __esmMin 2, __esmMin 2, __esmMin 2, __esmMin 1, __exportAll 1, defineContentScript 1, __exportAll 1, defineContentScript 1, __exportAll 1, defineContentScript 1, __exportAll 1, defineContentScript 1, __exportAll 1, defineContentScript 1, __exportAll 1, defineContentScript 1, __exportAll 1, defineContentScript 1, defineContentScript 1
+- `src/ui/download-button/sheet.ts`: scopeOf 16, injectButtonSheet 8, template 8, createDownloadButton$1 8, getDownloadButtonState 8, setCancelable 8, fileWords 8, setDownloadButtonState 8, setName 8, settleOnCard 8, isSentence 8, scopeOf 5, span 3, getDownloadButtonState 2, setCancelable 2, groupWords 2, setDownloadButtonState 2, setName 2, setProgress 2, injectButtonSheet 1, span 1, template 1, createDownloadButton 1
+- `entrypoints/content/theme.ts`: isTransparent 50, isPageDark 8, getEffectiveBackgroundColor 8, parseBrightness 8, isTransparent 5, isTransparent 3, isPageDark 1, getEffectiveBackgroundColor 1, parseBrightness 1, isPageDark 0, getEffectiveBackgroundColor 0, parseBrightness 0
+- `entrypoints/comment_frame.content.ts`: isStudentWorkPage 21, scanForComments 21, getPageDirection 21, <static_initializer> 2, getUniqueEventName 2, applyCommentsFlagState 1, applyCombinedFlagState 1, main 1, startCommentsFeature 1, stopCommentsFeature 1, createLocationWatcher 1, <instance_members_initializer> 1, ContentScriptContext 1, get signal 1, onInvalidated 1, stopOldScripts 1, listenForNewerScripts 1, createOverlay 0
+- `src/v2/render/classroom-download-controller.ts`: removeClassroomButton 70, installClassroomDownloadController 2
+- `src/v2/selectors/selector-registry.ts`: candidate 71
+- `src/roles/detect-engine.ts`: onScanComplete 69, <instance_members_initializer> 1, DetectEngine 1
+- `src/roles/compute-engine.ts`: onDecisionsComputed 69, <instance_members_initializer> 1, ComputeEngine 1
+- `entrypoints/content/url-utils.ts`: extractDriveUrlFromAnchor 29, getAuthUser 8, toDownloadUrl 8, appendAuth 8
+- `src/v2/render/ui-text.ts`: word 16, download 8, cancel 8, word 7, wordOr 2, cancel 2, filesLabel 2, postButtonLabel 2, setUiTranslator 2, setUiTranslator 1, setUiTranslator 1, setUiTranslator 1
+- `src/v2/context/route-classifier.ts`: onPossibleUrlChange 39, checkUrlChange 3, classifyRoute 1, isClassroomUrl 1, routeKeyOf 1, <instance_members_initializer> 1, RouteWatcher 1, start 1, nav.addEventListener.signal.signal 0
+- `entrypoints/content/state.ts`: setScanTimeoutId 41, setDesiredEnabled 1, setEffectiveEnabled 1, setInitialized 1, setGlobalEnabled 1
+- `entrypoints/content/pulse-effect.ts`: findDate 13, markTargetElements 13, findComment 11, findComment 2, markTargetElements 2, findDate 2
+- `entrypoints/v2_bootstrap.content.ts`: main 21, mark 5, onFlagChange 3, <static_initializer> 2, getUniqueEventName 2, onEnabledChange 1, createLocationWatcher 1, <instance_members_initializer> 1, ContentScriptContext 1, get signal 1, onInvalidated 1, stopOldScripts 1, listenForNewerScripts 1
+- `entrypoints/utils/language-controller.ts`: getCurrentLanguage 2, getCurrentLanguage 2, getCurrentLanguage 2, getCurrentLanguage 2, getCurrentLanguage 2, getCurrentLanguage 2, getCurrentLanguage 2, languageController 1, <instance_members_initializer> 1, initialize 1, languageController 1, <instance_members_initializer> 1, initialize 1, languageController 1, <instance_members_initializer> 1, initialize 1, languageController 1, <instance_members_initializer> 1, initialize 1, languageController 1, <instance_members_initializer> 1, initialize 1, languageController 1, <instance_members_initializer> 1, initialize 1, languageController 1, <instance_members_initializer> 1, initialize 1
+- `entrypoints/content/mode-gate.ts`: apply 2, apply 2, apply 2, apply 2, suppressesV1 1, onEngineModeChange 1, suppressedFrom 1, safeCb 1, gateV1Stack 1, start 1, suppressesV1 1, onEngineModeChange 1, suppressedFrom 1, safeCb 1, gateV1Stack 1, start 1, suppressesV1 1, onEngineModeChange 1, suppressedFrom 1, safeCb 1, gateV1Stack 1, start 1, suppressesV1 1, onEngineModeChange 1, suppressedFrom 1, safeCb 1, gateV1Stack 1, start 1
+- `src/core/name/sanitize.ts`: stripPathCharacters 8, toPortableFileName 8, sanitizeFileName 8, collapseRepeats 8
+- `entrypoints/utils/analytics/storage.ts`: loadConfig 2, getCancelHoldDelayMs 2, loadConfig 2, getCancelHoldDelayMs 2, loadConfig 2, getCancelHoldDelayMs 2, loadConfig 2, getCancelHoldDelayMs 2, storageGet 1, storageGet 1, storageGet 1, storageGet 1
+- `entrypoints/content/file-meta.ts`: extractCourseTitle 8, extractFileMeta 8, extractCourseTitle 1
+- `src/ui/settings/store.ts`: coerce 11, loadSettings 2, migrateRawSettings 1, storage 1, watchSettings 1
+- `entrypoints/content/reduce-motion.ts`: installReduceMotion 2, applyReduceMotionClass 1, isOn 1, installReduceMotion 1, applyReduceMotionClass 1, isOn 1, installReduceMotion 1, applyReduceMotionClass 1, isOn 1, installReduceMotion 1, applyReduceMotionClass 1, isOn 1, installReduceMotion 1, applyReduceMotionClass 1, isOn 1
+- `entrypoints/content/button-factory.ts`: createDownloadButton 8, injectButtonIntoAttachment 8
+- `entrypoints/celebration.content.ts`: start 3, <static_initializer> 2, getUniqueEventName 2, main 1, createLocationWatcher 1, <instance_members_initializer> 1, ContentScriptContext 1, get signal 1, onInvalidated 1, stopOldScripts 1, listenForNewerScripts 1
+- `src/v2/orchestrator/mode-controller.ts`: readStoredChoice 5, initModeController 3, readMode 3, isValidMode 1, isValidMode 1, isValidMode 1, isValidMode 1
+- `src/ui/download-button/icons.ts`: asUrl 3, asUrl 3, asUrl 3, asUrl 3, asUrl 3
+- `entrypoints/content/flags.ts`: createEditedBadge 2, subscribeToGlobalState 1, handleState 1, subscribeToGlobalState 1, handleState 1, subscribeToGlobalState 1, handleState 1, subscribeToGlobalState 1, handleState 1, subscribeToGlobalState 1, handleState 1, subscribeToGlobalState 1, handleState 1, createCommentBadge 0
+- `src/ui/download-button/header-place.ts`: isClipBox 4, textNodes 1, hasText 1, findMenu 1, postAround 1, inRow 1, put 1, overlaps 1, isCut 1, withoutRoom 1, placeInHeader 1, isRow 0, isOutOfFlow 0, planPlace 0, ownLine 0, leavesText 0, fits 0, changedPlace 0, measure 0, start 0
+- `src/core/detect/action-buttons.ts`: findActionButtonPattern 13
+- `src/engines/auto/auto-engine.ts`: createDriver 4, createAutoEngine 2, isAutoChoice 2, stopChecks 2, active 1, viewReady 1, createStorage 1
+- `entrypoints/content/index.ts`: <static_initializer> 2, getUniqueEventName 2, main 1, createLocationWatcher 1, <instance_members_initializer> 1, ContentScriptContext 1, get signal 1, onInvalidated 1, stopOldScripts 1, listenForNewerScripts 1
+- `src/engines/engine-profile.ts`: isEngineMode 2, isEngineMode 1, profileOf 1, isEngineMode 1, profileOf 1, isEngineMode 1, profileOf 1, isEngineMode 1, profileOf 1, resolveStoredMode 1
+- `entrypoints/utils/analytics/constants.ts`: resolveManifestHomepageUrl 1, normalizeBaseUrl 1, resolveManifestHomepageUrl 1, normalizeBaseUrl 1, resolveManifestHomepageUrl 1, normalizeBaseUrl 1, resolveManifestHomepageUrl 1, normalizeBaseUrl 1, resolveManifestHomepageUrl 1, normalizeBaseUrl 1
+- `src/engines/auto/page-fallback.ts`: state 1, onPageFallbackChange 1, state 1, onPageFallbackChange 1, state 1, onPageFallbackChange 1, state 1, onPageFallbackChange 1
+- `src/shared/drive-endpoint.ts`: buildDriveDownloadUrl 8
+- `src/core/name/type-labels.ts`: getTypeLabels 8
+- `src/core/name/strip.ts`: stripTrailingTypeLabel 8
+- `src/core/name/verify.ts`: fileNameExtension 8
+- `src/history/download-stats.ts`: loadDownloadStats 2, createEmptyStats 1, makeInstallId 1, storage$1 1, storageGet 1, watchDownloadStats 1
+- `entrypoints/content/translations/completeness.ts`: applyCompletenessPatch 1, applyCompletenessPatch 1, applyCompletenessPatch 1, applyCompletenessPatch 1, applyCompletenessPatch 1, applyCompletenessPatch 1, applyCompletenessPatch 1
+- `entrypoints/content/translations/button-words.ts`: applyButtonWords 1, applyButtonWords 1, applyButtonWords 1, applyButtonWords 1, applyButtonWords 1, applyButtonWords 1, applyButtonWords 1
+- `src/engines/engine-base.ts`: loadEngineBase 2, applyStoredEngineBase 1, applyStoredEngineBase 1, applyStoredEngineBase 1, applyStoredEngineBase 1, applyStoredEngineBase 1
+- `src/v2/orchestrator/settings-sync.ts`: isOn$1 4, installSettingsSync 3
+- `src/v2/repair/correction-queue.ts`: <instance_members_initializer> 3, CorrectionQueue 3
+- `src/engines/v2/engine-v2.ts`: <instance_members_initializer> 3, EngineV2 3
+- `src/engines/v3/api/classroom-api-client.ts`: <instance_members_initializer> 3, GoogleClassroomApiClient 3
+- `src/engines/v3/api/cache.ts`: <instance_members_initializer> 3, ClassroomApiSnapshotCache 2, ClassroomApiRateLimiter 1
+- `src/engines/v3/api/discovery-service.ts`: createDefaultApiDiscoveryService 2, <instance_members_initializer> 2, ClassroomApiDiscoveryService 2
+- `src/v2/render/flag-renderer.ts`: applyFlagToggle 5
+- `src/engines/index.ts`: EngineV1 1, EngineV2 1, EngineV3 1, EngineV4 1, engineRegistry 1
+- `entrypoints/content/styles.ts`: injectStyles 1, injectStyles 1, injectStyles 1, injectStyles 1
+- `src/v2/render/download-controller.ts`: wireDownloadPath 2, onSettled 1, setDownloadAllHandler 1
+- `src/v2/render/download-all-controller.ts`: installDownloadAllController 2, runDownloadAllForActiveMode 1, trackClick 1
+- `src/v2/telemetry/budget-controller.ts`: <instance_members_initializer> 3, <static_initializer> 1
+- `src/strategies/detect/api-detector.ts`: <instance_members_initializer> 2, ApiDetector 2
+- `src/engines/v3/engine-v3.ts`: <instance_members_initializer> 2, EngineV3 2
+- `src/adapters/bridge/runtime-bridge.ts`: createPageRuntimeBridge 2, subscribe 1, onResponse 1
+- `src/v2/debug/debug-panel.ts`: initDebugPanel 3, <instance_members_initializer> 1
+- `entrypoints/content/message-handler.ts`: recomputeEffectiveStateFromFlags 1, setupMessageListeners 1, initContentScript 1
+- `entrypoints/content/tab-detector.ts`: isClassworkPost 2, isTopicView 1
+- `src/v2/repair/deep-validator.ts`: createInstabilityTracker 3
+- `src/v2/telemetry/performance-monitor.ts`: <instance_members_initializer> 3
+- `src/ui/download-button/group-view.ts`: groupStateOf 1, showGroup 1
+- `src/v2/decision/exclusion-engine.ts`: buildCompiledRegex 2
+- `src/engines/v3/api/token-provider.ts`: <instance_members_initializer> 1, InteractiveConsentTokenProvider 1
+- `src/engines/v3/api/runtime-bridge.ts`: <instance_members_initializer> 1, CourseInventoryService 1
+- `src/engines/v4/engine-v4.ts`: <instance_members_initializer> 1, EngineV4 1
+- `src/roles/render-engine.ts`: <instance_members_initializer> 1, RenderEngine 1
+- `src/roles/harden-engine.ts`: <instance_members_initializer> 1, HardenEngine 1
+- `src/v2/orchestrator/bridge-relay.ts`: wireBridgeRelay 2
+- `src/engines/router/router-shadow.ts`: createShadowRouter 2
+- `entrypoints/content/icons.ts`: appendSvgFromString 2, appendSvgFromString 0
+- `src/detect/keyword/keyword-detector.ts`: <instance_members_initializer> 1
+- `src/detect/structural/structural-detector.ts`: <instance_members_initializer> 1
+- `src/compare/compare-instrumentation.ts`: <instance_members_initializer> 1
+- `src/core/acquire/resolve-target.ts`: kindFromUrl 1
+- `src/v2/render/context-lost-notice.ts`: showContextLostNotice 1
+- `src/engines/router/router-stats.ts`: createRouterStats 1
+- `entrypoints/utils/analytics.ts`: Analytics 1
+
+## v2: 702 functions, calls per page
+
+- `src/core/detect/matching.ts`: comparisonTokens 99210, matchesNormalizedKeyword 49689, hasUnspacedScriptChar 33162
+- `src/core/detect/normalize.ts`: normalizeText 46817, normalizeForComparison 43117
+- `src/detect/keyword/keyword-scoring.ts`: containsCommentKeyword 1349, isActionButton 1347, findEditedKeyword 1338, commentLayer0_DOMTruth 71, editedLayer1_GoldenSelectors 71, editedLayer2_Semantic 71, editedLayer3_TreeWalker 71, editedLayer4_Exclusion 71, getCombinedCommentKeywords 71, getCombinedEditedKeywords 71, scoreComments 71, scoreEdited 71, commentLayer1_Accessibility 70, commentLayer2_ButtonHeuristic 70, commentLayer3_GoldenSelectors 70, commentLayer4_Nuclear 70, rejectElement 44, extractLabelCount 27, expandParentContext 9, extractCount 5, holdsUserText 0
+- `src/student_work/url-classifier.ts`: splitPathSegments 754, stripAuthUserPrefix 754, hasStudentWorkBasePath 754, isStudentWorkRoute 754
+- `src/v2/decision/exclusion-engine.ts`: isExcludedText 2445, isInExcludedArea 181, getUserContentSelectors 152, applyExclusions 13, buildCompiledRegex 2
+- `src/detect/shared/visible-text.ts`: next 2224, walkVisibleText 141, elementPasses 51, chainPasses 14, isVisible 14
+- `src/detect/structure/shown-page.ts`: hiddenBox 1171, holds 282, isOnHiddenPage 282, findShownPage 9, samePage 2
+- `entrypoints/student_work_by_status.content.ts`: isByStatusRoute 754, scanStudentWorkByStatus 754, clearPendingScan 50, scheduleScan 50, <static_initializer> 2, getUniqueEventName 2, startSidecar 1, main 1, createLocationWatcher 1, <instance_members_initializer> 1, ContentScriptContext 1, get signal 1, onInvalidated 1, stopOldScripts 1, listenForNewerScripts 1
+- `src/v2/selectors/selector-scorer.ts`: getEffectiveScore 962, queryAllCandidates 73, <instance_members_initializer> 7, SelectorScorer 7, queryAll 7, queryOne 1
+- `src/engines/v2/engine-v2.ts`: splitApiFiles 188, discoverFiles 73, ingestPost 71, detectFlags 71, renderFlagForPost 71, planPlacementForPost 71, toScannedFile 49, extractFileNode 44, isRelevantNode 41, getTrackedPosts 23, handleMutations 20, resolveAffectedPosts 20, getPlacementDecisions 20, getFlagDecisions 20, getLastRenderApplied 20, getBudgetSnapshot 20, collectTouchedPosts 14, fullScan 7, stampPostsGoogleDidNotMark 7, renderDetectedFlags 7, scheduleDeepValidation 7, planPlacements 7, renderPlacedButtons 7, runDeepValidation 4, buildFileMap 4, buildPostFilesMap 4, recordRenderedButtons 4, cleanupAndWirePosts 4, keysOf 4, <instance_members_initializer> 3, EngineV2 3, handleCorrection 3, init 2, readySelectorFor 1, recheckShownPage 1, waitForContentReady 1, dropApiFiles 1, targetedScan 0, renderAffectedPosts 0
+- `entrypoints/student_work_sidecar.content.ts`: scanStudentWorkLinks 754, clearPendingScan 50, scheduleScan 50, <static_initializer> 2, getUniqueEventName 2, startSidecar 1, main 1, createLocationWatcher 1, <instance_members_initializer> 1, ContentScriptContext 1, get signal 1, onInvalidated 1, stopOldScripts 1, listenForNewerScripts 1
+- `src/bus/event-bus.ts`: subscribersOf 365, publish 360, subscribe 5, createEventBus 1
+- `src/core/acquire/download-url.ts`: normalizePath 171, appendAuth 130, toDownloadUrlFrom 130, buildDriveDownloadUrlFrom 85, extractDriveFileId 41
+- `src/v2/decision/keyword-loader.ts`: touchActivity 149, getCommentKeywords 74, getEditedKeywords 74, detectPageLanguage 71, getShortLang 71, preloadKeywords 71
+- `src/v2/decision/file-placement.ts`: getFileIdAttr 164, countSingleButtonEligibleFiles 115, computePlacement 71, getInjectedAttr 52, safeCssEscape$1 20, isAlreadyPlaced 20, buildReasonCodes 8, findAnchorForFile 7, downloadAllInsertionPoint 1, findAnchorForHeader 1, findHeaderAnchor 1, boxAroundFiles 0
+- `src/engines/engine-registry.ts`: getActiveEngines 141, getEnginesByNames 141, getPrimaryEngine 139, getMode 9, register 4, <instance_members_initializer> 1, <instance_members_initializer> 1, <instance_members_initializer> 1, <instance_members_initializer> 1, <instance_members_initializer> 1, setMode 1, setModeChangeCallback 1, getSummary 1
+- `src/v2/render/button-renderer.ts`: safeCssEscape 95, findGroupButton 89, syncDownloadAllCount 44, removeStaleButtons 44, setupDelegatedClickHandler 44, hasPlacedButton 8, recordPlaced 8, insertAtPosition 8, renderButton 7, detectDarkMode 4, renderBatch 4, renderDownloadAllButton 1, indexPlacedButtons 0
+- `src/adapters/dom/mutation-observer-dom-port.ts`: batchMatches 258, dispatch 77, observe 4, ensureObserver 4, getPageDomPort 2, <instance_members_initializer> 1, MutationObserverDomPort 1, getPageDomPort 1, getPageDomPort 1
+- `src/detect/structure/file-link.ts`: unwrap 79, parseFileLink 79, fileLinkOf 79, fileTitleOf 44, findFileElements 9
+- `src/v2/repair/deep-validator.ts`: zoneOrder 101, isUnstable 74, validatePost 34, zoneToPriority 34, validateBatch 4, createInstabilityTracker 3, clear 1
+- `src/v2/render/flag-renderer.ts`: renderFlagBadge 70, removeFlagArtifacts 61, restorePostAnchoring 59, ensurePostAnchored 11, applyDirection 11, isDarkMode 11, applyFlagToggle 5, commentLabel 1, buildEditedBadge 1, buildOverlay 1, readBorderRadius 1, buildCommentBadge 0, buildBothBadge 0
+- `entrypoints/content/detection-keywords.ts`: parseUnicodeInteger 59, hasDatePattern 56, parseWordNumber 54, unicodeDigitToInt 10, keywordTableFor 4, getCommentKeywords$1 2, getEditedKeywords$1 2
+- `src/core/name/sanitize.ts`: stripPathCharacters 44, toPortableFileName 44, sanitizeFileName 44, collapseRepeats 44
+- `?`: __esmMin 116, __exportAll 21, __commonJSMin 4, __esmMin 2, __esmMin 2, __esmMin 2, __esmMin 2, __esmMin 2, __esmMin 2, __esmMin 1, __exportAll 1, defineContentScript 1, __exportAll 1, defineContentScript 1, __exportAll 1, defineContentScript 1, __exportAll 1, defineContentScript 1, __exportAll 1, defineContentScript 1, __exportAll 1, defineContentScript 1, __exportAll 1, defineContentScript 1, defineContentScript 1
+- `src/v2/orchestrator/orchestrator.ts`: syncClassroomButton 21, getTrackedPosts 20, getFlagDecisions 20, getPlacementDecisions 20, getLastRenderApplied 20, getBudgetSnapshot 20, publishCycleTopics 20, getBus 4, primary.onCorrectionSeen 3, handleViewChange 2, orchestrator 1, <instance_members_initializer> 1, start 1, stopShadowComparison 1, setupDomObserver 1, constructRoles 1, abortCurrentPage 1
+- `src/v2/telemetry/budget-controller.ts`: _computeAverage 39, getDebounceMs 20, getBudgetSnapshot 20, _computeP95 20, _addCpuTime 10, recordFastPass 7, updatePostCount 7, isHardCapHit 7, _addViolation 6, recordDeepPass 4, <instance_members_initializer> 3, _escalateThrottle 3, <static_initializer> 1, reset 1
+- `src/v2/decision/download-url.ts`: getPageAuthUser 50, resolveDownloadUrl 50
+- `src/ui/download-button/button.ts`: scopeOf 17, template 8, createDownloadButton 8, getDownloadButtonState 8, setCancelable 8, setDownloadButtonState 8, setName 8, fileWords 7, settleOnCard 7, isSentence 7, span 5, groupWords 1, setProgress 1
+- `src/v2/render/download-all-controller.ts`: setGroupApiFiles 45, isGroupRunBusy 44, installDownloadAllController 2, runDownloadAllForActiveMode 1, trackClick 1
+- `src/v2/render/download-controller.ts`: ensurePostClickWiring 44, wireClicks 44, wireDownloadPath 2, onSettled 1, setDownloadAllHandler 1
+- `src/detect/structure/post-root.ts`: postIdOf 86
+- `src/roles/detect-engine.ts`: toFileRef 58, onScanComplete 20, <instance_members_initializer> 1, DetectEngine 1
+- `src/v2/selectors/selector-registry.ts`: candidate 72, createHeaderScorer 2, createPostScorer 1, createFileAnchorScorer 1, createCommentFlagScorer 1, createDateContainerScorer 1, createExclusionScorer 1
+- `src/v2/decision/placement-recipes.ts`: getRecipe 75
+- `src/detect/keyword/keyword-detector.ts`: observe 71, <instance_members_initializer> 1
+- `src/ui/download-button/header-place.ts`: isClipBox 21, overlaps 8, textNodes 7, isCut 5, hasText 5, withoutRoom 4, postAround 3, inRow 3, put 3, leavesText 2, fits 2, findMenu 1, planPlace 1, ownLine 1, changedPlace 1, measure 1, placeInHeader 1, start 1, isRow 1, isOutOfFlow 1, lastTextStart 0, placeAfterTitle 0, findMenuBefore 0, noRoom 0
+- `src/decide/decide-flags.ts`: decideFlags 71
+- `src/v2/decision/flag-scoring.ts`: scoreFlagsForPost 71
+- `src/v2/render/flag-styles.ts`: injectFlagStyles 70
+- `src/v2/telemetry/performance-monitor.ts`: startTimer 30, stopTimer 30, <instance_members_initializer> 3, reset 1
+- `src/v2/context/route-classifier.ts`: onPossibleUrlChange 41, checkUrlChange 3, classifyRoute 1, isClassroomUrl 1, routeKeyOf 1, <instance_members_initializer> 1, RouteWatcher 1, start 1, nav.addEventListener.signal.signal 0
+- `src/v2/render/ui-text.ts`: word 20, cancel 8, download 7, setUiTranslator 2, setUiTranslator 1, setUiTranslator 1, setUiTranslator 1, wordOr 1, filesLabel 1, postButtonLabel 1, commentsLabel 1, edited 1, classButtonLabel 0
+- `src/core/name/type-labels.ts`: getTypeLabels 44
+- `src/core/name/strip.ts`: stripTrailingTypeLabel 44
+- `src/engines/v3/api/config.ts`: readBrandNames 21, isApiConfigured 21
+- `entrypoints/v2_bootstrap.content.ts`: main 21, mark 5, onFlagChange 3, <static_initializer> 2, getUniqueEventName 2, onEnabledChange 1, createLocationWatcher 1, <instance_members_initializer> 1, ContentScriptContext 1, get signal 1, onInvalidated 1, stopOldScripts 1, listenForNewerScripts 1
+- `src/core/detect/numerals.ts`: parseCountChip 41
+- `entrypoints/utils/language-controller.ts`: getCurrentLanguage 2, getCurrentLanguage 2, getCurrentLanguage 2, getCurrentLanguage 2, getCurrentLanguage 2, getCurrentLanguage 2, getCurrentLanguage 2, languageController 1, <instance_members_initializer> 1, initialize 1, languageController 1, <instance_members_initializer> 1, initialize 1, languageController 1, <instance_members_initializer> 1, initialize 1, languageController 1, <instance_members_initializer> 1, initialize 1, languageController 1, <instance_members_initializer> 1, initialize 1, languageController 1, <instance_members_initializer> 1, initialize 1, languageController 1, <instance_members_initializer> 1, initialize 1
+- `src/v2/render/classroom-download-controller.ts`: ensureClassroomButton 21, removeClassroomButton 10, installClassroomDownloadController 2, findClassTitle 0
+- `entrypoints/content/mode-gate.ts`: apply 2, apply 2, apply 2, apply 2, suppressesV1 1, onEngineModeChange 1, suppressedFrom 1, safeCb 1, gateV1Stack 1, start 1, suppressesV1 1, onEngineModeChange 1, suppressedFrom 1, safeCb 1, gateV1Stack 1, start 1, suppressesV1 1, onEngineModeChange 1, suppressedFrom 1, safeCb 1, gateV1Stack 1, start 1, suppressesV1 1, onEngineModeChange 1, suppressedFrom 1, safeCb 1, gateV1Stack 1, start 1
+- `src/engines/v3/api/route-context.ts`: resolveClassroomApiRouteContext 21, resolveAuthUser 11
+- `src/engines/engine-base.ts`: getEngineBase 23, loadEngineBase 2, applyStoredEngineBase 1, applyStoredEngineBase 1, applyStoredEngineBase 1, applyStoredEngineBase 1, applyStoredEngineBase 1
+- `src/roles/harden-engine.ts`: onCycleChecks 20, reportCorrection 3, <instance_members_initializer> 1, HardenEngine 1
+- `src/roles/compute-engine.ts`: onDecisionsComputed 20, <instance_members_initializer> 1, ComputeEngine 1
+- `src/roles/render-engine.ts`: onRenderApplied 20, <instance_members_initializer> 1, RenderEngine 1
+- `src/engines/v3/api/capability.ts`: isGoogleChromeBrand 21
+- `entrypoints/content/i18n.ts`: t 21
+- `entrypoints/utils/analytics/storage.ts`: loadConfig 2, getCancelHoldDelayMs 2, loadConfig 2, getCancelHoldDelayMs 2, loadConfig 2, getCancelHoldDelayMs 2, loadConfig 2, getCancelHoldDelayMs 2, storageGet 1, storageGet 1, storageGet 1, storageGet 1
+- `src/v2/repair/correction-queue.ts`: <instance_members_initializer> 3, CorrectionQueue 3, enqueue 3, _resort 3, _addHistory 3, setHandler 1, flush 1, enqueueAll 1, process 1, scheduleProcessing 1
+- `src/engines/engine-profile.ts`: profileOf 7, isEngineMode 2, isEngineMode 1, profileOf 1, isEngineMode 1, profileOf 1, isEngineMode 1, profileOf 1, isEngineMode 1, profileOf 1, resolveStoredMode 1
+- `src/ui/settings/store.ts`: coerce 11, loadSettings 2, migrateRawSettings 1, storage 1, watchSettings 1
+- `src/engines/auto/page-fallback.ts`: state 2, state 2, state 2, state 2, isPageOnFallback 1, onPageFallbackChange 1, isPageOnFallback 1, onPageFallbackChange 1, isPageOnFallback 1, onPageFallbackChange 1, isPageOnFallback 1, onPageFallbackChange 1
+- `entrypoints/comment_frame.content.ts`: stopCommentsFeature 2, <static_initializer> 2, getUniqueEventName 2, applyCommentsFlagState 1, applyCombinedFlagState 1, main 1, createLocationWatcher 1, <instance_members_initializer> 1, ContentScriptContext 1, get signal 1, onInvalidated 1, stopOldScripts 1, listenForNewerScripts 1
+- `entrypoints/edited_frame.content.ts`: stopEditedFeature 2, <static_initializer> 2, getUniqueEventName 2, applyEditedFlagState 1, applyCombinedFlagState 1, main 1, createLocationWatcher 1, <instance_members_initializer> 1, ContentScriptContext 1, get signal 1, onInvalidated 1, stopOldScripts 1, listenForNewerScripts 1
+- `entrypoints/celebration.content.ts`: start 3, <static_initializer> 2, getUniqueEventName 2, main 1, createLocationWatcher 1, <instance_members_initializer> 1, ContentScriptContext 1, get signal 1, onInvalidated 1, stopOldScripts 1, listenForNewerScripts 1
+- `src/v2/orchestrator/mode-controller.ts`: readStoredChoice 5, initModeController 3, readMode 3, isValidMode 1, isValidMode 1, isValidMode 1, isValidMode 1
+- `src/ui/download-button/icons.ts`: asUrl 3, asUrl 3, asUrl 3, asUrl 3, asUrl 3
+- `entrypoints/download_all.content.ts`: stopDownloadAllFeature 2, <static_initializer> 2, getUniqueEventName 2, main 1, createLocationWatcher 1, <instance_members_initializer> 1, ContentScriptContext 1, get signal 1, onInvalidated 1, stopOldScripts 1, listenForNewerScripts 1
+- `entrypoints/content/reduce-motion.ts`: installReduceMotion 2, applyReduceMotionClass 1, isOn 1, installReduceMotion 1, applyReduceMotionClass 1, isOn 1, installReduceMotion 1, applyReduceMotionClass 1, isOn 1, installReduceMotion 1, applyReduceMotionClass 1, isOn 1
+- `src/core/detect/action-buttons.ts`: findActionButtonPattern 13
+- `src/engines/auto/auto-engine.ts`: createDriver 4, createAutoEngine 2, isAutoChoice 2, stopChecks 2, active 1, viewReady 1, createStorage 1
+- `entrypoints/content/flags.ts`: subscribeToGlobalState 1, handleState 1, subscribeToGlobalState 1, handleState 1, subscribeToGlobalState 1, handleState 1, subscribeToGlobalState 1, handleState 1, subscribeToGlobalState 1, handleState 1, subscribeToGlobalState 1, handleState 1
+- `entrypoints/content/index.ts`: <static_initializer> 2, getUniqueEventName 2, main 1, createLocationWatcher 1, <instance_members_initializer> 1, ContentScriptContext 1, get signal 1, onInvalidated 1, stopOldScripts 1, listenForNewerScripts 1
+- `entrypoints/utils/analytics/constants.ts`: resolveManifestHomepageUrl 1, normalizeBaseUrl 1, resolveManifestHomepageUrl 1, normalizeBaseUrl 1, resolveManifestHomepageUrl 1, normalizeBaseUrl 1, resolveManifestHomepageUrl 1, normalizeBaseUrl 1, resolveManifestHomepageUrl 1, normalizeBaseUrl 1
+- `src/core/i18n/resolve.ts`: normalizeLanguageTag 4, expandLanguageCandidates 4
+- `src/ui/download-button/sheet.ts`: injectButtonSheet 8
+- `src/engines/canonical-id.ts`: toCanonicalDriveId 2, driveFileKeys 2, googleDriveIdFromUrl 2, query 2
+- `src/history/download-stats.ts`: loadDownloadStats 2, createEmptyStats 1, makeInstallId 1, storage$1 1, storageGet 1, watchDownloadStats 1
+- `entrypoints/content/translations/completeness.ts`: applyCompletenessPatch 1, applyCompletenessPatch 1, applyCompletenessPatch 1, applyCompletenessPatch 1, applyCompletenessPatch 1, applyCompletenessPatch 1, applyCompletenessPatch 1
+- `entrypoints/content/translations/button-words.ts`: applyButtonWords 1, applyButtonWords 1, applyButtonWords 1, applyButtonWords 1, applyButtonWords 1, applyButtonWords 1, applyButtonWords 1
+- `src/v2/orchestrator/settings-sync.ts`: isOn$1 4, installSettingsSync 3
+- `src/engines/v3/api/classroom-api-client.ts`: <instance_members_initializer> 3, GoogleClassroomApiClient 3
+- `src/engines/v3/api/cache.ts`: <instance_members_initializer> 3, ClassroomApiSnapshotCache 2, ClassroomApiRateLimiter 1
+- `src/engines/v3/api/discovery-service.ts`: createDefaultApiDiscoveryService 2, <instance_members_initializer> 2, ClassroomApiDiscoveryService 2
+- `src/engines/index.ts`: EngineV1 1, EngineV2 1, EngineV3 1, EngineV4 1, engineRegistry 1
+- `entrypoints/content/observers.ts`: stopCQDInternal 2, isGoogleClassroom 1, startCQD 1
+- `src/strategies/detect/api-detector.ts`: <instance_members_initializer> 2, ApiDetector 2
+- `src/engines/v3/engine-v3.ts`: <instance_members_initializer> 2, EngineV3 2
+- `src/adapters/bridge/runtime-bridge.ts`: createPageRuntimeBridge 2, subscribe 1, onResponse 1
+- `src/v2/debug/debug-panel.ts`: initDebugPanel 3, <instance_members_initializer> 1
+- `entrypoints/content/message-handler.ts`: recomputeEffectiveStateFromFlags 1, setupMessageListeners 1, initContentScript 1
+- `entrypoints/content/state.ts`: setDesiredEnabled 1, setGlobalEnabled 1
+- `src/engines/v3/api/token-provider.ts`: <instance_members_initializer> 1, InteractiveConsentTokenProvider 1
+- `src/engines/v3/api/runtime-bridge.ts`: <instance_members_initializer> 1, CourseInventoryService 1
+- `src/engines/v4/engine-v4.ts`: <instance_members_initializer> 1, EngineV4 1
+- `src/v2/orchestrator/bridge-relay.ts`: wireBridgeRelay 2
+- `src/engines/router/router-shadow.ts`: createShadowRouter 2
+- `src/engines/v1/engine-v1.ts`: <instance_members_initializer> 1
+- `src/detect/structural/structural-detector.ts`: <instance_members_initializer> 1
+- `src/compare/compare-instrumentation.ts`: <instance_members_initializer> 1
+- `src/core/acquire/resolve-target.ts`: kindFromUrl 1
+- `src/v2/render/context-lost-notice.ts`: showContextLostNotice 1
+- `entrypoints/content/file-meta.ts`: extractCourseTitle 1
+- `src/engines/router/router-stats.ts`: createRouterStats 1
+- `entrypoints/utils/analytics.ts`: Analytics 1
+
+## v3: 913 functions, calls per page
+
+- `src/core/detect/matching.ts`: comparisonTokens 478461, comparisonTokens 392146, matchesNormalizedKeyword 240205, matchesNormalizedKeyword 202308, hasUnspacedScriptChar 144537, comparisonTokens 72359, hasUnspacedScriptChar 42954, matchesNormalizedKeyword 36256, hasUnspacedScriptChar 24937
+- `src/core/detect/normalize.ts`: normalizeText 276872, normalizeForComparison 259458, normalizeText 211997, normalizeForComparison 208698, normalizeText 34490, normalizeForComparison 31816
+- `entrypoints/content/smart-detector.ts`: acceptNode 43772, findEditedKeyword 12142, extractAriaLabels 1081, executeEditedLayer1 1081, executeEditedLayer2 1081, executeEditedLayer3 1081, executeEditedLayer4 1081, detectEdited 1081, expandParentContext 183
+- `entrypoints/content/detection-keywords.ts`: isExcludedEditedPattern 7078, keywordTableFor 3244, getEditedKeywords 3244, isExcludedCommentPattern 2232, hasDatePattern 1137, keywordTableFor 480, getCommentKeywords 480, parseUnicodeInteger 125, hasDatePattern 45, parseUnicodeInteger 31, parseWordNumber 26, unicodeDigitToInt 13, unicodeDigitToInt 9, keywordTableFor 4, parseWordNumber 2, getCommentKeywords$1 2, getEditedKeywords$1 2
+- `entrypoints/content/post-card-utils.ts`: isIgnoredInternalStreamItemElement 7042, isActualPostCard 4335, isIgnoredInternalStreamItemElement 1028, isActualPostCard 637, queryPostCards 104, queryPostCards 24
+- `entrypoints/content/smart-detector-comments.ts`: acceptNode 6912, isActionButton 2078, containsCommentKeyword 2078, executeLayer0_DOMTruth 160, detectComments 160, executeLayer1_AccessibilityScan 155, executeLayer2_ButtonHeuristic 155, executeLayer3_GoldenSelectors 155, executeLayer4_NuclearScan 155, extractCount 125
+- `src/core/i18n/resolve.ts`: normalizeLanguageTag 3247, expandLanguageCandidates 3247, normalizeLanguageTag 480, expandLanguageCandidates 480, normalizeLanguageTag 4, expandLanguageCandidates 4, resolveLanguage 1
+- `src/detect/keyword/keyword-scoring.ts`: containsCommentKeyword 1019, isActionButton 1018, findEditedKeyword 948, commentLayer0_DOMTruth 58, editedLayer1_GoldenSelectors 58, editedLayer2_Semantic 58, editedLayer3_TreeWalker 58, editedLayer4_Exclusion 58, getCombinedCommentKeywords 58, getCombinedEditedKeywords 58, scoreComments 58, scoreEdited 58, commentLayer1_Accessibility 56, commentLayer2_ButtonHeuristic 56, commentLayer3_GoldenSelectors 56, commentLayer4_Nuclear 56, rejectElement 35, extractLabelCount 14, expandParentContext 8, extractCount 5, holdsUserText 0
+- `src/student_work/url-classifier.ts`: splitPathSegments 710, stripAuthUserPrefix 710, hasStudentWorkBasePath 710, isStudentWorkRoute 710, splitPathSegments 104, stripAuthUserPrefix 104, hasStudentWorkBasePath 104, isStudentWorkRoute 104, splitPathSegments 24, stripAuthUserPrefix 24, hasStudentWorkBasePath 24, isStudentWorkRoute 24
+- `src/adapters/dom/mutation-observer-dom-port.ts`: batchMatches 2123, dispatch 202, observe 11, ensureObserver 11, getPageDomPort 2, getPageDomPort 2, getPageDomPort 2, getPageDomPort 2, <instance_members_initializer> 1, MutationObserverDomPort 1, getPageDomPort 1, getPageDomPort 1, getPageDomPort 1
+- `src/v2/decision/exclusion-engine.ts`: isExcludedText 1732, isInExcludedArea 157, getUserContentSelectors 123, applyExclusions 10, buildCompiledRegex 2
+- `src/detect/shared/visible-text.ts`: next 1546, walkVisibleText 114, elementPasses 42, chainPasses 12, isVisible 12
+- `entrypoints/student_work_by_status.content.ts`: isByStatusRoute 710, scanStudentWorkByStatus 710, clearPendingScan 50, scheduleScan 50, <static_initializer> 2, getUniqueEventName 2, startSidecar 1, main 1, createLocationWatcher 1, <instance_members_initializer> 1, ContentScriptContext 1, get signal 1, onInvalidated 1, stopOldScripts 1, listenForNewerScripts 1
+- `src/engines/engine-registry.ts`: getActiveEngines 470, getEnginesByNames 470, getPrimaryEngine 468, getMode 7, register 4, <instance_members_initializer> 1, <instance_members_initializer> 1, <instance_members_initializer> 1, <instance_members_initializer> 1, <instance_members_initializer> 1, setMode 1, setModeChangeCallback 1, getSummary 1
+- `src/detect/structure/shown-page.ts`: hiddenBox 945, holds 230, isOnHiddenPage 230, findShownPage 8, samePage 2
+- `entrypoints/content/i18n.ts`: t 1096, getCurrentCachedLanguage 160, getCurrentCachedLanguage 104, t 15, t 15, t 3, _detectLanguageDirectInternal 1
+- `entrypoints/content/both-badge.ts`: upgradeCombinedBadge 1081, upgradeCombinedBadge 160
+- `src/engines/v3/api/config.ts`: readBrandNames 564, isApiConfigured 564
+- `src/engines/v2/engine-v2.ts`: splitApiFiles 147, getTrackedPosts 96, handleMutations 93, resolveAffectedPosts 93, getPlacementDecisions 93, getFlagDecisions 93, discoverFiles 60, detectFlags 58, ingestPost 57, renderFlagForPost 57, planPlacementForPost 57, isRelevantNode 35, extractFileNode 23, toScannedFile 22, collectTouchedPosts 10, fullScan 5, stampPostsGoogleDidNotMark 5, renderDetectedFlags 5, scheduleDeepValidation 5, planPlacements 5, renderPlacedButtons 5, <instance_members_initializer> 3, EngineV2 3, runDeepValidation 3, init 2, buildFileMap 2, buildPostFilesMap 2, recordRenderedButtons 2, cleanupAndWirePosts 2, handleCorrection 2, keysOf 2, readySelectorFor 1, recheckShownPage 1, waitForContentReady 1, dropApiFiles 1, targetedScan 0, renderAffectedPosts 0
+- `entrypoints/download_all.content.ts`: registerButtonsInSubtree 706, cleanupRemovedButtons 86, scheduleRefresh 51, markGroupDirty 33, handleButtonAttributeMutations 29, flush 24, ensureButtonRegistered 17, registerSingleButton 16, findGroupRoot 13, getCanonicalFileKey 11, normalizeFileButtons 9, getPrimaryButton 6, updateGroupState 5, isPostCollapsed 2, ensureDownloadAllButton 2, <static_initializer> 2, getUniqueEventName 2, main 1, startDownloadAllFeature 1, stopDownloadAllFeature 1, findHeaderContainer 1, applyInitialAccordionVisibility 1, safeSetDirection 1, getPageDirection 1, createLocationWatcher 1, <instance_members_initializer> 1, ContentScriptContext 1, get signal 1, onInvalidated 1, stopOldScripts 1, listenForNewerScripts 1, scrollHandler 1
+- `src/v2/selectors/selector-scorer.ts`: getEffectiveScore 784, queryAllCandidates 60, <instance_members_initializer> 6, SelectorScorer 6, queryAll 5, queryOne 1
+- `entrypoints/student_work_sidecar.content.ts`: scanStudentWorkLinks 710, clearPendingScan 50, scheduleScan 50, <static_initializer> 2, getUniqueEventName 2, startSidecar 1, main 1, createLocationWatcher 1, <instance_members_initializer> 1, ContentScriptContext 1, get signal 1, onInvalidated 1, stopOldScripts 1, listenForNewerScripts 1
+- `src/bus/event-bus.ts`: subscribersOf 396, publish 392, subscribe 5, createEventBus 1
+- `src/engines/engine-base.ts`: getEngineBase 660, loadEngineBase 2, getEngineBase 1, applyStoredEngineBase 1, getEngineBase 1, applyStoredEngineBase 1, getEngineBase 1, applyStoredEngineBase 1, getEngineBase 1, applyStoredEngineBase 1, applyStoredEngineBase 1
+- `src/engines/v3/api/capability.ts`: isGoogleChromeBrand 564
+- `src/v2/orchestrator/orchestrator.ts`: syncClassroomButton 94, getTrackedPosts 93, getFlagDecisions 93, getPlacementDecisions 93, publishCycleTopics 93, getBus 4, handleViewChange 2, orchestrator 1, <instance_members_initializer> 1, start 1, stopShadowComparison 1, setupDomObserver 1, constructRoles 1, abortCurrentPage 1
+- `src/engines/v3/engine-v3.ts`: applyApiFileReconciliation 94, handleMutations 93, getTrackedPosts 93, getPlacementDecisions 93, getFlagDecisions 93, init 3, isStudentWorkView 2, <instance_members_initializer> 2, EngineV3 2, refreshApiSnapshot 1, rescanCorroboratedFlags 1, runApiCorroborationPass 1
+- `entrypoints/content/observers.ts`: isGoogleClassroom 80, injectSingleFileButtons 78, scanForAttachments 78, handleMutations 51, hasInjectedButton 39, scheduleScan 39, getDistinctRoots 36, hasAttachmentSignals 27, resolveAttachmentContainer 27, setupObservers 1, applyEffectiveState 1, startCQDInternal 1, stopCQDInternal 1, startCQD 1
+- `src/v2/decision/keyword-loader.ts`: touchActivity 121, getCommentKeywords 61, getEditedKeywords 61, detectPageLanguage 58, getShortLang 58, preloadKeywords 58
+- `entrypoints/edited_frame.content.ts`: isStudentWorkPage 104, scanForEditedPosts 104, getPageDirection 104, <static_initializer> 2, getUniqueEventName 2, applyEditedFlagState 1, applyCombinedFlagState 1, main 1, startEditedFeature 1, stopEditedFeature 1, createLocationWatcher 1, <instance_members_initializer> 1, ContentScriptContext 1, get signal 1, onInvalidated 1, stopOldScripts 1, listenForNewerScripts 1
+- `src/v2/decision/file-placement.ts`: getFileIdAttr 106, countSingleButtonEligibleFiles 88, computePlacement 57, getInjectedAttr 35, safeCssEscape$1 9, isAlreadyPlaced 9, buildReasonCodes 5, findAnchorForFile 4, downloadAllInsertionPoint 1, findAnchorForHeader 1, findHeaderAnchor 1, boxAroundFiles 0
+- `src/core/acquire/download-url.ts`: normalizePath 97, appendAuth 76, toDownloadUrlFrom 76, buildDriveDownloadUrlFrom 44, extractDriveFileId 21
+- `src/roles/detect-engine.ts`: toFileRef 152, onScanComplete 93, <instance_members_initializer> 1, DetectEngine 1
+- `src/v2/render/button-renderer.ts`: safeCssEscape 64, findGroupButton 61, syncDownloadAllCount 30, removeStaleButtons 30, setupDelegatedClickHandler 30, hasPlacedButton 5, recordPlaced 5, insertAtPosition 5, renderButton 4, detectDarkMode 3, renderBatch 2, renderDownloadAllButton 1, indexPlacedButtons 0
+- `src/v2/telemetry/performance-monitor.ts`: startTimer 102, stopTimer 102, <instance_members_initializer> 3, reset 1
+- `src/v2/render/flag-renderer.ts`: renderFlagBadge 56, removeFlagArtifacts 50, restorePostAnchoring 48, ensurePostAnchored 9, applyDirection 9, isDarkMode 9, applyFlagToggle 5, buildOverlay 2, readBorderRadius 2, commentLabel 1, buildEditedBadge 1, buildCommentBadge 0, buildBothBadge 0
+- `src/detect/structure/file-link.ts`: unwrap 49, parseFileLink 49, fileLinkOf 49, fileTitleOf 23, findFileElements 8
+- `src/v2/repair/deep-validator.ts`: zoneOrder 64, isUnstable 51, validatePost 23, zoneToPriority 23, createInstabilityTracker 3, validateBatch 3, clear 1
+- `?`: __esmMin 113, __exportAll 21, __commonJSMin 4, __esmMin 2, __esmMin 2, __esmMin 2, __esmMin 2, __esmMin 2, __esmMin 2, __esmMin 1, __exportAll 1, defineContentScript 1, __exportAll 1, defineContentScript 1, __exportAll 1, defineContentScript 1, __exportAll 1, defineContentScript 1, __exportAll 1, defineContentScript 1, __exportAll 1, defineContentScript 1, __exportAll 1, defineContentScript 1, defineContentScript 1
+- `src/engines/v3/api/route-context.ts`: resolveClassroomApiRouteContext 94, resolveAuthUser 63
+- `src/ui/download-button/sheet.ts`: scopeOf 15, injectButtonSheet 8, template 8, createDownloadButton$1 8, getDownloadButtonState 8, setCancelable 8, fileWords 8, setDownloadButtonState 8, setName 8, settleOnCard 8, isSentence 8, scopeOf 7, injectButtonSheet 5, span 3, getDownloadButtonState 3, setDownloadButtonState 3, setCancelable 2, groupWords 2, setName 2, setProgress 2, injectButtonSheet 1, span 1, template 1, createDownloadButton 1
+- `src/v2/render/classroom-download-controller.ts`: ensureClassroomButton 94, removeClassroomButton 31, installClassroomDownloadController 2, findClassTitle 0
+- `src/core/name/sanitize.ts`: stripPathCharacters 23, toPortableFileName 23, sanitizeFileName 23, collapseRepeats 23, stripPathCharacters 8, toPortableFileName 8, sanitizeFileName 8, collapseRepeats 8
+- `src/strategies/detect/api-detector.ts`: observe 58, usableSnapshotFor 58, <instance_members_initializer> 2, ApiDetector 2, reset 1
+- `src/roles/compute-engine.ts`: onDecisionsComputed 93, <instance_members_initializer> 1, ComputeEngine 1
+- `entrypoints/comment_frame.content.ts`: isStudentWorkPage 24, scanForComments 24, getPageDirection 24, <static_initializer> 2, getUniqueEventName 2, applyCommentsFlagState 1, applyCombinedFlagState 1, main 1, startCommentsFeature 1, stopCommentsFeature 1, createLocationWatcher 1, <instance_members_initializer> 1, ContentScriptContext 1, get signal 1, onInvalidated 1, stopOldScripts 1, listenForNewerScripts 1, createOverlay 0
+- `entrypoints/content/theme.ts`: isTransparent 45, isPageDark 8, getEffectiveBackgroundColor 8, parseBrightness 8, isTransparent 7, isTransparent 3, isPageDark 1, getEffectiveBackgroundColor 1, parseBrightness 1, isPageDark 0, getEffectiveBackgroundColor 0, parseBrightness 0
+- `src/v2/render/ui-text.ts`: word 15, word 14, download 8, cancel 8, word 7, cancel 5, download 4, wordOr 2, cancel 2, filesLabel 2, postButtonLabel 2, setUiTranslator 2, edited 2, setUiTranslator 1, setUiTranslator 1, setUiTranslator 1, wordOr 1, filesLabel 1, postButtonLabel 1, commentsLabel 1, classButtonLabel 0
+- `src/ui/download-button/header-place.ts`: isClipBox 18, overlaps 7, textNodes 6, isClipBox 4, isCut 4, hasText 4, postAround 3, inRow 3, put 3, withoutRoom 3, findMenu 2, textNodes 1, hasText 1, postAround 1, inRow 1, put 1, overlaps 1, isCut 1, withoutRoom 1, placeInHeader 1, findMenu 1, planPlace 1, ownLine 1, leavesText 1, fits 1, changedPlace 1, measure 1, placeInHeader 1, start 1, isRow 1, isOutOfFlow 1, isRow 0, isOutOfFlow 0, planPlace 0, ownLine 0, leavesText 0, fits 0, changedPlace 0, measure 0, start 0, lastTextStart 0, placeAfterTitle 0, findMenuBefore 0, noRoom 0
+- `src/v2/selectors/selector-registry.ts`: candidate 70, createHeaderScorer 2, createPostScorer 1, createFileAnchorScorer 1, createCommentFlagScorer 1, createDateContainerScorer 1, createExclusionScorer 1
+- `src/detect/structure/post-root.ts`: postIdOf 68
+- `src/v2/render/download-all-controller.ts`: setGroupApiFiles 31, isGroupRunBusy 30, installDownloadAllController 2, runDownloadAllForActiveMode 1, trackClick 1
+- `src/v2/render/download-controller.ts`: ensurePostClickWiring 30, wireClicks 30, wireDownloadPath 2, onSettled 1, setDownloadAllHandler 1
+- `src/v2/decision/placement-recipes.ts`: getRecipe 60
+- `src/ui/download-button/button.ts`: scopeOf 11, span 5, template 5, createDownloadButton 5, getDownloadButtonState 5, setCancelable 5, setDownloadButtonState 5, setName 5, fileWords 4, settleOnCard 4, isSentence 4, groupWords 1, setProgress 1
+- `src/detect/keyword/keyword-detector.ts`: observe 58, <instance_members_initializer> 1
+- `src/decide/decide-flags.ts`: decideFlags 58
+- `src/v2/decision/flag-scoring.ts`: scoreFlagsForPost 58
+- `entrypoints/content/url-utils.ts`: extractDriveUrlFromAnchor 32, getAuthUser 8, toDownloadUrl 8, appendAuth 8
+- `src/v2/render/flag-styles.ts`: injectFlagStyles 56
+- `src/v2/decision/download-url.ts`: getPageAuthUser 27, resolveDownloadUrl 27
+- `entrypoints/content/pulse-effect.ts`: findDate 15, markTargetElements 15, findComment 13, findComment 3, markTargetElements 3, findDate 3
+- `src/v2/context/route-classifier.ts`: onPossibleUrlChange 41, checkUrlChange 3, classifyRoute 1, isClassroomUrl 1, routeKeyOf 1, <instance_members_initializer> 1, RouteWatcher 1, start 1
+- `entrypoints/content/state.ts`: setScanTimeoutId 44, setDesiredEnabled 1, setEffectiveEnabled 1, setInitialized 1, setGlobalEnabled 1
+- `src/core/detect/numerals.ts`: parseCountChip 42
+- `entrypoints/v2_bootstrap.content.ts`: main 20, mark 5, onFlagChange 3, <static_initializer> 2, getUniqueEventName 2, onEnabledChange 1, createLocationWatcher 1, <instance_members_initializer> 1, ContentScriptContext 1, get signal 1, onInvalidated 1, stopOldScripts 1, listenForNewerScripts 1
+- `src/v2/telemetry/budget-controller.ts`: _addCpuTime 8, recordFastPass 5, updatePostCount 5, isHardCapHit 5, _addViolation 4, <instance_members_initializer> 3, recordDeepPass 3, _escalateThrottle 2, <static_initializer> 1, reset 1
+- `entrypoints/utils/language-controller.ts`: getCurrentLanguage 2, getCurrentLanguage 2, getCurrentLanguage 2, getCurrentLanguage 2, getCurrentLanguage 2, getCurrentLanguage 2, getCurrentLanguage 2, languageController 1, <instance_members_initializer> 1, initialize 1, languageController 1, <instance_members_initializer> 1, initialize 1, languageController 1, <instance_members_initializer> 1, initialize 1, languageController 1, <instance_members_initializer> 1, initialize 1, languageController 1, <instance_members_initializer> 1, initialize 1, languageController 1, <instance_members_initializer> 1, initialize 1, languageController 1, <instance_members_initializer> 1, initialize 1
+- `entrypoints/content/mode-gate.ts`: apply 2, apply 2, apply 2, apply 2, suppressesV1 1, onEngineModeChange 1, suppressedFrom 1, safeCb 1, gateV1Stack 1, start 1, suppressesV1 1, onEngineModeChange 1, suppressedFrom 1, safeCb 1, gateV1Stack 1, start 1, suppressesV1 1, onEngineModeChange 1, suppressedFrom 1, safeCb 1, gateV1Stack 1, start 1, suppressesV1 1, onEngineModeChange 1, suppressedFrom 1, safeCb 1, gateV1Stack 1, start 1
+- `src/core/name/type-labels.ts`: getTypeLabels 23, getTypeLabels 8
+- `src/core/name/strip.ts`: stripTrailingTypeLabel 23, stripTrailingTypeLabel 8
+- `entrypoints/utils/analytics/storage.ts`: loadConfig 2, getCancelHoldDelayMs 2, loadConfig 2, getCancelHoldDelayMs 2, loadConfig 2, getCancelHoldDelayMs 2, loadConfig 2, getCancelHoldDelayMs 2, storageGet 1, storageGet 1, storageGet 1, storageGet 1
+- `entrypoints/content/file-meta.ts`: extractCourseTitle 8, extractFileMeta 8, extractCourseTitle 1
+- `src/v2/repair/correction-queue.ts`: <instance_members_initializer> 3, CorrectionQueue 3, enqueue 2, _resort 2, _addHistory 2, setHandler 1, flush 1, enqueueAll 1, process 1, scheduleProcessing 1
+- `src/ui/settings/store.ts`: coerce 11, loadSettings 2, migrateRawSettings 1, storage 1, watchSettings 1
+- `entrypoints/content/reduce-motion.ts`: installReduceMotion 2, applyReduceMotionClass 1, isOn 1, installReduceMotion 1, applyReduceMotionClass 1, isOn 1, installReduceMotion 1, applyReduceMotionClass 1, isOn 1, installReduceMotion 1, applyReduceMotionClass 1, isOn 1, installReduceMotion 1, applyReduceMotionClass 1, isOn 1
+- `entrypoints/content/button-factory.ts`: createDownloadButton 8, injectButtonIntoAttachment 8
+- `entrypoints/celebration.content.ts`: start 3, <static_initializer> 2, getUniqueEventName 2, main 1, createLocationWatcher 1, <instance_members_initializer> 1, ContentScriptContext 1, get signal 1, onInvalidated 1, stopOldScripts 1, listenForNewerScripts 1
+- `src/v2/orchestrator/mode-controller.ts`: readStoredChoice 5, initModeController 3, readMode 3, isValidMode 1, isValidMode 1, isValidMode 1, isValidMode 1
+- `src/ui/download-button/icons.ts`: asUrl 3, asUrl 3, asUrl 3, asUrl 3, asUrl 3
+- `entrypoints/content/flags.ts`: subscribeToGlobalState 1, handleState 1, subscribeToGlobalState 1, handleState 1, subscribeToGlobalState 1, handleState 1, subscribeToGlobalState 1, handleState 1, subscribeToGlobalState 1, handleState 1, subscribeToGlobalState 1, handleState 1, createEditedBadge 1, createCommentBadge 0
+- `src/core/detect/action-buttons.ts`: findActionButtonPattern 13
+- `src/engines/auto/auto-engine.ts`: createDriver 4, createAutoEngine 2, isAutoChoice 2, stopChecks 2, active 1, viewReady 1, createStorage 1
+- `src/engines/engine-profile.ts`: profileOf 5, isEngineMode 2, isEngineMode 1, isEngineMode 1, isEngineMode 1, isEngineMode 1, resolveStoredMode 1
+- `entrypoints/content/index.ts`: <static_initializer> 2, getUniqueEventName 2, main 1, createLocationWatcher 1, <instance_members_initializer> 1, ContentScriptContext 1, get signal 1, onInvalidated 1, stopOldScripts 1, listenForNewerScripts 1
+- `entrypoints/utils/analytics/constants.ts`: resolveManifestHomepageUrl 1, normalizeBaseUrl 1, resolveManifestHomepageUrl 1, normalizeBaseUrl 1, resolveManifestHomepageUrl 1, normalizeBaseUrl 1, resolveManifestHomepageUrl 1, normalizeBaseUrl 1, resolveManifestHomepageUrl 1, normalizeBaseUrl 1
+- `src/engines/auto/page-fallback.ts`: state 1, onPageFallbackChange 1, state 1, onPageFallbackChange 1, state 1, onPageFallbackChange 1, state 1, onPageFallbackChange 1
+- `src/shared/drive-endpoint.ts`: buildDriveDownloadUrl 8
+- `src/core/name/verify.ts`: fileNameExtension 8
+- `src/history/download-stats.ts`: loadDownloadStats 2, createEmptyStats 1, makeInstallId 1, storage$1 1, storageGet 1, watchDownloadStats 1
+- `entrypoints/content/translations/completeness.ts`: applyCompletenessPatch 1, applyCompletenessPatch 1, applyCompletenessPatch 1, applyCompletenessPatch 1, applyCompletenessPatch 1, applyCompletenessPatch 1, applyCompletenessPatch 1
+- `entrypoints/content/translations/button-words.ts`: applyButtonWords 1, applyButtonWords 1, applyButtonWords 1, applyButtonWords 1, applyButtonWords 1, applyButtonWords 1, applyButtonWords 1
+- `src/v2/orchestrator/settings-sync.ts`: isOn$1 4, installSettingsSync 3
+- `src/engines/v3/api/classroom-api-client.ts`: <instance_members_initializer> 3, GoogleClassroomApiClient 3
+- `src/engines/v3/api/cache.ts`: <instance_members_initializer> 3, ClassroomApiSnapshotCache 2, ClassroomApiRateLimiter 1
+- `src/engines/v3/api/discovery-service.ts`: createDefaultApiDiscoveryService 2, <instance_members_initializer> 2, ClassroomApiDiscoveryService 2
+- `entrypoints/content/tab-detector.ts`: isClassworkPost 3, isTopicView 2
+- `src/engines/index.ts`: EngineV1 1, EngineV2 1, EngineV3 1, EngineV4 1, engineRegistry 1
+- `entrypoints/content/styles.ts`: injectStyles 1, injectStyles 1, injectStyles 1, injectStyles 1
+- `src/ui/download-button/group-view.ts`: groupStateOf 2, showGroup 2
+- `src/adapters/bridge/runtime-bridge.ts`: createPageRuntimeBridge 2, subscribe 1, onResponse 1
+- `src/v2/debug/debug-panel.ts`: initDebugPanel 3, <instance_members_initializer> 1
+- `src/engines/canonical-id.ts`: toCanonicalDriveId 1, driveFileKeys 1, googleDriveIdFromUrl 1, query 1
+- `entrypoints/content/message-handler.ts`: recomputeEffectiveStateFromFlags 1, setupMessageListeners 1, initContentScript 1
+- `src/engines/v3/api/runtime-bridge.ts`: publishStudentWorkApiSnapshot 1, <instance_members_initializer> 1, CourseInventoryService 1
+- `src/engines/v3/api/token-provider.ts`: <instance_members_initializer> 1, InteractiveConsentTokenProvider 1
+- `src/engines/v4/engine-v4.ts`: <instance_members_initializer> 1, EngineV4 1
+- `src/roles/render-engine.ts`: <instance_members_initializer> 1, RenderEngine 1
+- `src/roles/harden-engine.ts`: <instance_members_initializer> 1, HardenEngine 1
+- `src/v2/orchestrator/bridge-relay.ts`: wireBridgeRelay 2
+- `src/engines/router/router-shadow.ts`: createShadowRouter 2
+- `src/engines/v1/engine-v1.ts`: <instance_members_initializer> 1
+- `src/detect/structural/structural-detector.ts`: <instance_members_initializer> 1
+- `src/compare/compare-instrumentation.ts`: <instance_members_initializer> 1
+- `src/core/acquire/resolve-target.ts`: kindFromUrl 1
+- `src/v2/render/context-lost-notice.ts`: showContextLostNotice 1
+- `src/engines/router/router-stats.ts`: createRouterStats 1
+- `entrypoints/utils/analytics.ts`: Analytics 1
+- `entrypoints/content/icons.ts`: appendSvgFromString 1, appendSvgFromString 0
+
+## v4: 702 functions, calls per page
+
+- `src/core/detect/matching.ts`: comparisonTokens 68712, matchesNormalizedKeyword 34365, hasUnspacedScriptChar 21343
+- `src/core/detect/normalize.ts`: normalizeText 31870, normalizeForComparison 29231
+- `src/detect/keyword/keyword-scoring.ts`: findEditedKeyword 961, containsCommentKeyword 876, isActionButton 875, rejectElement 39, commentLayer0_DOMTruth 34, editedLayer1_GoldenSelectors 34, editedLayer2_Semantic 34, editedLayer3_TreeWalker 34, editedLayer4_Exclusion 34, getCombinedCommentKeywords 34, getCombinedEditedKeywords 34, scoreComments 34, scoreEdited 34, commentLayer1_Accessibility 33, commentLayer2_ButtonHeuristic 33, commentLayer3_GoldenSelectors 33, commentLayer4_Nuclear 33, extractLabelCount 28, expandParentContext 10, extractCount 4, holdsUserText 0
+- `src/v2/decision/exclusion-engine.ts`: isExcludedText 1745, getUserContentSelectors 77, isInExcludedArea 72, applyExclusions 12, buildCompiledRegex 2
+- `src/student_work/url-classifier.ts`: splitPathSegments 466, stripAuthUserPrefix 466, hasStudentWorkBasePath 466, isStudentWorkRoute 466
+- `src/detect/shared/visible-text.ts`: next 1694, walkVisibleText 66, elementPasses 46, chainPasses 12, isVisible 12
+- `entrypoints/student_work_by_status.content.ts`: isByStatusRoute 466, scanStudentWorkByStatus 466, clearPendingScan 32, scheduleScan 32, <static_initializer> 2, getUniqueEventName 2, startSidecar 1, main 1, createLocationWatcher 1, <instance_members_initializer> 1, ContentScriptContext 1, get signal 1, onInvalidated 1, stopOldScripts 1, listenForNewerScripts 1
+- `src/core/acquire/download-url.ts`: normalizePath 307, appendAuth 204, toDownloadUrlFrom 204, buildDriveDownloadUrlFrom 130, extractDriveFileId 103
+- `src/detect/structure/shown-page.ts`: hiddenBox 546, holds 125, isOnHiddenPage 125, findShownPage 7, samePage 1
+- `src/detect/structure/file-link.ts`: unwrap 174, parseFileLink 174, fileLinkOf 174, findFileElements 47, fileTitleOf 27
+- `entrypoints/student_work_sidecar.content.ts`: scanStudentWorkLinks 466, clearPendingScan 32, scheduleScan 32, <static_initializer> 2, getUniqueEventName 2, startSidecar 1, main 1, createLocationWatcher 1, <instance_members_initializer> 1, ContentScriptContext 1, get signal 1, onInvalidated 1, stopOldScripts 1, listenForNewerScripts 1
+- `src/engines/v2/engine-v2.ts`: splitApiFiles 82, isRelevantNode 37, discoverFiles 35, detectFlags 34, ingestPost 33, renderFlagForPost 33, planPlacementForPost 33, toScannedFile 33, extractFileNode 27, getTrackedPosts 17, handleMutations 15, resolveAffectedPosts 15, getPlacementDecisions 15, getFlagDecisions 15, collectTouchedPosts 11, fullScan 6, stampPostsGoogleDidNotMark 6, renderDetectedFlags 6, scheduleDeepValidation 6, planPlacements 6, renderPlacedButtons 6, keysOf 4, <instance_members_initializer> 3, EngineV2 3, buildFileMap 2, buildPostFilesMap 2, recordRenderedButtons 2, cleanupAndWirePosts 2, init 1, recheckShownPage 1, dropApiFiles 1, waitForContentReady 1, runDeepValidation 1, handleCorrection 1
+- `src/engines/engine-registry.ts`: getActiveEngines 79, getEnginesByNames 79, getPrimaryEngine 77, getMode 8, register 4, <instance_members_initializer> 1, <instance_members_initializer> 1, <instance_members_initializer> 1, <instance_members_initializer> 1, <instance_members_initializer> 1, setMode 1, setModeChangeCallback 1, getSummary 1
+- `src/v2/decision/keyword-loader.ts`: touchActivity 70, getCommentKeywords 35, getEditedKeywords 35, detectPageLanguage 34, getShortLang 34, preloadKeywords 34
+- `src/adapters/dom/mutation-observer-dom-port.ts`: batchMatches 153, dispatch 44, observe 3, ensureObserver 3, getPageDomPort 2, <instance_members_initializer> 1, MutationObserverDomPort 1, getPageDomPort 1, getPageDomPort 1
+- `src/v2/decision/file-placement.ts`: getFileIdAttr 62, countSingleButtonEligibleFiles 48, computePlacement 33, getInjectedAttr 18, safeCssEscape$1 16, isAlreadyPlaced 16, buildReasonCodes 4, findAnchorForFile 3, downloadAllInsertionPoint 0, findAnchorForHeader 0, findHeaderAnchor 0, boxAroundFiles 0
+- `entrypoints/content/detection-keywords.ts`: parseUnicodeInteger 60, parseWordNumber 56, hasDatePattern 56, unicodeDigitToInt 15, keywordTableFor 2, getCommentKeywords$1 1, getEditedKeywords$1 1
+- `?`: __esmMin 109, __exportAll 20, __commonJSMin 4, __esmMin 2, __esmMin 2, __esmMin 2, __esmMin 2, __esmMin 2, __esmMin 2, __esmMin 1, __exportAll 1, defineContentScript 1, __exportAll 1, defineContentScript 1, __exportAll 1, defineContentScript 1, __exportAll 1, defineContentScript 1, __exportAll 1, defineContentScript 1, __exportAll 1, defineContentScript 1, __exportAll 1, defineContentScript 1, defineContentScript 1
+- `src/bus/event-bus.ts`: subscribersOf 76, publish 72, subscribe 4, createEventBus 1
+- `src/v2/render/button-renderer.ts`: safeCssEscape 32, findGroupButton 29, syncDownloadAllCount 15, removeStaleButtons 15, setupDelegatedClickHandler 15, hasPlacedButton 4, recordPlaced 4, insertAtPosition 4, renderButton 3, detectDarkMode 2, renderBatch 2, renderDownloadAllButton 1, indexPlacedButtons 0
+- `src/v2/render/flag-renderer.ts`: renderFlagBadge 33, removeFlagArtifacts 24, restorePostAnchoring 24, ensurePostAnchored 9, applyDirection 9, isDarkMode 9, applyFlagToggle 4, commentLabel 1, buildOverlay 1, readBorderRadius 1, buildCommentBadge 0, buildEditedBadge 0, buildBothBadge 0
+- `src/core/name/sanitize.ts`: stripPathCharacters 27, toPortableFileName 27, sanitizeFileName 27, collapseRepeats 27
+- `src/v2/orchestrator/orchestrator.ts`: syncClassroomButton 16, getTrackedPosts 15, getFlagDecisions 15, getPlacementDecisions 15, publishCycleTopics 15, getBus 3, orchestrator 1, <instance_members_initializer> 1, start 1, handleViewChange 1, stopShadowComparison 1, setupDomObserver 1, constructRoles 1, abortCurrentPage 1
+- `src/engines/v3/engine-v3.ts`: applyApiFileReconciliation 16, handleMutations 15, getTrackedPosts 15, getPlacementDecisions 15, getFlagDecisions 15, <instance_members_initializer> 2, EngineV3 2, init 2, isStudentWorkView 1, refreshApiSnapshot 1, rescanCorroboratedFlags 1, runApiCorroborationPass 1
+- `src/v2/selectors/selector-registry.ts`: candidate 68, createPostScorer 1, createFileAnchorScorer 1, createHeaderScorer 1, createCommentFlagScorer 1, createDateContainerScorer 1, createExclusionScorer 1
+- `src/strategies/detect/api-detector.ts`: observe 34, usableSnapshotFor 34, <instance_members_initializer> 2, ApiDetector 2, reset 1
+- `src/v2/decision/download-url.ts`: getPageAuthUser 30, resolveDownloadUrl 30
+- `src/core/acquire/resolve-target.ts`: parse 27, accountFromUrl 27, kindFromUrl 1
+- `src/detect/structure/post-root.ts`: postIdOf 45, stampFoundPosts 5, clearFoundPosts 4
+- `src/v2/repair/deep-validator.ts`: zoneOrder 24, isUnstable 13, validatePost 6, zoneToPriority 6, createInstabilityTracker 3, clear 1, validateBatch 1
+- `src/roles/detect-engine.ts`: toFileRef 36, onScanComplete 15, <instance_members_initializer> 1, DetectEngine 1
+- `src/ui/download-button/header-place.ts`: isClipBox 16, overlaps 7, textNodes 4, isCut 4, hasText 3, put 2, withoutRoom 2, inRow 2, postAround 2, leavesText 1, fits 1, changedPlace 1, measure 1, start 1, planPlace 1, ownLine 1, placeInHeader 1, isRow 1, isOutOfFlow 1, placeAfterTitle 0, findMenu 0, lastTextStart 0, findMenuBefore 0
+- `src/v2/telemetry/performance-monitor.ts`: startTimer 23, stopTimer 23, <instance_members_initializer> 3, reset 1
+- `src/ui/download-button/button.ts`: scopeOf 9, template 4, createDownloadButton 4, getDownloadButtonState 4, setCancelable 4, setDownloadButtonState 4, setName 4, span 3, fileWords 3, settleOnCard 3, isSentence 3, groupWords 1, setProgress 1
+- `src/engines/engine-base.ts`: getEngineBase 34, loadEngineBase 2, applyStoredEngineBase 1, applyStoredEngineBase 1, applyStoredEngineBase 1, applyStoredEngineBase 1, applyStoredEngineBase 1
+- `src/v2/telemetry/budget-controller.ts`: _addCpuTime 8, recordFastPass 6, updatePostCount 6, isHardCapHit 6, _addViolation 4, <instance_members_initializer> 3, _escalateThrottle 3, <static_initializer> 1, reset 1, recordDeepPass 1
+- `entrypoints/v2_bootstrap.content.ts`: main 18, mark 4, onFlagChange 2, <static_initializer> 2, getUniqueEventName 2, onEnabledChange 1, createLocationWatcher 1, <instance_members_initializer> 1, ContentScriptContext 1, get signal 1, onInvalidated 1, stopOldScripts 1, listenForNewerScripts 1
+- `entrypoints/utils/language-controller.ts`: getCurrentLanguage 2, getCurrentLanguage 2, getCurrentLanguage 2, getCurrentLanguage 2, getCurrentLanguage 2, getCurrentLanguage 2, getCurrentLanguage 2, languageController 1, <instance_members_initializer> 1, initialize 1, languageController 1, <instance_members_initializer> 1, initialize 1, languageController 1, <instance_members_initializer> 1, initialize 1, languageController 1, <instance_members_initializer> 1, initialize 1, languageController 1, <instance_members_initializer> 1, initialize 1, languageController 1, <instance_members_initializer> 1, initialize 1, languageController 1, <instance_members_initializer> 1, initialize 1
+- `src/v2/decision/placement-recipes.ts`: getRecipe 35
+- `src/detect/keyword/keyword-detector.ts`: observe 34, <instance_members_initializer> 1
+- `src/decide/decide-flags.ts`: decideFlags 34
+- `src/v2/decision/flag-scoring.ts`: scoreFlagsForPost 34
+- `src/v2/render/download-controller.ts`: ensurePostClickWiring 15, wireClicks 15, wireDownloadPath 2, onSettled 1, setDownloadAllHandler 1
+- `src/v2/render/download-all-controller.ts`: setGroupApiFiles 15, isGroupRunBusy 15, installDownloadAllController 2, runDownloadAllForActiveMode 1, trackClick 0
+- `src/v2/render/flag-styles.ts`: injectFlagStyles 33
+- `src/v2/context/route-classifier.ts`: onPossibleUrlChange 25, checkUrlChange 2, classifyRoute 1, isClassroomUrl 1, routeKeyOf 1, <instance_members_initializer> 1, RouteWatcher 1, start 1
+- `entrypoints/content/mode-gate.ts`: apply 2, apply 2, apply 2, apply 2, suppressesV1 1, onEngineModeChange 1, suppressedFrom 1, safeCb 1, gateV1Stack 1, start 1, suppressesV1 1, onEngineModeChange 1, suppressedFrom 1, safeCb 1, gateV1Stack 1, start 1, suppressesV1 1, onEngineModeChange 1, suppressedFrom 1, safeCb 1, gateV1Stack 1, start 1, suppressesV1 1, onEngineModeChange 1, suppressedFrom 1, safeCb 1, gateV1Stack 1, start 1
+- `src/engines/v3/api/config.ts`: readBrandNames 16, isApiConfigured 16
+- `src/v2/render/ui-text.ts`: word 11, cancel 4, download 3, setUiTranslator 2, setUiTranslator 1, setUiTranslator 1, setUiTranslator 1, wordOr 1, filesLabel 1, commentsLabel 1, edited 1, postButtonLabel 1, classButtonLabel 0
+- `src/v2/render/classroom-download-controller.ts`: ensureClassroomButton 16, removeClassroomButton 10, installClassroomDownloadController 2, findClassTitle 0
+- `src/v2/selectors/selector-scorer.ts`: getEffectiveScore 13, queryAll 6, <instance_members_initializer> 4, SelectorScorer 4, queryOne 0
+- `src/core/name/type-labels.ts`: getTypeLabels 27
+- `src/core/name/strip.ts`: stripTrailingTypeLabel 27
+- `src/engines/v3/api/route-context.ts`: resolveClassroomApiRouteContext 16, resolveAuthUser 6
+- `entrypoints/utils/analytics/storage.ts`: loadConfig 2, getCancelHoldDelayMs 2, loadConfig 2, getCancelHoldDelayMs 2, loadConfig 2, getCancelHoldDelayMs 2, loadConfig 2, getCancelHoldDelayMs 2, storageGet 1, storageGet 1, storageGet 1, storageGet 1
+- `src/engines/engine-profile.ts`: profileOf 6, isEngineMode 2, isEngineMode 1, profileOf 1, isEngineMode 1, profileOf 1, isEngineMode 1, profileOf 1, isEngineMode 1, profileOf 1, resolveStoredMode 1
+- `src/roles/compute-engine.ts`: onDecisionsComputed 15, <instance_members_initializer> 1, ComputeEngine 1
+- `src/engines/auto/page-fallback.ts`: state 2, state 2, state 2, state 2, isPageOnFallback 1, onPageFallbackChange 1, isPageOnFallback 1, onPageFallbackChange 1, isPageOnFallback 1, onPageFallbackChange 1, isPageOnFallback 1, onPageFallbackChange 1
+- `entrypoints/comment_frame.content.ts`: stopCommentsFeature 2, <static_initializer> 2, getUniqueEventName 2, applyCommentsFlagState 1, applyCombinedFlagState 1, main 1, createLocationWatcher 1, <instance_members_initializer> 1, ContentScriptContext 1, get signal 1, onInvalidated 1, stopOldScripts 1, listenForNewerScripts 1
+- `entrypoints/edited_frame.content.ts`: stopEditedFeature 2, <static_initializer> 2, getUniqueEventName 2, applyEditedFlagState 1, applyCombinedFlagState 1, main 1, createLocationWatcher 1, <instance_members_initializer> 1, ContentScriptContext 1, get signal 1, onInvalidated 1, stopOldScripts 1, listenForNewerScripts 1
+- `src/engines/v3/api/capability.ts`: isGoogleChromeBrand 16
+- `src/ui/settings/store.ts`: coerce 10, loadSettings 2, migrateRawSettings 1, storage 1, watchSettings 1
+- `entrypoints/celebration.content.ts`: start 3, <static_initializer> 2, getUniqueEventName 2, main 1, createLocationWatcher 1, <instance_members_initializer> 1, ContentScriptContext 1, get signal 1, onInvalidated 1, stopOldScripts 1, listenForNewerScripts 1
+- `src/ui/download-button/icons.ts`: asUrl 3, asUrl 3, asUrl 3, asUrl 3, asUrl 3
+- `src/v2/orchestrator/mode-controller.ts`: readStoredChoice 4, initModeController 3, readMode 3, isValidMode 1, isValidMode 1, isValidMode 1, isValidMode 1
+- `entrypoints/download_all.content.ts`: stopDownloadAllFeature 2, <static_initializer> 2, getUniqueEventName 2, main 1, createLocationWatcher 1, <instance_members_initializer> 1, ContentScriptContext 1, get signal 1, onInvalidated 1, stopOldScripts 1, listenForNewerScripts 1
+- `entrypoints/content/reduce-motion.ts`: installReduceMotion 2, applyReduceMotionClass 1, isOn 1, installReduceMotion 1, applyReduceMotionClass 1, isOn 1, installReduceMotion 1, applyReduceMotionClass 1, isOn 1, installReduceMotion 1, applyReduceMotionClass 1, isOn 1
+- `entrypoints/content/flags.ts`: subscribeToGlobalState 1, handleState 1, subscribeToGlobalState 1, handleState 1, subscribeToGlobalState 1, handleState 1, subscribeToGlobalState 1, handleState 1, subscribeToGlobalState 1, handleState 1, subscribeToGlobalState 1, handleState 1
+- `entrypoints/content/index.ts`: <static_initializer> 2, getUniqueEventName 2, main 1, createLocationWatcher 1, <instance_members_initializer> 1, ContentScriptContext 1, get signal 1, onInvalidated 1, stopOldScripts 1, listenForNewerScripts 1
+- `src/core/detect/action-buttons.ts`: findActionButtonPattern 12
+- `entrypoints/content/i18n.ts`: t 12
+- `src/v2/repair/correction-queue.ts`: <instance_members_initializer> 3, CorrectionQueue 3, setHandler 1, flush 1, enqueue 1, _resort 1, _addHistory 1, enqueueAll 0, process 0, scheduleProcessing 0
+- `src/engines/auto/auto-engine.ts`: createDriver 3, createAutoEngine 2, isAutoChoice 2, stopChecks 1, active 1, viewReady 1, createStorage 1
+- `entrypoints/utils/analytics/constants.ts`: resolveManifestHomepageUrl 1, normalizeBaseUrl 1, resolveManifestHomepageUrl 1, normalizeBaseUrl 1, resolveManifestHomepageUrl 1, normalizeBaseUrl 1, resolveManifestHomepageUrl 1, normalizeBaseUrl 1, resolveManifestHomepageUrl 1, normalizeBaseUrl 1
+- `src/engines/canonical-id.ts`: toCanonicalDriveId 2, driveFileKeys 2, googleDriveIdFromUrl 2, query 2
+- `src/history/download-stats.ts`: loadDownloadStats 2, createEmptyStats 1, makeInstallId 1, storage$1 1, storageGet 1, watchDownloadStats 1
+- `entrypoints/content/translations/completeness.ts`: applyCompletenessPatch 1, applyCompletenessPatch 1, applyCompletenessPatch 1, applyCompletenessPatch 1, applyCompletenessPatch 1, applyCompletenessPatch 1, applyCompletenessPatch 1
+- `entrypoints/content/translations/button-words.ts`: applyButtonWords 1, applyButtonWords 1, applyButtonWords 1, applyButtonWords 1, applyButtonWords 1, applyButtonWords 1, applyButtonWords 1
+- `src/engines/v3/api/classroom-api-client.ts`: <instance_members_initializer> 3, GoogleClassroomApiClient 3
+- `src/engines/v3/api/cache.ts`: <instance_members_initializer> 3, ClassroomApiSnapshotCache 2, ClassroomApiRateLimiter 1
+- `src/engines/v3/api/discovery-service.ts`: createDefaultApiDiscoveryService 2, <instance_members_initializer> 2, ClassroomApiDiscoveryService 2
+- `src/engines/index.ts`: EngineV1 1, EngineV2 1, EngineV3 1, EngineV4 1, engineRegistry 1
+- `src/v2/orchestrator/settings-sync.ts`: isOn$1 3, installSettingsSync 2
+- `entrypoints/content/observers.ts`: stopCQDInternal 2, isGoogleClassroom 1, startCQD 1
+- `src/core/i18n/resolve.ts`: normalizeLanguageTag 2, expandLanguageCandidates 2
+- `src/adapters/bridge/runtime-bridge.ts`: createPageRuntimeBridge 2, subscribe 1, onResponse 1
+- `src/ui/download-button/sheet.ts`: injectButtonSheet 4
+- `src/core/detect/numerals.ts`: parseCountChip 4
+- `entrypoints/content/message-handler.ts`: recomputeEffectiveStateFromFlags 1, setupMessageListeners 1, initContentScript 1
+- `src/engines/v3/api/runtime-bridge.ts`: publishStudentWorkApiSnapshot 1, <instance_members_initializer> 1, CourseInventoryService 1
+- `src/v2/debug/debug-panel.ts`: initDebugPanel 2, <instance_members_initializer> 1
+- `entrypoints/content/state.ts`: setDesiredEnabled 1, setGlobalEnabled 1
+- `src/engines/v3/api/token-provider.ts`: <instance_members_initializer> 1, InteractiveConsentTokenProvider 1
+- `src/engines/v4/engine-v4.ts`: <instance_members_initializer> 1, EngineV4 1
+- `src/roles/render-engine.ts`: <instance_members_initializer> 1, RenderEngine 1
+- `src/roles/harden-engine.ts`: <instance_members_initializer> 1, HardenEngine 1
+- `src/v2/orchestrator/bridge-relay.ts`: wireBridgeRelay 2
+- `src/engines/router/router-shadow.ts`: createShadowRouter 2
+- `src/engines/v1/engine-v1.ts`: <instance_members_initializer> 1
+- `src/detect/structural/structural-detector.ts`: <instance_members_initializer> 1
+- `src/compare/compare-instrumentation.ts`: <instance_members_initializer> 1
+- `src/v2/render/context-lost-notice.ts`: showContextLostNotice 1
+- `entrypoints/content/file-meta.ts`: extractCourseTitle 1
+- `src/engines/router/router-stats.ts`: createRouterStats 1
+- `entrypoints/utils/analytics.ts`: Analytics 1
+
+## shadow: 880 functions, calls per page
+
+- `src/core/detect/matching.ts`: comparisonTokens 566961, comparisonTokens 471228, matchesNormalizedKeyword 283608, matchesNormalizedKeyword 243088, hasUnspacedScriptChar 168419, comparisonTokens 134844, matchesNormalizedKeyword 67487, hasUnspacedScriptChar 50659, hasUnspacedScriptChar 44138
+- `src/core/detect/normalize.ts`: normalizeText 327090, normalizeForComparison 306433, normalizeText 254893, normalizeForComparison 250853, normalizeText 63723, normalizeForComparison 58653
+- `entrypoints/content/smart-detector.ts`: acceptNode 51099, findEditedKeyword 14345, extractAriaLabels 1136, executeEditedLayer1 1136, executeEditedLayer2 1136, executeEditedLayer3 1136, executeEditedLayer4 1136, detectEdited 1136, expandParentContext 261
+- `entrypoints/content/detection-keywords.ts`: isExcludedEditedPattern 8423, keywordTableFor 3407, getEditedKeywords 3407, isExcludedCommentPattern 2779, hasDatePattern 1545, keywordTableFor 521, getCommentKeywords 521, parseUnicodeInteger 123, parseUnicodeInteger 96, parseWordNumber 90, hasDatePattern 73, unicodeDigitToInt 21, unicodeDigitToInt 13, parseWordNumber 4, keywordTableFor 4, getCommentKeywords$1 2, getEditedKeywords$1 2
+- `entrypoints/content/smart-detector-comments.ts`: acceptNode 8244, isActionButton 2491, containsCommentKeyword 2491, executeLayer0_DOMTruth 174, detectComments 174, executeLayer1_AccessibilityScan 169, executeLayer2_ButtonHeuristic 169, executeLayer3_GoldenSelectors 169, executeLayer4_NuclearScan 169, extractCount 123
+- `entrypoints/content/post-card-utils.ts`: isIgnoredInternalStreamItemElement 7277, isActualPostCard 4576, isIgnoredInternalStreamItemElement 1098, isActualPostCard 702, queryPostCards 143, queryPostCards 27
+- `src/core/i18n/resolve.ts`: normalizeLanguageTag 3411, expandLanguageCandidates 3411, normalizeLanguageTag 521, expandLanguageCandidates 521, normalizeLanguageTag 4, expandLanguageCandidates 4, resolveLanguage 1
+- `src/detect/keyword/keyword-scoring.ts`: findEditedKeyword 1821, containsCommentKeyword 1813, isActionButton 1812, commentLayer0_DOMTruth 83, editedLayer1_GoldenSelectors 83, editedLayer2_Semantic 83, editedLayer3_TreeWalker 83, editedLayer4_Exclusion 83, getCombinedCommentKeywords 83, getCombinedEditedKeywords 83, scoreComments 83, scoreEdited 83, commentLayer1_Accessibility 82, commentLayer2_ButtonHeuristic 82, commentLayer3_GoldenSelectors 82, commentLayer4_Nuclear 82, rejectElement 54, extractLabelCount 46, expandParentContext 13, extractCount 5, holdsUserText 1
+- `src/student_work/url-classifier.ts`: splitPathSegments 907, stripAuthUserPrefix 907, hasStudentWorkBasePath 907, isStudentWorkRoute 907, splitPathSegments 143, stripAuthUserPrefix 143, hasStudentWorkBasePath 143, isStudentWorkRoute 143, splitPathSegments 27, stripAuthUserPrefix 27, hasStudentWorkBasePath 27, isStudentWorkRoute 27
+- `src/v2/decision/exclusion-engine.ts`: isExcludedText 3348, isInExcludedArea 204, getUserContentSelectors 178, applyExclusions 15, buildCompiledRegex 2
+- `src/detect/shared/visible-text.ts`: next 3041, walkVisibleText 165, elementPasses 63, chainPasses 16, isVisible 16
+- `src/adapters/dom/mutation-observer-dom-port.ts`: batchMatches 2759, dispatch 259, observe 11, ensureObserver 11, getPageDomPort 2, getPageDomPort 2, getPageDomPort 2, getPageDomPort 2, <instance_members_initializer> 1, MutationObserverDomPort 1, getPageDomPort 1, getPageDomPort 1, getPageDomPort 1
+- `src/engines/engine-registry.ts`: getActiveEngines 729, getEnginesByNames 729, getPrimaryEngine 727, getMode 10, register 4, getEngine 2, <instance_members_initializer> 1, <instance_members_initializer> 1, <instance_members_initializer> 1, <instance_members_initializer> 1, <instance_members_initializer> 1, setMode 1, setModeChangeCallback 1, getSummary 1
+- `src/detect/structure/shown-page.ts`: hiddenBox 1374, holds 325, isOnHiddenPage 325, findShownPage 11, samePage 2
+- `entrypoints/student_work_by_status.content.ts`: isByStatusRoute 907, scanStudentWorkByStatus 907, clearPendingScan 61, scheduleScan 61, <static_initializer> 2, getUniqueEventName 2, startSidecar 1, main 1, createLocationWatcher 1, <instance_members_initializer> 1, ContentScriptContext 1, get signal 1, onInvalidated 1, stopOldScripts 1, listenForNewerScripts 1
+- `entrypoints/content/i18n.ts`: t 1176, getCurrentCachedLanguage 174, getCurrentCachedLanguage 143, t 22, t 22, t 6, _detectLanguageDirectInternal 1
+- `entrypoints/download_all.content.ts`: registerButtonsInSubtree 902, cleanupRemovedButtons 115, scheduleRefresh 62, markGroupDirty 59, handleButtonAttributeMutations 35, ensureButtonRegistered 30, flush 28, registerSingleButton 27, findGroupRoot 21, getCanonicalFileKey 18, normalizeFileButtons 14, getPrimaryButton 11, updateGroupState 7, scrollHandler 4, isPostCollapsed 3, ensureDownloadAllButton 3, <static_initializer> 2, getUniqueEventName 2, main 1, startDownloadAllFeature 1, stopDownloadAllFeature 1, findHeaderContainer 1, applyInitialAccordionVisibility 1, safeSetDirection 1, getPageDirection 1, createLocationWatcher 1, <instance_members_initializer> 1, ContentScriptContext 1, get signal 1, onInvalidated 1, stopOldScripts 1, listenForNewerScripts 1
+- `entrypoints/content/both-badge.ts`: upgradeCombinedBadge 1136, upgradeCombinedBadge 174
+- `src/v2/selectors/selector-scorer.ts`: getEffectiveScore 1105, queryAllCandidates 84, queryAll 8, <instance_members_initializer> 7, SelectorScorer 7, queryOne 1
+- `src/engines/v2/engine-v2.ts`: splitApiFiles 216, handleMutations 145, resolveAffectedPosts 145, discoverFiles 84, detectFlags 83, ingestPost 82, planPlacementForPost 82, isRelevantNode 67, toScannedFile 62, extractFileNode 61, collectTouchedPosts 17, fullScan 8, stampPostsGoogleDidNotMark 8, renderDetectedFlags 8, scheduleDeepValidation 8, planPlacements 8, renderPlacedButtons 8, buildFileMap 5, buildPostFilesMap 5, recordRenderedButtons 5, cleanupAndWirePosts 5, handleCorrection 4, <instance_members_initializer> 3, EngineV2 3, runDeepValidation 3, getTrackedPosts 3, init 2, readySelectorFor 1, recheckShownPage 1, waitForContentReady 1, keysOf 1, dropApiFiles 1, targetedScan 0, renderAffectedPosts 0
+- `entrypoints/student_work_sidecar.content.ts`: scanStudentWorkLinks 907, clearPendingScan 61, scheduleScan 61, <static_initializer> 2, getUniqueEventName 2, startSidecar 1, main 1, createLocationWatcher 1, <instance_members_initializer> 1, ContentScriptContext 1, get signal 1, onInvalidated 1, stopOldScripts 1, listenForNewerScripts 1
+- `src/bus/event-bus.ts`: subscribersOf 442, publish 437, subscribe 5, createEventBus 1
+- `src/v2/orchestrator/orchestrator.ts`: syncClassroomButton 146, getTrackedPosts 145, getFlagDecisions 145, getPlacementDecisions 145, publishCycleTopics 145, getBus 4, handleViewChange 3, stopShadowComparison 2, orchestrator 1, <instance_members_initializer> 1, start 1, startShadowComparison 1, setupDomObserver 1, constructRoles 1, abortCurrentPage 1
+- `src/core/acquire/download-url.ts`: normalizePath 226, appendAuth 172, toDownloadUrlFrom 172, buildDriveDownloadUrlFrom 115, extractDriveFileId 54
+- `src/v2/decision/keyword-loader.ts`: touchActivity 171, getCommentKeywords 86, getEditedKeywords 86, detectPageLanguage 83, getShortLang 83, preloadKeywords 83
+- `entrypoints/content/observers.ts`: isGoogleClassroom 99, injectSingleFileButtons 97, scanForAttachments 97, handleMutations 60, hasInjectedButton 57, scheduleScan 47, getDistinctRoots 43, hasAttachmentSignals 39, resolveAttachmentContainer 39, setupObservers 1, applyEffectiveState 1, startCQDInternal 1, stopCQDInternal 1, startCQD 1
+- `src/engines/v1/engine-v1.ts`: handleMutations 145, getTrackedPosts 145, getPlacementDecisions 145, getFlagDecisions 145, <instance_members_initializer> 1, init 1
+- `src/v2/decision/file-placement.ts`: getFileIdAttr 186, countSingleButtonEligibleFiles 132, computePlacement 82, getInjectedAttr 59, safeCssEscape$1 27, isAlreadyPlaced 27, buildReasonCodes 9, findAnchorForFile 8, downloadAllInsertionPoint 1, findAnchorForHeader 1, findHeaderAnchor 1, boxAroundFiles 0
+- `entrypoints/edited_frame.content.ts`: isStudentWorkPage 143, scanForEditedPosts 143, getPageDirection 143, <static_initializer> 2, getUniqueEventName 2, applyEditedFlagState 1, applyCombinedFlagState 1, main 1, startEditedFeature 1, stopEditedFeature 1, createLocationWatcher 1, <instance_members_initializer> 1, ContentScriptContext 1, get signal 1, onInvalidated 1, stopOldScripts 1, listenForNewerScripts 1
+- `src/v2/render/button-renderer.ts`: safeCssEscape 105, findGroupButton 99, syncDownloadAllCount 50, removeStaleButtons 50, setupDelegatedClickHandler 50, hasPlacedButton 9, recordPlaced 9, insertAtPosition 9, renderButton 8, detectDarkMode 5, renderBatch 5, renderDownloadAllButton 1, indexPlacedButtons 0
+- `src/detect/structure/file-link.ts`: unwrap 103, parseFileLink 103, fileLinkOf 103, fileTitleOf 61, findFileElements 11
+- `src/v2/telemetry/performance-monitor.ts`: startTimer 156, stopTimer 156, <instance_members_initializer> 3, reset 1
+- `src/core/name/sanitize.ts`: stripPathCharacters 61, toPortableFileName 61, sanitizeFileName 61, collapseRepeats 61, stripPathCharacters 11, toPortableFileName 11, sanitizeFileName 11, collapseRepeats 11
+- `src/v2/repair/deep-validator.ts`: zoneOrder 72, isUnstable 61, validatePost 26, zoneToPriority 26, createInstabilityTracker 3, validateBatch 3, clear 1
+- `src/ui/download-button/sheet.ts`: scopeOf 22, injectButtonSheet 11, template 11, createDownloadButton$1 11, getDownloadButtonState 11, setCancelable 11, fileWords 11, setDownloadButtonState 11, setName 11, settleOnCard 11, isSentence 11, scopeOf 9, injectButtonSheet 9, getDownloadButtonState 4, setDownloadButtonState 4, span 3, span 2, setCancelable 2, groupWords 2, setName 2, setProgress 2, injectButtonSheet 1, template 1, createDownloadButton 1
+- `?`: __esmMin 116, __exportAll 21, __commonJSMin 4, __esmMin 2, __esmMin 2, __esmMin 2, __esmMin 2, __esmMin 2, __esmMin 2, __esmMin 1, __exportAll 1, defineContentScript 1, __exportAll 1, defineContentScript 1, __exportAll 1, defineContentScript 1, __exportAll 1, defineContentScript 1, __exportAll 1, defineContentScript 1, __exportAll 1, defineContentScript 1, __exportAll 1, defineContentScript 1, defineContentScript 1
+- `src/v2/render/classroom-download-controller.ts`: removeClassroomButton 146, installClassroomDownloadController 2
+- `src/roles/detect-engine.ts`: onScanComplete 145, <instance_members_initializer> 1, DetectEngine 1
+- `src/roles/compute-engine.ts`: onDecisionsComputed 145, <instance_members_initializer> 1, ComputeEngine 1
+- `src/v2/decision/download-url.ts`: getPageAuthUser 69, resolveDownloadUrl 69
+- `entrypoints/content/pulse-effect.ts`: findDate 40, markTargetElements 40, findComment 38, findComment 6, markTargetElements 6, findDate 6
+- `entrypoints/content/theme.ts`: isTransparent 63, isPageDark 11, getEffectiveBackgroundColor 11, parseBrightness 11, isTransparent 9, isTransparent 3, isPageDark 1, getEffectiveBackgroundColor 1, parseBrightness 1, isPageDark 1, getEffectiveBackgroundColor 1, parseBrightness 1
+- `src/v2/render/ui-text.ts`: word 22, word 21, download 11, cancel 11, word 10, cancel 9, download 8, wordOr 2, cancel 2, filesLabel 2, postButtonLabel 2, setUiTranslator 2, setUiTranslator 1, setUiTranslator 1, setUiTranslator 1, wordOr 1, filesLabel 1, postButtonLabel 1
+- `src/ui/download-button/button.ts`: scopeOf 19, template 9, createDownloadButton 9, getDownloadButtonState 9, setCancelable 9, setDownloadButtonState 9, setName 9, fileWords 8, settleOnCard 8, isSentence 8, span 5, groupWords 1, setProgress 1
+- `src/v2/render/download-controller.ts`: ensurePostClickWiring 50, wireClicks 50, wireDownloadPath 2, onSettled 1, setDownloadAllHandler 1
+- `src/v2/render/download-all-controller.ts`: setGroupApiFiles 50, isGroupRunBusy 50, installDownloadAllController 2, runDownloadAllForActiveMode 1, trackClick 1
+- `src/detect/structure/post-root.ts`: postIdOf 101
+- `src/ui/download-button/header-place.ts`: isClipBox 23, textNodes 8, overlaps 7, isClipBox 6, isCut 6, hasText 6, postAround 4, withoutRoom 4, inRow 3, put 3, textNodes 2, findMenu 2, overlaps 2, isCut 2, withoutRoom 2, leavesText 2, fits 2, hasText 1, postAround 1, inRow 1, put 1, changedPlace 1, measure 1, placeInHeader 1, findMenu 1, planPlace 1, ownLine 1, changedPlace 1, measure 1, placeInHeader 1, start 1, isRow 1, isOutOfFlow 1, isRow 0, isOutOfFlow 0, planPlace 0, ownLine 0, leavesText 0, fits 0, start 0, lastTextStart 0, findMenuBefore 0
+- `entrypoints/comment_frame.content.ts`: isStudentWorkPage 27, scanForComments 27, getPageDirection 27, <static_initializer> 2, getUniqueEventName 2, applyCommentsFlagState 1, applyCombinedFlagState 1, main 1, startCommentsFeature 1, stopCommentsFeature 1, createOverlay 1, createLocationWatcher 1, <instance_members_initializer> 1, ContentScriptContext 1, get signal 1, onInvalidated 1, stopOldScripts 1, listenForNewerScripts 1
+- `src/v2/decision/placement-recipes.ts`: getRecipe 87
+- `src/detect/keyword/keyword-detector.ts`: observe 83, <instance_members_initializer> 1
+- `src/decide/decide-flags.ts`: decideFlags 83
+- `src/v2/decision/flag-scoring.ts`: scoreFlagsForPost 83
+- `src/v2/selectors/selector-registry.ts`: candidate 72, createHeaderScorer 2, createPostScorer 1, createFileAnchorScorer 1, createCommentFlagScorer 1, createDateContainerScorer 1, createExclusionScorer 1
+- `entrypoints/content/url-utils.ts`: extractDriveUrlFromAnchor 44, getAuthUser 11, toDownloadUrl 11, appendAuth 11
+- `src/core/name/type-labels.ts`: getTypeLabels 61, getTypeLabels 11
+- `src/core/name/strip.ts`: stripTrailingTypeLabel 61, stripTrailingTypeLabel 11
+- `src/v2/context/route-classifier.ts`: onPossibleUrlChange 49, checkUrlChange 3, classifyRoute 1, isClassroomUrl 1, routeKeyOf 1, <instance_members_initializer> 1, RouteWatcher 1, start 1
+- `entrypoints/content/state.ts`: setScanTimeoutId 53, setDesiredEnabled 1, setEffectiveEnabled 1, setInitialized 1, setGlobalEnabled 1
+- `src/v2/telemetry/budget-controller.ts`: _addCpuTime 11, recordFastPass 8, updatePostCount 8, isHardCapHit 8, _addViolation 6, <instance_members_initializer> 3, recordDeepPass 3, _escalateThrottle 3, <static_initializer> 1, reset 1
+- `entrypoints/v2_bootstrap.content.ts`: main 21, mark 5, onFlagChange 3, <static_initializer> 2, getUniqueEventName 2, onEnabledChange 1, createLocationWatcher 1, <instance_members_initializer> 1, ContentScriptContext 1, get signal 1, onInvalidated 1, stopOldScripts 1, listenForNewerScripts 1
+- `entrypoints/utils/language-controller.ts`: getCurrentLanguage 2, getCurrentLanguage 2, getCurrentLanguage 2, getCurrentLanguage 2, getCurrentLanguage 2, getCurrentLanguage 2, getCurrentLanguage 2, languageController 1, <instance_members_initializer> 1, initialize 1, languageController 1, <instance_members_initializer> 1, initialize 1, languageController 1, <instance_members_initializer> 1, initialize 1, languageController 1, <instance_members_initializer> 1, initialize 1, languageController 1, <instance_members_initializer> 1, initialize 1, languageController 1, <instance_members_initializer> 1, initialize 1, languageController 1, <instance_members_initializer> 1, initialize 1
+- `src/core/detect/numerals.ts`: parseCountChip 35
+- `entrypoints/content/mode-gate.ts`: apply 2, apply 2, apply 2, apply 2, suppressesV1 1, onEngineModeChange 1, suppressedFrom 1, safeCb 1, gateV1Stack 1, start 1, suppressesV1 1, onEngineModeChange 1, suppressedFrom 1, safeCb 1, gateV1Stack 1, start 1, suppressesV1 1, onEngineModeChange 1, suppressedFrom 1, safeCb 1, gateV1Stack 1, start 1, suppressesV1 1, onEngineModeChange 1, suppressedFrom 1, safeCb 1, gateV1Stack 1, start 1
+- `src/v2/repair/correction-queue.ts`: enqueue 4, _resort 4, _addHistory 4, <instance_members_initializer> 3, CorrectionQueue 3, process 2, scheduleProcessing 2, setHandler 1, enqueueAll 1, flush 1
+- `entrypoints/content/file-meta.ts`: extractCourseTitle 11, extractFileMeta 11, extractCourseTitle 1
+- `entrypoints/content/button-factory.ts`: createDownloadButton 11, injectButtonIntoAttachment 11
+- `entrypoints/utils/analytics/storage.ts`: loadConfig 2, getCancelHoldDelayMs 2, loadConfig 2, getCancelHoldDelayMs 2, loadConfig 2, getCancelHoldDelayMs 2, loadConfig 2, getCancelHoldDelayMs 2, storageGet 1, storageGet 1, storageGet 1, storageGet 1
+- `src/engines/engine-profile.ts`: profileOf 8, isEngineMode 2, isEngineMode 1, profileOf 1, isEngineMode 1, profileOf 1, isEngineMode 1, profileOf 1, isEngineMode 1, profileOf 1, resolveStoredMode 1
+- `src/ui/settings/store.ts`: coerce 11, loadSettings 2, migrateRawSettings 1, storage 1, watchSettings 1
+- `entrypoints/content/reduce-motion.ts`: installReduceMotion 2, applyReduceMotionClass 1, isOn 1, installReduceMotion 1, applyReduceMotionClass 1, isOn 1, installReduceMotion 1, applyReduceMotionClass 1, isOn 1, installReduceMotion 1, applyReduceMotionClass 1, isOn 1, installReduceMotion 1, applyReduceMotionClass 1, isOn 1
+- `entrypoints/celebration.content.ts`: start 3, <static_initializer> 2, getUniqueEventName 2, main 1, createLocationWatcher 1, <instance_members_initializer> 1, ContentScriptContext 1, get signal 1, onInvalidated 1, stopOldScripts 1, listenForNewerScripts 1
+- `entrypoints/content/flags.ts`: createEditedBadge 2, subscribeToGlobalState 1, handleState 1, createCommentBadge 1, subscribeToGlobalState 1, handleState 1, subscribeToGlobalState 1, handleState 1, subscribeToGlobalState 1, handleState 1, subscribeToGlobalState 1, handleState 1, subscribeToGlobalState 1, handleState 1
+- `src/v2/orchestrator/mode-controller.ts`: readStoredChoice 5, initModeController 3, readMode 3, isValidMode 1, isValidMode 1, isValidMode 1, isValidMode 1
+- `src/ui/download-button/icons.ts`: asUrl 3, asUrl 3, asUrl 3, asUrl 3, asUrl 3
+- `src/core/detect/action-buttons.ts`: findActionButtonPattern 13
+- `src/engines/auto/auto-engine.ts`: createDriver 4, createAutoEngine 2, isAutoChoice 2, stopChecks 2, active 1, viewReady 1, createStorage 1
+- `entrypoints/content/index.ts`: <static_initializer> 2, getUniqueEventName 2, main 1, createLocationWatcher 1, <instance_members_initializer> 1, ContentScriptContext 1, get signal 1, onInvalidated 1, stopOldScripts 1, listenForNewerScripts 1
+- `src/shared/drive-endpoint.ts`: buildDriveDownloadUrl 11
+- `src/core/name/verify.ts`: fileNameExtension 11
+- `entrypoints/utils/analytics/constants.ts`: resolveManifestHomepageUrl 1, normalizeBaseUrl 1, resolveManifestHomepageUrl 1, normalizeBaseUrl 1, resolveManifestHomepageUrl 1, normalizeBaseUrl 1, resolveManifestHomepageUrl 1, normalizeBaseUrl 1, resolveManifestHomepageUrl 1, normalizeBaseUrl 1
+- `src/engines/engine-base.ts`: getEngineBase 2, loadEngineBase 2, applyStoredEngineBase 1, applyStoredEngineBase 1, applyStoredEngineBase 1, applyStoredEngineBase 1, applyStoredEngineBase 1
+- `src/engines/auto/page-fallback.ts`: state 1, onPageFallbackChange 1, state 1, onPageFallbackChange 1, state 1, onPageFallbackChange 1, state 1, onPageFallbackChange 1
+- `src/history/download-stats.ts`: loadDownloadStats 2, createEmptyStats 1, makeInstallId 1, storage$1 1, storageGet 1, watchDownloadStats 1
+- `entrypoints/content/translations/completeness.ts`: applyCompletenessPatch 1, applyCompletenessPatch 1, applyCompletenessPatch 1, applyCompletenessPatch 1, applyCompletenessPatch 1, applyCompletenessPatch 1, applyCompletenessPatch 1
+- `entrypoints/content/translations/button-words.ts`: applyButtonWords 1, applyButtonWords 1, applyButtonWords 1, applyButtonWords 1, applyButtonWords 1, applyButtonWords 1, applyButtonWords 1
+- `entrypoints/content/tab-detector.ts`: isClassworkPost 4, isTopicView 3
+- `src/v2/orchestrator/settings-sync.ts`: isOn$1 4, installSettingsSync 3
+- `src/ui/download-button/group-view.ts`: groupStateOf 3, showGroup 3
+- `src/engines/v3/api/classroom-api-client.ts`: <instance_members_initializer> 3, GoogleClassroomApiClient 3
+- `src/engines/v3/api/cache.ts`: <instance_members_initializer> 3, ClassroomApiSnapshotCache 2, ClassroomApiRateLimiter 1
+- `src/engines/v3/api/discovery-service.ts`: createDefaultApiDiscoveryService 2, <instance_members_initializer> 2, ClassroomApiDiscoveryService 2
+- `src/v2/render/flag-renderer.ts`: applyFlagToggle 5
+- `src/engines/index.ts`: EngineV1 1, EngineV2 1, EngineV3 1, EngineV4 1, engineRegistry 1
+- `entrypoints/content/styles.ts`: injectStyles 1, injectStyles 1, injectStyles 1, injectStyles 1
+- `src/strategies/detect/api-detector.ts`: <instance_members_initializer> 2, ApiDetector 2
+- `src/engines/v3/engine-v3.ts`: <instance_members_initializer> 2, EngineV3 2
+- `src/adapters/bridge/runtime-bridge.ts`: createPageRuntimeBridge 2, subscribe 1, onResponse 1
+- `src/v2/debug/debug-panel.ts`: initDebugPanel 3, <instance_members_initializer> 1
+- `src/engines/canonical-id.ts`: toCanonicalDriveId 1, driveFileKeys 1, googleDriveIdFromUrl 1, query 1
+- `entrypoints/content/message-handler.ts`: recomputeEffectiveStateFromFlags 1, setupMessageListeners 1, initContentScript 1
+- `src/v2/compat/shadow-compare.ts`: <instance_members_initializer> 1, ShadowComparator 1, start 1
+- `entrypoints/content/icons.ts`: appendSvgFromString 3, appendSvgFromString 0
+- `src/engines/v3/api/token-provider.ts`: <instance_members_initializer> 1, InteractiveConsentTokenProvider 1
+- `src/engines/v3/api/runtime-bridge.ts`: <instance_members_initializer> 1, CourseInventoryService 1
+- `src/engines/v4/engine-v4.ts`: <instance_members_initializer> 1, EngineV4 1
+- `src/roles/render-engine.ts`: <instance_members_initializer> 1, RenderEngine 1
+- `src/roles/harden-engine.ts`: <instance_members_initializer> 1, HardenEngine 1
+- `src/v2/orchestrator/bridge-relay.ts`: wireBridgeRelay 2
+- `src/engines/router/router-shadow.ts`: createShadowRouter 2
+- `src/detect/structural/structural-detector.ts`: <instance_members_initializer> 1
+- `src/compare/compare-instrumentation.ts`: <instance_members_initializer> 1
+- `src/core/acquire/resolve-target.ts`: kindFromUrl 1
+- `src/v2/render/context-lost-notice.ts`: showContextLostNotice 1
+- `src/engines/router/router-stats.ts`: createRouterStats 1
+- `entrypoints/utils/analytics.ts`: Analytics 1

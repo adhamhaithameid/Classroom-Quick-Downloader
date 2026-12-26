@@ -91,6 +91,18 @@
     "message": "Hủy tất cả",
     "description": "cancelAll"
   },
+  "download_post": {
+    "message": "Tải bài đăng",
+    "description": "downloadPost"
+  },
+  "download_class": {
+    "message": "Tải lớp học",
+    "description": "downloadClass"
+  },
+  "try_again": {
+    "message": "Thử lại",
+    "description": "tryAgain"
+  },
   "modified": {
     "message": "Đã sửa đổi",
     "description": "modified"

@@ -1,8 +1,10 @@
 // filepath: entrypoints/download_all.content.ts
 import { injectStyles } from './content/styles';
+import { createDownloadButton, setDownloadButtonState } from '../src/ui/download-button/button';
+import { showGroup } from '../src/ui/download-button/group-view';
+import { findMenu, placeInHeader } from '../src/ui/download-button/header-place';
 import { t } from './content/i18n';
-import { isPageDark } from './content/theme';
-import { CANCEL_ICON_SVG_URL, DOWNLOAD_ICON_SVG_URL } from './content/icons';
+import { isPageDark } from '../src/ui/theme';
 import { isClassworkPost, isTopicView } from './content/tab-detector';
 
 
@@ -573,19 +575,10 @@ function updateGroupState(group: GroupState): void {
   }
 
   const btn = ensureDownloadAllButton(group);
-  const mainSpan = btn.querySelector<HTMLElement>('.cqd-download-all-main');
-  const subSpan = btn.querySelector<HTMLElement>('.cqd-download-all-sub');
-  
-  if (!mainSpan || !subSpan) return;
-
+  btn.dataset.cqdGroupCount = String(totalFiles);
   if (!group.activated) {
     group.isBusy = false;
-    btn.disabled = false;
-    btn.classList.remove('cqd-all-success', 'cqd-all-error');
-    mainSpan.textContent = t('downloadAll') || 'Download all';
-    const fileLabel = totalFiles === 1 ? (t('file') || 'file') : (t('files') || 'files');
-    subSpan.textContent = `${totalFiles} ${fileLabel}`;
-    setProgressVisual(btn, 0);
+    showGroup(btn, { active: false, busy: false, cancelled: false, done: 0, failed: 0, total: totalFiles });
     return; 
   }
 
@@ -642,98 +635,23 @@ function updateGroupState(group: GroupState): void {
     group.resetTimeoutId = undefined;
   }
 
-  const noneStarted = downloaded === 0 && failed === 0 && inProgress === 0;
-  const allSucceeded = downloaded === totalFiles && failed === 0 && totalFiles > 0;
   const allCompleted = downloaded + failed === totalFiles && inProgress === 0 && totalFiles > 0;
 
-  btn.disabled = false; // MUST be enabled to allow Cancel click!
-  let mainText: string;
-  let subText: string;
-  let progressRatio = totalFiles > 0 ? downloaded / totalFiles : 0;
-
-  // === REVERTED AUTO-SHOW CANCEL ===
-  // User requested to ONLY show cancel state on hover.
-  // BUT: If user IS hovering right now, we must ensure the state reflects that!
-  // Otherwise update() will wipe the hover state.
-  const isHovering = btn.matches(':hover');
-  
-  if (group.cancelPending) {
-    btn.classList.remove('cqd-all-cancel', 'cqd-all-success', 'cqd-all-error');
-    btn.classList.add('cqd-all-cancelled');
-    mainText = t('cancelled') || 'Cancelled';
-    subText = '';
-    
-    // Clear the inline X icon - use cancelled/X icon from CSS class instead
-    const iconEl = btn.querySelector<HTMLElement>('.cqd-download-all-icon');
-    if (iconEl) {
-      iconEl.style.backgroundImage = ''; // Clear inline to let CSS take over
-    }
-    
-    // Schedule reset when all downloads are done (cancelled or otherwise)
-    if (inProgress === 0) {
-      scheduleGroupReset(group);
-    }
-  } else if (group.isBusy && group.activated && isHovering) {
-    // If busy and hovering, FORCE cancel state
-    // This fixes the issue where updates wipe the cancel state
-    btn.classList.remove('cqd-all-success', 'cqd-all-error');
-    btn.classList.add('cqd-all-cancel');
-    mainText = t('cancelAll') || 'Cancel All';
-    subText = '';
-
-    // Update icon to cancel/X
-    const iconEl = btn.querySelector<HTMLElement>('.cqd-download-all-icon');
-    if (iconEl) {
-      iconEl.style.transition = 'all 0.2s ease-out';
-      iconEl.style.backgroundImage = `url("${CANCEL_ICON_SVG_URL}")`;
-      iconEl.style.backgroundSize = '18px 18px';
-    }
-    
-  } else if (allSucceeded) {
-    // Clear inline icon style to revert to default checkmark/icon via class
-    const iconEl = btn.querySelector<HTMLElement>('.cqd-download-all-icon');
-    if (iconEl) iconEl.style.backgroundImage = '';
-    
-    mainText = t('downloaded') || 'Downloaded';
-    subText = `${downloaded} / ${totalFiles}`;
-    btn.classList.add('cqd-all-success');
-    progressRatio = 1;
-    scheduleGroupReset(group);
-  } else if (allCompleted && failed > 0) {
-    // Clear inline icon style
-    const iconEl = btn.querySelector<HTMLElement>('.cqd-download-all-icon');
-    if (iconEl) iconEl.style.backgroundImage = '';
-    
-    if (downloaded === 0) {
-      mainText = t('error') || 'Error';
-      subText = `${failed} failed`;
-      btn.classList.add('cqd-all-error');
-      progressRatio = 0;
-    } else {
-      mainText = t('downloaded') || 'Downloaded';
-      subText = `${downloaded} ok, ${failed} failed`;
-      btn.classList.add('cqd-all-success');
-    }
-    scheduleGroupReset(group);
-  } else {
-    // Clear inline icon style
-    const iconEl = btn.querySelector<HTMLElement>('.cqd-download-all-icon');
-    if (iconEl) iconEl.style.backgroundImage = '';
-    
-    mainText = t('downloading') || 'Downloading…';
-    if (failed === 0) {
-      subText = `${downloaded} → ${totalFiles}`;
-    } else {
-      subText = `${downloaded} → ${totalFiles} (${failed} failed)`;
-    }
+  showGroup(btn, {
+    active: true,
+    busy: group.isBusy,
+    cancelled: !!group.cancelPending,
+    done: downloaded,
+    failed,
+    total: totalFiles,
+  });
+  if (group.cancelPending ? inProgress === 0 : allCompleted) {
+    // Failures stay long enough to read them and to click "Try again".
+    scheduleGroupReset(group, failed > 0 && !group.cancelPending ? 10_000 : undefined);
   }
-
-  mainSpan.textContent = mainText;
-  subSpan.textContent = subText;
-  setProgressVisual(btn, progressRatio);
 }
 
-function scheduleGroupReset(group: GroupState): void {
+function scheduleGroupReset(group: GroupState, delayMs = GROUP_FEEDBACK_SUCCESS_MS): void {
   if (group.resetTimeoutId != null) return;
   group.resetTimeoutId = window.setTimeout(() => {
     group.resetTimeoutId = undefined;
@@ -755,35 +673,12 @@ function scheduleGroupReset(group: GroupState): void {
     
     markGroupDirty(group);
     scheduleRefresh();
-  }, GROUP_FEEDBACK_SUCCESS_MS);
+  }, delayMs);
 }
 
 function resetGroupVisuals(group: GroupState): void {
   for (const file of group.files.values()) {
-    for (const btn of file.buttons) {
-      if (!btn.isConnected) continue;
-      
-      // Remove all state classes
-      btn.classList.remove('cqd-loading', 'cqd-trying', 'cqd-success', 'cqd-error', 'cqd-cancel', 'cqd-cancelled');
-      btn.disabled = false;
-      
-      // Reset label
-      const label = btn.querySelector<HTMLSpanElement>('.cqd-label');
-      if (label) label.textContent = t('download') || 'Download';
-      
-      // Reset icon to download icon
-      const icon = btn.querySelector<HTMLElement>('.cqd-download-icon');
-      if (icon) {
-        icon.classList.remove('cqd-spinner', 'cqd-spin');
-        icon.className = 'cqd-download-icon';
-        icon.style.backgroundImage = `url("${DOWNLOAD_ICON_SVG_URL}")`;
-        icon.style.backgroundSize = '';
-      }
-      
-      // Clear error detail
-      const errorDetail = btn.querySelector<HTMLElement>('.cqd-error-detail');
-      if (errorDetail) errorDetail.textContent = '';
-    }
+    for (const btn of file.buttons) if (btn.isConnected) setDownloadButtonState(btn, 'idle');
   }
 }
 
@@ -872,67 +767,18 @@ function ensureDownloadAllButton(group: GroupState): HTMLButtonElement {
 
   const headerContainer = findHeaderContainer(root);
   const isClasswork = isClassworkPost(root);
-  const isStreamView = root.matches('div[data-stream-item-id]');
-  const isPostHeader = !!headerContainer && headerContainer.classList.contains('N5dSp');
-  const isClassworkHeader = !!headerContainer && headerContainer.classList.contains('jWCzBe');
   const targetContainer = headerContainer || root;
-  const isInHeader = !!headerContainer;
 
-  targetContainer.style.setProperty('flex-wrap', 'wrap', 'important');
-  targetContainer.style.setProperty('align-items', 'center', 'important');
-  if (targetContainer.classList.contains('N5dSp')) {
-    targetContainer.style.display = 'flex';
-  }
-  // Classwork header needs flex too
-  if (targetContainer.classList.contains('jWCzBe')) {
-    targetContainer.style.display = 'flex';
-  }
-
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.className = 'cqd-download-all-btn';
-  
-  if (isInHeader) {
-    button.classList.add('cqd-in-header');
-  }
+  const button = createDownloadButton('post', { count: group.files.size, dark: isPageDark() });
   if (isClasswork) {
     button.classList.add('cqd-classwork');
   }
   button.setAttribute(INJECTED_ATTR, 'true');
-  if (isPageDark()) {
-    button.classList.add('cqd-theme-dark');
-  }
-  button.setAttribute(
-    'aria-label',
-    t('downloadAll') || 'Download all attachments in this post',
-  );
-  button.title = t('downloadAll') || 'Download all';
-
-  const iconWrapper = document.createElement('span');
-  iconWrapper.className = 'cqd-icon-wrapper cqd-download-all-icon-wrapper';
-  const icon = document.createElement('span');
-  icon.className = 'cqd-download-all-icon';
-  iconWrapper.appendChild(icon);
-
-  const mainSpan = document.createElement('span');
-  mainSpan.className = 'cqd-download-all-main';
-  const subSpan = document.createElement('span');
-  subSpan.className = 'cqd-download-all-sub';
-
-  button.appendChild(iconWrapper);
-  button.appendChild(mainSpan);
-  button.appendChild(subSpan);
-
   // Sync behavior (S10 3b): the per-button syncObserver is deleted — class
   // transitions on this button are dispatched by the shared attribute
   // subscription via handleButtonAttributeMutations. Seed the dispatch maps.
   downloadAllToGroup.set(button, group);
   lastDownloadAllClasses.set(button, button.className);
-
-  const computed = window.getComputedStyle(targetContainer);
-  if (computed.position === 'static') {
-    targetContainer.style.position = 'relative';
-  }
 
   button.addEventListener('click', (e) => {
     e.preventDefault();
@@ -946,55 +792,8 @@ function ensureDownloadAllButton(group: GroupState): HTMLButtonElement {
     }
   });
 
-  let hoverTimeout: number | undefined;
-
-  // Hover handlers for cancel state - shows IMMEDIATELY on hover
-  button.addEventListener('mouseenter', () => {
-    if (group.isBusy && group.activated && !group.cancelPending) {
-      button.classList.add('cqd-all-cancel');
-      const mainSpan = button.querySelector<HTMLElement>('.cqd-download-all-main');
-      const subSpan = button.querySelector<HTMLElement>('.cqd-download-all-sub');
-      const iconEl = button.querySelector<HTMLElement>('.cqd-download-all-icon');
-      if (mainSpan) mainSpan.textContent = t('cancelAll') || 'Cancel All';
-      if (subSpan) subSpan.textContent = '';
-      // Show X icon for cancel with smooth transition
-      if (iconEl) {
-        iconEl.style.transition = 'all 0.2s ease-out';
-        iconEl.style.backgroundImage = `url("${CANCEL_ICON_SVG_URL}")`;
-        iconEl.style.backgroundSize = '18px 18px';
-      }
-    }
-  });
-
-  button.addEventListener('mouseleave', () => {
-    if (hoverTimeout) {
-      window.clearTimeout(hoverTimeout);
-      hoverTimeout = undefined;
-    }
-    if (button.classList.contains('cqd-all-cancel') && !group.cancelPending) {
-      button.classList.remove('cqd-all-cancel');
-      // Restore original icon
-      const iconEl = button.querySelector<HTMLElement>('.cqd-download-all-icon');
-      if (iconEl) {
-        iconEl.style.backgroundImage = '';
-        iconEl.style.backgroundSize = '';
-      }
-      markGroupDirty(group);
-      scheduleRefresh();
-    }
-  });
-
-  // Determine placement based on view type
-  if (isClasswork && headerContainer) {
-    placeDownloadButtonForClassworkView(button, root, headerContainer);
-  } else if (isPostHeader && headerContainer) {
-    placeDownloadButtonForPostView(button, headerContainer);
-  } else if (isStreamView) {
-    placeDownloadButtonForStreamView(button, headerContainer || root);
-  } else {
-    targetContainer.appendChild(button);
-    button.style.marginInlineStart = '8px';
-  }
+  const post = root.closest('[data-stream-item-id]') ?? root;
+  if (!placeInHeader(button, findMenu(targetContainer) ?? findMenu(post))) targetContainer.appendChild(button);
 
   // Initial accordion visibility (S10 3b): the per-post MutationObserver is
   // deleted — aria-expanded changes on the toggle are dispatched by the
@@ -1055,262 +854,16 @@ function applyInitialAccordionVisibility(postElement: HTMLElement, button: HTMLE
   }
 }
 
-function placeDownloadButtonForPostView(
-  button: HTMLButtonElement,
-  headerContainer: HTMLElement,
-): void {
-  const searchRoot = headerContainer;
-  const rawDots = findThreeDots(searchRoot);
-  const threeDots = rawDots ? getDirectChild(searchRoot, rawDots) : null;
-
-  if (threeDots && threeDots !== button) {
-    const dotsParent = threeDots.parentElement;
-    if (dotsParent) {
-      let rightWrapper = dotsParent.querySelector<HTMLElement>(
-        '[data-cqd-right-wrapper="1"]',
-      );
-      const dotsComputed = window.getComputedStyle(threeDots);
-
-      if (!rightWrapper || !rightWrapper.contains(threeDots)) {
-        rightWrapper = document.createElement('span');
-        rightWrapper.dataset.cqdRightWrapper = '1';
-        rightWrapper.style.display = 'inline-flex';
-        rightWrapper.style.alignItems = 'center';
-        rightWrapper.style.gap = '8px';
-        
-        if (dotsComputed.marginLeft === 'auto') {
-          threeDots.style.marginLeft = '0';
-          rightWrapper.style.marginLeft = 'auto';
-        }
-        
-        dotsParent.insertBefore(rightWrapper, threeDots);
-        rightWrapper.appendChild(threeDots);
-      }
-      
-      rightWrapper.insertBefore(button, rightWrapper.firstChild);
-      button.style.marginInlineEnd = '4px';
-      return;
-    }
-  }
-
-  searchRoot.appendChild(button);
-  button.style.marginInlineStart = '8px';
-}
-
-function placeDownloadButtonForStreamView(
-  button: HTMLButtonElement,
-  targetContainer: HTMLElement,
-): void {
-  const rawDots = findThreeDots(targetContainer);
-  const threeDots = rawDots ? getDirectChild(targetContainer, rawDots) : null;
-
-  if (threeDots && threeDots !== button) {
-    targetContainer.insertBefore(button, threeDots);
-    button.style.marginInlineEnd = '8px';
-    button.style.marginInlineStart = '8px';
-  } else {
-    targetContainer.appendChild(button);
-    button.style.marginInlineStart = '8px';
-  }
-}
-
-/**
- * Places the Download All button in Classwork/Topic view posts.
- * 
- * REVISED STRATEGY (based on debug logs):
- * - headerContainer is often .vFkiub.kpDQ8 which IS the three-dots container
- * - We need to find the actual dots button INSIDE headerContainer
- * - Insert button BEFORE the dots button (not after/append)
- */
-function placeDownloadButtonForClassworkView(
-  button: HTMLButtonElement,
-  root: HTMLElement,
-  headerContainer: HTMLElement,
-): void {
-  // Style button for Classwork compact view
-  button.classList.add('cqd-classwork-header');
-  button.style.marginInlineEnd = '8px';
-  button.style.flexShrink = '0';
-  button.style.alignSelf = 'center';
-  
-
-  
-  // =========================================================================
-  // STRATEGY 1: headerContainer is the dots container (.vFkiub.kpDQ8 or .kpDQ8)
-  // This is the most common case in Topic View - headerContainer CONTAINS the dots
-  // =========================================================================
-  
-  if (headerContainer.classList.contains('kpDQ8') || headerContainer.classList.contains('vFkiub')) {
-
-    
-    // The dots container is often absolutely positioned, so we should NOT put button inside it
-    // Instead, insert button as a SIBLING in the PARENT row
-    const parentRow = headerContainer.parentElement;
-    
-    if (parentRow) {
-
-      
-      // Ensure parent is flex for horizontal layout
-      parentRow.style.setProperty('display', 'flex', 'important');
-      parentRow.style.setProperty('align-items', 'center', 'important');
-      parentRow.style.setProperty('flex-wrap', 'nowrap', 'important');
-      parentRow.style.setProperty('justify-content', 'flex-end', 'important');
-      
-      // Add margin to separate from dots
-      button.style.marginInlineEnd = '8px';
-      
-      // Insert button as sibling BEFORE the dots container
-      parentRow.insertBefore(button, headerContainer);
-
-      return;
-    }
-    
-    // Fallback: insert inside headerContainer if parent not available
-    const dotsButton = headerContainer.querySelector<HTMLElement>(
-      '[jscontroller="h38nBf"], [jscontroller="ZvHseb"], [jscontroller="PIVayb"], ' +
-      '[aria-label*="More"], [aria-label*="more"], [aria-haspopup="menu"], ' +
-      'div[role="button"], button'
-    );
-    
-    if (dotsButton) {
-      headerContainer.style.setProperty('display', 'flex', 'important');
-      headerContainer.style.setProperty('align-items', 'center', 'important');
-      headerContainer.insertBefore(button, dotsButton);
-
-      return;
-    }
-    
-    // No specific dots button found, insert as first child
-    const firstChild = headerContainer.firstElementChild;
-    if (firstChild) {
-      headerContainer.insertBefore(button, firstChild);
-
-    } else {
-      headerContainer.appendChild(button);
-
-    }
-    return;
-  }
-  
-  // =========================================================================
-  // STRATEGY 2: Search parent containers for the dots
-  // =========================================================================
-  
-  // Get the parent chain to search
-  let searchContainer: HTMLElement = root;
-  if (root.classList.contains('sVNOQ') && root.parentElement) {
-    searchContainer = root.parentElement;
-    if (searchContainer.parentElement) {
-      // Go up another level to find the full post wrapper
-      searchContainer = searchContainer.parentElement;
-    }
-
-  }
-  
-  const threeDotsSelectors = [
-    '[jscontroller="h38nBf"]',
-    '[jscontroller="ZvHseb"]',
-    '[jscontroller="PIVayb"]',
-    '[aria-label*="More"]',
-    '[aria-label*="more"]',
-    '[aria-haspopup="menu"]',
-    '.vFkiub.kpDQ8',
-    '.kpDQ8',
-  ].join(', ');
-  
-  const threeDotsElement = searchContainer.querySelector<HTMLElement>(threeDotsSelectors);
-  
-  if (threeDotsElement) {
-
-    
-    const dotsParent = threeDotsElement.parentElement;
-    if (dotsParent) {
-      dotsParent.style.setProperty('display', 'flex', 'important');
-      dotsParent.style.setProperty('align-items', 'center', 'important');
-      dotsParent.insertBefore(button, threeDotsElement);
-
-      return;
-    }
-  }
-  
-  // =========================================================================
-  // STRATEGY 3: Known container selectors
-  // =========================================================================
-  
-  const topicHeader = searchContainer.querySelector<HTMLElement>('.jWCzBe');
-  if (topicHeader) {
-    const topicMenu = topicHeader.querySelector<HTMLElement>('.WyjGac, .kpDQ8');
-    if (topicMenu) {
-      topicHeader.insertBefore(button, topicMenu);
-
-      return;
-    }
-    topicHeader.appendChild(button);
-
-    return;
-  }
-  
-  const headerRow = searchContainer.querySelector<HTMLElement>('.RcHwO');
-  if (headerRow) {
-    headerRow.appendChild(button);
-
-    return;
-  }
-  
-  // =========================================================================
-  // LAST RESORT: Append to headerContainer
-  // =========================================================================
-
-  
-  // Try to prepend rather than append
-  const firstElement = headerContainer.firstElementChild;
-  if (firstElement) {
-    headerContainer.insertBefore(button, firstElement);
-  } else {
-    headerContainer.appendChild(button);
-  }
-}
-
-/**
- * Robust 3-dots finder
- * Prioritizes the specific menu chunk ID provided by the user to ensure exact placement
- * and prevent jumping or language issues.
- */
-function findThreeDots(container: HTMLElement): HTMLElement | null {
-  // 1. Exact "Chunk" Wrapper (Stream View & Post View)
-  const chunkWrapper = container.querySelector<HTMLElement>('[data-guided-help-id="streamItemActionMenuGH"]');
-  if (chunkWrapper) return chunkWrapper;
-
-  // 2. The kpDQ8 class (Action Menu Identifier) - Explicitly detected in first post
-  const kp = container.querySelector<HTMLElement>('.kpDQ8');
-  if (kp) return kp;
-
-  // 3. Language-Agnostic Fallbacks
-  const selectors = [
-    '.pYTkkf-Bz112c-LgbsSe', // Class name for the button
-    'div[role="button"][aria-haspopup="true"]',
-    'div[role="button"][aria-haspopup="menu"]',
-    'button[aria-haspopup="menu"]'
-  ];
-  
-  for (const sel of selectors) {
-    const el = container.querySelector<HTMLElement>(sel);
-    if (el) return el;
-  }
-  return null;
-}
-
-function getDirectChild(parent: HTMLElement, descendant: HTMLElement): HTMLElement | null {
-  let curr: HTMLElement | null = descendant;
-  while (curr && curr.parentElement !== parent) {
-    curr = curr.parentElement;
-    if (!curr || curr === document.body) return null;
-  }
-  return curr;
+/** After a run with failures the button says "Try again": only those files. */
+function filesToRun(group: GroupState) {
+  const files = [...group.files.values()];
+  return group.activated ? files.filter((file) => file.failed) : files;
 }
 
 function handleDownloadAllClick(group: GroupState): void {
-  if (group.isBusy || group.activated) return;
+  if (group.isBusy) return;
+  const files = filesToRun(group);
+  if (files.length === 0) return;
 
   group.activated = true;
   group.isBusy = true;
@@ -1320,7 +873,7 @@ function handleDownloadAllClick(group: GroupState): void {
     /* ignore */
   }
 
-  for (const file of group.files.values()) {
+  for (const file of files) {
     file.downloaded = false;
     file.failed = false;
     file.inProgress = false;
@@ -1334,7 +887,7 @@ function handleDownloadAllClick(group: GroupState): void {
   const btn = group.downloadAllBtn;
   // Note: Don't disable button - user needs to be able to click Cancel All
 
-  for (const file of group.files.values()) {
+  for (const file of files) {
     const primary = getPrimaryButton(file);
     if (!primary) continue;
 
@@ -1360,19 +913,7 @@ function handleCancelAllClick(group: GroupState): void {
 
   const btn = group.downloadAllBtn;
   if (btn) {
-    btn.classList.remove('cqd-all-cancel');
-    btn.classList.add('cqd-all-cancelled');
-    const mainSpan = btn.querySelector<HTMLElement>('.cqd-download-all-main');
-    const subSpan = btn.querySelector<HTMLElement>('.cqd-download-all-sub');
-    const iconEl = btn.querySelector<HTMLElement>('.cqd-download-all-icon');
-    if (mainSpan) mainSpan.textContent = t('cancelled') || 'Cancelled';
-    if (subSpan) subSpan.textContent = '';
-    // Show X icon for cancelled state
-    if (iconEl) {
-      iconEl.style.backgroundImage = `url("${CANCEL_ICON_SVG_URL}")`;
-      iconEl.style.backgroundSize = '18px 18px';
-    }
-    // Note: Don't disable button - updateDownloadAllButtonState handles state
+    setDownloadButtonState(btn, 'cancelled');
   }
 
   // Cancel all in-progress files by sending cancel messages directly
@@ -1403,24 +944,7 @@ function handleCancelAllClick(group: GroupState): void {
       }
     }
     
-    // Update button visual state to cancelled - remove ALL state classes first
-    primary.classList.remove('cqd-loading', 'cqd-trying', 'cqd-cancel', 'cqd-cancelled', 'cqd-success', 'cqd-error');
-    primary.classList.add('cqd-cancelled');
-    
-    // Update button label and icon
-    const label = primary.querySelector<HTMLSpanElement>('.cqd-label');
-    const icon = primary.querySelector<HTMLElement>('.cqd-download-icon');
-    if (label) {
-      label.textContent = t('cancelled') || 'Cancelled';
-    }
-    if (icon) {
-      // Remove spinner animation classes
-      icon.classList.remove('cqd-spinner', 'cqd-spin');
-      icon.className = 'cqd-download-icon'; // Reset to base class
-      // Set cancel/X icon
-      icon.style.backgroundImage = `url("${CANCEL_ICON_SVG_URL}")`;
-      icon.style.backgroundSize = '20px 20px';
-    }
+    setDownloadButtonState(primary, 'cancelled');
   }
 
   // Update group state immediately to reflect cancellations
@@ -1447,7 +971,7 @@ function handleCancelAllClick(group: GroupState): void {
       file.inProgress = false;
     }
     if (btn) {
-      btn.classList.remove('cqd-all-cancelled');
+      setDownloadButtonState(btn, 'idle');
     }
     markGroupDirty(group);
     scheduleRefresh();
@@ -1464,11 +988,6 @@ function getSingleButtonState(btn: HTMLButtonElement): ButtonState {
   return 'idle';
 }
 
-function setProgressVisual(btn: HTMLButtonElement, ratio: number): void {
-  const clamped = Math.max(0, Math.min(1, ratio));
-  const percent = Math.round(clamped * 100);
-  btn.style.setProperty('--cqd-progress', `${percent}%`);
-}
 
 function safeSetDirection(): void {
   try {

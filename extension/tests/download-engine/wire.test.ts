@@ -25,7 +25,7 @@ describe('download engine wiring', () => {
         target,
         fileKey: fileKeyOf(target),
         filename: 'Saved.pdf',
-        now: 1,
+        now: Date.now(),
       }),
     );
 

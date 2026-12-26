@@ -24,3 +24,4 @@ export { EngineRegistry, engineRegistry } from './engine-registry';
 export { EngineV1 } from './v1/engine-v1';
 export { EngineV2 } from './v2/engine-v2';
 export { EngineV3 } from './v3/engine-v3';
+export { EngineV4 } from './v4/engine-v4';

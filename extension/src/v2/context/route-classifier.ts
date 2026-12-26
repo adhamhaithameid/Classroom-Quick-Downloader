@@ -238,7 +238,7 @@ export type RouteChangeCallback = (
  * The popstate event only fires on back/forward, not pushState. The
  * MutationObserver is the safety net that catches anything we missed.
  *
- * The 500ms debounce ensures we don't fire multiple times for the same
+ * The 300ms wait ensures we don't fire multiple times for the same
  * navigation (Google sometimes does pushState → replaceState in sequence).
  */
 /** Origin + path, without query or hash. Falls back to the raw string. */
@@ -317,8 +317,8 @@ export class RouteWatcher {
     // platform observer. Same subscription options as the old dedicated
     // observer — childList + characterData with subtree. The port observes
     // the whole document, so the callback now sees document-wide
-    // childList/characterData batches; onPossibleUrlChange() debounces and
-    // no-ops when the URL is unchanged, so extra deliveries are harmless.
+    // childList/characterData batches; onPossibleUrlChange() ignores them
+    // while the URL is unchanged.
     const titleEl = document.querySelector('title');
     if (titleEl) {
       this.unsubscribeTitle = getPageDomPort().observe(
@@ -327,8 +327,8 @@ export class RouteWatcher {
       );
     }
 
-    // Initial classification
-    this.onPossibleUrlChange();
+    // Initial classification: this address is settled, so there is no wait.
+    this.checkUrlChange();
   }
 
   /**
@@ -367,14 +367,13 @@ export class RouteWatcher {
   }
 
   /**
-   * Called whenever we suspect the URL might have changed.
-   * Debounced to 300ms to avoid rapid re-fires.
+   * Called on every change of the page. Only a new address starts the wait, and
+   * nothing restarts it: a loading Classroom page changes all the time, and each
+   * change used to start the wait again, so the engine began seconds late or
+   * not at all (live lab, 2026-12-25). The wait joins pushState + replaceState.
    */
   private onPossibleUrlChange(): void {
-    if (this.debounceTimer !== null) {
-      clearTimeout(this.debounceTimer);
-    }
-
+    if (this.debounceTimer !== null || window.location.href === this.lastUrl) return;
     this.debounceTimer = window.setTimeout(() => {
       this.debounceTimer = null;
       this.checkUrlChange();

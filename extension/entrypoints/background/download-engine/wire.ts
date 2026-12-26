@@ -5,7 +5,8 @@
  * ============================================================================
  *
  * Builds the engine with real adapters and connects it to the worker:
- *   - the classic/new switch (settings key downloadEngine, classic default);
+ *   - which engine saves: V4 always this one, older modes by the classic/new
+ *     switch (settings key downloadEngine, classic default);
  *   - downloads.onChanged, the tick alarm and a short timer for the poll;
  *   - status to each asker: CQD_DOWNLOAD_STATUS to a tab, or the V2 bridge;
  *   - history, analytics, the download counter and the toolbar icon when a
@@ -24,7 +25,9 @@ import { fetchFailurePage } from './fetch-page';
 import { validateDownloadUrl } from '../../../src/v2/decision/download-validator';
 import { settlePlan, statusDelivery, type SettleOutcome } from './status';
 import { delayForMs, DEFAULT_RETRY_POLICY } from '../../../src/retry/backoff';
-import { loadSettings, watchSettings, type DownloadEngineChoice } from '../../../src/ui/settings/store';
+import { ARCHIVED_ENGINES_RUN, profileOf, resolveStoredMode } from '../../../src/engines/engine-profile';
+import { MODE_STORAGE_KEY } from '../../../src/engines/engine-mode-key';
+import { loadSettings, type DownloadEngineChoice } from '../../../src/ui/settings/store';
 import { getNamingTemplateSync } from '../name-template';
 import { getQueueSnapshot } from '../queue';
 import { mapStatusToOutcome } from '../bridge-download-service';
@@ -49,10 +52,21 @@ export function peekEngineChoice(): DownloadEngineChoice | null {
 /** The classic/new switch, read once and then kept fresh by the watcher. */
 export function getEngineChoice(): Promise<DownloadEngineChoice> {
   if (choice) return Promise.resolve(choice);
-  choiceLoad ??= loadSettings()
-    .then((settings) => (choice = settings.downloadEngine as DownloadEngineChoice))
+  choiceLoad ??= readChoice()
+    .then((read) => (choice = read))
     .catch(() => (choice = 'classic'));
   return choiceLoad;
+}
+
+/**
+ * V4 is one engine from page to disk, so its saves always use the new engine.
+ * The older page engines follow the classic/new switch in Options.
+ */
+async function readChoice(): Promise<DownloadEngineChoice> {
+  if (!ARCHIVED_ENGINES_RUN) return 'new';
+  const stored = await chrome.storage.local.get(MODE_STORAGE_KEY);
+  if (profileOf(resolveStoredMode(stored?.[MODE_STORAGE_KEY])).save === 'new') return 'new';
+  return (await loadSettings()).downloadEngine as DownloadEngineChoice;
 }
 
 export interface EngineWiring {
@@ -120,10 +134,13 @@ function storageArea() {
         }),
       ),
     set: (items: Record<string, unknown>) =>
-      new Promise<void>((resolve) =>
+      new Promise<void>((resolve, reject) =>
         local.set(items, () => {
-          void chrome.runtime.lastError;
-          resolve();
+          // A failed write must be known: the engine never restarts a saved
+          // job when it cannot record that restart.
+          const error = chrome.runtime.lastError;
+          if (error) reject(new Error(error.message));
+          else resolve();
         }),
       ),
   };
@@ -213,9 +230,9 @@ export async function startDownloadEngine(options: StartOptions): Promise<Engine
     void engine.onDownloadChanged(delta);
   });
   try {
-    watchSettings((settings, changed) => {
-      // Other keys arrive over defaults: only a real engine change may move it.
-      if (changed.includes('downloadEngine')) choice = settings.downloadEngine as DownloadEngineChoice;
+    chrome.storage.onChanged.addListener((changes, area) => {
+      if (area !== 'local' || !(MODE_STORAGE_KEY in changes || 'downloadEngine' in changes)) return;
+      void readChoice().then((read) => (choice = read));
     });
   } catch {
     // No storage events: the switch is read again on the next worker start.

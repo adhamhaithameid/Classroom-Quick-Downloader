@@ -621,7 +621,7 @@ jobs:
           git diff --name-only "$BASE" HEAD > /tmp/changed.txt 2>/dev/null || true
           integration=false; core=false; e2e=false
           if grep -qE '(^extension/|^cloudflare-worker/|^website/src/.*integration)' /tmp/changed.txt; then integration=true; fi
-          if grep -qE '^extension/src/core/' /tmp/changed.txt; then core=true; fi
+          if grep -qE '^(extension/src/core/|extension/stryker|\.github/workflows/ci\.yml$)' /tmp/changed.txt; then core=true; fi
           if grep -qE '(^extension/src/|^extension/entrypoints/|^tests/e2e/|^tests/simulator/|^extension/wxt.config.ts|^extension/package.json)' /tmp/changed.txt; then e2e=true; fi
           echo "integration=$integration" >> "$GITHUB_OUTPUT"
           echo "core=$core" >> "$GITHUB_OUTPUT"
@@ -655,9 +655,10 @@ jobs:
     runs-on: ubuntu-latest
     # 0h4d.3.1 evidence: an incremental run over a new src/core module +
     # settings-store change exceeded 60 min (run 44327639814, cancelled at
-    # exactly 1h0m15s). The incremental file is committed but CI cannot
-    # persist its updated state, so big core diffs replay a long tail of
-    # mutants every time. 120 min covers the observed worst case.
+    # exactly 1h0m15s). The committed incremental file is old, so a run from it
+    # tests almost every mutant (PR #1031: 106 min). The nightly saves a fresh
+    # one from main; with it only the changed mutants run. 120 min covers a run
+    # without that file.
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -669,6 +670,14 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Restore the baseline of the last green nightly
+        continue-on-error: true
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: extension/.stryker/incremental.json
+          key: stryker-incremental-${{ github.run_id }}
+          restore-keys: |
+            stryker-incremental-
       - name: Stryker (incremental)
         run: pnpm -C extension exec stryker run --incremental
       - name: Enforce 80% mutation score floor

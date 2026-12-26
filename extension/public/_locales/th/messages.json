@@ -91,6 +91,18 @@
     "message": "ยกเลิกทั้งหมด",
     "description": "cancelAll"
   },
+  "download_post": {
+    "message": "ดาวน์โหลดโพสต์",
+    "description": "downloadPost"
+  },
+  "download_class": {
+    "message": "ดาวน์โหลดชั้นเรียน",
+    "description": "downloadClass"
+  },
+  "try_again": {
+    "message": "ลองอีกครั้ง",
+    "description": "tryAgain"
+  },
   "modified": {
     "message": "ถูกแก้ไข",
     "description": "modified"

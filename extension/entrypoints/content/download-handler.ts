@@ -16,8 +16,9 @@ import {
 } from './state';
 import { toDownloadUrl } from './url-utils';
 import { classifyRoute } from '../../src/v2/context/route-classifier';
-import { MODE_STORAGE_KEY } from '../../src/v2/orchestrator/mode-controller';
-import { getButtonState, setButtonState, setPillProgress } from './button-state';
+import { MODE_STORAGE_KEY } from '../../src/engines/engine-mode-key';
+import { profileOf, resolveStoredMode } from '../../src/engines/engine-profile';
+import { getButtonState, setButtonState } from './button-state';
 import { t } from './i18n';
 
 /** Simple delay utility */
@@ -68,9 +69,6 @@ export async function handleCancelClick(button: HTMLButtonElement): Promise<void
     }
   }
 
-  button.classList.add('cqd-cancel-click-anim');
-  setTimeout(() => button.classList.remove('cqd-cancel-click-anim'), 400);
-
   setButtonState(button, 'cancelled');
 
   const earliestReset = Date.now() + FEEDBACK_CANCELLED_MS;
@@ -107,11 +105,11 @@ export function startBackgroundDownload(
     typeof chrome !== 'undefined' && chrome.storage?.local
       ? chrome.storage.local
           .get([MODE_STORAGE_KEY, 'downloadEngine'])
-          .then((res: Record<string, unknown>) => ({
-            engineMode:
-              typeof res?.[MODE_STORAGE_KEY] === 'string' ? (res[MODE_STORAGE_KEY] as string) : undefined,
-            downloadEngine: res?.downloadEngine === 'new' ? ('new' as const) : undefined,
-          }))
+          .then((res: Record<string, unknown>) => {
+            const engineMode = resolveStoredMode(res?.[MODE_STORAGE_KEY]);
+            const savesNew = profileOf(engineMode).save === 'new' || res?.downloadEngine === 'new';
+            return { engineMode, downloadEngine: savesNew ? ('new' as const) : undefined };
+          })
           .catch(() => ({}))
       : Promise.resolve({});
   return contextPromise.then(
@@ -167,13 +165,11 @@ export async function showErrorState(
     if (getButtonState(button) !== 'error') return;
     if (Date.now() >= maxReset) {
       setButtonState(button, 'idle');
-      setPillProgress(button, 0);
       return;
     }
     if (Date.now() < earliestReset) continue;
     if (!button.matches(':hover')) {
       setButtonState(button, 'idle');
-      setPillProgress(button, 0);
       return;
     }
   }
@@ -196,7 +192,6 @@ export async function waitForSuccessReset(button: HTMLButtonElement): Promise<vo
   }
 
   setButtonState(button, 'idle');
-  setPillProgress(button, 0);
   try {
     delete button.dataset.cqdAllDone;
   } catch { /* ignore */ }
@@ -215,7 +210,6 @@ export async function handleSingleDownloadClick(
   if (!url) return;
   if (getButtonState(button) !== 'idle') return;
 
-  setPillProgress(button, 0);
 
   const requestId = getNextRequestId();
   const startedAt = Date.now();

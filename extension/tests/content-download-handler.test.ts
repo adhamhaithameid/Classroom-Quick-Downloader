@@ -12,7 +12,6 @@ async function loadDownloadHandlerModule() {
   const pendingButtons = new Map<string, PendingEntry>();
   const getButtonState = vi.fn(() => 'idle');
   const setButtonState = vi.fn();
-  const setPillProgress = vi.fn();
   const nextIds = ['req-1', 'req-2', 'req-3'];
 
   vi.doMock('../entrypoints/content/state', () => ({
@@ -31,14 +30,13 @@ async function loadDownloadHandlerModule() {
   vi.doMock('../entrypoints/content/button-state', () => ({
     getButtonState,
     setButtonState,
-    setPillProgress,
   }));
   vi.doMock('../entrypoints/content/i18n', () => ({
     t: (key: string) => key,
   }));
 
   const mod = await import('../entrypoints/content/download-handler');
-  return { mod, pendingButtons, getButtonState, setButtonState, setPillProgress };
+  return { mod, pendingButtons, getButtonState, setButtonState };
 }
 
 describe('content/download-handler', () => {
@@ -110,7 +108,7 @@ describe('content/download-handler', () => {
   });
 
   it('handleSingleDownloadClick tracks pending request and starts background download', async () => {
-    const { mod, pendingButtons, setButtonState, setPillProgress } = await loadDownloadHandlerModule();
+    const { mod, pendingButtons, setButtonState } = await loadDownloadHandlerModule();
     vi.spyOn(chrome.runtime as any, 'sendMessage').mockImplementation((...args: any[]) => {
       const cb = args[args.length - 1];
       if (typeof cb === 'function') cb({ started: true });
@@ -123,7 +121,6 @@ describe('content/download-handler', () => {
       kind: 'file',
     });
 
-    expect(setPillProgress).toHaveBeenCalledWith(btn, 0);
     expect(setButtonState).toHaveBeenCalledWith(btn, 'loading');
     expect(pendingButtons.has('req-1')).toBe(true);
   });

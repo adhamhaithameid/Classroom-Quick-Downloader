@@ -91,6 +91,18 @@
     "message": "Cancel·la-ho tot",
     "description": "cancelAll"
   },
+  "download_post": {
+    "message": "Baixa la publicació",
+    "description": "downloadPost"
+  },
+  "download_class": {
+    "message": "Baixa el curs",
+    "description": "downloadClass"
+  },
+  "try_again": {
+    "message": "Torna-ho a provar",
+    "description": "tryAgain"
+  },
   "modified": {
     "message": "Modificat",
     "description": "modified"

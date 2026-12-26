@@ -15,7 +15,7 @@ export function GET() {
 
 ## Free — $0 (the only tier)
 - Price: $0. No paid tier, no trial, no ads.
-- Features: one-click bulk downloads inside Google Classroom; Download All on any post or page; per-item cancellation; edited/commented post flags; Student Work downloads; handling for Google Drive's "can't scan this file for viruses" interstitial.
+- Features: one-click bulk downloads inside Google Classroom; one button to download all files of a post; per-item cancellation; edited/commented post flags; Student Work downloads; handling for Google Drive's "can't scan this file for viruses" interstitial.
 - Limits: CQD imposes none of its own. File size and count limits come from Google Drive and the browser.
 - Accounts: none. No sign-up, no email, no profile exists.
 - Browsers: Chrome, Firefox, Edge, and Chromium derivatives (Brave, Opera, Vivaldi, Arc).
@@ -23,7 +23,7 @@ export function GET() {
 
 Monetization: optional donations only. Every feature is free whether or not the user donates.
 
-Last verified: 2026-12-04
+Last verified: 2026-12-26
 
 Support: adhamhaithameid@gmail.com
 

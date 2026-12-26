@@ -91,6 +91,18 @@
     "message": "Скасувати всі",
     "description": "cancelAll"
   },
+  "download_post": {
+    "message": "Завантажити допис",
+    "description": "downloadPost"
+  },
+  "download_class": {
+    "message": "Завантажити курс",
+    "description": "downloadClass"
+  },
+  "try_again": {
+    "message": "Повторити",
+    "description": "tryAgain"
+  },
   "modified": {
     "message": "Змінено",
     "description": "modified"

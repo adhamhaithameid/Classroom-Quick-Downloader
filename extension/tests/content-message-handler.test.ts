@@ -11,7 +11,6 @@ type MockContext = {
   startSpy: ReturnType<typeof vi.fn>;
   stopSpy: ReturnType<typeof vi.fn>;
   setButtonStateSpy: ReturnType<typeof vi.fn>;
-  setPillProgressSpy: ReturnType<typeof vi.fn>;
   showErrorSpy: ReturnType<typeof vi.fn>;
   waitForSuccessSpy: ReturnType<typeof vi.fn>;
   ensureMinLoadingSpy: ReturnType<typeof vi.fn>;
@@ -45,7 +44,6 @@ async function loadMessageHandler(isClassroom = true): Promise<MockContext> {
   const startSpy = vi.fn();
   const stopSpy = vi.fn();
   const setButtonStateSpy = vi.fn();
-  const setPillProgressSpy = vi.fn();
   const showErrorSpy = vi.fn(async () => {});
   const waitForSuccessSpy = vi.fn(async () => {});
   const ensureMinLoadingSpy = vi.fn(async () => {});
@@ -73,7 +71,6 @@ async function loadMessageHandler(isClassroom = true): Promise<MockContext> {
   vi.doMock('../entrypoints/content/button-state', () => ({
     getButtonState: vi.fn(() => 'idle' as ButtonState),
     setButtonState: setButtonStateSpy,
-    setPillProgress: setPillProgressSpy,
   }));
   vi.doMock('../entrypoints/content/download-handler', () => ({
     ensureMinLoading: ensureMinLoadingSpy,
@@ -104,7 +101,6 @@ async function loadMessageHandler(isClassroom = true): Promise<MockContext> {
     startSpy,
     stopSpy,
     setButtonStateSpy,
-    setPillProgressSpy,
     showErrorSpy,
     waitForSuccessSpy,
     ensureMinLoadingSpy,
@@ -160,7 +156,6 @@ describe('content message handler', () => {
     await Promise.resolve();
     await Promise.resolve();
     expect(ctx.state.pendingButtons.has('req-1')).toBe(false);
-    expect(ctx.setPillProgressSpy).toHaveBeenCalledWith(button, 1);
     expect(ctx.setButtonStateSpy).toHaveBeenCalledWith(button, 'success');
     expect(ctx.waitForSuccessSpy).toHaveBeenCalled();
 
@@ -175,7 +170,6 @@ describe('content message handler', () => {
     await Promise.resolve();
     await Promise.resolve();
     expect(ctx.state.pendingButtons.has('req-3')).toBe(false);
-    expect(ctx.setPillProgressSpy).toHaveBeenCalledWith(button, 0);
   });
 
   it('ignores interrupted/error overwrite when button is already cancelled', async () => {

@@ -91,6 +91,18 @@
     "message": "Откажи всички",
     "description": "cancelAll"
   },
+  "download_post": {
+    "message": "Изтегляне на публикацията",
+    "description": "downloadPost"
+  },
+  "download_class": {
+    "message": "Изтегляне на курса",
+    "description": "downloadClass"
+  },
+  "try_again": {
+    "message": "Нов опит",
+    "description": "tryAgain"
+  },
   "modified": {
     "message": "Променено",
     "description": "modified"

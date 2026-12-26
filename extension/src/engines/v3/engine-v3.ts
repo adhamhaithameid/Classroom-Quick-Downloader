@@ -86,8 +86,8 @@ import {
  * comes from V2. V3 adds an API correlation layer on top.
  */
 export class EngineV3 implements CQDEngine {
-  readonly name = 'engine-v3';
-  readonly version = '4.2.1-stub';
+  readonly name: string = 'engine-v3';
+  readonly version: string = '4.2.1-stub';
 
   /**
    * The V2 engine that handles all DOM-based functionality.
@@ -112,8 +112,11 @@ export class EngineV3 implements CQDEngine {
   /** Per-post ApiDetector observations from the latest corroboration pass. */
   private apiCorroboration: Map<string, PostObservation> = new Map();
 
-  constructor() {
-    this.v2 = new EngineV2();
+  constructor(
+    dom: EngineV2 = new EngineV2(),
+    private readonly allowApi: () => Promise<boolean> = async () => true,
+  ) {
+    this.v2 = dom;
     this.apiDiscovery = createDefaultApiDiscoveryService();
     this.tokenProvider = new ChromeIdentityTokenProvider();
     this.apiDetector = new ApiDetector(keywordDetector, {
@@ -204,6 +207,14 @@ export class EngineV3 implements CQDEngine {
   // DATA ACCESSORS (delegated to V2)
   // ========================================================================
 
+  getMutationTimings(): ReturnType<EngineV2['getMutationTimings']> {
+    return this.v2.getMutationTimings();
+  }
+
+  getSelectorStats(): ReturnType<EngineV2['getSelectorStats']> {
+    return this.v2.getSelectorStats();
+  }
+
   getTrackedPosts(): PostNode[] {
     return this.v2.getTrackedPosts();
   }
@@ -253,6 +264,7 @@ export class EngineV3 implements CQDEngine {
     }
 
     try {
+      if (!(await this.allowApi())) return;
       this.latestApiSnapshot = await this.apiDiscovery.discover(context, { signal });
       publishStudentWorkApiSnapshot(this.latestApiSnapshot);
       // The refresh contract: pre-resolve the detector cache AFTER the

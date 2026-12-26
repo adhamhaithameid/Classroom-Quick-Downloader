@@ -30,10 +30,11 @@ describe('options page (0h4d.1.8)', () => {
     root = createRoot(container);
     store = {};
     changeListeners = [];
-    const getSpy = vi.fn((keys: unknown, cb: (r: unknown) => void) => {
+    const getSpy = vi.fn((keys: unknown, cb?: (r: unknown) => void) => {
       const res: Record<string, unknown> = {};
-      if (Array.isArray(keys)) for (const k of keys) res[k] = store[k];
-      cb(res);
+      for (const k of [keys].flat() as string[]) res[k] = store[k];
+      cb?.(res);
+      return Promise.resolve(res);
     });
     const setSpy = vi.fn((kv: Record<string, unknown>, cb?: () => void) => {
       Object.assign(store, kv);
@@ -73,7 +74,15 @@ describe('options page (0h4d.1.8)', () => {
     });
   }
 
+  it('has no download engine switch in V4, which always saves with the new engine', async () => {
+    render();
+    await settle();
+    expect(container.querySelectorAll('.cqd-options-row')).toHaveLength(7);
+    expect(container.querySelector('[aria-label="New download engine (preview)"]')).toBeNull();
+  });
+
   it('renders every settings row with a toggle', async () => {
+    store.cqdV2Mode = 'v2';
     render();
     await settle();
     const rows = [...container.querySelectorAll('.cqd-options-row')];
