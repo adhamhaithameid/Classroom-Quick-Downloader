@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
+  DEFAULT_ERROR_MS,
   DEFAULT_FLASH_MS,
   SPIN_FRAME_COUNT,
   createIconStateMachine,
@@ -133,7 +134,9 @@ describe('icon state machine', () => {
     m.notifySettled('fail');
     m.setActiveCount(0);
     expect(m.getState().phase).toBe('error-flash');
-    timers.advance(DEFAULT_FLASH_MS);
+    timers.advance(DEFAULT_FLASH_MS); // a failure stays longer than a success
+    expect(m.getState().phase).toBe('error-flash');
+    timers.advance(DEFAULT_ERROR_MS - DEFAULT_FLASH_MS);
     expect(m.getState().phase).toBe('idle');
     expect(m.activeTimerCount()).toBe(0);
   });

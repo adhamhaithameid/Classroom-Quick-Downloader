@@ -10,7 +10,7 @@ version being submitted.
 | Fact | Value | Source of truth |
 | --- | --- | --- |
 | Name | Classroom Quick Downloader | `extension/wxt.config.ts` |
-| Version | 1.9.24 at time of writing | `extension/package.json` |
+| Version | 1.9.27 at time of writing | `extension/package.json` |
 | Price | Free, no account, no ads | product behavior |
 | Permissions | `downloads`, `storage`, `alarms`; optional `cookies` | manifest |
 | Host access | classroom.google.com, drive.google.com, docs.google.com, drive.usercontent.google.com, CQD worker | manifest |

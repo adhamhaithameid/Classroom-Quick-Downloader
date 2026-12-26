@@ -42,9 +42,9 @@ describe('popupCoreReducer — settings load', () => {
 
   it('live syncs apply once settings exist', () => {
     const loaded = run(POPUP_CORE_INITIAL, { type: 'settings-loaded', settings: SETTINGS });
-    const updated = { ...SETTINGS, extensionEnabled: false } as unknown as Settings;
-    const next = run(loaded, { type: 'settings-synced', settings: updated });
-    expect(next.settings).toBe(updated);
+    const next = run(loaded, { type: 'settings-synced', settings: { extensionEnabled: false } });
+    // Only the changed key: the other settings keep their values.
+    expect(next.settings).toEqual({ ...SETTINGS, extensionEnabled: false });
   });
 
   it('patches apply verbatim (toggle and consent handlers build the object)', () => {

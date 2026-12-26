@@ -422,6 +422,13 @@ function App() {
   // COLLAPSIBLE SETTINGS STATE (persisted)
   const [settingsCollapsed, setSettingsCollapsed] = useState(true);
 
+  // HISTORY: closed until the user opens it, then as the user left it.
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const toggleHistory = () => {
+    setHistoryOpen(!historyOpen);
+    void chrome.storage?.local?.set({ cqdHistoryOpen: !historyOpen });
+  };
+
   // QUEUE PANEL (0h4d.1.2) — live snapshot while the popup is open
   const [queueRows, setQueueRows] = useState<
     Array<{ requestId: string; queued: boolean; filename: string; ext?: string }>
@@ -535,8 +542,9 @@ function App() {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const browserApi = (globalThis as any).chrome;
     if (!browserApi?.storage?.local) return;
-    browserApi.storage.local.get('cqdSettingsCollapsed', (res: { cqdSettingsCollapsed?: boolean }) => {
+    browserApi.storage.local.get(['cqdSettingsCollapsed', 'cqdHistoryOpen'], (res: { cqdSettingsCollapsed?: boolean; cqdHistoryOpen?: boolean }) => {
       setSettingsCollapsed(res.cqdSettingsCollapsed !== false); // default collapsed
+      setHistoryOpen(res.cqdHistoryOpen === true);
     });
   }, []);
 
@@ -1421,6 +1429,8 @@ function App() {
                   <HistoryPanel
                     rows={historyRows}
                     query={historyQuery}
+                    open={historyOpen}
+                    onToggle={toggleHistory}
                     onQueryChange={setHistoryQuery}
                     onClear={() => {
                       const browserApi = (globalThis as any).chrome;
@@ -2041,12 +2051,16 @@ export interface HistoryRow {
 export function HistoryPanel({
   rows,
   query,
+  open,
+  onToggle,
   onQueryChange,
   onClear,
   onRedownload,
 }: {
   rows: HistoryRow[];
   query: string;
+  open: boolean;
+  onToggle: () => void;
   onQueryChange: (q: string) => void;
   onClear: () => void;
   onRedownload: (url: string) => void;
@@ -2054,52 +2068,74 @@ export function HistoryPanel({
   return (
     <>
       <div className="cqd-history-head">
-        <span className="cqd-history-title">History</span>
-        {rows.length > 0 && (
+        <button
+          type="button"
+          className="cqd-history-title"
+          aria-expanded={open}
+          aria-controls="cqd-history-body"
+          onClick={onToggle}
+        >
+          History
+          <svg
+            className={`cqd-settings-chevron ${open ? 'cqd-settings-chevron-open' : ''}`}
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            width="16"
+            height="16"
+            aria-hidden="true"
+          >
+            <path d="M6 9l6 6 6-6" />
+          </svg>
+        </button>
+        {open && rows.length > 0 && (
           <button type="button" className="cqd-history-clear" onClick={onClear}>
             Clear all
           </button>
         )}
       </div>
-      <input
-        type="search"
-        className="cqd-history-search"
-        placeholder="Search history…"
-        value={query}
-        onChange={(e) => onQueryChange(e.target.value)}
-        aria-label="Search download history"
-      />
-      {rows.length === 0 ? (
-        <div className="cqd-history-empty">{query ? 'No file with that name' : 'No downloads yet'}</div>
-      ) : (
-        <ul className="cqd-history-list">
-          {rows.map((row) => (
-            <li key={row.id} className="cqd-history-row">
-              <span
-                className={`cqd-history-state ${row.status === 'success' ? 'cqd-history-state-ok' : 'cqd-history-state-fail'}`}
-                title={row.errorCode || row.status}
-              >
-                {row.status === 'success' ? '✓' : '✕'}
-              </span>
-              <span className="cqd-history-text">
-                <span className="cqd-history-name">{row.filename}</span>
-                <span className="cqd-history-date">
-                  {new Date(row.ts).toLocaleDateString()}
-                  {row.status === 'success' ? '' : ' · Not saved'}
+      <div id="cqd-history-body" hidden={!open}>
+        <input
+          type="search"
+          className="cqd-history-search"
+          placeholder="Search history…"
+          value={query}
+          onChange={(e) => onQueryChange(e.target.value)}
+          aria-label="Search download history"
+        />
+        {rows.length === 0 ? (
+          <div className="cqd-history-empty">{query ? 'No file with that name' : 'No downloads yet'}</div>
+        ) : (
+          <ul className="cqd-history-list">
+            {rows.map((row) => (
+              <li key={row.id} className="cqd-history-row">
+                <span
+                  className={`cqd-history-state ${row.status === 'success' ? 'cqd-history-state-ok' : 'cqd-history-state-fail'}`}
+                  title={row.errorCode || row.status}
+                >
+                  {row.status === 'success' ? '✓' : '✕'}
                 </span>
-              </span>
-              <button
-                type="button"
-                className="cqd-history-redownload"
-                aria-label={`Download ${row.filename} again`}
-                onClick={() => onRedownload(row.url)}
-              >
-                ⤓
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
+                <span className="cqd-history-text">
+                  <span className="cqd-history-name">{row.filename}</span>
+                  <span className="cqd-history-date">
+                    {new Date(row.ts).toLocaleDateString()}
+                    {row.status === 'success' ? '' : ' · Not saved'}
+                  </span>
+                </span>
+                <button
+                  type="button"
+                  className="cqd-history-redownload"
+                  aria-label={`Download ${row.filename} again`}
+                  onClick={() => onRedownload(row.url)}
+                >
+                  ⤓
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
     </>
   );
 }

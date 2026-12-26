@@ -1,20 +1,37 @@
+## v1.9.27
+### Summary
+The classic flags are back, and the toolbar icon shows how your downloads end.
+### Added
+- Save every file in one folder: Options, "Download folder".
+- The download history in the popup opens and closes, and remembers your choice.
+### Changed
+- Flags are round badges on the edge of a post again, with a colored frame. Point at one to see the number, or click it to open the post.
+- When a download fails, the toolbar icon turns red and stays red for a few seconds.
+### Fixed
+- Changing one setting no longer makes the other settings look reset.
+- The edited flag also shows on a post's own page.
+## v1.9.26
+### Summary
+Badges are right in every language.
+### Fixed
+- Comment badges count correctly in every language, and wrong badges are gone.
+- Buttons and badges use the right light or dark colors, and speak Norwegian and Filipino on Firefox.
+## v1.9.25
+### Summary
+Downloads are more reliable on real classes.
+### Changed
+- One "Download post" button, in the header of the post.
+### Fixed
+- Buttons appear at once, and stay after Google redraws a file card.
+- Download buttons work on student work again.
+- One click starts one download, and files with unusual characters in their name can be saved.
 ## v1.9.24
 ### Summary
-One engine for every browser. Buttons, badges and downloads were tested on real classes in Chrome, Brave and Firefox, and the extension now tells us when something breaks.
+One fast engine for every browser, and the extension tells us when something breaks.
 ### Added
-- Error reports: when the extension itself fails, it tells us the place in our code. A report never holds a file name, a class name or a page address. "Share anonymous usage stats" turns it off.
-- The Diagnostics page now lists recent problems, so a bug report shows us what happened.
-- Buttons and badges in Norwegian and Filipino on Firefox.
+- Error reports: the place in our code that failed, never a file name, class name or page address. "Share anonymous usage stats" turns them off.
 ### Changed
-- One engine does the work in every browser. The engine choice in the popup is gone.
-- One "Download post" button, in the header of the post.
-- Classroom pages load over a third less extension code, and the extension writes nothing to the browser console.
-### Fixed
-- Buttons appear at once, stay after Google redraws a file card, and use the right light or dark colors.
-- Comment badges count correctly in every language, and wrong badges are gone.
-- Download buttons work on student work again after Google changed its address.
-- One click starts one download. A file that Google refuses is no longer started again and again.
-- Files with unusual characters in their name can be saved in Firefox.
+- The engine choice in the popup is gone, and Classroom pages load over a third less extension code.
 ## v1.9.23
 ### Summary
 Faster flag detection on busy class pages. Your install now shares its total download count (with a random install ID), so the website shows the real number of downloads.

@@ -44,7 +44,7 @@ notice of what they would have done.
 | Manual-checklist regressions | `tests/e2e/qa/` replay in CI + HITL pass per release |
 | Extension↔worker contract break | integration job (DO contract test) |
 | Version skew (Edge "> live", AMO 409) | `tools/version-preflight.mjs` per-store verdicts |
-| Publish bypass (legacy tag path) | `extension-distribution.yml` is draft-release only |
+| Publish bypass (legacy tag path) | `extension-distribution.yml` publishes only the GitHub release, never a store |
 | Missing/expired secrets mid-publish (CWS 7-day token) | preflight fails the release; probes validate tokens before approval |
 | Bad release reaching users | environment approval + dry-run rehearsals |
 

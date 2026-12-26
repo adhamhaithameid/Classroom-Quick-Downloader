@@ -45,7 +45,7 @@ export type BooleanSettingsKey =
  * names). String key, still FLAT in storage like every other setting; the
  * migration back-fills it from the default like the boolean keys.
  */
-export type StringSettingsKey = 'namingTemplate' | 'downloadEngine';
+export type StringSettingsKey = 'namingTemplate' | 'downloadFolder' | 'downloadEngine';
 
 /**
  * Which download engine saves files: 'classic' (the original handler) or
@@ -70,7 +70,7 @@ export const BOOLEAN_SETTINGS_KEYS: readonly BooleanSettingsKey[] = [
   'copyrightReminderAcknowledged',
   'usageStatsEnabled',
 ];
-export const STRING_SETTINGS_KEYS: readonly StringSettingsKey[] = ['namingTemplate', 'downloadEngine'];
+export const STRING_SETTINGS_KEYS: readonly StringSettingsKey[] = ['namingTemplate', 'downloadFolder', 'downloadEngine'];
 export const SETTINGS_KEYS: readonly SettingsKey[] = [
   ...BOOLEAN_SETTINGS_KEYS,
   ...STRING_SETTINGS_KEYS,
@@ -93,6 +93,8 @@ export const DEFAULT_SETTINGS: Settings = {
   // Template OFF by default: files keep today's flat names until the user
   // picks one (Pro-gated in the options UI).
   namingTemplate: '',
+  // #865: one folder inside Downloads for every file ('' = Downloads itself).
+  downloadFolder: '',
   downloadEngine: 'classic',
 };
 
@@ -107,8 +109,8 @@ export const SETTINGS_SCHEMA_KEY = 'cqdSettingsSchemaVersion';
  * missing value into ON.
  */
 function coerce(key: SettingsKey, value: unknown): boolean | string {
-  if (key === 'namingTemplate') {
-    return typeof value === 'string' ? value : DEFAULT_SETTINGS.namingTemplate;
+  if (key === 'namingTemplate' || key === 'downloadFolder') {
+    return typeof value === 'string' ? value : DEFAULT_SETTINGS[key];
   }
   if (key === 'downloadEngine') {
     return DOWNLOAD_ENGINE_CHOICES.includes(value as DownloadEngineChoice)
@@ -211,11 +213,8 @@ export async function saveSetting(key: SettingsKey, value: boolean | string): Pr
  * keys only). Returns the unsubscribe fn. Fires immediately per change with
  * the normalized settings.
  */
-/**
- * Calls `cb` with the changed keys over defaults. Keys not in `changed` hold
- * defaults, not stored values: read only the keys listed in `changed`.
- */
-export function watchSettings(cb: (settings: Settings, changed: readonly SettingsKey[]) => void): () => void {
+/** Calls `cb` with the settings that changed, and only those. */
+export function watchSettings(cb: (changed: Partial<Settings>) => void): () => void {
   const onChanged = (
     globalThis as {
       chrome?: {
@@ -231,10 +230,7 @@ export function watchSettings(cb: (settings: Settings, changed: readonly Setting
     if (area !== 'local') return;
     const relevant = SETTINGS_KEYS.filter((k) => k in changes);
     if (relevant.length === 0) return;
-    cb(relevant.reduce(
-      (acc, k) => ({ ...acc, [k]: coerce(k, changes[k].newValue) }),
-      { ...DEFAULT_SETTINGS },
-    ), relevant);
+    cb(Object.fromEntries(relevant.map((k) => [k, coerce(k, changes[k].newValue)])) as Partial<Settings>);
   };
   onChanged.addListener(listener);
   return () => onChanged.removeListener(listener);

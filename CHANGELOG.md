@@ -4,33 +4,53 @@ This is the main engineering changelog for Classroom Quick Downloader.
 It focuses on meaningful product, reliability, security, and architecture changes instead of raw commit history.
 
 ## Versioning Notes
-- Current extension release line: `1.9.24`
+- Current extension release line: `1.9.27`
+- `1.9.25` and `1.9.26` describe parts of the 1.9.24 build in smaller steps. The stores got 1.9.24 and then 1.9.27.
 - The `1.8.0`→`1.8.7` ladder below materializes the post-1.8.0 work as 0.0.1 steps anchored to commit dates; the `1.5.6`→`1.8.0` ladder remains the internal history of the 1.5→1.8 line: every point version is anchored to the commit record and file-change dates of its window; patches never reach `.10` — the next minor takes over (`1.6.9` → `1.7.0`, `1.7.9` → `1.8.0`, `1.8.9` → `1.9.0` when the Free-completion milestone ships)
 - Planned next engine milestone: post-1.6 acquisition strategy wiring (API download tier behind the consent gate)
 - Pre-`1.0.0` bootstrap work is intentionally omitted from the user-facing release ledger
 
-## [1.9.24] - 2026-12-26
+## [1.9.27] - 2026-12-26
 
-### Summary
-V4 is the only engine that ships. Live tests on real classes led to fourteen fixes, and the extension reports its own errors.
+### Added
+- `downloadFolder` setting: one folder inside Downloads for every file (#865).
+- The popup history opens and closes (`cqdHistoryOpen`).
+- `qa-11`: real downloads drive the toolbar icon, the lifetime counter, the levels and the folder.
+- The release pipeline tags each version and publishes its GitHub release with these notes.
+
+### Changed
+- Flags have the early design again: a round badge on the card edge, a frame for all three kinds, a pulse and the post on a click. A flagged card no longer cuts its overflow.
+- The failure icon is red and stays for 6 seconds. Animation frames paint only the active tabs.
+
+### Fixed
+- `watchSettings` reported defaults for settings that did not change. The popup and Options showed them as reset, the folder template turned off, and "Reduce motion" stopped working for celebrations.
+- The edited flag on a post's own page.
+- A flag no longer floats over Classroom's top bar.
+
+## [1.9.26] - 2026-12-26
+
+### Fixed
+- Comment counts and badge colors on real Classroom pages, in 55 tested languages (part of #1042).
+- False badges from file names and typed comments (#1035).
+
+## [1.9.25] - 2026-12-26
+
+### Fixed
+- Button faults found on real Classroom pages, and student work links (part of #1042).
+- Repeated downloads of a file that Drive refuses (#1031).
+- Legacy no longer draws beside V4 on installs that stored "Legacy".
+
+## [1.9.24] - 2026-12-26
 
 ### Added
 - Problem reports: `POST /problems` on the worker, a D1 counter table, `/dashboard/problems`, and an optional PostHog relay (`docs/ERROR_REPORTS.md`).
-- `tools/problem-source.mjs` turns a reported line back into a source line.
+- `tools/problem-source.mjs` turns a reported line back into a source line. Diagnostics lists recent problems.
 - The live engine lab (`docs/LIVE_CLASSROOM_TESTING.md`).
-- Recent problems in the Diagnostics report.
 
 ### Changed
-- V4 is the only engine in a shipped build. The page scripts of Legacy, the engine router and the debug panel stay out of it (`docs/engine/ARCHIVED_ENGINES.md`).
+- V4 is the only engine in a shipped build (`docs/engine/ARCHIVED_ENGINES.md`). The build shrinks from 2.96 MB to about 2.3 MB.
 - The build fails when it would write to the console or hold an archived engine.
-- The build shrinks from 2.96 MB to about 2.3 MB.
 - "Download all classroom" is on hold, and the `identity` permission is gone.
-
-### Fixed
-- Fourteen faults found on real Classroom pages (#1042).
-- Legacy no longer draws beside V4 on installs that stored "Legacy".
-- Repeated downloads of a file that Drive refuses (#1031).
-- False badges from file names and typed comments (#1035).
 
 ## [1.9.23] - 2026-12-21
 

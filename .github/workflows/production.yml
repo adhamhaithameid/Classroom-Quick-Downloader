@@ -360,6 +360,9 @@ jobs:
     needs: [deploy-website, publish-stores]
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: write # the version tag
+      actions: write # start extension-distribution.yml
     env:
       PUBLIC_WORKER_BASE_URL: ${{ vars.PUBLIC_WORKER_BASE_URL }}
       PUBLIC_SITE_URL: ${{ vars.PUBLIC_SITE_URL }}
@@ -382,6 +385,19 @@ jobs:
               echo "::warning::Listing not 200 yet (review queue may still be processing): ${url}"
             fi
           done
+      # The tag starts nothing by itself (it is made with the workflow token), so
+      # the distribution workflow is started here. It publishes the release.
+      - name: Tag the version and publish its GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v$(node -p "require('./extension/package.json').version")"
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" > /dev/null 2>&1; then
+            echo "$TAG exists already"
+          else
+            gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$TAG" -f sha="$GITHUB_SHA"
+            gh workflow run extension-distribution.yml --ref "$TAG" -f tag="$TAG"
+          fi
       - name: Release summary links
         run: |
           echo "## Release train complete" >> "$GITHUB_STEP_SUMMARY"
