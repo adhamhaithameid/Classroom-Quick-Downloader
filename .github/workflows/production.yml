@@ -232,6 +232,17 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # Same step as mutation-pr in ci.yml. The committed baseline is old, so a
+      # run from it tests almost every mutant and passed the 120-minute cap
+      # (run 51872870472). The score still covers all of src/core.
+      - name: Restore the baseline of the last green nightly
+        continue-on-error: true
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: extension/.stryker/incremental.json
+          key: stryker-incremental-${{ github.run_id }}
+          restore-keys: |
+            stryker-incremental-
       - run: pnpm -C extension run test:mutation
       - run: node extension/tools/mutation-score-check.mjs 80
 
