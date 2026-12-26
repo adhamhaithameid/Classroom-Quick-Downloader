@@ -18,11 +18,12 @@
  */
 
 import { toSavablePath } from '../../src/core/name/sanitize';
-import { renderNamingTemplate } from '../../src/core/name/template';
+import { inFolder, renderNamingTemplate } from '../../src/core/name/template';
 import { loadSettings, watchSettings } from '../../src/ui/settings/store';
 import { composeSuggestedFilename } from './url-helpers';
 
 let cachedTemplate: string | null = null;
+let cachedFolder = '';
 let watcherStarted = false;
 
 /** Start the watcher once; safe to call from every background entry path. */
@@ -31,10 +32,12 @@ export function startNameTemplateWatcher(): void {
   watcherStarted = true;
   void loadSettings().then((settings) => {
     cachedTemplate = settings.namingTemplate;
+    cachedFolder = settings.downloadFolder;
   }).catch(() => undefined);
   try {
-    watchSettings((settings) => {
-      cachedTemplate = settings.namingTemplate;
+    watchSettings((changed) => {
+      cachedTemplate = changed.namingTemplate ?? cachedTemplate;
+      cachedFolder = changed.downloadFolder ?? cachedFolder;
     });
   } catch {
     // No storage.onChanged (tests, exotic contexts): the per-call read below
@@ -51,6 +54,11 @@ export function startNameTemplateWatcher(): void {
  */
 export function getNamingTemplateSync(): string {
   return cachedTemplate ?? '';
+}
+
+/** SYNC accessor for the user's download folder ('' = Downloads itself). */
+export function getDownloadFolderSync(): string {
+  return cachedFolder;
 }
 
 /** Read-through async accessor for non-hot-path callers and tests. */
@@ -124,9 +132,8 @@ export function resolveDownloadFilename(
     knownExt: facts.finalExtension || facts.ext,
     mime: response.mime,
   });
-  return toSavablePath(
-    applyNamingTemplate({ baseName, courseTitle: facts.courseTitle, kind: facts.kind }, getNamingTemplateSync()),
-  );
+  const path = applyNamingTemplate({ baseName, courseTitle: facts.courseTitle, kind: facts.kind }, getNamingTemplateSync());
+  return toSavablePath(inFolder(cachedFolder, path));
 }
 
 /**
@@ -143,6 +150,7 @@ function nextRenderOrdinal(): number {
 /** Test seam: reset the module's cached state. */
 export function resetNameTemplateForTests(): void {
   cachedTemplate = null;
+  cachedFolder = '';
   watcherStarted = false;
   renderOrdinal = 0;
 }

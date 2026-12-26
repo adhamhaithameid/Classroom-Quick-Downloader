@@ -15,7 +15,7 @@ import type { EngineMode } from '../../src/engines/types';
 import { readMode } from '../../src/v2/orchestrator/mode-controller';
 import { isApiConfigured } from '../../src/engines/v3/api/config';
 import { loadCachedEntitlementState, createChromeLocalStoragePort } from '../../src/entitlement/cache';
-import { DEFAULT_NAMING_TEMPLATE, renderNamingTemplate } from '../../src/core/name/template';
+import { cleanFolder, DEFAULT_NAMING_TEMPLATE, renderNamingTemplate } from '../../src/core/name/template';
 import {
   DEFAULT_SETTINGS,
   loadSettings,
@@ -93,8 +93,8 @@ export function OptionsApp() {
         setLoading(false);
       }
     });
-    const unwatch = watchSettings((s) => {
-      if (alive) setSettings(s);
+    const unwatch = watchSettings((changed) => {
+      if (alive) setSettings((prev) => ({ ...prev, ...changed }));
     });
     return () => {
       alive = false;
@@ -179,6 +179,7 @@ export function OptionsApp() {
         ))}
       </section>
       <DownloadEngineCard loading={loading} settings={settings} onChange={setSettings} />
+      <DownloadFolderCard loading={loading} saved={settings.downloadFolder} />
       <NamingTemplateCard loading={loading} settings={settings} />
       {/* Legal round 2, surface 02 Treatment 2 (legal-round2.html): the
           standing Permissions reference — every permission the manifest asks
@@ -427,6 +428,48 @@ function DownloadEngineCard({
       </div>
       {/* Gecko only: Chromium downloads cannot take a container. */}
       {on && isFirefoxBuild() && <ContainerAccountsRow />}
+    </section>
+  );
+}
+
+/** #865: every file goes into this folder inside Downloads. A browser allows no other place. */
+function DownloadFolderCard({ loading, saved }: { loading: boolean; saved: string }) {
+  const [draft, setDraft] = useState(saved);
+  useEffect(() => setDraft(saved), [saved]);
+  const folder = cleanFolder(draft);
+  return (
+    <section className="cqd-options-card" aria-label="Download folder">
+      <div className="cqd-options-folder-head">
+        <div className="cqd-options-row-text">
+          <span className="cqd-options-label-primary cqd-options-label">Download folder</span>
+          <span className="cqd-options-description">
+            Save every file in one folder inside your Downloads folder. Leave it empty to use Downloads.
+          </span>
+        </div>
+      </div>
+      <div className="cqd-options-row">
+        <input
+          type="text"
+          value={draft}
+          aria-label="Download folder name"
+          maxLength={80}
+          spellCheck={false}
+          disabled={loading}
+          className="cqd-options-template-input"
+          placeholder="Classroom"
+          onChange={(e) => setDraft(e.target.value)}
+          onBlur={() => {
+            setDraft(folder);
+            if (folder !== saved) void saveSetting('downloadFolder', folder);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') e.currentTarget.blur();
+          }}
+        />
+        <span className="cqd-options-template-preview" aria-live="polite">
+          Downloads/{folder ? `${folder}/` : ''}worksheet.pdf
+        </span>
+      </div>
     </section>
   );
 }

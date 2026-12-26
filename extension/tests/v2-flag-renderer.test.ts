@@ -127,7 +127,7 @@ describe('renderFlagBadge', () => {
     expect(post.querySelectorAll('.cqd-overlay-container')).toHaveLength(1);
   });
 
-  it('paints the pencil white in the edited and both badges (#999)', () => {
+  it('paints the pencil in the badge text color (#999)', () => {
     // The SVG goes in through innerHTML, not a data: URL, so the fill must be
     // a plain '#ffffff'. A URL-escaped '%23ffffff' is an invalid paint, and
     // the pencil fell back to black fill on the teal circle.
@@ -136,7 +136,7 @@ describe('renderFlagBadge', () => {
       renderFlagBadge(makeDecision({ finalVerdict: verdict, editedScore: 50, commentScore: 80 }), post);
       const svg = post.querySelector('.cqd-edited-icon svg, .cqd-both-icon-edited svg');
       expect(svg, verdict).not.toBeNull();
-      expect(svg!.getAttribute('fill'), verdict).toBe('#ffffff');
+      expect(svg!.getAttribute('stroke'), verdict).toBe('currentColor');
     }
   });
 
@@ -627,9 +627,9 @@ describe('flag renderer style work (engines perf)', () => {
   const edited = (postId: string) =>
     ({ postId, finalVerdict: 'edited', commentCount: null }) as unknown as import('../src/engines/types').FlagDecision;
 
-  it('the edited overlay takes the card radius, at least 16px (V1 parity)', async () => {
+  it('the frame takes the card radius, and 16px when the card has none', async () => {
     const { renderFlagBadge } = await import('../src/v2/render/flag-renderer');
-    document.body.innerHTML = '<article data-stream-item-id="r1" style="border-radius:24px"></article><article data-stream-item-id="r2" style="border-radius:8px"></article>';
+    document.body.innerHTML = '<article data-stream-item-id="r1" style="border-radius:24px"></article><article data-stream-item-id="r2"></article>';
     const [round, square] = Array.from(document.querySelectorAll<HTMLElement>('article'));
     renderFlagBadge(edited('r1'), round!);
     renderFlagBadge(edited('r2'), square!);
@@ -657,16 +657,29 @@ describe('flag renderer style work (engines perf)', () => {
 // ============================================================================
 
 describe('injected UI accessibility', () => {
+  it.each(['click', 'Enter'])('%s on a badge pulses the frame and opens the post, not another link', (how) => {
+    const post = createPost();
+    post.innerHTML = '<a id="shop" href="https://play.google.com/store/apps/details?id=x"></a><a id="own" href="/c/abc/a/def/details"></a>';
+    const opened: string[] = [];
+    post.querySelectorAll('a').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); opened.push(a.id); }));
+    renderFlagBadge(makeDecision({ finalVerdict: 'comment', commentCount: 3 }), post);
+    const badge = post.querySelector<HTMLElement>('[data-cqd-v2-flag="badge"]')!;
+    badge.dispatchEvent(how === 'click' ? new MouseEvent('click', { bubbles: true }) : new KeyboardEvent('keydown', { key: how, bubbles: true }));
+    expect(opened).toEqual(['own']);
+    expect(post.querySelector('.cqd-overlay-container')!.classList.contains('cqd-pulse')).toBe(true);
+  });
+
   it.each([
     ['comment', { finalVerdict: 'comment', commentScore: 80, commentCount: 3 }],
     ['edited', { finalVerdict: 'edited', editedScore: 80 }],
     ['both', { finalVerdict: 'both', commentScore: 80, editedScore: 80, commentCount: 3 }],
-  ] as const)('%s badge exposes its label to screen readers (role="img")', (_kind, overrides) => {
+  ] as const)('%s badge exposes its label to screen readers (role="button")', (_kind, overrides) => {
     const post = createPost();
     renderFlagBadge(makeDecision(overrides as Partial<FlagDecision>), post);
     const badge = post.querySelector('[data-cqd-v2-flag="badge"]') as HTMLElement;
     // aria-label on a plain div with no role is ignored by screen readers.
-    expect(badge.getAttribute('role')).toBe('img');
+    expect(badge.getAttribute('role')).toBe('button');
+    expect(badge.tabIndex).toBe(0);
     expect(badge.getAttribute('aria-label')).toBeTruthy();
   });
 

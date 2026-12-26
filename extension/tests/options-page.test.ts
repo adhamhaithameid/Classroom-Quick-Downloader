@@ -77,8 +77,22 @@ describe('options page (0h4d.1.8)', () => {
   it('has no download engine switch in V4, which always saves with the new engine', async () => {
     render();
     await settle();
-    expect(container.querySelectorAll('.cqd-options-row')).toHaveLength(7);
+    expect(container.querySelectorAll('.cqd-options-row')).toHaveLength(8);
     expect(container.querySelector('[aria-label="New download engine (preview)"]')).toBeNull();
+  });
+
+  it('saves one clean download folder name (#865)', async () => {
+    render();
+    await settle();
+    const input = container.querySelector<HTMLInputElement>('[aria-label="Download folder name"]')!;
+    const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
+    await act(async () => {
+      setValue.call(input, ' ../My: School? ');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await act(async () => input.dispatchEvent(new FocusEvent('focusout', { bubbles: true })));
+    expect(store.downloadFolder).toBe('My School');
+    expect(container.textContent).toContain('Downloads/My School/worksheet.pdf');
   });
 
   it('renders every settings row with a toggle', async () => {
@@ -86,7 +100,7 @@ describe('options page (0h4d.1.8)', () => {
     render();
     await settle();
     const rows = [...container.querySelectorAll('.cqd-options-row')];
-    expect(rows).toHaveLength(8);
+    expect(rows).toHaveLength(9);
     const labels = [...container.querySelectorAll('.cqd-options-label')].map((l) => l.textContent);
     expect(labels).toContain('Enable Extension');
     expect(labels).toContain('Comment flags');

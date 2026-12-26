@@ -48,4 +48,15 @@ describe('new engine: final name', () => {
     expect(finalFileName({ ...input, template: '' })).toBe('ملخص 1.pdf');
     expect(finalFileName({ ...input, template: '{course}/{filename}' })).toBe('Math 101/ملخص 1.pdf');
   });
+
+  it.each([
+    ['', '', 'notes.pdf'],
+    ['School', '', 'School/notes.pdf'],
+    ['School', '{course}/{filename}', 'School/Biology/notes.pdf'],
+    ['../../etc', '', 'etc/notes.pdf'],
+    ['C:\\x', '', 'Cx/notes.pdf'],
+    ['..', '', 'notes.pdf'],
+  ])('puts the file in the folder "%s" with the template "%s" (#865)', (folder, template, path) => {
+    expect(finalFileName({ name: 'notes', ext: 'pdf', course: 'Biology', template, folder, now: new Date(0) })).toBe(path);
+  });
 });

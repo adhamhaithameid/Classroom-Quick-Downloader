@@ -102,7 +102,7 @@ jobs:
           retention-days: 30
 
   draft-release:
-    name: Create GitHub Draft Release
+    name: Publish GitHub Release
     needs: [build-chrome, build-firefox, build-edge]
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -127,21 +127,12 @@ jobs:
           cd artifacts/dist-edge && zip -r "../../cqd-edge-${RELEASE_REF_NAME}.zip" . && cd ../..
           cd artifacts/dist-firefox && zip -r "../../cqd-firefox-${RELEASE_REF_NAME}.xpi" . && cd ../..
 
-      - name: Create Draft Release
-        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
-        with:
-          draft: true
-          generate_release_notes: true
-          files: |
-            cqd-chrome-${{ github.event.inputs.tag || github.ref_name }}.zip
-            cqd-edge-${{ github.event.inputs.tag || github.ref_name }}.zip
-            cqd-firefox-${{ github.event.inputs.tag || github.ref_name }}.xpi
-          body: |
-            ## Distribution Checklist
-
-            - [ ] Firefox — publish via the production pipeline (extension-stores.yml, ref=production); AMO publishing no longer happens on tag push
-            - [ ] Chrome — [upload here](https://chrome.google.com/webstore/devconsole) → upload `cqd-chrome-*.zip`
-            - [ ] Edge — [upload here](https://partner.microsoft.com/en-us/dashboard/microsoftedge/overview) → upload `cqd-edge-*.zip`
-
-            ## Artifacts
-            All three browser builds are attached. Firefox publishing runs through the production pipeline (extension-stores.yml). Chrome and Edge require manual upload to their respective stores.
+      - name: Publish the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.inputs.tag || github.ref_name }}
+        run: |
+          node tools/release-notes.mjs "$TAG" > notes.md
+          gh release delete "$TAG" --yes 2>/dev/null || true
+          gh release create "$TAG" "cqd-chrome-$TAG.zip" "cqd-edge-$TAG.zip" "cqd-firefox-$TAG.xpi" \
+            --verify-tag --latest --title "Classroom Quick Downloader $TAG" --notes-file notes.md

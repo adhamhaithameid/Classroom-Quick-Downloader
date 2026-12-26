@@ -4,7 +4,7 @@
  * icons, measures their geometry per size, and renders:
  *   spin-{0..7}-{16,32,48}.png  white 270° arc sweeping the inner ring
  *   success-{16,32,48}.png      white check on the green field
- *   error-{16,32,48}.png        white X on the green field
+ *   error-{16,32,48}.png        white X on a red field
  * Output: extension/public/icon/fx/. Run: node tools/generate-icon-frames.mjs
  * Re-run whenever the base icon changes so brand geometry stays exact.
  */
@@ -75,6 +75,16 @@ try {
 
         ctx.clearRect(0, 0, size, size);
         ctx.drawImage(base, 0, 0, size, size);
+        if (mode === 'error') {
+          // Red field: the green one looks like success from a distance.
+          const all = ctx.getImageData(0, 0, size, size);
+          for (let i = 0; i < all.data.length; i += 4) {
+            const p = all.data;
+            if (p[i + 3] > 40 && p[i + 1] > p[i] * 1.2) [p[i], p[i + 1], p[i + 2]] = [217, 48, 37];
+          }
+          ctx.putImageData(all, 0, 0);
+          green.splice(0, 3, 217, 48, 37);
+        }
         // Blank the inner disk (ring + arrow) with the field color.
         ctx.fillStyle = `rgb(${green[0]},${green[1]},${green[2]})`;
         ctx.beginPath();

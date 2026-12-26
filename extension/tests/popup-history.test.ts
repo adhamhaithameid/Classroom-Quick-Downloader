@@ -56,6 +56,8 @@ describe('popup history panel (0h4d.1.6)', () => {
         createElement(HistoryPanel, {
           rows: ROWS,
           query: '',
+          open: true,
+          onToggle: vi.fn(),
           onQueryChange,
           onClear,
           onRedownload,
@@ -91,6 +93,17 @@ describe('popup history panel (0h4d.1.6)', () => {
     setValue.call(input, 'lecture');
     input.dispatchEvent(new Event('input', { bubbles: true }));
     expect(onQueryChange).toHaveBeenCalledWith('lecture');
+  });
+
+  it('closes to one row, and the title opens it', () => {
+    const onToggle = vi.fn();
+    renderPanel({ open: false, onToggle });
+    const title = container.querySelector('.cqd-history-title') as HTMLButtonElement;
+    expect(title.getAttribute('aria-expanded')).toBe('false');
+    expect((container.querySelector('#cqd-history-body') as HTMLElement).hidden).toBe(true);
+    expect(container.querySelector('.cqd-history-clear')).toBeNull();
+    title.click();
+    expect(onToggle).toHaveBeenCalledTimes(1);
   });
 
   it('clear-all fires the clear callback', () => {

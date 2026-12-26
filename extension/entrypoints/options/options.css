@@ -57,6 +57,8 @@ body {
   background: var(--cqd-bg);
 }
 
+.cqd-options-card + .cqd-options-card { margin-top: 14px; }
+
 .cqd-options-row {
   display: flex;
   align-items: center;

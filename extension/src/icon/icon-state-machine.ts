@@ -34,6 +34,8 @@ export interface IconStateSnapshot extends IconRender {
 export const SPIN_FRAME_COUNT = 8;
 export const DEFAULT_FRAME_MS = 100;
 export const DEFAULT_FLASH_MS = 1500;
+/** A failure stays longer: the user must be able to notice it. */
+export const DEFAULT_ERROR_MS = 6000;
 
 export interface IconStateMachine {
   setEnabled(enabled: boolean): void;
@@ -50,9 +52,11 @@ export function createIconStateMachine(deps: {
   onChange: (render: IconRender) => void;
   frameMs?: number;
   flashMs?: number;
+  errorMs?: number;
 }): IconStateMachine {
   const frameMs = deps.frameMs ?? DEFAULT_FRAME_MS;
   const flashMs = deps.flashMs ?? DEFAULT_FLASH_MS;
+  const errorMs = deps.errorMs ?? DEFAULT_ERROR_MS;
 
   let enabled = true;
   let activeCount = 0;
@@ -110,7 +114,7 @@ export function createIconStateMachine(deps: {
     flashHandle = deps.timers.setTimeout(() => {
       flashHandle = null;
       setPhase('idle');
-    }, flashMs);
+    }, sawFail ? errorMs : flashMs);
     setPhase(flash);
   }
 
