@@ -8,7 +8,8 @@ It focuses on meaningful product, reliability, security, and architecture change
 - `1.9.25` and `1.9.26` describe parts of the 1.9.24 build in smaller steps. The stores got 1.9.24 and then 1.9.27.
 - The `1.8.0`→`1.8.7` ladder below materializes the post-1.8.0 work as 0.0.1 steps anchored to commit dates; the `1.5.6`→`1.8.0` ladder remains the internal history of the 1.5→1.8 line: every point version is anchored to the commit record and file-change dates of its window; patches never reach `.10` — the next minor takes over (`1.6.9` → `1.7.0`, `1.7.9` → `1.8.0`, `1.8.9` → `1.9.0` when the Free-completion milestone ships)
 - Planned next engine milestone: post-1.6 acquisition strategy wiring (API download tier behind the consent gate)
-- Pre-`1.0.0` bootstrap work is intentionally omitted from the user-facing release ledger
+- Every version here has a [GitHub release](https://github.com/adhamhaithameid/Classroom-Quick-Downloader/releases) with the same text. A version without its own build has the source of that day
+- The versions before `1.0.0` are in one list at the end, and not in the changelog for users
 
 ## [1.9.27] - 2026-12-26
 
@@ -1047,3 +1048,24 @@ The first stable production release of Classroom Quick Downloader.
 
 ### Fixed
 - Fixed pre-stable blockers before the public release.
+
+## Before 1.0.0
+
+The test versions. Each GitHub release has the full notes.
+
+| Version | Date | What changed |
+|---|---|---|
+| 0.11.1 | 2025-12-10 | Usage events reach the server again |
+| 0.11.0 | 2025-12-10 | The analytics server and a more robust client |
+| 0.7.0 | 2025-11-29 | "Download all" button for groups of files |
+| 0.6.7 | 2025-11-23 | Tooltips for flags; buttons and flags no longer disappear |
+| 0.6.0 | 2025-11-22 | Edited and "both" frames, dark mode |
+| 0.5.3 | 2025-11-22 | 75 languages |
+| 0.4.37 | 2025-11-20 | "Trying" state, faster and more robust Drive downloads |
+| 0.4.0 | 2025-11-19 | Comment frame and badge |
+| 0.3.3 | 2025-11-19 | Fix for issue #41 |
+| 0.3.0 | 2025-11-18 | More download cases, clear error messages |
+| 0.2.2 | 2025-11-18 | Error handling, large files, no more random .html files |
+| 0.2.1 | 2025-11-15 | First stable build to try |
+| 0.2.0 | 2025-11-15 | Second test build |
+| 0.1.0 | 2025-11-08 | First version: a download button beside each attachment |

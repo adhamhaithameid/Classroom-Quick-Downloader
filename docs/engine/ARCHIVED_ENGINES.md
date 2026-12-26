@@ -1,7 +1,7 @@
 # Archived engines, and "Download all classroom" on hold
 
 Decision of the owner, 2026-12-26. V4 is the one engine that users get. The other
-engines stay in the code until the owner decides to delete them.
+engines stay in the code as an archive. Do not delete them (confirmed the same day, #677).
 
 ## What a shipped build does now
 

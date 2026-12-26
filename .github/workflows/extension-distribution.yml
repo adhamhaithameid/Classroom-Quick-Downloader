@@ -132,7 +132,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.event.inputs.tag || github.ref_name }}
         run: |
-          node tools/release-notes.mjs "$TAG" > notes.md
-          gh release delete "$TAG" --yes 2>/dev/null || true
-          gh release create "$TAG" "cqd-chrome-$TAG.zip" "cqd-edge-$TAG.zip" "cqd-firefox-$TAG.xpi" \
-            --verify-tag --latest --title "Classroom Quick Downloader $TAG" --notes-file notes.md
+          FILES=("cqd-chrome-$TAG.zip" "cqd-edge-$TAG.zip" "cqd-firefox-$TAG.xpi")
+          # Releases are the history of the project: never delete one. A run for
+          # an old tag only adds the files to its release.
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" "${FILES[@]}" --clobber
+          else
+            node tools/release-notes.mjs "$TAG" > notes.md
+            gh release create "$TAG" "${FILES[@]}" \
+              --verify-tag --latest --title "Classroom Quick Downloader $TAG" --notes-file notes.md
+          fi
