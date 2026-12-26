@@ -11,6 +11,8 @@
  * transmitted: the user copies the report into support themselves.
  */
 
+import type { LoggedProblem } from '../problems/problem';
+
 export const DIAGNOSTICS_SCHEMA = 'cqd-diagnostics/1' as const;
 
 export interface DiagnosticsInput {
@@ -23,6 +25,8 @@ export interface DiagnosticsInput {
   historyTotal: number;
   /** Top failure codes with counts, pre-aggregated by the caller. */
   failureDigest: Array<{ code: string; count: number }>;
+  /** What went wrong lately in the extension itself (src/problems). */
+  problems?: LoggedProblem[];
   now?: number;
 }
 
@@ -37,6 +41,7 @@ export interface DiagnosticsReport {
     total: number;
     failureDigest: Array<{ code: string; count: number }>;
   };
+  problems: LoggedProblem[];
 }
 
 const REDACTED = '[redacted]';
@@ -90,6 +95,7 @@ export function buildDiagnostics(input: DiagnosticsInput): DiagnosticsReport {
         .sort((a, b) => b.count - a.count)
         .slice(0, MAX_DIGEST_ENTRIES),
     },
+    problems: input.problems ?? [],
   };
   return scrubDeep(raw);
 }

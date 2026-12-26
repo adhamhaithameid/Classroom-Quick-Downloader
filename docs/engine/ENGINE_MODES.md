@@ -44,8 +44,11 @@ The class is `extension/src/engines/v4/engine-v4.ts`. It joins three parts:
 
 ### Choosing the engine
 
+This part describes the unit tests and the lab build. A shipped build always runs
+Auto with V4 and has no choice in the popup.
+
 `src/engines/engine-profile.ts` is the one table of what each mode means. The
-popup offers three choices and says what each one does:
+choices are:
 
 - **Auto (recommended)**, the default. It runs V4 and checks the real page
   (`src/engines/auto/auto-engine.ts`). Legacy takes over until the next reload

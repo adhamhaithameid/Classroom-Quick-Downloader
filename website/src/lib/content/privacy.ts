@@ -18,7 +18,7 @@ export const privacyContent: ManualPrivacyContent = {
   headline: 'Privacy at a glance',
   description:
     'Classroom Quick Downloader uses aggregated operational analytics to keep downloads reliable across browsers. We do not collect private classroom file contents.',
-  lastUpdatedAtUtc: Date.UTC(2026, 8, 12, 0, 0, 0),
+  lastUpdatedAtUtc: Date.UTC(2026, 11, 26, 0, 0, 0),
   fullPrivacyUrl:
     'https://github.com/adhamhaithameid/Classroom-Quick-Downloader/blob/main/PRIVACY.md',
   sections: [
@@ -32,6 +32,7 @@ export const privacyContent: ManualPrivacyContent = {
         'Browser and extension version for compatibility tracking.',
         'Country-level activity trends for service quality monitoring.',
         "Your install's total number of downloaded files, with a random install ID that is not linked to your name, email or Google account. Sent at most once a week and on download milestones; on Firefox only if you allow technical data.",
+        'Error reports when something in the extension fails: the place in our own code, the kind of error, the extension version, the browser and the operating system. They hold no error text, page address, file name, class name or install ID. We keep them for 90 days.',
         'Aggregate page and interaction counts on the CQD website (e.g. which guides are read or which FAQ questions are opened) — no personal identifiers attached.'
       ]
     },
@@ -45,7 +46,8 @@ export const privacyContent: ManualPrivacyContent = {
         'No account passwords, emails, or Google credentials are accessed.',
         'No raw IP lists are published in public website data.',
         'No browsing history, search queries, or tab contents are tracked.',
-        'No personally identifiable information (PII) is ever stored.'
+        'No personally identifiable information (PII) is ever stored.',
+        'Nothing is written to the browser console of the page you are on.'
       ]
     },
     {
@@ -78,7 +80,8 @@ export const privacyContent: ManualPrivacyContent = {
         'Aggregated counters are retained indefinitely to show lifetime stats. No personal data is retained because none is collected.',
       bullets: [
         'Aggregate download counts and country totals are kept for lifetime statistics.',
-        'No individual session logs, timestamps, or user identifiers are retained.',
+        'Error reports are deleted after 90 days.',
+        'No individual session logs are retained. The only identifier is the random install ID of the download count, described above.',
         'Rate-limiting data (e.g. IP-based cooldowns) is ephemeral and expires automatically.',
         'You can request deletion of any data via the contact email — though there is no personal data to delete.'
       ]
@@ -116,11 +119,13 @@ export const privacyContent: ManualPrivacyContent = {
       bullets: [
         '"downloads" — Required to save files to your device through your browser\'s normal download flow.',
         '"storage" — Keeps your in-extension preferences and download state on your own device.',
-        '"alarms" — Schedules routine cleanup of stale internal download records in the background.',
-        '"identity" — Optional and only active in the opt-in "API (beta)" engine mode: lets CQD get a read-only Google token so the optional Classroom API assist (including the "Download all classroom files" button) can list class files you already have access to. Off by default; never runs in the background.',
+        '"alarms" — Schedules background work: cleanup of old download records, the check for a new version, and the anonymous usage and error reports.',
         '"Host access to classroom.google.com" — Lets CQD detect attachments and add download buttons inside Classroom.',
         '"Host access to drive.google.com and drive.usercontent.google.com" — Used only when a bulk download has to fetch a file through Drive (including the "can\'t scan for viruses" interstitial), never to browse your Drive.',
-        '"Host access to accounts.google.com" — Resolves which of your signed-in accounts can access a file during bulk downloads.',
+        '"Host access to docs.google.com" — Saves Google Docs, Sheets and Slides as Office files.',
+        '"Host access to our own service (cqd-analytics.adhamhaithameid.workers.dev)" — Receives the anonymous usage and error reports, and sends the release notes.',
+        '"cookies" — Optional and never requested at install. It is reserved for downloads in Firefox containers.',
+        'CQD does not ask for the "identity" permission, so it cannot get a Google token.',
         'No "tabs", "history", "bookmarks", or "activeTab" permissions are requested.',
         'All permissions are listed in the extension manifest, which is publicly auditable on GitHub.'
       ]

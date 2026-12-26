@@ -33,6 +33,17 @@ const SCOPES = {
 const MAX_BYTES = 700e6;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+/** On a busy computer Classroom shows its posts late, and moves them: wait for a button that stays in place. */
+async function settled(driver, selector) {
+  let last = null;
+  for (const end = Date.now() + 60_000; Date.now() < end; await sleep(1000)) {
+    const button = await driver.evaluate(locate, { selector });
+    if (button && last && button.x === last.x && button.y === last.y) return button;
+    last = button;
+  }
+  return last;
+}
+
 /** What is really on the disk. The browser's own numbers are not proof. */
 function inspect(file) {
   const data = fs.readFileSync(file);
@@ -48,7 +59,7 @@ try {
   for (const scope of scopes.split(',')) {
     const { page, selector, maxMs } = SCOPES[scope];
     await measure(driver, pageOf(page), { minMs: 7000 });
-    const button = await driver.evaluate(locate, { selector });
+    const button = await settled(driver, selector);
     const row = { engine, browser, role, scope, class: target.id, button: button && { text: button.text, count: button.count } };
     if (button) {
       const known = new Set((await driver.downloads()).map((d) => d.id));

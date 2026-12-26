@@ -4,10 +4,49 @@ This is the main engineering changelog for Classroom Quick Downloader.
 It focuses on meaningful product, reliability, security, and architecture changes instead of raw commit history.
 
 ## Versioning Notes
-- Current extension release line: `1.9.21`
+- Current extension release line: `1.9.24`
 - The `1.8.0`→`1.8.7` ladder below materializes the post-1.8.0 work as 0.0.1 steps anchored to commit dates; the `1.5.6`→`1.8.0` ladder remains the internal history of the 1.5→1.8 line: every point version is anchored to the commit record and file-change dates of its window; patches never reach `.10` — the next minor takes over (`1.6.9` → `1.7.0`, `1.7.9` → `1.8.0`, `1.8.9` → `1.9.0` when the Free-completion milestone ships)
 - Planned next engine milestone: post-1.6 acquisition strategy wiring (API download tier behind the consent gate)
 - Pre-`1.0.0` bootstrap work is intentionally omitted from the user-facing release ledger
+
+## [1.9.24] - 2026-12-26
+
+### Summary
+V4 is the only engine that ships. Live tests on real classes led to fourteen fixes, and the extension reports its own errors.
+
+### Added
+- Problem reports: `POST /problems` on the worker, a D1 counter table, `/dashboard/problems`, and an optional PostHog relay (`docs/ERROR_REPORTS.md`).
+- `tools/problem-source.mjs` turns a reported line back into a source line.
+- The live engine lab (`docs/LIVE_CLASSROOM_TESTING.md`).
+- Recent problems in the Diagnostics report.
+
+### Changed
+- V4 is the only engine in a shipped build. The page scripts of Legacy, the engine router and the debug panel stay out of it (`docs/engine/ARCHIVED_ENGINES.md`).
+- The build fails when it would write to the console or hold an archived engine.
+- The build shrinks from 2.96 MB to about 2.3 MB.
+- "Download all classroom" is on hold, and the `identity` permission is gone.
+
+### Fixed
+- Fourteen faults found on real Classroom pages (#1042).
+- Legacy no longer draws beside V4 on installs that stored "Legacy".
+- Repeated downloads of a file that Drive refuses (#1031).
+- False badges from file names and typed comments (#1035).
+
+## [1.9.23] - 2026-12-21
+
+### Summary
+Faster flag detection, and a real count of downloads.
+
+### Added
+- Each install reports its lifetime download count with a random install ID.
+
+### Fixed
+- Keyword scoring is faster on busy class pages.
+
+## [1.9.22] - 2026-12-21
+
+### Fixed
+- A failed update check waits an hour instead of retrying on every wake.
 
 ## [1.9.21] - 2026-12-14
 

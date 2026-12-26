@@ -48,6 +48,7 @@
  * @since v4.0.0
  */
 
+import { reportProblem } from '../../problems/report-problem';
 import { ViewKind, type CQDEngine } from '../../engines/types';
 import type { AutoEngine } from '../../engines/auto/auto-engine';
 import { engineRegistry } from '../../engines/engine-registry';
@@ -57,6 +58,7 @@ import {
   removeClassroomButton,
 } from '../render/classroom-download-controller';
 import { RouteWatcher, isClassroomUrl } from '../context/route-classifier';
+import { ARCHIVED_ENGINES_RUN } from '../../engines/engine-profile';
 import { ShadowComparator, type ShadowCompareResult } from '../compat/shadow-compare';
 import { createEventBus, type EventBus } from '../../bus/event-bus';
 import type { CorrectionItem, PageTopicMap } from '../../contracts/topics';
@@ -314,6 +316,7 @@ export class Orchestrator {
         await engine.init(newView, signal);
       } catch (e) {
         console.error(`[CQD Orchestrator] Failed to init ${engine.name}:`, e);
+        reportProblem('engine.start', e);
         // Auto may hand the page to another engine: this view is then over.
         this.health?.engineFailed('start');
       }
@@ -325,7 +328,7 @@ export class Orchestrator {
     }
 
     // 6. Start shadow comparison if in shadow mode
-    if (!signal.aborted && engineRegistry.getMode() === 'shadow') {
+    if (ARCHIVED_ENGINES_RUN && !signal.aborted && engineRegistry.getMode() === 'shadow') {
       this.startShadowComparison();
     }
 
@@ -481,6 +484,7 @@ export class Orchestrator {
             console.error(
               `[CQD Orchestrator] Error in ${engine.name}.handleMutations:`, e,
             );
+            reportProblem('engine.update', e);
             this.health?.engineFailed('update');
           }
         }

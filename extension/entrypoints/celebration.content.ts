@@ -32,6 +32,7 @@
  * the stats watcher attaches, so a milestone present at page open is never
  * judged against a default motion-on snapshot.
  */
+import { reportProblem } from '../src/problems/report-problem';
 import {
   loadDownloadStats,
   claimMilestoneCelebration,
@@ -101,6 +102,7 @@ export default defineContentScript({
     // more (same no-dead-ends posture as the v2 bootstrap).
     start().catch((e) => {
       console.error('[CQD Celebration] boot failed (page unaffected):', e);
+      reportProblem('celebration.start', e);
     });
   },
 });

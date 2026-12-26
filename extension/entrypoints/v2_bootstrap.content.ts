@@ -34,6 +34,9 @@
  * @since v4.0.0
  */
 
+import { ARCHIVED_ENGINES_RUN } from '../src/engines/engine-profile';
+import { reportProblem, watchUncaughtProblems } from '../src/problems/report-problem';
+
 export default defineContentScript({
   matches: ['https://classroom.google.com/*'],
   runAt: 'document_idle',
@@ -48,6 +51,7 @@ export default defineContentScript({
       } catch { /* pre-document edge */ }
     };
     mark("entered");
+    watchUncaughtProblems('page.uncaught');
     try {
       // Dynamic imports to prevent module-level errors from
       // breaking other content scripts (legacy downloads, flags, etc.)
@@ -74,13 +78,16 @@ export default defineContentScript({
       }
 
       // 1. Register engine instances
-      const engineV2 = new EngineV2();
-      engineRegistry.register(new EngineV1());
-      engineRegistry.register(engineV2);
-      engineRegistry.register(new EngineV3());
       const engineV4 = new EngineV4();
       engineRegistry.register(engineV4);
-      const measuredEngine = () => (engineRegistry.getMode() === 'v4' ? engineV4 : engineV2);
+      let engineV2 = null as InstanceType<typeof EngineV2> | null;
+      if (ARCHIVED_ENGINES_RUN) {
+        engineV2 = new EngineV2();
+        engineRegistry.register(new EngineV1());
+        engineRegistry.register(engineV2);
+        engineRegistry.register(new EngineV3());
+      }
+      const measuredEngine = () => (engineRegistry.getMode() === 'v4' ? engineV4 : (engineV2 ?? engineV4));
       mark("engines");
 
       console.log('[CQD V2 Bootstrap] Engines registered:', engineRegistry.getSummary());
@@ -167,12 +174,13 @@ export default defineContentScript({
       const { wireDownloadPath } = await import('../src/v2/render/download-controller');
       wireDownloadPath(orchestrator.getBus());
 
+      //     It compares the archived engines, so a shipped build has none.
       // 3e. Shadow engine router (beads hhpa.1/hhpa.2): records download
       //     outcomes per engine mode × page view into local stats and logs
       //     advisory routing decisions. HARD GATE: it never changes the
       //     engine mode — activation is the opt-in 'auto' mode (hhpa.3),
       //     and the factory default stays 'v2' pending owner review.
-      void import('../src/engines/router/router-shadow').then(({ createShadowRouter }) => {
+      if (ARCHIVED_ENGINES_RUN) void import('../src/engines/router/router-shadow').then(({ createShadowRouter }) => {
         void import('../entrypoints/utils/analytics').then(({ Analytics }) => {
           createShadowRouter({
             bus: orchestrator.getBus(),
@@ -254,8 +262,9 @@ export default defineContentScript({
         );
       }
 
-      // 4. Initialize debug panel (Ctrl+Shift+D to toggle)
-      try {
+      // 4. Initialize debug panel (Ctrl+Shift+D to toggle). It shows the inside
+      //    of the engine, so users never get it.
+      if (import.meta.env.MODE !== 'production') try {
         const { initDebugPanel } = await import('../src/v2/debug/debug-panel');
         await initDebugPanel();
       } catch {
@@ -265,6 +274,7 @@ export default defineContentScript({
     } catch (e) {
       // This MUST NOT propagate — legacy features must keep working
       console.error('[CQD V2 Bootstrap] Failed to initialize (legacy unaffected):', e);
+      reportProblem('page.start', e);
       mark("error");
       try {
         document.documentElement.dataset.cqdBootstrapError = String(e).slice(0, 160);

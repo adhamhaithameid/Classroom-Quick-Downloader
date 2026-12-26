@@ -50,6 +50,7 @@
  * @since v4.0.0
  */
 
+import { reportProblem } from '../../problems/report-problem';
 import type {
   CQDEngine,
   ViewKind,
@@ -1197,6 +1198,7 @@ export class EngineV2 implements CQDEngine {
       return decision;
     } catch (err) {
       console.warn(`[Engine V2] Flag detection failed for post ${postId}:`, err);
+      reportProblem('flags.detect', err);
       return null;
     }
   }
@@ -1251,6 +1253,7 @@ export class EngineV2 implements CQDEngine {
       this.lastRenderApplied.push({ postId, kind: 'flag' });
     } catch (err) {
       console.warn(`[Engine V2] Flag render failed for post ${postId}:`, err);
+      reportProblem('flags.render', err);
     }
   }
 
@@ -1384,6 +1387,7 @@ export class EngineV2 implements CQDEngine {
       }
     } catch (err) {
       console.warn(`[Engine V2] Correction failed for ${item.id}:`, err);
+      reportProblem('engine.repair', err);
       return false;
     }
   }
@@ -1600,6 +1604,7 @@ export class EngineV2 implements CQDEngine {
         ensurePostClickWiring(post.element, post.id);
       } catch (err) {
         console.warn(`[Engine V2] Click wiring failed for post ${post.id}:`, err);
+        reportProblem('engine.click-wiring', err);
       }
     }
   }

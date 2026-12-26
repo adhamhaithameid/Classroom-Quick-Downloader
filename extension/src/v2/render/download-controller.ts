@@ -22,6 +22,7 @@
  * the pending without settling the bridge request.
  */
 
+import { reportProblem } from '../../problems/report-problem';
 import type { EventBus } from '../../bus/event-bus';
 import type { PageTopicMap, RequestId } from '../../contracts/topics';
 import { DOWNLOAD_WATCHDOG_MESSAGE, DOWNLOAD_WATCHDOG_MS } from '../../shared/download-watchdog';
@@ -120,6 +121,7 @@ function notifySettled(
       listener(requestId, outcome);
     } catch (e) {
       console.warn('[CQD V2 Download] settled listener failed:', e);
+      reportProblem('download.settled', e);
     }
   }
 }

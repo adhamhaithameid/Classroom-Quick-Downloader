@@ -63,6 +63,7 @@ describe('diagnostics builder (0h4d.1.7)', () => {
       'flags',
       'generatedAt',
       'history',
+      'problems',
       'queue',
       'schema',
     ]);

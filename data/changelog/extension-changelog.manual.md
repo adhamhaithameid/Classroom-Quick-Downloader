@@ -1,3 +1,20 @@
+## v1.9.24
+### Summary
+One engine for every browser. Buttons, badges and downloads were tested on real classes in Chrome, Brave and Firefox, and the extension now tells us when something breaks.
+### Added
+- Error reports: when the extension itself fails, it tells us the place in our code. A report never holds a file name, a class name or a page address. "Share anonymous usage stats" turns it off.
+- The Diagnostics page now lists recent problems, so a bug report shows us what happened.
+- Buttons and badges in Norwegian and Filipino on Firefox.
+### Changed
+- One engine does the work in every browser. The engine choice in the popup is gone.
+- One "Download post" button, in the header of the post.
+- Classroom pages load over a third less extension code, and the extension writes nothing to the browser console.
+### Fixed
+- Buttons appear at once, stay after Google redraws a file card, and use the right light or dark colors.
+- Comment badges count correctly in every language, and wrong badges are gone.
+- Download buttons work on student work again after Google changed its address.
+- One click starts one download. A file that Google refuses is no longer started again and again.
+- Files with unusual characters in their name can be saved in Firefox.
 ## v1.9.23
 ### Summary
 Faster flag detection on busy class pages. Your install now shares its total download count (with a random install ID), so the website shows the real number of downloads.

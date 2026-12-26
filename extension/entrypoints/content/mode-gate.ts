@@ -38,7 +38,7 @@ import {
   ENGINE_BASE_STORAGE_KEY,
   applyStoredEngineBase,
 } from '../../src/engines/engine-base';
-import { profileOf, resolveStoredMode } from '../../src/engines/engine-profile';
+import { ARCHIVED_ENGINES_RUN, profileOf, resolveStoredMode } from '../../src/engines/engine-profile';
 import { isPageOnFallback, onPageFallbackChange } from '../../src/engines/auto/page-fallback';
 import type { EngineMode } from '../../src/engines/types';
 
@@ -140,6 +140,9 @@ export function gateV1Stack(opts: {
   start: () => void;
   stop: () => void;
 }): { start: () => void; stop: () => void } {
+  // The archived engines have no way to start in a shipped build.
+  if (!ARCHIVED_ENGINES_RUN) return { start: () => undefined, stop: () => undefined };
+
   const { start, stop } = opts;
   // null until the first mode read lands; wanted tracks whether the
   // caller's own gating (enabled flag, tab state, ...) currently asks

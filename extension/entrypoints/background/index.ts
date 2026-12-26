@@ -59,7 +59,8 @@ import {
   eventContextFor,
 } from './download-handler';
 import { Analytics, recordDownloadEvent } from '../utils/analytics';
-import { installRuntimeErrorReporting } from '../utils/analytics/runtime-errors';
+import { installProblemLog } from './problem-log';
+import { reportProblem } from '../../src/problems/report-problem';
 import { buildUninstallUrl } from '../utils/analytics/flush';
 import { loadStats } from '../utils/analytics/storage';
 import { downloadSuccessCount } from '../utils/analytics/download-counts';
@@ -204,9 +205,8 @@ export default defineBackground(() => {
   // Naming templates (0h4d.3.1): keep the settings cache warm so the
   // onDeterminingFilename listener can suggest synchronously.
   startNameTemplateWatcher();
-  // Report unhandled background errors as runtime_error analytics events
-  // (rate-capped, signature-only; see utils/analytics/runtime-errors.ts).
-  installRuntimeErrorReporting();
+  // Keep and report what goes wrong, without user content (docs/ERROR_REPORTS.md).
+  installProblemLog();
   // Free model: no remote-config fetch. /config dominated the Worker's API
   // traffic (~95%) and exhausted its free-plan quota daily. Re-introduce
   // refreshRemoteAnalyticsConfig() behind a Pro entitlement gate.
@@ -255,7 +255,7 @@ export default defineBackground(() => {
     onRecovered: queueRecoverActive,
     onComplete: settleReconciledComplete,
     onRequeue: restartPending,
-  }).catch((e) => console.warn('[cqd] reconcile failed', e));
+  }).catch((e) => reportProblem('background.reconcile', e));
 
   // Create icon update closures
   const { updateTabIcon, updateGlobalIcon } = createIconUpdaters();
