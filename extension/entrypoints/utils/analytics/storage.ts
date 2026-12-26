@@ -184,11 +184,14 @@ async function replaceQueueInIdb(queue: AnalyticsEvent[]): Promise<boolean> {
       clearReq.onerror = () => reject(clearReq.error);
       clearReq.onsuccess = () => {
         for (const ev of queue) {
-          store.put(ev);
+          // The id is the key. Events of old versions can have none.
+          store.put(ev.id ? ev : { ...ev, id: generateEventId(ev.timestamp) });
         }
       };
       tx.oncomplete = () => resolve();
       tx.onerror = () => reject(tx.error);
+      // A throw in a handler aborts without an error event: do not wait forever.
+      tx.onabort = () => reject(tx.error);
     });
     return true;
   } catch (err) {
