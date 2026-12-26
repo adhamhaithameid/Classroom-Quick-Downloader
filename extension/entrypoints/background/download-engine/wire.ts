@@ -25,7 +25,7 @@ import { fetchFailurePage } from './fetch-page';
 import { validateDownloadUrl } from '../../../src/v2/decision/download-validator';
 import { settlePlan, statusDelivery, type SettleOutcome } from './status';
 import { delayForMs, DEFAULT_RETRY_POLICY } from '../../../src/retry/backoff';
-import { profileOf, resolveStoredMode } from '../../../src/engines/engine-profile';
+import { ARCHIVED_ENGINES_RUN, profileOf, resolveStoredMode } from '../../../src/engines/engine-profile';
 import { MODE_STORAGE_KEY } from '../../../src/engines/engine-mode-key';
 import { loadSettings, type DownloadEngineChoice } from '../../../src/ui/settings/store';
 import { getNamingTemplateSync } from '../name-template';
@@ -63,6 +63,7 @@ export function getEngineChoice(): Promise<DownloadEngineChoice> {
  * The older page engines follow the classic/new switch in Options.
  */
 async function readChoice(): Promise<DownloadEngineChoice> {
+  if (!ARCHIVED_ENGINES_RUN) return 'new';
   const stored = await chrome.storage.local.get(MODE_STORAGE_KEY);
   if (profileOf(resolveStoredMode(stored?.[MODE_STORAGE_KEY])).save === 'new') return 'new';
   return (await loadSettings()).downloadEngine as DownloadEngineChoice;

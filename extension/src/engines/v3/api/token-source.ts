@@ -375,7 +375,7 @@ export class WebAuthFlowTokenSource implements TokenSource {
   /** A throwing logger must never reject getToken (TokenSource never throws). */
   private log(message: string): void {
     try {
-      (this.deps.log ?? console.warn)(message);
+      (this.deps.log ?? ((text: string) => console.warn(text)))(message);
     } catch {
       // logging is best-effort
     }

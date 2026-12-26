@@ -1,5 +1,6 @@
 // filepath: extension/wxt.config.ts
 import { defineConfig } from 'wxt';
+import { ARCHIVED_PAGE_SCRIPTS, shippedBuildFaults } from './tools/shipped-build-faults';
 
 const LOCAL_DEV_ORIGINS = ['http://localhost:3000', 'http://localhost:3001'];
 const LOCAL_DEV_SOCKETS = ['ws://localhost:3000', 'ws://localhost:3001'];
@@ -11,8 +12,11 @@ const devImageSources = isDevelopment
   ? ` ${LOCAL_DEV_ORIGINS.join(' ')}`
   : '';
 
+const WITH_SOURCE_MAPS = process.env.CQD_SOURCE_MAPS === '1';
+
 // the runner should be webExt
 export default defineConfig({
+  ...(WITH_SOURCE_MAPS && { outDirTemplate: 'maps-{{browser}}' }),
   webExt: {
     // Only configure custom browser if environment variable is set
     ...(process.env.VITE_DEV_BROWSER_PATH && {
@@ -27,15 +31,31 @@ export default defineConfig({
     startUrls: ['https://classroom.google.com'],
   },
   modules: ['@wxt-dev/module-react'],
-  // Production builds drop console.log/info/debug from the bundles. Rolldown
-  // treats these calls as pure, so tree shaking removes them. console.warn and
-  // console.error stay, because they report real problems.
+  hooks: {
+    // The page scripts of the archived Legacy engine stay out of the shipped
+    // build: each one is over 200 KB of code in every Classroom tab.
+    'entrypoints:found': (wxt, infos) => {
+      if (wxt.config.mode !== 'production') return;
+      const kept = infos.filter(({ name }) => !ARCHIVED_PAGE_SCRIPTS.includes(name));
+      infos.splice(0, infos.length, ...kept);
+    },
+    'build:done': (wxt, output) => {
+      if (wxt.config.mode !== 'production') return;
+      const faults = shippedBuildFaults(wxt.config.outDir, [...output.steps.flatMap((step) => step.chunks), ...output.publicAssets].map((file) => file.fileName));
+      if (faults.length) throw new Error(`This build must not ship:\n${faults.join('\n')}`);
+    },
+  },
+  // Production builds write nothing to the console of the user. Rolldown treats
+  // these calls as pure, so tree shaking removes them. Real problems go to
+  // reportProblem() instead (docs/ERROR_REPORTS.md).
   vite: (env) => ({
     build: {
+      // tools/problem-source.mjs turns a reported line back into a source line.
+      sourcemap: WITH_SOURCE_MAPS && 'hidden',
       rolldownOptions: {
         treeshake: {
           manualPureFunctions:
-            env.mode === 'production' ? ['console.log', 'console.info', 'console.debug'] : [],
+            env.mode === 'production' ? ['console.log', 'console.info', 'console.debug', 'console.warn', 'console.error'] : [],
         },
       },
     },

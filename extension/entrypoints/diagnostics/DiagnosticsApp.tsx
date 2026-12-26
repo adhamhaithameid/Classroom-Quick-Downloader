@@ -12,6 +12,7 @@ import {
   buildDiagnostics,
   type DiagnosticsReport,
 } from '../../src/diagnostics/build';
+import { PROBLEM_LOG_KEY, type LoggedProblem } from '../../src/problems/problem';
 import { BOOLEAN_SETTINGS_KEYS, loadSettings } from '../../src/ui/settings/store';
 
 type QueueSnapshot = { rows: Array<{ queued: boolean }>; paused: boolean };
@@ -30,15 +31,21 @@ async function sendMessage<T>(message: Record<string, unknown>): Promise<T | nul
   });
 }
 
+async function readRecentProblems(): Promise<LoggedProblem[]> {
+  const stored = (await chrome.storage.local.get(PROBLEM_LOG_KEY))?.[PROBLEM_LOG_KEY] as { recent?: LoggedProblem[] } | undefined;
+  return stored?.recent ?? [];
+}
+
 export function DiagnosticsApp() {
   const [report, setReport] = useState<DiagnosticsReport | null>(null);
   const [copied, setCopied] = useState(false);
 
   const gather = useCallback(async (): Promise<DiagnosticsReport> => {
-    const [settings, queue, history] = await Promise.all([
+    const [settings, queue, history, problems] = await Promise.all([
       loadSettings(),
       sendMessage<QueueSnapshot & { ok?: boolean }>({ type: 'CQD_QUEUE_SNAPSHOT' }),
       sendMessage<{ ok?: boolean; rows?: HistoryRow[] }>({ type: 'CQD_HISTORY_GET', query: '' }),
+      readRecentProblems(),
     ]);
 
     const rows = queue?.rows ?? [];
@@ -70,6 +77,7 @@ export function DiagnosticsApp() {
       },
       historyTotal: historyRows.length,
       failureDigest: [...counts.entries()].map(([code, count]) => ({ code, count })),
+      problems,
     });
   }, []);
 

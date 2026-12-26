@@ -37,7 +37,6 @@ import {
   NON_DOWNLOAD_FILE_TYPES,
 } from '../entrypoints/utils/analytics/download-counts';
 import { DECISION_FILE_TYPE } from '../src/engines/router/router-shadow';
-import { RUNTIME_ERROR_FILE_TYPE } from '../entrypoints/utils/analytics/runtime-errors';
 import { ENTITLEMENT_CHECK_FILE_TYPE } from '../entrypoints/background/entitlement';
 import { loadFlowHarness } from './helpers/background-flow';
 
@@ -139,7 +138,7 @@ describe('checksums survive Chrome reordering the keys', () => {
 describe('only downloads count as downloads', () => {
   it('the non-download types match the constants their senders use', () => {
     expect(NON_DOWNLOAD_FILE_TYPES.has(DECISION_FILE_TYPE)).toBe(true);
-    expect(NON_DOWNLOAD_FILE_TYPES.has(RUNTIME_ERROR_FILE_TYPE)).toBe(true);
+    expect(NON_DOWNLOAD_FILE_TYPES.has('runtime_error')).toBe(true);
     expect(NON_DOWNLOAD_FILE_TYPES.has(ENTITLEMENT_CHECK_FILE_TYPE)).toBe(true);
     expect(isDownloadFileType('jpg')).toBe(true);
     expect(isDownloadFileType(undefined)).toBe(true);

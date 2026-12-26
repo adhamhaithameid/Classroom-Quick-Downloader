@@ -76,7 +76,7 @@
 <article class="watch-page">
   <h1>CQD Demo Video</h1>
   <p>
-    This video shows the production workflow for downloading Google Classroom attachments in one click with Classroom Quick Downloader. In about twenty seconds, it covers the entire flow that normally takes minutes of repetitive clicking: opening a class, letting CQD detect every downloadable attachment, and pulling all of them onto your device at once.
+    This video shows the production workflow for downloading Google Classroom attachments in one click with Classroom Quick Downloader. In about twenty seconds, it covers the entire flow that normally takes minutes of repetitive clicking: opening a class, letting CQD detect every downloadable attachment, and saving all files of a post to your device.
   </p>
 
   <div class="watch-frame">

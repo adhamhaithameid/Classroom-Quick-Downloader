@@ -99,7 +99,7 @@
 
   <h2>The CQD way: one click, every file</h2>
   <p>
-    With Classroom Quick Downloader installed, the same class becomes a single action. The extension detects all downloadable attachments on the page at once, and one click downloads them simultaneously to your device. You never open individual assignments just to reach their files, and nothing gets skipped, because detection covers the whole page rather than one link at a time.
+    With Classroom Quick Downloader installed, each post becomes a single action. The extension finds all files on the page, and one click downloads every file of a post to your device. You do not open each file to reach its download button, and each file on the page has a button of its own.
   </p>
 
   <h2>What to look for in the video</h2>

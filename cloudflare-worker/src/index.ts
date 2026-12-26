@@ -1,4 +1,5 @@
 // filepath: cloudflare-worker/src/index.ts
+import { handleProblemReport, problemDatabase, pruneProblems, readProblems, renderProblemsPage } from "./problems";
 import { renderDashboard, renderLoginPage, renderWebsiteConsole } from "./dashboard";
 import { renderReleaseNotesPage, sanitizeReleaseEntries } from "./release-notes";
 import { timingSafeStringEqual } from "./timing";
@@ -644,6 +645,7 @@ function isPublicCorsRoute(pathname: string): boolean {
     pathname === "/public/site-metrics" ||
     pathname === "/changelog" ||
     pathname === "/track" ||
+    pathname === "/problems" ||
     pathname === "/api/site/v1/snapshot" ||
     pathname === "/api/site/v1/privacy" ||
     isLicensePublicRoute(pathname) ||
@@ -660,6 +662,7 @@ function isDashboardRoute(pathname: string): boolean {
     pathname === "/" ||
     pathname === "/dashboard" ||
     pathname === "/dashboard/website" ||
+    pathname === "/dashboard/problems" ||
     pathname === "/logout" ||
     pathname === "/stats" ||
     pathname === "/auth/verify-danger" ||
@@ -739,7 +742,7 @@ function isCloudflareAccessIdentityAllowed(request: Request, env: WorkerEnv): bo
 }
 
 function cloudflareAccessDeniedResponse(request: Request, env: WorkerEnv, pathname: string): Response {
-  if (pathname === "/" || pathname === "/dashboard" || pathname === "/dashboard/website" || pathname === "/logout") {
+  if (pathname === "/" || pathname === "/dashboard" || pathname === "/dashboard/website" || pathname === "/dashboard/problems" || pathname === "/logout") {
     return new Response("Access denied: Cloudflare Access identity required.", {
       status: 403,
       headers: { "content-type": "text/plain; charset=utf-8" },
@@ -1325,7 +1328,11 @@ async function handleDashboard(request: Request, env: WorkerEnv): Promise<Respon
   });
 }
 
-async function handleWebsiteConsoleDashboard(request: Request, env: WorkerEnv): Promise<Response> {
+async function handleSignedInPage(
+  request: Request,
+  env: WorkerEnv,
+  render: (nonce: string) => string | Promise<string>,
+): Promise<Response> {
   const clientIp = request.headers.get("CF-Connecting-IP") || "unknown";
   const userAgent = request.headers.get("User-Agent") || "";
   const sessionBindingMode = sessionBindingModeFromEnv(env);
@@ -1347,7 +1354,7 @@ async function handleWebsiteConsoleDashboard(request: Request, env: WorkerEnv): 
   }
 
   const nonce = generateCspNonce();
-  return new Response(renderWebsiteConsole(nonce), {
+  return new Response(await render(nonce), {
     status: 200,
     headers: withHtmlSecurityHeaders(undefined, nonce),
   });
@@ -3392,7 +3399,7 @@ const licenseRoutes = createLicenseRoutes({
 });
 
 export default {
-  async fetch(request: Request, env: WorkerEnv, _ctx: ExecutionContext): Promise<Response> {
+  async fetch(request: Request, env: WorkerEnv, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
     const { pathname } = url;
 
@@ -3510,7 +3517,13 @@ export default {
       return handleDashboard(request, env);
     }
     if (pathname === "/dashboard/website") {
-      return handleWebsiteConsoleDashboard(request, env);
+      return handleSignedInPage(request, env, renderWebsiteConsole);
+    }
+    if (pathname === "/dashboard/problems") {
+      const db = problemDatabase(env);
+      return handleSignedInPage(request, env, async (nonce) =>
+        renderProblemsPage(db ? await readProblems(db, 14, Date.now()) : [], 14, nonce),
+      );
     }
 
     // Live stats websocket (dashboard "Go live" toggle). Same admin session
@@ -3556,6 +3569,9 @@ export default {
     // LEGACY_CHANGELOG_DISABLED_END
 
     // Public endpoints (no auth required)
+    if (pathname === "/problems" && request.method === "POST") {
+      return withCors(request, await handleProblemReport(request, env, (work) => ctx.waitUntil(work)), env);
+    }
     if (pathname === "/changelog" && request.method === "GET") {
       return handleChangelogShielded(request, env);
     }
@@ -3673,6 +3689,11 @@ export default {
       await refreshTrendsKv(env);
       await refreshSiteSnapshotSelfServe(env);
       await maybeAlertScrapeHealth(env);
+    }
+
+    const problemDb = hour === 2 && problemDatabase(env);
+    if (problemDb) {
+      await pruneProblems(problemDb, now).catch(() => undefined);
     }
 
     if (SITE_EXPORT_HOURS_UTC.has(hour)) {

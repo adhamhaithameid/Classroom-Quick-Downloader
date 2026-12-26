@@ -2,6 +2,7 @@
 
 import { Component } from 'react';
 import type { ErrorInfo, ReactNode } from 'react';
+import { reportProblem } from '../../src/problems/report-problem';
 
 interface Props {
   children: ReactNode;
@@ -35,6 +36,7 @@ class ErrorBoundary extends Component<Props, State> {
 
   override componentDidCatch(error: Error, errorInfo: ErrorInfo): void {
     console.error('ErrorBoundary caught an error:', error, errorInfo);
+    reportProblem('popup.draw', error);
     
     this.setState({
       error,

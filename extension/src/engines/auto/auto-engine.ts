@@ -10,6 +10,7 @@
  * the lab build still do that, because the archived engines run there.
  */
 
+import { reportProblem } from '../../problems/report-problem';
 import { engineRegistry } from '../engine-registry';
 import { ARCHIVED_ENGINES_RUN, isEngineMode } from '../engine-profile';
 import { setPageFallback } from './page-fallback';
@@ -22,6 +23,7 @@ const ANY_FILE_BUTTON = '.cqd-download-btn';
 /** Google fills a page in steps: two empty checks, not one, mean a failure. */
 export const CHECK_DELAYS_MS = [4000, 8000] as const;
 export const MAX_UPDATE_ERRORS = 3;
+const NO_BUTTONS = 'file cards without buttons';
 
 export function isAutoChoice(stored: unknown, archivedRun = ARCHIVED_ENGINES_RUN): boolean {
   return !archivedRun || !isEngineMode(stored);
@@ -70,6 +72,8 @@ export function createAutoEngine(auto: boolean, archivedRun = ARCHIVED_ENGINES_R
       if (restartedOn === window.location.href) return;
       restartedOn = window.location.href;
       console.warn(`[CQD Auto] V4 failed on this page (${reason}). It starts again.`);
+      // The first sign that Google changed Classroom: files, but no buttons.
+      if (reason === NO_BUTTONS) reportProblem('engine.no-buttons');
       engineRegistry.restart();
       return;
     }
@@ -89,7 +93,7 @@ export function createAutoEngine(auto: boolean, archivedRun = ARCHIVED_ENGINES_R
         setTimeout(() => {
           if (!pageLacksButtons()) return;
           empty += 1;
-          if (empty === CHECK_DELAYS_MS.length) fallBack('file cards without buttons');
+          if (empty === CHECK_DELAYS_MS.length) fallBack(NO_BUTTONS);
         }, delay),
       );
     },

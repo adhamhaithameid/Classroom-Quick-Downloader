@@ -3463,6 +3463,10 @@ export function renderDashboard(stats: StatsResponse, scriptNonce?: string, admi
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M7 8h10"></path><path d="M7 12h10"></path><path d="M7 16h6"></path></svg>
         Open Website Data Console
       </a>
+      <a href="/dashboard/problems" class="btn-external oracle" data-tooltip="What went wrong in the extension, for each version and browser">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 2 20h20L12 3z"></path><path d="M12 10v4"></path><path d="M12 17h.01"></path></svg>
+        Extension problems
+      </a>
       <a href="${escapeHtml(DASHBOARD_LINKS.websitePublicUrl)}" target="_blank" class="btn-external oracle" data-tooltip="Open the public CQD website">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18"></path><path d="M12 3a15 15 0 0 1 0 18"></path><path d="M12 3a15 15 0 0 0 0 18"></path></svg>
         Website

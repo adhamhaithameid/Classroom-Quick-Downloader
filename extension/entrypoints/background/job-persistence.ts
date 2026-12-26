@@ -15,6 +15,7 @@
  * swallowed. The in-memory registry remains the single source of truth.
  */
 
+import { reportProblem } from '../../src/problems/report-problem';
 import type { PendingDownload } from './types';
 import type { RegistryListener } from './state';
 import {
@@ -61,6 +62,7 @@ function getJobs(): Promise<JobMap> {
       });
     } catch (error) {
       console.warn('[cqd] job-persistence: read failed', error);
+      reportProblem('jobs.read', error);
       resolve({});
     }
   });
@@ -80,6 +82,7 @@ function setJobs(jobs: JobMap): Promise<boolean> {
       });
     } catch (error) {
       console.warn('[cqd] job-persistence: write threw', error);
+      reportProblem('jobs.write', error);
       resolve(false);
     }
   });
@@ -119,7 +122,7 @@ function mutateJobs(fn: (jobs: JobMap) => JobMap | null): Promise<boolean> {
           const next = fn(current);
           saved = next ? await setJobs(next) : true;
         })()
-          .catch((error) => console.warn('[cqd] job-persistence: mutation failed', error))
+          .catch((error) => reportProblem('jobs.change', error))
           .finally(() => {
             clearTimeout(timer);
             resolve(saved);

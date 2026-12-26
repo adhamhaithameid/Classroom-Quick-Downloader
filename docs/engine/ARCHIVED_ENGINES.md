@@ -9,6 +9,9 @@ engines stay in the code until the owner decides to delete them.
 |---|---|
 | V4 | Always runs, whatever engine an old install has stored |
 | Legacy (V1), V2, V3, Shadow | Archived. A shipped build never starts them |
+| `comment_frame`, `edited_frame`, `download_all` | Not in a shipped build. These are the page scripts of Legacy, over 600 KB in each tab |
+| Engine router, shadow comparison, debug panel | Not started in a shipped build |
+| Classic download engine | Never chosen. V4 always saves with the new one |
 | Engine section in the popup | Removed, with the API option in it |
 | "Download all classroom" | On hold, not shown. It was never tested to the end |
 | `identity` permission and `oauth2` block | Not in the manifest. Only the two parts above needed them |
@@ -21,6 +24,8 @@ over there.
 - **Engines:** `ARCHIVED_ENGINES_RUN` in `extension/src/engines/engine-profile.ts`.
   It is false in a production build. Unit tests and the lab build still start the
   archived engines, so a comparison stays possible.
+- **Page scripts:** `ARCHIVED_PAGE_SCRIPTS` in `extension/tools/shipped-build-faults.ts`. The production
+  build leaves them out, and fails if one comes back or if any file writes to the console.
 - **"Download all classroom" and the API option:** the manifest in
   `extension/wxt.config.ts`. `isApiConfigured()` finds no permission there, so the
   button, the option and every API call are off.

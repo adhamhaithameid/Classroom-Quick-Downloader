@@ -58,7 +58,7 @@ export const faqSections: FaqSection[] = [
         {
           id: 'basics-file-format',
           q: 'Does it change the file names or formats?',
-          a: 'No. Files are downloaded exactly as they are hosted on Google Classroom. The original file names and formats are preserved.'
+          a: 'Your files keep their names and formats. There are two exceptions: Google Docs, Sheets and Slides are saved as Office files, and characters that your system does not allow in a file name are replaced.'
         }
       ]
     },
@@ -95,7 +95,7 @@ export const faqSections: FaqSection[] = [
         {
           id: 'install-size',
           q: 'How large is the extension?',
-          a: 'The extension is very lightweight — under 200KB. It has no external dependencies and does not load any third-party scripts.'
+          a: 'The download is about 1 MB. Most of that is the text of the buttons in many languages. It does not load any third-party scripts.'
         },
         {
           id: 'install-brave',
@@ -147,7 +147,7 @@ export const faqSections: FaqSection[] = [
         {
           id: 'privacy-network',
           q: 'Does CQD make network requests?',
-          a: 'CQD sends minimal aggregate analytics (download counts, browser version) to the CQD backend for reliability monitoring. No personal data, file content, or classroom details are transmitted.'
+          a: 'CQD sends anonymous usage counts and error reports to our own service, and it checks for release notes there. No file content, file names or classroom details are sent. You can turn the reports off on the Options page.'
         }
       ]
     },
@@ -159,7 +159,7 @@ export const faqSections: FaqSection[] = [
         {
           id: 'downloads-batch',
           q: 'How does "Download All" work?',
-          a: 'On supported Classroom views, the extension identifies downloadable attachments and triggers downloads in batch with one action. Files are downloaded concurrently.'
+          a: 'Each post with two or more files has a "Download post" button. One click downloads all files of that post, one after the other. If a file fails, the button lets you try only that file again.'
         },
         {
           id: 'downloads-single',
@@ -206,7 +206,7 @@ export const faqSections: FaqSection[] = [
         {
           id: 'student-multi-class',
           q: 'Can I download files from multiple classes at once?',
-          a: 'CQD works on one Classroom page at a time. To download from multiple classes, navigate to each class page and use the download controls there.'
+          a: 'CQD works on one Classroom page at a time, and it downloads one post in one click. A button for a whole class is not available yet.'
         },
         {
           id: 'student-exam-period',
@@ -231,7 +231,7 @@ export const faqSections: FaqSection[] = [
         {
           id: 'student-google-docs',
           q: 'Can it download Google Docs, Sheets, and Slides?',
-          a: 'CQD downloads files that have a direct download link. Native Google Docs/Sheets/Slides are web documents — they can be exported manually from Google Drive but are not standard file attachments.'
+          a: 'Yes. A Google Doc is saved as .docx, a Sheet as .xlsx and a Slides file as .pptx.'
         },
         {
           id: 'student-teacher-notice',
@@ -253,7 +253,7 @@ export const faqSections: FaqSection[] = [
         {
           id: 'trouble-button-missing',
           q: 'I do not see download buttons. What should I check?',
-          a: 'Refresh the Classroom page, make sure the extension is enabled, and verify you are on a supported Classroom view with downloadable attachments. Try hard-refreshing with Ctrl+Shift+R.'
+          a: 'Reload the Classroom page, and check that the extension is on in its popup. If the buttons are still missing, open Options, then Diagnostics, and copy the report into a bug report. It holds no personal data.'
         },
         {
           id: 'trouble-permissions',

@@ -22,7 +22,7 @@ import type { LocalStats } from './types';
 export const NON_DOWNLOAD_FILE_TYPES: ReadonlySet<string> = new Set([
   'engine_router_decision', // src/engines/router/router-shadow.ts DECISION_FILE_TYPE
   'entitlement_check', // entrypoints/background/entitlement.ts
-  'runtime_error', // entrypoints/utils/analytics/runtime-errors.ts RUNTIME_ERROR_FILE_TYPE
+  'runtime_error', // sent up to 1.9.23; problems now go to /problems
 ]);
 
 /** A stored counter as a safe number: anything not finite becomes 0, negatives too. */
