@@ -189,8 +189,7 @@ async function replaceQueueInIdb(queue: AnalyticsEvent[]): Promise<boolean> {
         }
       };
       tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error);
-      // A throw in a handler aborts without an error event: do not wait forever.
+      // Every failure ends in an abort. A throw in a handler gives no error event.
       tx.onabort = () => reject(tx.error);
     });
     return true;

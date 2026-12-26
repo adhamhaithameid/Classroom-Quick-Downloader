@@ -26,3 +26,14 @@ it('moves an old queue whose events have no id, and does not wait forever', asyn
   expect(again.queue.map((e) => e.file_type)).toEqual(['pdf', 'zip']);
   expect(again.queue.every((e) => e.id)).toBe(true);
 }, 4000);
+
+it('keeps the queue in the old storage when the database refuses an event', async () => {
+  const { STORAGE_KEYS } = await import('../entrypoints/utils/analytics/constants');
+  const { saveQueue } = await import('../entrypoints/utils/analytics/storage');
+  const put = vi.spyOn(IDBObjectStore.prototype, 'put').mockImplementation(() => {
+    throw new DOMException('refused', 'DataError');
+  });
+  await saveQueue([{ status: 'success', file_type: 'pdf', timestamp: 1000 }] as any);
+  put.mockRestore();
+  expect(store[STORAGE_KEYS.QUEUE]).toMatchObject([{ file_type: 'pdf' }]);
+}, 4000);
