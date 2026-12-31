@@ -12,7 +12,7 @@ import { setPhotoZoom } from './photo-zoom';
 import { clearMarks, markPosts } from './post-marks';
 
 /** Google changes the page in bursts: wait for the end of one. */
-const QUIET_MS = 200;
+const QUIET_MS = 80;
 /** The clock on a due date shows minutes. */
 const CLOCK_MS = 30_000;
 

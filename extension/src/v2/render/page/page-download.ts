@@ -111,9 +111,12 @@ async function start(where: ClassPath, title: string): Promise<void> {
     };
     add(known);
     const [work, stream] = await Promise.all([
-      readClasswork(classworkUrl(where), signal, new Set(known.map((post) => post.id)), (posts) => {
-        keepPosts(where, posts);
-        add(posts);
+      readClasswork(classworkUrl(where), signal, {
+        skip: new Set(known.map((post) => post.id)),
+        onPosts: (posts) => {
+          keepPosts(where, posts);
+          add(posts);
+        },
       }),
       readStream(streamUrl(where), signal, (count) => {
         counts.stream = count;

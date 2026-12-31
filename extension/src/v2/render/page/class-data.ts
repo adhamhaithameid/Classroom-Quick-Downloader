@@ -15,8 +15,8 @@ import { setWorkState } from './post-marks';
 const FRESH_MS = 30 * 60_000;
 /** No files can also mean a slow answer from Google: look again sooner. */
 const FRESH_EMPTY_MS = 5 * 60_000;
-/** Let the page of the user load first. */
-const START_MS = 1500;
+/** Let the page of the user load first, but not for longer than this. */
+const START_LIMIT_MS = 800;
 
 type Known = Record<string, ReadPost & { at: number }>;
 
@@ -67,6 +67,12 @@ function show(posts: readonly ReadPost[]): void {
     setWorkState(post.id, post.state);
     setKnownFiles(post.id, post.files);
   }
+}
+
+function whenIdle(run: () => void): void {
+  // Safari has no idle callback.
+  if (typeof requestIdleCallback === 'function') requestIdleCallback(run, { timeout: START_LIMIT_MS });
+  else setTimeout(run, START_LIMIT_MS / 2);
 }
 
 let reading: { key: string; stop: AbortController } | null = null;
@@ -120,12 +126,20 @@ export function syncClassData(on: boolean, onNews: () => void, path = location.p
 
   const stop = new AbortController();
   reading = { key, stop };
-  setTimeout(() => {
+  whenIdle(() => {
     if (stop.signal.aborted) return;
-    readClasswork(classworkUrl(where), stop.signal, new Set(Object.keys(known)), (posts) => {
-      if (stop.signal.aborted) return;
-      keepPosts(where, posts);
-      onNews();
+    readClasswork(classworkUrl(where), stop.signal, {
+      skip: new Set(Object.keys(known)),
+      onState: (id, state) => {
+        if (stop.signal.aborted) return;
+        setWorkState(id, state);
+        onNews();
+      },
+      onPosts: (posts) => {
+        if (stop.signal.aborted) return;
+        keepPosts(where, posts);
+        onNews();
+      },
     })
       .then(() => {
         for (const id of missing) asked.add(id);
@@ -138,5 +152,5 @@ export function syncClassData(on: boolean, onNews: () => void, path = location.p
       .finally(() => {
         if (reading?.stop === stop) reading = null;
       });
-  }, START_MS);
+  });
 }

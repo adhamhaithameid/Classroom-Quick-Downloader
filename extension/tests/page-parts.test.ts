@@ -149,9 +149,9 @@ describe('class data', () => {
   it('reads a class once, tells about it, and reads a post again after its page was open', async () => {
     vi.useFakeTimers();
     page(row('110', 'No due date') + row('111', 'No due date'));
-    const read = vi.spyOn(reader, 'readClasswork').mockImplementation(async (_url, _signal, _skip, onPosts) => {
+    const read = vi.spyOn(reader, 'readClasswork').mockImplementation(async (_url, _signal, options) => {
       const posts = [{ id: '110', title: 'A', files: [], state: { text: 'Missing', tone: 'bad' as const } }];
-      onPosts!(posts);
+      options!.onPosts!(posts);
       return posts;
     });
     const news = vi.fn();
@@ -170,7 +170,7 @@ describe('class data', () => {
     await visit('/u/0/c/COURSE/a/%%/details');
     await visit('/u/0/w/COURSE/t/all');
     expect(read).toHaveBeenCalledTimes(2);
-    expect([...read.mock.calls[1]![2]!]).toEqual([]);
+    expect([...read.mock.calls[1]![2]!.skip!]).toEqual([]);
   });
 
   it('stops when the user leaves, and does not ask again after an error', async () => {
@@ -228,7 +228,8 @@ describe('class reader', () => {
       }
     });
     const seen: string[] = [];
-    const reading = reader.readClasswork('/w/x/t/all', new AbortController().signal, new Set(['skip']), (posts) => seen.push(...posts.map((p) => p.id)));
+    const early: string[] = [];
+    const reading = reader.readClasswork('/w/x/t/all', new AbortController().signal, { skip: new Set(['skip']), onPosts: (posts) => seen.push(...posts.map((p) => p.id)), onState: (id, { text }) => early.push(`${id} ${text}`) });
     await vi.advanceTimersByTimeAsync(20_000);
     const posts = await reading;
     expect(posts.map((p) => [p.id, p.title, p.files.map((f) => f.name), p.state?.text])).toEqual([
@@ -236,8 +237,65 @@ describe('class reader', () => {
       ['r2', 'Title r2', ['file-r2.pdf'], 'Graded'],
     ]);
     expect(seen).toEqual(['r1', 'r2']);
+    expect(early).toEqual(['r1 Graded', 'r2 Graded']);
     expect(document.querySelector('iframe')).toBeNull();
     expect(document.activeElement).toBe(document.querySelector('input'));
+  });
+
+  it('reads one topic, with the rows under "View more", and keeps reading while they load', async () => {
+    vi.useFakeTimers();
+    const box = vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(100);
+    const done: string[] = [];
+    serve(`<div role="region" data-topic-id="A"><ol>${row('a1', 'x')}</ol></div><div role="region" data-topic-id="B"><ol>${row('b1', 'x')}${row('b2', 'x')}</ol><button>View more</button></div>`, (doc) => {
+      const listen = (li: HTMLElement): void =>
+        li.querySelector('[role="button"]')!.addEventListener('click', () => li.insertAdjacentHTML('beforeend', `<div>Posted ${link(`file-${li.dataset.streamItemId}`)}</div>`));
+      doc.querySelectorAll('li').forEach(listen);
+      doc.querySelector('[data-topic-id="B"] > button')!.addEventListener('click', (event) => {
+        (event.target as Element).remove();
+        done.push('more');
+        setTimeout(() => {
+          doc.querySelector('[data-topic-id="B"] ol')!.insertAdjacentHTML('beforeend', row('b3', 'x'));
+          listen(doc.querySelector('[data-stream-item-id="b3"]')!);
+        }, 2000);
+      });
+    });
+    const seen = new Set<string>();
+    const reading = reader.readClasswork('/w/x/t/all', new AbortController().signal, { topic: 'B', skip: new Set(['b2']), seen, onPosts: (posts) => done.push(...posts.map((p) => p.id)) });
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect((await reading).map((p) => p.id)).toEqual(['b1', 'b3']);
+    expect([...seen]).toEqual(['b1', 'b2', 'b3']);
+    // The first row did not wait for the rows under the button.
+    expect(done.at(-1)).toBe('b3');
+    expect(done).toContain('b1');
+    box.mockRestore();
+  });
+
+  /** One row that opens at once. Its files come in two parts, or never. */
+  const readOneRow = (parts: Array<[number, string]>, answersAt: number[] = []): Promise<reader.ReadPost[]> => {
+    vi.useFakeTimers();
+    const from = Date.now();
+    serve(`<ol>${row('one', 'x')}</ol>`, (doc) => {
+      const answers = (): object[] => answersAt.filter((at) => Date.now() >= from + at).map((at) => ({ initiatorType: 'xmlhttprequest', responseEnd: from + at, duration: 100 }));
+      Object.defineProperty(doc, 'defaultView', { value: { performance: { timeOrigin: 0, getEntriesByType: answers }, getComputedStyle } });
+      const li = doc.querySelector('li')!;
+      li.querySelector('[role="button"]')!.addEventListener('click', () => {
+        li.insertAdjacentHTML('beforeend', '<div>Posted</div>');
+        for (const [at, id] of parts) setTimeout(() => li.lastElementChild!.insertAdjacentHTML('beforeend', link(id)), at);
+      });
+    });
+    return reader.readClasswork('/w/x/t/all', new AbortController().signal);
+  };
+
+  it('takes all files of a row, not only the first ones', async () => {
+    const reading = readOneRow([[500, 'first'], [620, 'second']]);
+    await vi.advanceTimersByTimeAsync(8000);
+    expect((await reading)[0]!.files.map((f) => f.id)).toEqual(['first', 'second']);
+  });
+
+  it('waits for late files while Google still answers', async () => {
+    const reading = readOneRow([[3300, 'late']], [900, 1600, 2300, 3000]);
+    await vi.advanceTimersByTimeAsync(12_000);
+    expect((await reading)[0]!.files.map((f) => f.id)).toEqual(['late']);
   });
 
   it('scrolls the stream to its end', async () => {
@@ -275,12 +333,13 @@ describe('"Download all"', () => {
   let sent: Array<Record<string, unknown>>;
   let accept: boolean;
   let pressed: (event: object) => void;
+  const handlers = new WeakMap<Element, (event: object) => void>();
   /** The module listens once, for all runs. */
   const hears = new Set<(message: object) => void>();
   const button = (): HTMLButtonElement => document.querySelector<HTMLButtonElement>('#cqd-page-download')!;
   const click = async (): Promise<void> => {
     // jsdom can not make a click of a person: call the listener with one.
-    pressed({ isTrusted: true });
+    pressed({ isTrusted: true, stopPropagation: () => undefined });
     await vi.advanceTimersByTimeAsync(800);
   };
 
@@ -303,8 +362,8 @@ describe('"Download all"', () => {
       sent.push(m);
       done?.(accept);
     }) as never);
-    vi.spyOn(reader, 'readClasswork').mockImplementation(async (_u, _s, _k, onPosts) => {
-      onPosts!([{ id: '9', title: 'Week 1', files: [file], state: null }]);
+    vi.spyOn(reader, 'readClasswork').mockImplementation(async (_u, _s, options) => {
+      options!.onPosts!([{ id: '9', title: 'Week 1', files: [file], state: null }]);
       return [{ id: '9', title: 'Week 1', files: [file], state: null }];
     });
     vi.spyOn(reader, 'readStream').mockImplementation(async (_u, _s, onFiles) => {
@@ -313,12 +372,15 @@ describe('"Download all"', () => {
     });
     const listen = HTMLButtonElement.prototype.addEventListener;
     vi.spyOn(HTMLButtonElement.prototype, 'addEventListener').mockImplementation(function (this: HTMLButtonElement, type: string, listener: EventListenerOrEventListenerObject) {
-      if (type === 'click') pressed = listener as unknown as typeof pressed;
+      if (type === 'click') {
+        pressed = listener as unknown as typeof pressed;
+        handlers.set(this, pressed);
+      }
       listen.call(this, type, listener);
     });
     syncPageButton(true);
-    for (const [listener] of vi.mocked(chrome.runtime.onMessage.addListener).mock.calls) hears.add(listener as (m: object) => void);
     tell = (progress, id = String(sent.at(-1)?.id)) => {
+      for (const [listener] of vi.mocked(chrome.runtime.onMessage.addListener).mock.calls) hears.add(listener as (m: object) => void);
       for (const listener of hears) listener({ type: 'CQD_ZIP_PROGRESS', id, progress });
     };
   });
@@ -329,9 +391,9 @@ describe('"Download all"', () => {
     expect(button().dataset.state).toBe('idle');
     await click();
     expect(sent.at(-1)).toMatchObject({ type: 'CQD_ZIP_START', title: 'Biology', files: [{ folder: 'Week 1' }, { folder: 'Stream' }] });
-    tell({ state: 'running', done: 1, failed: 0, total: 2 }, 'another run');
+    tell({ state: 'running', step: 'download', done: 1, failed: 0, total: 2, files: '+>' }, 'another run');
     expect(button().textContent).toContain('0 / 2');
-    tell({ state: 'running', done: 1, failed: 0, total: 2 });
+    tell({ state: 'running', step: 'download', done: 1, failed: 0, total: 2, files: '+>' });
     expect(button().textContent).toContain('1 / 2');
     // Google redraws the page: the run shows on the new button.
     button().remove();
@@ -351,7 +413,7 @@ describe('"Download all"', () => {
     await click();
     expect(sent.at(-1)).toEqual({ type: 'CQD_ZIP_CANCEL', id });
     expect(button().dataset.state).toBe('cancelled');
-    tell({ state: 'running', done: 1, failed: 0, total: 2 }, String(id));
+    tell({ state: 'running', step: 'download', done: 1, failed: 0, total: 2, files: '+>' }, String(id));
     expect(button().dataset.state).toBe('cancelled');
     await vi.advanceTimersByTimeAsync(6000);
   });
