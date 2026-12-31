@@ -1,5 +1,5 @@
 {
-  "generatedAt": 1798278039254,
+  "generatedAt": 1798742200404,
   "source": "manual",
   "entries": [
     {
@@ -27,7 +27,7 @@
         "Changing one setting no longer makes the other settings look reset.",
         "The edited flag also shows on a post's own page."
       ],
-      "releasedAtUtc": 1798278039251
+      "releasedAtUtc": 1798742200393
     },
     {
       "id": "manual-1.9.26-2",
@@ -44,7 +44,7 @@
         "Comment badges count correctly in every language, and wrong badges are gone.",
         "Buttons and badges use the right light or dark colors, and speak Norwegian and Filipino on Firefox."
       ],
-      "releasedAtUtc": 1798191639251
+      "releasedAtUtc": 1798655800393
     },
     {
       "id": "manual-1.9.25-3",
@@ -66,7 +66,7 @@
         "Download buttons work on student work again.",
         "One click starts one download, and files with unusual characters in their name can be saved."
       ],
-      "releasedAtUtc": 1798105239251
+      "releasedAtUtc": 1798569400393
     },
     {
       "id": "manual-1.9.24-4",
@@ -84,7 +84,7 @@
         "The engine choice in the popup is gone, and Classroom pages load over a third less extension code."
       ],
       "fixed": [],
-      "releasedAtUtc": 1798018839251
+      "releasedAtUtc": 1798483000393
     },
     {
       "id": "manual-1.9.23-5",
@@ -95,7 +95,7 @@
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1797932439251
+      "releasedAtUtc": 1798396600393
     },
     {
       "id": "manual-1.9.22-6",
@@ -106,7 +106,7 @@
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1797846039251
+      "releasedAtUtc": 1798310200393
     },
     {
       "id": "manual-1.9.21-7",
@@ -117,7 +117,7 @@
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1797759639251
+      "releasedAtUtc": 1798223800393
     },
     {
       "id": "manual-1.9.20-8",
@@ -128,7 +128,7 @@
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1797673239251
+      "releasedAtUtc": 1798137400393
     },
     {
       "id": "manual-1.9.19-9",
@@ -139,7 +139,7 @@
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1797586839251
+      "releasedAtUtc": 1798051000393
     },
     {
       "id": "manual-1.9.18-10",
@@ -150,7 +150,7 @@
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1797500439251
+      "releasedAtUtc": 1797964600393
     },
     {
       "id": "manual-1.9.17-11",
@@ -161,7 +161,7 @@
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1797414039251
+      "releasedAtUtc": 1797878200393
     },
     {
       "id": "manual-1.9.16-12",
@@ -172,7 +172,7 @@
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1797327639251
+      "releasedAtUtc": 1797791800393
     },
     {
       "id": "manual-1.9.15-13",
@@ -183,7 +183,7 @@
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1797241239251
+      "releasedAtUtc": 1797705400393
     },
     {
       "id": "manual-1.9.14-14",
@@ -194,7 +194,7 @@
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1797154839251
+      "releasedAtUtc": 1797619000393
     },
     {
       "id": "manual-1.9.13-15",
@@ -205,7 +205,7 @@
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1797068439251
+      "releasedAtUtc": 1797532600393
     },
     {
       "id": "manual-1.9.12-16",
@@ -216,7 +216,7 @@
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1796982039251
+      "releasedAtUtc": 1797446200393
     },
     {
       "id": "manual-1.9.11-17",
@@ -227,7 +227,7 @@
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1796895639251
+      "releasedAtUtc": 1797359800393
     },
     {
       "id": "manual-1.9.10-18",
@@ -238,7 +238,7 @@
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1796809239251
+      "releasedAtUtc": 1797273400393
     },
     {
       "id": "manual-1.9.9-19",
@@ -249,7 +249,7 @@
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1796722839251
+      "releasedAtUtc": 1797187000393
     },
     {
       "id": "manual-1.9.8-20",
@@ -260,7 +260,7 @@
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1796636439251
+      "releasedAtUtc": 1797100600393
     },
     {
       "id": "manual-1.9.7-21",
@@ -271,7 +271,7 @@
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1796550039251
+      "releasedAtUtc": 1797014200393
     },
     {
       "id": "manual-1.9.6-22",
@@ -282,7 +282,7 @@
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1796463639251
+      "releasedAtUtc": 1796927800393
     },
     {
       "id": "manual-1.9.5-23",
@@ -293,7 +293,7 @@
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1796377239251
+      "releasedAtUtc": 1796841400393
     },
     {
       "id": "manual-1.9.4-24",
@@ -304,7 +304,7 @@
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1796290839251
+      "releasedAtUtc": 1796755000393
     },
     {
       "id": "manual-1.8.7-25",
@@ -329,7 +329,7 @@
       "fixed": [
         "Fixed the support button rendering as an empty image in production (the SVG asset was referenced but never committed)."
       ],
-      "releasedAtUtc": 1796204439251
+      "releasedAtUtc": 1796668600393
     },
     {
       "id": "manual-1.8.1-26",
@@ -351,7 +351,7 @@
         "Fixed a duplicated static grid showing on the FAQ, Privacy, and Changelog pages.",
         "Fixed a slight horizontal scroll caused by decorative background glow bleeding past the screen edge."
       ],
-      "releasedAtUtc": 1796118039251
+      "releasedAtUtc": 1796582200393
     },
     {
       "id": "manual-1.8.0-27",
@@ -376,7 +376,7 @@
       "fixed": [
         "Fixed Sheets attachment downloads being rejected as invalid URLs."
       ],
-      "releasedAtUtc": 1796031639251
+      "releasedAtUtc": 1796495800393
     },
     {
       "id": "manual-1.7.9-28",
@@ -391,7 +391,7 @@
         "Firefox downloads report success only on actual completion — no more phantom successes that later vanish."
       ],
       "fixed": [],
-      "releasedAtUtc": 1795945239251
+      "releasedAtUtc": 1796409400393
     },
     {
       "id": "manual-1.7.8-29",
@@ -409,7 +409,7 @@
       "fixed": [
         "Fixed sign-in and error pages being saved as fake download files — they are now detected and reported as sign-in errors."
       ],
-      "releasedAtUtc": 1795858839251
+      "releasedAtUtc": 1796323000393
     },
     {
       "id": "manual-1.7.7-30",
@@ -429,7 +429,7 @@
       "fixed": [
         "Fixed cancellations made from the browser's own download panel showing as errors — they now correctly show as cancelled."
       ],
-      "releasedAtUtc": 1795772439251
+      "releasedAtUtc": 1796236600393
     },
     {
       "id": "manual-1.7.6-31",
@@ -440,7 +440,7 @@
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1795686039251
+      "releasedAtUtc": 1796150200393
     },
     {
       "id": "manual-1.7.5-32",
@@ -451,7 +451,7 @@
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1795599639251
+      "releasedAtUtc": 1796063800393
     },
     {
       "id": "manual-1.7.4-33",
@@ -462,7 +462,7 @@
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1795513239251
+      "releasedAtUtc": 1795977400393
     },
     {
       "id": "manual-1.7.3-34",
@@ -479,7 +479,7 @@
         "Fixed the root cause of Download All groups hanging on \"Downloading…\" forever.",
         "Fixed Download All progress not updating when the Classroom tab was in the background."
       ],
-      "releasedAtUtc": 1795426839251
+      "releasedAtUtc": 1795891000393
     },
     {
       "id": "manual-1.7.2-35",
@@ -490,7 +490,7 @@
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1795340439251
+      "releasedAtUtc": 1795804600393
     },
     {
       "id": "manual-1.7.1-36",
@@ -501,7 +501,7 @@
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1795254039251
+      "releasedAtUtc": 1795718200393
     },
     {
       "id": "manual-1.7.0-37",
@@ -512,7 +512,7 @@
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1795167639251
+      "releasedAtUtc": 1795631800393
     },
     {
       "id": "manual-1.6.9-38",
@@ -529,7 +529,7 @@
         "Fixed \"files start but fail\" reports on Firefox-family browsers (zen) and Brave.",
         "Fixed Download All groups with one broken file hanging instead of settling."
       ],
-      "releasedAtUtc": 1795081239251
+      "releasedAtUtc": 1795545400393
     },
     {
       "id": "manual-1.6.8-39",
@@ -540,7 +540,7 @@
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1794994839251
+      "releasedAtUtc": 1795459000393
     },
     {
       "id": "manual-1.6.7-40",
@@ -551,7 +551,7 @@
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1794908439251
+      "releasedAtUtc": 1795372600393
     },
     {
       "id": "manual-1.6.6-41",
@@ -570,7 +570,7 @@
         "Fixed download state races where concurrent downloads of the same file could cross wires.",
         "Fixed Google Sheets attachments not getting download buttons."
       ],
-      "releasedAtUtc": 1794822039251
+      "releasedAtUtc": 1795286200393
     },
     {
       "id": "manual-1.6.5-42",
@@ -581,7 +581,7 @@
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1794735639251
+      "releasedAtUtc": 1795199800393
     },
     {
       "id": "manual-1.6.4-43",
@@ -592,7 +592,7 @@
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1794649239251
+      "releasedAtUtc": 1795113400393
     },
     {
       "id": "manual-1.6.3-44",
@@ -603,7 +603,7 @@
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1794562839251
+      "releasedAtUtc": 1795027000393
     },
     {
       "id": "manual-1.6.2-45",
@@ -614,7 +614,7 @@
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1794476439251
+      "releasedAtUtc": 1794940600393
     },
     {
       "id": "manual-1.6.1-46",
@@ -631,7 +631,7 @@
       ],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1794390039251
+      "releasedAtUtc": 1794854200393
     },
     {
       "id": "manual-1.6.0-47",
@@ -655,7 +655,7 @@
         "Fixed a race condition where concurrent downloads of the same file could cross wires.",
         "Removed an unused browser permission (least privilege)."
       ],
-      "releasedAtUtc": 1794303639251
+      "releasedAtUtc": 1794767800393
     },
     {
       "id": "manual-1.5.9-48",
@@ -666,7 +666,7 @@
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1794217239251
+      "releasedAtUtc": 1794681400393
     },
     {
       "id": "manual-1.5.8-49",
@@ -681,7 +681,7 @@
         "Optimized DOM traversal with combined CSS selectors for faster scans on busy pages."
       ],
       "fixed": [],
-      "releasedAtUtc": 1794130839251
+      "releasedAtUtc": 1794595000393
     },
     {
       "id": "manual-1.5.7-50",
@@ -692,7 +692,7 @@
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1794044439251
+      "releasedAtUtc": 1794508600393
     },
     {
       "id": "manual-1.5.6-51",
@@ -703,7 +703,7 @@
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1793958039251
+      "releasedAtUtc": 1794422200393
     },
     {
       "id": "manual-1.5.5-52",
@@ -724,7 +724,7 @@
       "fixed": [
         "Fixed extension package bloat that increased install and update cost on slower networks."
       ],
-      "releasedAtUtc": 1793871639251
+      "releasedAtUtc": 1794335800393
     },
     {
       "id": "manual-1.5.4-53",
@@ -747,7 +747,7 @@
       "fixed": [
         "Fixed repeated heavy-pass work that could slow down larger Classroom pages."
       ],
-      "releasedAtUtc": 1793785239251
+      "releasedAtUtc": 1794249400393
     },
     {
       "id": "manual-1.5.3-54",
@@ -768,7 +768,7 @@
       "fixed": [
         "Fixed edge cases where shared wrappers could cause mis-scoped file or flag decisions."
       ],
-      "releasedAtUtc": 1793698839251
+      "releasedAtUtc": 1794163000393
     },
     {
       "id": "manual-1.5.2-55",
@@ -789,7 +789,7 @@
       "fixed": [
         "Fixed download-state and mapping regressions that could impact reliability under mixed attachment sets."
       ],
-      "releasedAtUtc": 1793612439251
+      "releasedAtUtc": 1794076600393
     },
     {
       "id": "manual-1.5.1-56",
@@ -810,7 +810,7 @@
       "fixed": [
         "Fixed early Student Work gaps where some submissions were not reachable through the normal download UX."
       ],
-      "releasedAtUtc": 1793526039251
+      "releasedAtUtc": 1793990200393
     },
     {
       "id": "manual-1.5.0-57",
@@ -841,7 +841,7 @@
         "Fixed duplicate or nested flag borders on some posts.",
         "Fixed download states that could stay stuck even after the browser finished the file."
       ],
-      "releasedAtUtc": 1793439639251
+      "releasedAtUtc": 1793903800393
     },
     {
       "id": "manual-1.4.0-58",
@@ -864,7 +864,7 @@
       "fixed": [
         "Fixed several fragile internal paths by giving the extension clearer runtime boundaries."
       ],
-      "releasedAtUtc": 1793353239251
+      "releasedAtUtc": 1793817400393
     },
     {
       "id": "manual-1.3.9-59",
@@ -891,7 +891,7 @@
         "Fixed issues where changelog visibility could be inconsistent across surfaces.",
         "Fixed multiple reliability edge cases in update-state handling."
       ],
-      "releasedAtUtc": 1793266839251
+      "releasedAtUtc": 1793731000393
     },
     {
       "id": "manual-1.3.8-60",
@@ -918,7 +918,7 @@
         "Fixed same-version publish cases where users could miss new changelog updates.",
         "Fixed stale version-pill and changelog content after changelog updates."
       ],
-      "releasedAtUtc": 1793180439251
+      "releasedAtUtc": 1793644600393
     },
     {
       "id": "manual-1.3.7-61",
@@ -945,7 +945,7 @@
         "Fixed cancelled-download accounting edge cases.",
         "Fixed intermittent long-run progress-state inconsistencies."
       ],
-      "releasedAtUtc": 1793094039251
+      "releasedAtUtc": 1793558200393
     },
     {
       "id": "manual-1.3.6-62",
@@ -972,7 +972,7 @@
         "Fixed stuck-progress scenarios during long runs.",
         "Fixed dependency-path compatibility friction."
       ],
-      "releasedAtUtc": 1793007639251
+      "releasedAtUtc": 1793471800393
     },
     {
       "id": "manual-1.3.0-63",
@@ -999,7 +999,7 @@
         "Fixed remote-config application issues on key limits and timing.",
         "Fixed queue integrity mismatch handling to avoid data drops."
       ],
-      "releasedAtUtc": 1792921239251
+      "releasedAtUtc": 1793385400393
     },
     {
       "id": "manual-1.2.7-64",
@@ -1026,7 +1026,7 @@
         "Fixed multiple reliability edge cases found during hardening.",
         "Fixed several production stability regressions."
       ],
-      "releasedAtUtc": 1792834839251
+      "releasedAtUtc": 1793299000393
     },
     {
       "id": "manual-1.2.3-65",
@@ -1047,7 +1047,7 @@
       "fixed": [
         "Fixed inconsistent telemetry fields in specific event paths."
       ],
-      "releasedAtUtc": 1792748439251
+      "releasedAtUtc": 1793212600393
     },
     {
       "id": "manual-1.2.2-66",
@@ -1068,7 +1068,7 @@
       "fixed": [
         "Fixed inconsistent cleanup after cancellation."
       ],
-      "releasedAtUtc": 1792662039251
+      "releasedAtUtc": 1793126200393
     },
     {
       "id": "manual-1.2.1-67",
@@ -1089,7 +1089,7 @@
       "fixed": [
         "Fixed slow cancel-state reflection edge cases."
       ],
-      "releasedAtUtc": 1792575639251
+      "releasedAtUtc": 1793039800393
     },
     {
       "id": "manual-1.2.0-68",
@@ -1110,7 +1110,7 @@
       "fixed": [
         "Fixed flow limitations where in-flight operations could not be interrupted."
       ],
-      "releasedAtUtc": 1792489239251
+      "releasedAtUtc": 1792953400393
     },
     {
       "id": "manual-1.1.10-69",
@@ -1131,7 +1131,7 @@
       "fixed": [
         "Fixed regressions discovered across prolonged usage sessions."
       ],
-      "releasedAtUtc": 1792402839251
+      "releasedAtUtc": 1792867000393
     },
     {
       "id": "manual-1.1.5-70",
@@ -1152,7 +1152,7 @@
       "fixed": [
         "Fixed minor behavior mismatches in repeated task flows."
       ],
-      "releasedAtUtc": 1792316439251
+      "releasedAtUtc": 1792780600393
     },
     {
       "id": "manual-1.1.1-71",
@@ -1173,7 +1173,7 @@
       "fixed": [
         "Fixed early 1.1 edge-case runtime failures."
       ],
-      "releasedAtUtc": 1792230039251
+      "releasedAtUtc": 1792694200393
     },
     {
       "id": "manual-1.1.0-72",
@@ -1194,7 +1194,7 @@
       "fixed": [
         "Fixed packaging and configuration mismatches."
       ],
-      "releasedAtUtc": 1792143639251
+      "releasedAtUtc": 1792607800393
     },
     {
       "id": "manual-1.0.1-73",
@@ -1215,7 +1215,7 @@
       "fixed": [
         "Fixed first-wave regressions after 1.0.0 rollout."
       ],
-      "releasedAtUtc": 1792057239251
+      "releasedAtUtc": 1792521400393
     },
     {
       "id": "manual-1.0.0-74",
@@ -1236,7 +1236,7 @@
       "fixed": [
         "Fixed pre-stable blockers before public release."
       ],
-      "releasedAtUtc": 1791970839251
+      "releasedAtUtc": 1792435000393
     }
   ]
 }

@@ -194,8 +194,37 @@ jobs:
       - name: Run Extension Lint
         run: pnpm -C extension lint
 
-      - name: Enforce Extension Coverage Gates
-        run: pnpm -C extension test:coverage:all
+  # The two profiles each run the whole suite again. They took 5 of the 9 minutes
+  # of the job above, one after the other, so they run beside it now.
+  extension-coverage-gates:
+    name: Extension — Coverage Gate (${{ matrix.profile }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [critical, runtime]
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6.0.10
+        with:
+          version: 12.15.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: "22"
+          cache: "pnpm"
+
+      - name: Install Dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Enforce Extension Coverage Gate (${{ matrix.profile }})
+        run: pnpm -C extension run test:coverage:${{ matrix.profile }}
 
   # ──────────────────────────────────────────────
   # Extension E2E — real Chromium with the extension loaded
@@ -214,9 +243,8 @@ jobs:
   extension-e2e:
     name: Extension — Real Browser E2E
     runs-on: ubuntu-latest
-    # 20 min for the Chromium leg + 5 for the Edge smoke leg (S11 gate G5)
-    # + headroom for the Firefox QA leg (protocol install, no AMO).
-    timeout-minutes: 35
+    # The Chromium leg and the Edge leg (S11 gate G5).
+    timeout-minutes: 25
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -247,6 +275,43 @@ jobs:
       - name: Run Extension E2E (Edge)
         run: pnpm run test:e2e:edge
 
+      - name: Upload Playwright Report
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
+
+  # Firefox and the headed suite, beside the Chromium and Edge legs.
+  extension-e2e-firefox:
+    name: Extension — Firefox & Headed E2E
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6.0.10
+        with:
+          version: 12.15.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: "22"
+          cache: "pnpm"
+
+      - name: Install Dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Build Extension
+        run: pnpm -C extension build
+
       # Headed security suite (audit 2026-09-24, S1): onDeterminingFilename
       # never fires in headless Chromium, so the filename-suggestion contract
       # is invisible to the legs above; this runs it headed under xvfb.
@@ -276,14 +341,6 @@ jobs:
             test-results/
             qa-artifacts/
           if-no-files-found: ignore
-          retention-days: 7
-
-      - name: Upload Playwright Report
-        if: failure()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: playwright-report
-          path: playwright-report/
           retention-days: 7
 
   # ──────────────────────────────────────────────
@@ -724,9 +781,12 @@ jobs:
     needs:
       - attribution-guard
       - extension-tests
+      - extension-coverage-gates
       - extension-e2e
+      - extension-e2e-firefox
       - build-check
       - website-checks
+      - simulator-checks
       - cloudflare-worker-tests
       - cloudflare-smoke
       - gosec
@@ -742,9 +802,12 @@ jobs:
         run: |
           echo "Attribution Guard:      ${{ needs.attribution-guard.result }}"
           echo "Extension Tests:        ${{ needs.extension-tests.result }}"
+          echo "Coverage Gates:         ${{ needs.extension-coverage-gates.result }}"
           echo "Extension E2E:          ${{ needs.extension-e2e.result }}"
+          echo "Firefox & Headed E2E:   ${{ needs.extension-e2e-firefox.result }}"
           echo "Build Check:            ${{ needs.build-check.result }}"
           echo "Website Checks:         ${{ needs.website-checks.result }}"
+          echo "Simulator Checks:       ${{ needs.simulator-checks.result }}"
           echo "Worker Tests:           ${{ needs.cloudflare-worker-tests.result }}"
           echo "Worker Smoke:           ${{ needs.cloudflare-smoke.result }}"
           echo "gosec:                  ${{ needs.gosec.result }}"
@@ -758,6 +821,9 @@ jobs:
           if [[ "${{ needs.attribution-guard.result }}" != "success" ]] ||
              [[ "${{ needs.extension-tests.result }}" != "success" ]] ||
              [[ "${{ needs.extension-e2e.result }}" != "success" ]] ||
+             [[ "${{ needs.extension-coverage-gates.result }}" != "success" ]] ||
+             [[ "${{ needs.extension-e2e-firefox.result }}" != "success" ]] ||
+             [[ "${{ needs.simulator-checks.result }}" != "success" ]] ||
              [[ "${{ needs.build-check.result }}" != "success" ]] ||
              [[ "${{ needs.website-checks.result }}" != "success" ]] ||
              [[ "${{ needs.cloudflare-worker-tests.result }}" != "success" ]] ||

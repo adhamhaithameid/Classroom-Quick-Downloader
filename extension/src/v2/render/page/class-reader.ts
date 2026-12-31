@@ -23,23 +23,35 @@ export interface ReadPost {
   state: WorkState | null;
 }
 
+/** Google marks each topic of Classwork, on every page and in every language. Its menu has the mark too, so ask for the region. */
+export const TOPIC_ATTR = 'data-topic-id';
+const topicElement = (doc: Document, topic: string): Element | null => doc.querySelector(`[role="region"][${TOPIC_ATTR}="${CSS.escape(topic)}"]`);
+
 const ROW = `li[${GOOGLE_POST_ATTR}]`;
 const POST = `[${GOOGLE_POST_ATTR}]`;
 const LOAD_MS = 25_000;
-const EMPTY_MS = 5000;
-const POLL_MS = 250;
-/** Nothing new for this long: the page is ready. */
-const QUIET_MS = 900;
-/** Open the rows in small groups, not all in one moment. */
-const ROWS_AT_ONCE = 8;
-const NEXT_ROWS_MS = 500;
+/** A full page that shows no post and no spinner for this long has none. */
+const EMPTY_MS = 2000;
+const POLL_MS = 80;
+/** Rows that wait for Google at the same time. */
+const ROWS_AT_ONCE = 60;
+/** The frame shares the thread of the page: open rows for this long, then let the page work. */
+const SLICE_MS = 10;
+/** No new row for this long: the list is complete. */
+const LIST_QUIET_MS = 300;
+/** "View more" gives its rows in this time. */
+const MORE_ROWS_MS = 4000;
 /** Files of a row come all together. */
-const FILES_QUIET_MS = 600;
-/** Without files, nothing says that a row is ready: give the files this long. */
-const NO_FILES_MS = 4000;
-const NO_FILES_LIMIT_MS = 12_000;
+const FILES_QUIET_MS = 200;
+/** Without files, nothing says that a row is ready. Give the files this long at least, and until Google is quiet. */
+const NO_FILES_MS = 2000;
+const CALM_MS = 800;
+const ROW_LIMIT_MS = 12_000;
 /** A row that is still empty after this did not hear the click. */
 const EMPTY_ROW_MS = 2500;
+/** The Stream shows a spinner while it loads more posts. */
+const STREAM_END_MS = 600;
+const STREAM_LIMIT_MS = 10_000;
 
 const wait = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -52,22 +64,23 @@ async function until(ready: () => boolean, ms: number, signal: AbortSignal): Pro
   return ready();
 }
 
-/** Wait until `measure` gives the same answer for QUIET_MS. */
-async function quiet(measure: () => number, ms: number, signal: AbortSignal): Promise<void> {
-  let last = measure();
-  let since = Date.now();
-  await until(
-    () => {
-      const now = measure();
-      if (now !== last) {
-        last = now;
-        since = Date.now();
-      }
-      return Date.now() - since >= QUIET_MS;
-    },
-    ms,
-    signal,
-  );
+/** Google shows a spinner. The page always holds some that are hidden. */
+const isLoading = (doc: Document): boolean => [...doc.querySelectorAll<HTMLElement>('[role="progressbar"]')].some((bar) => bar.offsetHeight > 0);
+
+/**
+ * When the last answer of Google came, and how long to wait for one more: an
+ * answer can start the next question, and a slow connection needs more time.
+ */
+function answers(doc: Document): { last: number; patience: number } {
+  const clock = doc.defaultView?.performance;
+  let last = 0;
+  let slowest = 0;
+  for (const { responseEnd, duration, initiatorType } of (clock?.getEntriesByType?.('resource') ?? []) as PerformanceResourceTiming[]) {
+    if (initiatorType !== 'xmlhttprequest' && initiatorType !== 'fetch') continue;
+    last = Math.max(last, responseEnd);
+    slowest = Math.max(slowest, duration);
+  }
+  return { last: last && clock!.timeOrigin + last, patience: Math.max(CALM_MS, Math.min(slowest * 1.5, ROW_LIMIT_MS / 2)) };
 }
 
 /**
@@ -90,10 +103,10 @@ async function withFrame<T>(url: string, ready: string, signal: AbortSignal, rea
     const found = await until(
       () => {
         const doc = frame.contentDocument;
-        keepFocus.watch(doc);
+        if (keepFocus.watch(doc)) doc?.defaultView?.performance.setResourceTimingBufferSize?.(10_000);
         if (doc?.querySelector(ready)) return true;
         const now = doc?.body?.querySelectorAll('*').length ?? 0;
-        if (now !== size) since = Date.now();
+        if (now !== size || (doc && isLoading(doc))) since = Date.now();
         size = now;
         // A full page without a post: the class has none.
         return size > 200 && Date.now() - since > EMPTY_MS;
@@ -112,7 +125,7 @@ async function withFrame<T>(url: string, ready: string, signal: AbortSignal, rea
  * Google focuses what it opens, also in a frame that is inert. The user may be
  * typing, so the focus goes back at once, before the next key.
  */
-function focusKeeper(frame: HTMLIFrameElement): { watch(doc: Document | null): void; stop(): void } {
+function focusKeeper(frame: HTMLIFrameElement): { watch(doc: Document | null): boolean; stop(): void } {
   let mine = document.activeElement;
   let watched: Document | null = null;
   const remember = (): void => {
@@ -125,9 +138,10 @@ function focusKeeper(frame: HTMLIFrameElement): { watch(doc: Document | null): v
   document.addEventListener('focusin', remember, true);
   return {
     watch: (doc) => {
-      if (doc === watched) return;
+      if (doc === watched) return false;
       watched = doc;
       doc?.addEventListener('focusin', giveBack, true);
+      return true;
     },
     stop: () => document.removeEventListener('focusin', remember, true),
   };
@@ -143,9 +157,10 @@ export function filesIn(root: ParentNode): KnownFile[] {
 }
 
 /** "View more" stands right under a list of rows. It has no menu and no state. */
-function moreButtons(doc: Document): HTMLElement[] {
-  const lists = [...doc.querySelectorAll<HTMLElement>('ol, ul')].filter((list) => list.querySelector(ROW));
-  return [...doc.querySelectorAll<HTMLElement>('button:not([aria-haspopup]):not([aria-expanded])')].filter((button) => {
+export function moreButtons(doc: Document, topic?: string): HTMLElement[] {
+  const part = partOf(doc, topic);
+  const lists = [...part.querySelectorAll<HTMLElement>('ol, ul')].filter((list) => list.querySelector(ROW));
+  return [...part.querySelectorAll<HTMLElement>('button:not([aria-haspopup]):not([aria-expanded])')].filter((button) => {
     if (button.offsetWidth === 0 || button.closest(ROW)) return false;
     const box = button.getBoundingClientRect();
     return lists.some((list) => {
@@ -155,7 +170,9 @@ function moreButtons(doc: Document): HTMLElement[] {
   });
 }
 
-const rowsOf = (doc: Document): HTMLElement[] => [...doc.querySelectorAll<HTMLElement>(ROW)];
+/** A topic, or the whole page. */
+const partOf = (doc: Document, topic?: string): ParentNode => (topic ? (topicElement(doc, topic) ?? doc.createDocumentFragment()) : doc);
+const rowsOf = (doc: Document, topic?: string): HTMLElement[] => [...partOf(doc, topic).querySelectorAll<HTMLElement>(ROW)];
 
 /** Google adds the part under the header when the row opens. */
 const isFilled = (row: HTMLElement): boolean => [...row.children].slice(1).some((part) => (part.textContent ?? '').trim() !== '');
@@ -167,77 +184,148 @@ function open(row: HTMLElement): void {
   toggle?.click();
 }
 
-/**
- * Read the Classwork page. `skip` holds the posts that are known already.
- * `onPosts` hears the posts as soon as they are ready.
- */
-export async function readClasswork(
-  url: string,
-  signal: AbortSignal,
-  skip: ReadonlySet<string> = new Set(),
-  onPosts: (posts: ReadPost[]) => void = () => undefined,
-): Promise<ReadPost[]> {
-  const posts = await withFrame(url, ROW, signal, async (doc) => {
-    await quiet(() => rowsOf(doc).length, 6000, signal);
-    for (let more = moreButtons(doc); more.length > 0; more = moreButtons(doc)) {
-      const before = rowsOf(doc).length;
-      for (const button of more) button.click();
-      if (!(await until(() => rowsOf(doc).length > before, 5000, signal))) break;
-      await quiet(() => rowsOf(doc).length, 4000, signal);
+export interface ReadOptions {
+  /** Posts that are known already. */
+  skip?: ReadonlySet<string>;
+  /** Read the rows of this topic only. */
+  topic?: string;
+  /** Collects every post of the list, also the ones that `skip` names. */
+  seen?: Set<string>;
+  /** Hears the posts as soon as they are ready. */
+  onPosts?: (posts: ReadPost[]) => void;
+  /** Hears the state of a post, which comes before its files. */
+  onState?: (id: string, state: WorkState) => void;
+}
+
+interface OpenRow {
+  /** The last click on it. */
+  at: number;
+  size: number;
+  changedAt: number;
+  tries: number;
+  told: boolean;
+}
+
+/** Opens the rows of one Classwork page and says when each one is complete. */
+class RowReader {
+  private readonly waiting: HTMLElement[] = [];
+  private readonly known = new Set<HTMLElement>();
+  private readonly opened = new Map<HTMLElement, OpenRow>();
+  private changedAt = Date.now();
+  /** When the last new row came. */
+  listChangedAt = Date.now();
+
+  constructor(
+    private readonly doc: Document,
+    private readonly options: ReadOptions,
+  ) {}
+
+  get isIdle(): boolean {
+    return this.waiting.length === 0 && this.opened.size === 0;
+  }
+
+  /** More rows can open now: do not wait for the next look. */
+  get isBusyOpening(): boolean {
+    return this.waiting.length > 0 && this.opened.size < ROWS_AT_ONCE;
+  }
+
+  findRows(): void {
+    for (const row of rowsOf(this.doc, this.options.topic)) {
+      if (this.known.has(row)) continue;
+      this.known.add(row);
+      this.listChangedAt = Date.now();
+      const id = postIdOf(row)!;
+      this.options.seen?.add(id);
+      if (!this.options.skip?.has(id)) this.waiting.push(row);
     }
-    const all: ReadPost[] = [];
-    const wanted = rowsOf(doc).filter((row) => !skip.has(postIdOf(row)!));
-    const opened = new Map<HTMLElement, { at: number; size: number; since: number; tries: number }>();
-    /** The slowest files so far: a slow connection makes the wait longer. */
-    let slowest = 0;
-    let nextAt = 0;
-    const isReady = (row: HTMLElement): boolean => {
-      const seen = opened.get(row)!;
+  }
+
+  openRows(): void {
+    const end = performance.now() + SLICE_MS;
+    while (this.waiting.length > 0 && this.opened.size < ROWS_AT_ONCE && performance.now() < end) {
+      const row = this.waiting.shift()!;
+      open(row);
       const now = Date.now();
-      const size = row.querySelectorAll('*').length;
-      if (size !== seen.size) Object.assign(seen, { size, since: now });
-      if (!isFilled(row)) {
-        if (now - seen.at < EMPTY_ROW_MS) return false;
-        if (seen.tries === 3) return true;
-        Object.assign(seen, { at: now, tries: seen.tries + 1 });
-        open(row);
-        return false;
-      }
-      if (isStateLoading(row)) return now - seen.at > NO_FILES_LIMIT_MS;
-      if (filesIn(row).length > 0) {
-        if (now - seen.since < FILES_QUIET_MS) return false;
-        slowest = Math.max(slowest, seen.since - seen.at);
-        return true;
-      }
-      const patience = Math.min(Math.max(slowest * 2.5, NO_FILES_MS), NO_FILES_LIMIT_MS);
-      return now - seen.at > patience && now - seen.since > QUIET_MS;
-    };
-    while (wanted.length > 0 || opened.size > 0) {
-      if (signal.aborted) throw new DOMException('cancelled', 'AbortError');
-      if (wanted.length > 0 && Date.now() >= nextAt) {
-        nextAt = Date.now() + NEXT_ROWS_MS;
-        for (const row of wanted.splice(0, ROWS_AT_ONCE)) {
-          open(row);
-          opened.set(row, { at: Date.now(), size: 0, since: Date.now(), tries: 1 });
-        }
-      }
-      await wait(POLL_MS);
-      const ready = [...opened.keys()].filter(isReady);
-      if (ready.length === 0) continue;
-      // An empty row is not a row without files: say nothing about it.
-      const posts = ready.filter(isFilled).map(
-        (row): ReadPost => ({
-          id: postIdOf(row)!,
-          title: toggleOf(row)?.getAttribute('aria-label')?.trim() ?? '',
-          files: filesIn(row),
-          state: readState(row),
-        }),
-      );
-      for (const row of ready) opened.delete(row);
-      all.push(...posts);
-      onPosts(posts);
+      this.opened.set(row, { at: now, size: 0, changedAt: now, tries: 1, told: false });
     }
-    return all;
+  }
+
+  takeReady(): ReadPost[] {
+    for (const [row, seen] of this.opened) {
+      const size = row.querySelectorAll('*').length;
+      if (size === seen.size) continue;
+      seen.size = size;
+      seen.changedAt = this.changedAt = Date.now();
+    }
+    let calmAt: number | null = null;
+    const isCalm = (): boolean => {
+      if (calmAt === null) {
+        const { last, patience } = answers(this.doc);
+        calmAt = Math.max(last, this.changedAt) + patience;
+      }
+      return Date.now() >= calmAt;
+    };
+    const posts: ReadPost[] = [];
+    for (const [row, seen] of this.opened) {
+      if (!this.isReady(row, seen, isCalm)) continue;
+      this.opened.delete(row);
+      // An empty row is not a row without files: say nothing about it.
+      if (!isFilled(row)) continue;
+      posts.push({ id: postIdOf(row)!, title: toggleOf(row)?.getAttribute('aria-label')?.trim() ?? '', files: filesIn(row), state: readState(row) });
+    }
+    return posts;
+  }
+
+  private isReady(row: HTMLElement, seen: OpenRow, isCalm: () => boolean): boolean {
+    const age = Date.now() - seen.at;
+    if (!isFilled(row)) {
+      if (age < EMPTY_ROW_MS) return false;
+      if (seen.tries === 3) return true;
+      Object.assign(seen, { at: Date.now(), tries: seen.tries + 1 });
+      open(row);
+      return false;
+    }
+    if (isStateLoading(row)) return age > ROW_LIMIT_MS;
+    this.tellState(row, seen);
+    if (filesIn(row).length > 0) return Date.now() - seen.changedAt >= FILES_QUIET_MS;
+    return age > ROW_LIMIT_MS || (age > NO_FILES_MS && isCalm());
+  }
+
+  private tellState(row: HTMLElement, seen: OpenRow): void {
+    if (seen.told || !this.options.onState) return;
+    const state = readState(row);
+    if (!state) return;
+    seen.told = true;
+    this.options.onState(postIdOf(row)!, state);
+  }
+}
+
+/** Read the Classwork page: all rows, or only the ones that `options` names. */
+export async function readClasswork(url: string, signal: AbortSignal, options: ReadOptions = {}): Promise<ReadPost[]> {
+  const posts = await withFrame(url, ROW, signal, async (doc) => {
+    const reader = new RowReader(doc, options);
+    const all: ReadPost[] = [];
+    /** The last click on "View more". */
+    let moreAt = 0;
+    for (;;) {
+      if (signal.aborted) throw new DOMException('cancelled', 'AbortError');
+      reader.findRows();
+      reader.openRows();
+      const ready = reader.takeReady();
+      if (ready.length > 0) {
+        all.push(...ready);
+        options.onPosts?.(ready);
+      }
+      const quietFor = Date.now() - Math.max(reader.listChangedAt, moreAt);
+      if (quietFor > (moreAt > reader.listChangedAt ? MORE_ROWS_MS : LIST_QUIET_MS)) {
+        // The last click brought nothing: the button is not for more rows.
+        const more = moreAt > reader.listChangedAt ? [] : moreButtons(doc, options.topic);
+        for (const button of more) button.click();
+        if (more.length > 0) moreAt = Date.now();
+        else if (reader.isIdle && !isLoading(doc)) return all;
+      }
+      await wait(reader.isBusyOpening ? 0 : POLL_MS);
+    }
   });
   return posts ?? [];
 }
@@ -246,15 +334,33 @@ export async function readClasswork(
 export async function readStream(url: string, signal: AbortSignal, onFiles: (count: number) => void = () => undefined): Promise<ReadPost[]> {
   const files = await withFrame(url, POST, signal, async (doc) => {
     const count = (): number => doc.querySelectorAll(POST).length;
-    await quiet(count, 6000, signal);
     for (;;) {
       const before = count();
       const last = [...doc.querySelectorAll<HTMLElement>(POST)].filter((el) => el.offsetHeight > 0).at(-1);
       last?.scrollIntoView({ block: 'end' });
       doc.scrollingElement?.scrollTo(0, doc.scrollingElement.scrollHeight);
-      if (!(await until(() => count() > before, 4000, signal))) break;
+      let busyAt = Date.now();
+      await until(
+        () => {
+          if (isLoading(doc)) busyAt = Date.now();
+          return count() > before || Date.now() - busyAt > STREAM_END_MS;
+        },
+        STREAM_LIMIT_MS,
+        signal,
+      );
+      if (count() === before) break;
       onFiles(filesIn(doc).length);
     }
+    // The files of the last posts come after the posts.
+    const from = Date.now();
+    await until(
+      () => {
+        const { last, patience } = answers(doc);
+        return Date.now() >= Math.max(last, from) + patience;
+      },
+      ROW_LIMIT_MS,
+      signal,
+    );
     return filesIn(doc);
   });
   return files ? [{ id: 'stream', title: 'Stream', files, state: null }] : [];

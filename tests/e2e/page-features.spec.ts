@@ -213,6 +213,16 @@ test('closed rows show the state of the work and a download button, and nobody o
   await page.close();
 });
 
+test('a closed row does not wait for the whole class', async () => {
+  // The state comes 0.4 s after a row opens, and the files after 1.6 s. The old
+  // reader took 8 s and more, because it waited for fixed times between steps.
+  const page = await open(CLASSWORK_URL, CLASSWORK);
+  const start = Date.now();
+  await expect(marks(page, 'r5')).toHaveText('Turned in', { timeout: 4000 });
+  await expect(page.locator('[data-stream-item-id="r9"] .cqd-download-all-btn')).toBeVisible({ timeout: 6000 - (Date.now() - start) });
+  await page.close();
+});
+
 test('the page of a post shows the deadline, until it passes', async () => {
   const page = await open('https://classroom.google.com/c/course1/a/post1/details', doc(`<main role="main"><div data-stream-item-id="d1"><h1>Essay</h1><div><span>Ann Teacher</span> <span>Dec 1</span></div><div><span>100 points</span> <span id="due">Due ${day(1)}, 11:59 PM</span></div></div></main>`));
   await expect(marks(page, 'd1')).toHaveText(/^Tomorrow · /);
