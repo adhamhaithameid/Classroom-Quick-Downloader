@@ -320,7 +320,8 @@ test('on a phone every button is big enough for a finger, and no flag is cut off
   await expect(page.locator('.cqd-btn')).toHaveCount(4);
   for (const button of await page.locator('.cqd-btn').all()) {
     const { width, height } = (await button.boundingBox())!;
-    expect(Math.min(width, height), (await button.getAttribute('aria-label'))!).toBeGreaterThanOrEqual(44);
+    // To a tenth of a pixel: the width can still be in the last frame of its animation.
+    expect(Math.round(Math.min(width, height) * 10) / 10, (await button.getAttribute('aria-label'))!).toBeGreaterThanOrEqual(44);
   }
   await shot(page, 'stream-phone');
   await page.close();
