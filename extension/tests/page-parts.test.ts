@@ -176,7 +176,7 @@ describe('class data', () => {
     const read = vi.spyOn(reader, 'readClasswork').mockImplementation(async (_url, _signal, options) => {
       const posts = [{ id: '110', title: 'A', files: [], state: { text: 'Missing', tone: 'bad' as const } }];
       options!.onPosts!(posts);
-      return posts;
+      return { posts, unread: [] };
     });
     const news = vi.fn();
     const visit = async (path: string): Promise<void> => {
@@ -254,8 +254,9 @@ describe('class reader', () => {
     const seen: string[] = [];
     const early: string[] = [];
     const reading = reader.readClasswork('/w/x/t/all', new AbortController().signal, { skip: new Set(['skip']), onPosts: (posts) => seen.push(...posts.map((p) => p.id)), onState: (id, { text }) => early.push(`${id} ${text}`) });
-    await vi.advanceTimersByTimeAsync(20_000);
-    const posts = await reading;
+    await vi.advanceTimersByTimeAsync(60_000);
+    const { posts, unread } = await reading;
+    expect(unread).toEqual([{ id: 'r3', title: 'Title r3' }]);
     expect(posts.map((p) => [p.id, p.title, p.files.map((f) => f.name), p.state?.text])).toEqual([
       ['r1', 'Title r1', ['file-r1.pdf'], 'Graded'],
       ['r2', 'Title r2', ['file-r2.pdf'], 'Graded'],
@@ -286,7 +287,7 @@ describe('class reader', () => {
     const seen = new Set<string>();
     const reading = reader.readClasswork('/w/x/t/all', new AbortController().signal, { topic: 'B', skip: new Set(['b2']), seen, onPosts: (posts) => done.push(...posts.map((p) => p.id)) });
     await vi.advanceTimersByTimeAsync(10_000);
-    expect((await reading).map((p) => p.id)).toEqual(['b1', 'b3']);
+    expect((await reading).posts.map((p) => p.id)).toEqual(['b1', 'b3']);
     expect([...seen]).toEqual(['b1', 'b2', 'b3']);
     // The first row did not wait for the rows under the button.
     expect(done.at(-1)).toBe('b3');
@@ -295,7 +296,7 @@ describe('class reader', () => {
   });
 
   /** One row that opens at once. Its files come in two parts, or never. */
-  const readOneRow = (parts: Array<[number, string]>, answersAt: number[] = []): Promise<reader.ReadPost[]> => {
+  const readOneRow = (parts: Array<[number, string]>, answersAt: number[] = []): Promise<reader.ClassworkRead> => {
     vi.useFakeTimers();
     const from = Date.now();
     serve(`<ol>${row('one', 'x')}</ol>`, (doc) => {
@@ -313,13 +314,49 @@ describe('class reader', () => {
   it('takes all files of a row, not only the first ones', async () => {
     const reading = readOneRow([[500, 'first'], [620, 'second']]);
     await vi.advanceTimersByTimeAsync(8000);
-    expect((await reading)[0]!.files.map((f) => f.id)).toEqual(['first', 'second']);
+    expect((await reading).posts[0]!.files.map((f) => f.id)).toEqual(['first', 'second']);
   });
 
   it('waits for late files while Google still answers', async () => {
     const reading = readOneRow([[3300, 'late']], [900, 1600, 2300, 3000]);
     await vi.advanceTimersByTimeAsync(12_000);
-    expect((await reading)[0]!.files.map((f) => f.id)).toEqual(['late']);
+    expect((await reading).posts[0]!.files.map((f) => f.id)).toEqual(['late']);
+  });
+
+  it('opens the page again when the connection breaks, and keeps what it has', async () => {
+    vi.useFakeTimers();
+    const append = HTMLElement.prototype.append;
+    let frames = 0;
+    vi.spyOn(HTMLElement.prototype, 'append').mockImplementation(function (this: HTMLElement, ...nodes) {
+      append.apply(this, nodes);
+      const [frame] = nodes;
+      if (!(frame instanceof HTMLIFrameElement)) return;
+      const doc = document.implementation.createHTMLDocument();
+      Object.defineProperty(frame, 'contentDocument', { value: doc });
+      frames += 1;
+      if (frames === 1) return; // nothing loads
+      const failed = frames === 2 ? [{ name: `${location.origin}/rpc`, initiatorType: 'xmlhttprequest', responseEnd: 0, duration: 1, responseStatus: 0 }] : [];
+      Object.defineProperty(doc, 'defaultView', { value: { performance: { timeOrigin: 0, getEntriesByType: () => failed }, getComputedStyle } });
+      doc.body.innerHTML = `<ol>${row('a', 'x')}${row('b', 'x')}</ol>`;
+      for (const li of doc.querySelectorAll('li')) {
+        li.querySelector('[role="button"]')!.addEventListener('click', () => {
+          const hasFiles = li.dataset.streamItemId === 'a' || frames === 3;
+          li.insertAdjacentHTML('beforeend', `<div>Posted ${hasFiles ? link(`file-${li.dataset.streamItemId}-${frames}`) : ''}</div>`);
+        });
+      }
+    });
+    const reading = reader.readClasswork('/w/x/t/all', new AbortController().signal);
+    await vi.advanceTimersByTimeAsync(90_000);
+    // "b" came from the third page, because its files did not load in the second one. "a" was not read twice.
+    expect((await reading).posts.map((p) => p.files[0]!.id)).toEqual(['file-a-2', 'file-b-3']);
+  });
+
+  it('says so when a page never loads', async () => {
+    vi.useFakeTimers();
+    serve('');
+    const failed = expect(reader.readClasswork('/w/x/t/all', new AbortController().signal)).rejects.toThrow('did not load');
+    await vi.advanceTimersByTimeAsync(130_000);
+    await failed;
   });
 
   it('scrolls the stream to its end', async () => {
@@ -341,7 +378,7 @@ describe('class reader', () => {
     serve('<p></p>'.repeat(300));
     const empty = reader.readClasswork('/w/x/t/all', new AbortController().signal);
     await vi.advanceTimersByTimeAsync(8000);
-    expect(await empty).toEqual([]);
+    expect(await empty).toEqual({ posts: [], unread: [] });
     const stop = new AbortController();
     const cancelled = expect(reader.readStream('/c/x', stop.signal)).rejects.toThrow('cancelled');
     stop.abort();
@@ -388,7 +425,7 @@ describe('"Download all"', () => {
     }) as never);
     vi.spyOn(reader, 'readClasswork').mockImplementation(async (_u, _s, options) => {
       options!.onPosts!([{ id: '9', title: 'Week 1', files: [file], state: null }]);
-      return [{ id: '9', title: 'Week 1', files: [file], state: null }];
+      return { posts: [{ id: '9', title: 'Week 1', files: [file], state: null }], unread: [] };
     });
     vi.spyOn(reader, 'readStream').mockImplementation(async (_u, _s, onFiles) => {
       onFiles!(1);
@@ -457,7 +494,7 @@ describe('"Download all"', () => {
     await click();
     expect(button().dataset.state).toBe('error');
     await vi.advanceTimersByTimeAsync(6000);
-    vi.mocked(reader.readClasswork).mockResolvedValue([]);
+    vi.mocked(reader.readClasswork).mockResolvedValue({ posts: [], unread: [] });
     vi.mocked(reader.readStream).mockResolvedValue([]);
     sessionStorage.clear();
     sent = [];
@@ -524,6 +561,14 @@ describe('"Download all"', () => {
       expect(button().dataset.state).toBe('idle');
     });
 
+    it('puts a post that Google did not show in the list, with its title', async () => {
+      vi.mocked(reader.readClasswork).mockResolvedValue({ posts: [], unread: [{ id: '77', title: 'Week 9' }] });
+      await click();
+      const files = sent.at(-1)!.files as Array<{ name: string; url: string }>;
+      expect(files.at(-1)).toMatchObject({ name: 'Week 9' });
+      expect(files.at(-1)!.url).toContain('/w/COURSE/t/all');
+    });
+
     it('folds the list, and its cross cancels the run', async () => {
       await click();
       expect(panel()!.dataset.open).toBe('true');
@@ -586,7 +631,7 @@ describe('"Download all"', () => {
           options!.seen!.add('9');
           const posts = [{ id: '9', title: 'Intro', files: [file], state: null }];
           options!.onPosts!(posts);
-          return posts;
+          return { posts, unread: [] };
         });
         tell({ state: 'saved', done: 3, failed: 0, total: 3 }, String(id));
         await vi.advanceTimersByTimeAsync(10);

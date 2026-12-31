@@ -151,7 +151,8 @@ describe('the zip of a class', () => {
   it('does not try the other accounts when the connection is the problem', async () => {
     const { result, asked } = await pack([{ url: drive('silent'), name: 'a.pdf' }], {});
     expect(result).toEqual({ done: 0, failed: 1 });
-    expect(asked).toHaveLength(6); // two rounds of three
+    expect(asked.length).toBeLessThanOrEqual(20); // two rounds of nine quick tries
+    expect(new Set(asked.map((url) => new URL(url).searchParams.get('authuser'))).size).toBe(1);
   });
 
   it.each([1, 2, 3, 4, 5])('loses no file on a bad day of Google (day %i)', async (day) => {
@@ -183,6 +184,82 @@ describe('the zip of a class', () => {
     const read = await unzip(zips[0]!);
     for (const id of faults.keys()) expect(read(`${id}.pdf`)).toBe(`the bytes of ${id}`);
     expect(waited).toBeGreaterThan(0);
+  });
+
+  /** A line that breaks after `every` bytes. `ranges`: the server can continue in the middle. */
+  const weakLine = (body: Uint8Array<ArrayBuffer>, every: number, ranges = true) => {
+    const asked: string[] = [];
+    const fetch = (async (_url: string, init: RequestInit) => {
+      const range = new Headers(init.headers).get('range') ?? '';
+      asked.push(range);
+      const from = ranges ? Number(/\d+/.exec(range)?.[0] ?? 0) : 0;
+      const isAll = from + every >= body.length;
+      let sentPart = false;
+      const stream = new ReadableStream<Uint8Array>({
+        pull(out) {
+          if (!sentPart) out.enqueue(body.slice(from, from + every));
+          else if (isAll) out.close();
+          else out.error(new TypeError('network'));
+          sentPart = true;
+        },
+      }, { highWaterMark: 0 });
+      return new Response(stream, {
+        status: from > 0 ? 206 : 200,
+        headers: { 'content-type': 'application/pdf', 'content-length': String(body.length - from), ...(from > 0 && { 'content-range': `bytes ${from}-${body.length - 1}/${body.length}` }) },
+      });
+    }) as typeof globalThis.fetch;
+    return { fetch, asked };
+  };
+  const packOne = async (fetch: typeof globalThis.fetch) => {
+    const zips: Blob[] = [];
+    const deps: PackDeps = { fetch, wait: async () => undefined, now: () => new Date(2026, 11, 31), onProgress: () => undefined, onPart: async (blob) => void zips.push(blob), saveBeside: null, signal: new AbortController().signal };
+    return { result: await packFiles({ id: 'z', title: 'B', files: [{ url: drive('big'), name: 'big.pdf' }] }, deps), zips };
+  };
+  const BIG = new TextEncoder().encode(Array.from({ length: 2000 }, (_, i) => `line ${i};`).join(''));
+
+  it('finishes a large file on a line that breaks 20 times, and asks for each byte once', async () => {
+    const { fetch, asked } = weakLine(BIG, Math.ceil(BIG.length / 20));
+    const { result, zips } = await packOne(fetch);
+    expect(result).toEqual({ done: 1, failed: 0 });
+    expect((await unzip(zips[0]!))('big.pdf')).toBe(new TextDecoder().decode(BIG));
+    expect(asked).toHaveLength(20);
+    expect(asked[1]).toBe(`bytes=${Math.ceil(BIG.length / 20)}-`);
+  });
+
+  it('keeps what arrived for the second round', async () => {
+    const { fetch, asked } = weakLine(BIG, Math.ceil(BIG.length / 3));
+    let calls = 0;
+    // One part arrives, then the line is dead for the rest of the first round.
+    const { result } = await packOne((async (url: string, init: RequestInit) => {
+      if ((calls += 1) > 1 && calls <= 10) throw new TypeError('network');
+      return fetch(url, init);
+    }) as typeof globalThis.fetch);
+    expect(result).toEqual({ done: 1, failed: 0 });
+    expect(asked).toHaveLength(3);
+  });
+
+  it('gives up on a server that never gets further, and saves no broken file', async () => {
+    const { fetch, asked } = weakLine(BIG, 500, false);
+    const { result, zips } = await packOne(fetch);
+    expect(result).toEqual({ done: 0, failed: 1 });
+    expect(zips).toEqual([]);
+    expect(asked.length).toBeLessThan(24);
+  });
+
+  it('does not save a file that ends too early without an error', async () => {
+    let tries = 0;
+    const { result, zips } = await packOne((async () => new Response((tries += 1) < 3 ? 'half' : 'half and half', { headers: { 'content-type': 'application/pdf', 'content-length': '13' } })) as typeof fetch);
+    expect(result.done).toBe(1);
+    expect((await unzip(zips[0]!))('big.pdf')).toBe('half and half');
+  });
+
+  it('tries the other accounts, also when the first answer was a broken connection', async () => {
+    let calls = 0;
+    const { result } = await packOne((async (url: string) => {
+      if ((calls += 1) === 1) throw new TypeError('network');
+      return url.includes('authuser=2') ? new Response('x', { headers: { 'content-type': 'application/pdf' } }) : new Response('You need access', { status: 403, headers: { 'content-type': 'text/html' } });
+    }) as typeof fetch);
+    expect(result).toEqual({ done: 1, failed: 0 });
   });
 
   it('knows a file that the teacher locked, asks in English, and does not ask twice', async () => {

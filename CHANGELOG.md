@@ -4,7 +4,7 @@ This is the main engineering changelog for Classroom Quick Downloader.
 It focuses on meaningful product, reliability, security, and architecture changes instead of raw commit history.
 
 ## Versioning Notes
-- Current extension release line: `1.9.32`
+- Current extension release line: `1.9.33`
 - `1.9.25` and `1.9.26` describe parts of the 1.9.24 build in smaller steps. The stores got 1.9.24 and then 1.9.27.
 - The `1.8.0`→`1.8.7` ladder below materializes the post-1.8.0 work as 0.0.1 steps anchored to commit dates; the `1.5.6`→`1.8.0` ladder remains the internal history of the 1.5→1.8 line: every point version is anchored to the commit record and file-change dates of its window; patches never reach `.10` — the next minor takes over (`1.6.9` → `1.7.0`, `1.7.9` → `1.8.0`, `1.8.9` → `1.9.0` when the Free-completion milestone ships)
 - Planned next engine milestone: post-1.6 acquisition strategy wiring (API download tier behind the consent gate)
@@ -12,6 +12,13 @@ It focuses on meaningful product, reliability, security, and architecture change
 - The versions before `1.0.0` are in one list at the end, and not in the changelog for users
 
 ## [Unreleased]
+
+## [1.9.33] - 2026-12-31
+
+### Fixed
+- A file in a zip continues where its connection stopped, with a range request. It started again from zero before, so a large file could never finish on a weak line. A file that ends too early is not saved.
+- When the connection breaks while a class is read, the page is opened again, up to four times. A post that Google did not show is in the list with its title.
+- After a broken connection, a file was not tried with the other accounts.
 
 ## [1.9.32] - 2026-12-31
 

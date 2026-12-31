@@ -144,8 +144,12 @@ async function readClass(run: Run): Promise<ReadPost[]> {
       count();
     }),
   ]);
-  return [...known, ...work, ...stream];
+  return [...known, ...work.posts, ...stream, ...unreadAsFiles(work.unread, where)];
 }
+
+/** A post that Google did not show goes in the list with its title, so nobody misses it without a word. */
+const unreadAsFiles = (unread: readonly { id: string; title: string }[], where: ClassPath): ReadPost[] =>
+  unread.map(({ id, title }) => ({ id, title, state: null, files: [{ id: `post-${id}`, name: title, url: new URL(classworkUrl(where), location.href).href }] }));
 
 async function readTopic(run: Run, topic: NonNullable<Target['topic']>): Promise<ReadPost[]> {
   if (topic.posts) return topic.posts;
@@ -162,7 +166,7 @@ async function readTopic(run: Run, topic: NonNullable<Target['topic']>): Promise
       update(run, { found: (found += countFiles(posts)) });
     },
   });
-  return [...known.filter((post) => seen.has(post.id)), ...read];
+  return [...known.filter((post) => seen.has(post.id)), ...read.posts, ...unreadAsFiles(read.unread, where)];
 }
 
 /** One file can be in many posts. It goes into the folder of the first one. */

@@ -26,9 +26,11 @@ const PART_BYTES = 1.5e9;
 /** Accounts that can be signed in, as in the download of one file. */
 const ACCOUNTS = [0, 1, 2, 3, 4];
 const TRIES = 3;
+/** A connection that breaks at once costs a third of a try. One that is silent for long costs a whole one. */
+const QUICK_MS = 5000;
 const PAGE_LIMIT = 64 * 1024;
 /** No new bytes for this long: try again. */
-const SILENCE_MS = 20_000;
+const SILENCE_MS = 30_000;
 
 export interface PackDeps {
   fetch: typeof fetch;
@@ -69,32 +71,54 @@ const PASSING: PageVerdict = { kind: 'network', tryNextAccount: false, retrySame
 /** Before the second round: a short fault of Google or of the connection can pass. */
 const SECOND_ROUND_MS = 4000;
 
-type Fetched = { blob: Blob; crc: number; mime?: string } | { reason: PageVerdict['kind'] };
-
-export async function readBody(response: Response, touch: (bytes: number) => void): Promise<{ blob: Blob; crc: number }> {
-  const parts: Blob[] = [];
-  let chunk: Uint8Array<ArrayBuffer>[] = [];
-  let held = 0;
-  let crc = 0;
-  const reader = response.body!.getReader();
-  for (;;) {
-    const { value, done } = await reader.read();
-    if (done) break;
-    touch(value.length);
-    crc = crc32(value, crc);
-    chunk.push(value as Uint8Array<ArrayBuffer>);
-    held += value.length;
-    // The browser keeps a large Blob on the disk, not in memory.
-    if (held > 8e6) {
-      parts.push(new Blob(chunk));
-      chunk = [];
-      held = 0;
-    }
-  }
-  return { blob: new Blob([...parts, ...chunk]), crc };
+/** What arrived of a file before its connection stopped. */
+interface Arrived {
+  parts: Blob[];
+  size: number;
+  crc: number;
+  /** The whole file. Null: Google did not say. */
+  total: number | null;
 }
 
-async function fetchOnce(url: string, deps: PackDeps): Promise<Fetched | { verdict: PageVerdict }> {
+type Fetched = { blob: Blob; crc: number; mime?: string } | { reason: PageVerdict['kind'] };
+
+/** With `into`, the bytes stay there also when the connection stops. */
+export async function readBody(response: Response, touch: (bytes: number) => void, into: Arrived = nothing()): Promise<{ blob: Blob; crc: number }> {
+  let chunk: Uint8Array<ArrayBuffer>[] = [];
+  let held = 0;
+  const keep = (): void => {
+    if (held > 0) into.parts.push(new Blob(chunk));
+    chunk = [];
+    held = 0;
+  };
+  const reader = response.body!.getReader();
+  try {
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      touch(value.length);
+      into.crc = crc32(value, into.crc);
+      into.size += value.length;
+      chunk.push(value as Uint8Array<ArrayBuffer>);
+      held += value.length;
+      // The browser keeps a large Blob on the disk, not in memory.
+      if (held > 8e6) keep();
+    }
+  } finally {
+    keep();
+  }
+  return { blob: new Blob(into.parts), crc: into.crc };
+}
+
+const nothing = (): Arrived => ({ parts: [], size: 0, crc: 0, total: null });
+
+/** Google continues at our byte: "bytes 500-999/1000". If not, the file starts again. */
+function continues(response: Response, arrived: Arrived): boolean {
+  const range = /^bytes (\d+)-\d+\/(\d+)$/.exec(response.headers.get('content-range') ?? '');
+  return response.status === 206 && !!range && Number(range[1]) === arrived.size && (arrived.total === null || Number(range[2]) === arrived.total);
+}
+
+async function fetchOnce(url: string, deps: PackDeps, arrived: Arrived): Promise<Fetched | { verdict: PageVerdict }> {
   const silence = new AbortController();
   const stop = (): void => silence.abort();
   let timer = setTimeout(stop, SILENCE_MS);
@@ -104,15 +128,24 @@ async function fetchOnce(url: string, deps: PackDeps): Promise<Fetched | { verdi
   };
   deps.signal.addEventListener('abort', stop);
   try {
-    const response = await deps.fetch(inEnglish(url), { credentials: 'include', redirect: 'follow', signal: silence.signal });
+    const response = await deps.fetch(inEnglish(url), { credentials: 'include', redirect: 'follow', signal: silence.signal, ...(arrived.size > 0 && { headers: { Range: `bytes=${arrived.size}-` } }) });
     const mime = (response.headers.get('content-type') ?? '').split(';')[0]!.trim().toLowerCase();
     const isAttachment = /attachment/i.test(response.headers.get('content-disposition') ?? '');
     if (response.ok && (isAttachment || !mime.includes('html'))) {
-      const { blob, crc } = await readBody(response, touch);
+      if (!continues(response, arrived)) {
+        Object.assign(arrived, nothing());
+        // A piece from the middle without its beginning is worth nothing.
+        if (response.status === 206) return { verdict: PASSING };
+        const length = Number(response.headers.get('content-length'));
+        arrived.total = length > 0 && !response.headers.get('content-encoding') ? length : null;
+      }
+      const { blob, crc } = await readBody(response, touch, arrived);
+      if (arrived.total !== null && blob.size < arrived.total) return { verdict: PASSING };
       return { blob, crc, mime };
     }
     // Google is busy, or we asked too often: this passes.
-    if (response.status === 429 || response.status >= 500) return { verdict: PASSING };
+    if (response.status === 416) Object.assign(arrived, nothing());
+    if (response.status === 416 || response.status === 429 || response.status >= 500) return { verdict: PASSING };
     const body = (await response.text()).slice(0, PAGE_LIMIT);
     return { verdict: sortFailurePage({ status: response.status, finalUrl: response.url, body }) };
   } catch {
@@ -124,30 +157,49 @@ async function fetchOnce(url: string, deps: PackDeps): Promise<Fetched | { verdi
 }
 
 /** The account that opened the last file is the first one for the next file. */
-async function fetchFile(file: ZipFile, accounts: { last: number | null }, deps: PackDeps): Promise<Fetched> {
+interface Memory {
+  last: number | null;
+  /** The part of a file that arrived before the first round gave up. */
+  parts: Map<ZipFile, { account: number | null; arrived: Arrived }>;
+}
+
+async function fetchFile(file: ZipFile, accounts: Memory, deps: PackDeps): Promise<Fetched> {
   const target = resolveTarget(file.url, { ext: file.ext });
-  if (!validateDownloadUrl(target.baseUrl).valid) return { reason: 'not-found' };
+  if (!validateDownloadUrl(target.baseUrl).valid) return { reason: 'unknown' };
   const order = target.source === 'direct' ? [null] : [...new Set([accounts.last ?? target.startAccount ?? 0, target.startAccount ?? 0, ...ACCOUNTS])];
   let first: PageVerdict['kind'] | null = null;
   for (const account of order) {
     let url = attemptUrl(target, account);
-    for (let attempt = 1; attempt <= TRIES; attempt += 1) {
+    let kind: PageVerdict['kind'] | null = null;
+    const kept = accounts.parts.get(file);
+    const arrived = kept?.account === account ? kept.arrived : nothing();
+    // A try that brought more of the file does not count: a weak line gets as many as it needs.
+    for (let spent = 0; spent < TRIES; ) {
       if (deps.signal.aborted) return { reason: 'network' };
-      const got = await fetchOnce(url, deps);
+      const before = arrived.size;
+      const startedAt = deps.now().getTime();
+      const got = await fetchOnce(url, deps, arrived);
       if ('blob' in got) {
         accounts.last = account;
+        accounts.parts.delete(file);
         return got;
       }
       if (!('verdict' in got)) return got;
       const { verdict } = got;
-      first ??= verdict.kind;
+      kind = verdict.kind;
+      if (arrived.size > before) spent = 0;
+      else spent += deps.now().getTime() - startedAt < QUICK_MS ? 1 / 3 : 1;
       if (verdict.retryUrl) url = withAccountIfMissing(verdict.retryUrl, account);
-      else if (verdict.retrySameAccount) await deps.wait(1000 * attempt);
+      else if (verdict.retrySameAccount) await deps.wait(1000 * Math.max(Math.ceil(spent), 1));
       else if (verdict.tryNextAccount) break;
       else return { reason: verdict.kind };
     }
     // The connection is the problem. Another account waits just as long.
-    if (first === 'network') return { reason: first };
+    if (kind === 'network') {
+      if (arrived.size > 0) accounts.parts.set(file, { account, arrived });
+      return { reason: kind };
+    }
+    first ??= kind;
   }
   return { reason: first ?? 'unknown' };
 }
@@ -164,7 +216,7 @@ const REASONS: Partial<Record<PageVerdict['kind'], string>> = {
 
 export async function packFiles(job: ZipJob, deps: PackDeps): Promise<{ done: number; failed: number }> {
   const used = new Set<string>();
-  const accounts = { last: null as number | null };
+  const accounts: Memory = { last: null, parts: new Map() };
   const missing: string[] = [];
   let packed: ZipContent[] = [];
   let size = 0;
