@@ -28,6 +28,9 @@ export function setKnownFiles(postId: string, files: KnownFile[]): void {
   if (files.length > 0) for (const tell of listeners) tell(postId);
 }
 
+/** The ids of the files of a post. Undefined: nobody read it yet. */
+export const knownFileIds = (postId: string): string[] | undefined => byPost.get(postId)?.map(({ id }) => id);
+
 export function onKnownFiles(listener: (postId: string) => void): () => void {
   listeners.add(listener);
   return () => void listeners.delete(listener);

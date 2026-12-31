@@ -11,6 +11,8 @@ import { installPageFeatures } from '../src/v2/render/page';
 import { removePageButton, syncPageButton } from '../src/v2/render/page/page-download';
 import { allRuns, cancelRun } from '../src/v2/render/page/class-run';
 import { installRunPanel, uninstallRunPanel } from '../src/v2/render/page/run-panel';
+import { removeTopicButtons, syncTopicButtons } from '../src/v2/render/page/topic-download';
+import { setKnownFiles } from '../src/engines/known-files';
 import { setPhotoZoom } from '../src/v2/render/page/photo-zoom';
 import { clearMarks, isStateLoading, markPosts, readState, setWorkState } from '../src/v2/render/page/post-marks';
 
@@ -36,6 +38,7 @@ afterEach(() => {
   clearMarks();
   stopClassData();
   removePageButton();
+  removeTopicButtons();
   uninstallRunPanel();
   vi.restoreAllMocks();
   vi.useRealTimers();
@@ -76,6 +79,24 @@ describe('post marks', () => {
     expect(document.querySelector('.cqd-marks')).toBe(first);
     expect(markPosts({ due: false, states: false }, NOW)).toBe(false);
     expect(document.querySelector('.cqd-mark, [data-cqd-due]')).toBeNull();
+  });
+
+  it('shows the flags of a row as tags, also when the other tags are off', () => {
+    page(row('f1', 'Edited Nov 2') + row('f2', 'Edited Nov 2') + row('f3', 'Posted Nov 2'));
+    const [a, b] = [...document.querySelectorAll('li')];
+    a!.insertAdjacentHTML('beforeend', '<div class="cqd-comment-badge cqd-flag"><div class="cqd-flag-icon"><svg></svg></div><span class="cqd-flag-text">3</span></div>');
+    b!.insertAdjacentHTML('beforeend', `<div class="cqd-overlay-container"><div class="cqd-flag cqd-both-badge">
+      <div><div class="cqd-both-icon cqd-both-icon-comment"><svg></svg></div><span class="cqd-both-value">1</span></div>
+      <div><div class="cqd-both-icon cqd-both-icon-edited"><svg></svg></div><span class="cqd-both-value">\u2713</span></div></div></div>`);
+    markPosts({ due: false, states: false }, NOW);
+    const names = (id: string): Array<string | null> => [...document.querySelectorAll(`[data-stream-item-id="${id}"] .cqd-flag-tag`)].map((el) => el.getAttribute('aria-label'));
+    expect(names('f1')).toEqual(['3 comments']);
+    expect(tags('f1')).toEqual(['3']);
+    expect(names('f2')).toEqual(['1 comment', 'Edited']);
+    expect(names('f3')).toEqual([]);
+    a!.querySelector('.cqd-flag')!.remove();
+    markPosts({ due: false, states: false }, NOW);
+    expect(names('f1')).toEqual([]);
   });
 
   it('puts the date of a post page beside it, until it passes', () => {
@@ -336,6 +357,7 @@ describe('"Download all"', () => {
   let sent: Array<Record<string, unknown>>;
   let accept: boolean;
   let pressed: (event: object) => void;
+  const handlers = new WeakMap<Element, (event: object) => void>();
   /** The module listens once, for all runs. */
   const hears = new Set<(message: object) => void>();
   const button = (): HTMLButtonElement => document.querySelector<HTMLButtonElement>('#cqd-page-download')!;
@@ -374,7 +396,10 @@ describe('"Download all"', () => {
     });
     const listen = HTMLButtonElement.prototype.addEventListener;
     vi.spyOn(HTMLButtonElement.prototype, 'addEventListener').mockImplementation(function (this: HTMLButtonElement, type: string, listener: EventListenerOrEventListenerObject) {
-      if (type === 'click' && this.id === 'cqd-page-download') pressed = listener as unknown as typeof pressed;
+      if (type === 'click') {
+        pressed = listener as unknown as typeof pressed;
+        handlers.set(this, pressed);
+      }
       listen.call(this, type, listener);
     });
     syncPageButton(true);
@@ -510,6 +535,85 @@ describe('"Download all"', () => {
       expect(panel()).toBeNull();
     });
 
+    describe('and topics', () => {
+      const topic = (id: string, name: string, rows: string): string =>
+        `<div role="region" data-topic-id="${id}"><div><h2>${name}</h2><div style="display:flex"><span><button aria-expanded="true"><i>expand_less</i></button></span><button aria-haspopup="menu" aria-expanded="false"></button></div></div><div><ol>${rows}</ol></div></div>`;
+      const of = (id: string): HTMLButtonElement => document.querySelector(`[data-topic-id="${id}"] .cqd-download-all-btn`)!;
+      const press = async (id: string): Promise<void> => {
+        handlers.get(of(id))!({ isTrusted: true, stopPropagation: () => undefined });
+        await vi.advanceTimersByTimeAsync(800);
+      };
+      const known = (id: string, files: string[]): object => ({ id, title: `Post ${id}`, state: null, at: Date.now(), files: files.map((name) => ({ ...file, id: `${id}-${name}`, name })) });
+      beforeEach(() => {
+        history.replaceState(null, '', '/u/1/w/COURSE/t/all');
+        vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(100);
+        const posts = { l1: known('l1', ['1.pdf', '2.pdf']), l2: known('l2', ['3.pdf']), e1: known('e1', []) };
+        sessionStorage.setItem('cqd-class:/u/1:COURSE', JSON.stringify(posts));
+        for (const [id, { files }] of Object.entries(posts) as Array<[string, { files: [] }]>) setKnownFiles(id, files);
+        document.body.innerHTML = `<nav><a href="/u/1/c/COURSE"><span>Biology</span><span>Spring</span></a></nav><main>${topic('T1', 'Labs', row('l1', 'x') + row('l2', 'x'))}${topic('T2', 'Lectures', row('new', 'x'))}${topic('T3', 'Rules', row('e1', 'x'))}</main>`;
+        syncTopicButtons(true);
+      });
+
+      it('counts the files, stands before the arrow, and hides on a topic without files', () => {
+        expect(of('T1').textContent).toContain('Download topic');
+        expect(of('T1').textContent).toContain('3 files');
+        expect(of('T1').nextElementSibling!.querySelector('[aria-expanded]')).not.toBeNull();
+        expect(of('T2').dataset.cqdGroupCount).toBeUndefined();
+        expect(of('T3').hidden).toBe(true);
+        syncTopicButtons(true);
+        expect(document.querySelectorAll('.cqd-download-all-btn')).toHaveLength(3);
+        syncTopicButtons(true, '/u/1/c/COURSE');
+        expect(document.querySelectorAll('.cqd-download-all-btn')).toHaveLength(0);
+      });
+
+      it('a click of the page itself starts nothing', () => {
+        of('T1').click();
+        expect(allRuns()).toHaveLength(0);
+      });
+
+      it('a known topic needs no read, and the next topic waits in line', async () => {
+        vi.mocked(reader.readClasswork).mockClear();
+        await press('T1');
+        expect(reader.readClasswork).not.toHaveBeenCalled();
+        expect(sent.at(-1)).toMatchObject({ type: 'CQD_ZIP_START', title: 'Biology Spring - Labs' });
+        expect((sent.at(-1)!.files as Array<{ name: string }>).map((f) => f.name)).toEqual(['1.pdf', '2.pdf', '3.pdf']);
+        const { id } = sent.at(-1)!;
+        await press('T2');
+        expect(of('T2').textContent).toContain('Waiting…');
+        expect(part('next').textContent).toBe('Waiting… Lectures');
+        expect(sent.at(-1)!.id).toBe(id);
+        vi.mocked(reader.readClasswork).mockImplementation(async (_u, _s, options) => {
+          options!.seen!.add('9');
+          const posts = [{ id: '9', title: 'Intro', files: [file], state: null }];
+          options!.onPosts!(posts);
+          return posts;
+        });
+        tell({ state: 'saved', done: 3, failed: 0, total: 3 }, String(id));
+        await vi.advanceTimersByTimeAsync(10);
+        expect(vi.mocked(reader.readClasswork).mock.calls.at(-1)![2]!.topic).toBe('T2');
+        expect(sent.at(-1)).toMatchObject({ type: 'CQD_ZIP_START', title: 'Biology Spring - Lectures', files: [{ folder: 'Intro' }] });
+        expect(of('T1').dataset.state).toBe('success');
+        expect(part('title').textContent).toBe('Biology Spring - Lectures');
+      });
+
+      it('reads a known topic again when Google hides rows under "View more"', async () => {
+        vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(100);
+        document.querySelector('[data-topic-id="T1"] ol')!.insertAdjacentHTML('afterend', '<button>View more</button>');
+        vi.mocked(reader.readClasswork).mockClear();
+        await press('T1');
+        expect(vi.mocked(reader.readClasswork).mock.calls[0]![2]!.topic).toBe('T1');
+      });
+
+      it('a run that waits can be cancelled, and nothing is sent for it', async () => {
+        await press('T1');
+        await press('T2');
+        const before = sent.length;
+        await press('T2');
+        expect(sent).toHaveLength(before);
+        expect(of('T2').dataset.state).toBe('cancelled');
+        expect(allRuns().filter((run) => run.step === 'downloading')).toHaveLength(1);
+      });
+    });
   });
 });
 

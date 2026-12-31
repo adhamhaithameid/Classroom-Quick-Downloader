@@ -95,7 +95,14 @@ const row = (r: Row): string => `<li data-stream-item-id="${r.id}" data-row="${J
   </div>
 </li>`;
 
-const CLASSWORK = doc(`${ROW_SCRIPT}<main role="main" style="max-width:960px;margin:24px auto;background:var(--gm3-sys-color-surface,#fff)"><ul style="list-style:none;padding:0;margin:0">
+/** The header of a topic on the live page (December 2026): the closed menu holds text too. */
+const topic = (id: string, name: string, rows: string): string => `<div role="region" data-topic-id="${id}" aria-label="Topic ${name}">
+  <div><div style="display:flex;align-items:center;height:72px;padding:0 24px"><h2 style="margin:0;font-size:22px;font-weight:400;color:var(--gm3-sys-color-on-surface,#1f1f1f)">${name}</h2>
+    <div style="display:flex;margin-inline-start:auto;align-items:center"><span style="display:block"><button type="button" aria-expanded="true" aria-label="${name} Topic" style="width:40px;height:40px;border:0;background:none;color:inherit"><i aria-hidden="true">^</i></button></span>
+      <div><div style="position:relative"><button type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Topic options" style="width:40px;height:40px;border:0;background:none;color:inherit"><i aria-hidden="true">&#8942;</i></button><div style="height:0;overflow:hidden"><ul data-topic-id="${id}"><li>Copy link</li></ul></div></div></div></div></div></div>
+  <div><ol style="list-style:none;padding:0;margin:0">${rows}</ol></div></div>`;
+
+const CLASSWORK = doc(`${ROW_SCRIPT}<nav><a href="/c/course1"><span>Biology</span><span>Spring</span></a></nav><main role="main" style="max-width:960px;margin:24px auto;background:var(--gm3-sys-color-surface,#fff)"><ul style="list-style:none;padding:0;margin:0">
 ${row({ id: 'r1', title: 'Final project proposal', date: `Due ${day(0)}, 11:59 PM` })}
 ${row({ id: 'r2', title: 'Lab 11 Task', date: 'Due Tomorrow, 11:59 PM' })}
 ${row({ id: 'r3', title: 'Lab 12 Task', date: `Due ${day(4)}, 11:59 PM` })}
@@ -104,10 +111,11 @@ ${row({ id: 'r5', title: 'CSC411 SUT Documentation Submission', date: `Due ${day
 ${row({ id: 'r6', title: 'Lab 10 Task', date: `Due ${day(-18)}`, state: ['Missing', 'var(--gm3-sys-color-error,#b3261e)'] })}
 ${row({ id: 'r7', title: 'Lab Task (Assignment1)', date: `Due ${day(-8)}`, state: ['Graded', 'inherit'] })}
 ${row({ id: 'r8', title: 'Bonus Lab', date: `Due ${day(-7)}`, state: ['Turned in late', 'inherit'] })}
-${row({ id: 'r9', title: 'lecture 3 (edited)', date: `Edited ${day(-30)}`, files: ['kappa'] })}
-${row({ id: 'r10', title: 'lecture 4', date: `Edited ${day(-33)}`, files: ['lambda', 'alpha'] })}
-${row({ id: 'r11', title: 'Smart home network project with a long name', date: `Due ${day(-5)}, 12:09 AM`, state: ['Missing', 'var(--gm3-sys-color-error,#b3261e)'], files: ['lambda', 'alpha'] })}
-</ul></main>`);
+</ul>${topic('T1', 'Lectures', [
+  row({ id: 'r9', title: 'lecture 3 (edited)', date: `Edited ${day(-30)}`, files: ['kappa'] }),
+  row({ id: 'r10', title: 'lecture 4', date: `Edited ${day(-33)}`, files: ['lambda', 'alpha'] }),
+  row({ id: 'r11', title: 'Smart home network project with a long name', date: `Due ${day(-5)}, 12:09 AM`, state: ['Missing', 'var(--gm3-sys-color-error,#b3261e)'], files: ['lambda', 'alpha'] }),
+].join(''))}</main>`);
 
 const post = (id: string, files: string[]): string => `<div class="n4xnA" data-stream-item-id="${id}" style="position:relative;padding:20px;margin-bottom:20px;border-radius:16px;background:var(--gm3-sys-color-surface-container,#f0f4f9)">
   <div style="display:flex;align-items:center;gap:12px"><div style="position:relative;width:40px;height:40px"><img alt="" src="${PHOTO}" width="40" height="40" style="border-radius:50%"><span style="position:absolute;inset:0"></span></div><div style="flex:1"><div>Ann Teacher</div><div style="font-size:12px">Jan 20</div></div>
@@ -166,7 +174,7 @@ test.afterAll(() => context.close());
 
 const CLASSWORK_URL = 'https://classroom.google.com/w/course1/t/all';
 const STREAM_URL = 'https://classroom.google.com/c/course1';
-const marks = (page: Page, id: string) => page.locator(`[data-stream-item-id="${id}"] .cqd-mark`);
+const marks = (page: Page, id: string) => page.locator(`[data-stream-item-id="${id}"] .cqd-mark:not(.cqd-flag-tag)`);
 
 test('a row says how soon it is due, with a clock for the last two days', async () => {
   const page = await open(CLASSWORK_URL, CLASSWORK);
@@ -235,19 +243,68 @@ test('the switches take the tags away at once', async () => {
   const page = await open(CLASSWORK_URL, CLASSWORK);
   await expect(marks(page, 'r2')).toHaveCount(1);
   await context.serviceWorkers()[0]!.evaluate(() => chrome.storage.local.set({ dueDatesEnabled: false, statusTagsEnabled: false }));
-  await expect(page.locator('.cqd-mark')).toHaveCount(0);
+  await expect(page.locator('.cqd-mark:not(.cqd-flag-tag)')).toHaveCount(0);
   await expect(page.locator('[data-cqd-due]')).toHaveCount(0);
   await page.close();
 });
 
-test('a flag in a row stays clear of the icon, and rows have no frames', async () => {
+test('a flag in a row is a tag beside the title, and rows have no frames', async () => {
   const page = await open(CLASSWORK_URL, CLASSWORK);
-  const badge = page.locator('[data-stream-item-id="r9"] .cqd-flag');
-  await expect(badge).toBeVisible();
-  const box = (await badge.boundingBox())!;
-  const li = (await page.locator('[data-stream-item-id="r9"]').boundingBox())!;
-  expect(box.x + box.width).toBeLessThanOrEqual(li.x + 22); // the icon starts at 24
-  await expect(page.locator('[data-stream-item-id="r9"] .cqd-overlay-container')).toHaveCSS('box-shadow', 'none');
+  const flag = page.locator('[data-stream-item-id="r9"] .cqd-flag-tag');
+  await expect(flag).toHaveAttribute('aria-label', 'Edited');
+  await expect(page.locator('[data-stream-item-id="r9"] .cqd-flag')).toBeHidden();
+  const [title, box] = [(await page.locator('[data-stream-item-id="r9"] .Vu2fZd').boundingBox())!, (await flag.boundingBox())!];
+  expect(box.x).toBeGreaterThanOrEqual(title.x + title.width);
+  expect(Math.abs(box.y + box.height / 2 - title.y - title.height / 2)).toBeLessThan(4);
+  // The flags have their own switch: they stay when the other tags go.
+  await context.serviceWorkers()[0]!.evaluate(() => chrome.storage.local.set({ dueDatesEnabled: false, statusTagsEnabled: false }));
+  await expect(page.locator('.cqd-mark:not(.cqd-flag-tag)')).toHaveCount(0);
+  await expect(flag).toBeVisible();
+  await page.close();
+});
+
+test('"Download topic" saves one topic, and the panel shows the queue', async () => {
+  const page = await open(CLASSWORK_URL, CLASSWORK, { copyrightReminderAcknowledged: true });
+  const button = page.locator('[role="region"][data-topic-id="T1"] [data-cqd-covers="topic"]');
+  await expect(button).toContainText('Download topic');
+  await expect(page.locator('[data-cqd-covers="topic"]')).toHaveCount(1);
+  // kappa, lambda, alpha: a file that is in two posts counts once.
+  await expect(button).toHaveAttribute('data-cqd-group-count', '3', { timeout: 15_000 });
+  const [name, own, arrow] = await Promise.all(['h2', '[data-cqd-covers]', '[aria-expanded="true"]'].map(async (part) => (await page.locator(`[role="region"] ${part}`).first().boundingBox())!));
+  expect(own!.x).toBeGreaterThan(name!.x + name!.width);
+  expect(own!.x + own!.width).toBeLessThanOrEqual(arrow!.x + 1);
+  await button.click();
+  const panel = page.locator('.cqd-run-panel');
+  await expect(panel.locator('.cqd-run-panel-title')).toHaveText('Biology Spring - Lectures');
+  await expect(panel.locator('li')).toHaveCount(3);
+  await expect(panel.locator('li').first()).toHaveAttribute('data-mark', /[>+!]/);
+  expect(await weakText(page)).toEqual([]);
+  await shot(page, 'panel');
+  // Everything was known: no page was read again.
+  await expect(page.locator('iframe[data-cqd-injected]')).toHaveCount(0);
+  await panel.getByRole('button', { name: 'Cancel' }).click();
+  await expect(panel).toHaveCount(0);
+  await expect(button).toHaveAttribute('data-state', 'cancelled');
+  await page.close();
+});
+
+test('the panel is readable in the dark theme, and full width on a phone', async () => {
+  const page = await open(STREAM_URL, stream(), { copyrightReminderAcknowledged: true, classroomTheme: 'dark' });
+  await page.locator('#cqd-page-download').click();
+  const panel = page.locator('.cqd-run-panel');
+  await expect(panel).toContainText('Scanning');
+  await expect(panel).toHaveClass(/cqd-theme-dark/);
+  await expect(panel.locator('li')).toHaveCount(6, { timeout: 15_000 });
+  await page.waitForTimeout(300);
+  expect(await weakText(page)).toEqual([]);
+  await shot(page, 'panel-dark');
+  await page.setViewportSize({ width: 390, height: 800 });
+  const box = (await panel.boundingBox())!;
+  expect([box.x, box.width]).toEqual([0, 390]);
+  expect(box.y + box.height).toBeCloseTo(800, 0);
+  expect(box.height).toBeLessThanOrEqual(480);
+  await shot(page, 'panel-phone');
+  await panel.getByRole('button', { name: 'Cancel' }).click();
   await page.close();
 });
 
@@ -369,26 +426,6 @@ for (const dir of ['ltr', 'rtl']) {
     await page.close();
   });
 }
-
-test('the panel is readable in the dark theme, and full width on a phone', async () => {
-  const page = await open(STREAM_URL, stream(), { copyrightReminderAcknowledged: true, classroomTheme: 'dark' });
-  await page.locator('#cqd-page-download').click();
-  const panel = page.locator('.cqd-run-panel');
-  await expect(panel).toContainText('Scanning');
-  await expect(panel).toHaveClass(/cqd-theme-dark/);
-  await expect(panel.locator('li')).toHaveCount(6, { timeout: 15_000 });
-  await page.waitForTimeout(300);
-  expect(await weakText(page)).toEqual([]);
-  await shot(page, 'panel-dark');
-  await page.setViewportSize({ width: 390, height: 800 });
-  const box = (await panel.boundingBox())!;
-  expect([box.x, box.width]).toEqual([0, 390]);
-  expect(box.y + box.height).toBeCloseTo(800, 0);
-  expect(box.height).toBeLessThanOrEqual(480);
-  await shot(page, 'panel-phone');
-  await panel.getByRole('button', { name: 'Cancel' }).click();
-  await page.close();
-});
 
 test('on a phone the button stands above the posts', async () => {
   const page = await open(STREAM_URL, doc(`<main role="main"><section id="posts">${post('s1', ['alpha'])}</section></main>`));

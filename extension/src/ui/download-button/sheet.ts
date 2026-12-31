@@ -399,6 +399,20 @@ li :has(+ .cqd-btn.cqd-in-header.cqd-compact) { min-width: 0 !important; }
   .cqd-btn[data-cqd-scope="file"][data-state="idle"] .cqd-label { max-width: 200px; margin-inline-start: 4px; opacity: 1; }
 }
 
+/* "Download topic" stands above the buttons of its posts: quiet, so a list of
+   them is not a wall of blue. It fills with color when it works. */
+.cqd-btn[data-cqd-covers="topic"] { height: 36px; }
+.cqd-btn[data-cqd-covers="topic"][hidden] { display: none; }
+.cqd-btn[data-cqd-covers="topic"][data-state="idle"] {
+  background-color: var(--cqd-tone);
+  color: var(--cqd-tone-ink);
+  box-shadow: none;
+}
+.cqd-btn[data-cqd-covers="topic"][data-state="idle"]:hover { box-shadow: 0 1px 4px rgba(15, 23, 42, 0.3); }
+.cqd-btn { --cqd-tone: #D3E3FD; --cqd-tone-ink: #0842A0; }
+.cqd-btn.cqd-theme-dark { --cqd-tone: #0F3A73; --cqd-tone-ink: #D3E3FD; }
+.cqd-btn[data-cqd-covers="topic"][data-state="idle"] .cqd-download-all-icon { background: currentColor; mask: ${ARROW_ICON} center / contain no-repeat; }
+
 @media (forced-colors: active) {
   .cqd-btn { border: 1px solid ButtonText; }
   .cqd-btn:focus-visible { outline-color: Highlight; }
