@@ -53,7 +53,7 @@ import type { ClassroomApiTokenProvider } from '../../engines/v3/api';
 import { ViewKind } from '../../engines/types';
 
 /** Per-file pacing — v2 group parity (PER_FILE_STAGGER_MS). */
-export const CLASSROOM_STAGGER_MS = 1000;
+export const CLASSROOM_STAGGER_MS = 50;
 /** How long a terminal state stays visible before resetting (V1 parity). */
 export const CLASSROOM_FEEDBACK_MS = 3000;
 

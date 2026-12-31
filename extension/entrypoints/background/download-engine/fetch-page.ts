@@ -15,7 +15,7 @@
  */
 
 import { DEFAULT_COOKIE_STORE } from '../../../src/adapters/download/browser-save';
-import type { PageFacts } from '../../../src/core/acquire/page-sort';
+import { inEnglish, type PageFacts } from '../../../src/core/acquire/page-sort';
 
 /** Enough for Drive's error and virus-scan pages. */
 export const PAGE_READ_LIMIT = 64 * 1024;
@@ -40,7 +40,7 @@ export async function fetchFailurePage(url: string, cookieStoreId?: string): Pro
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), PAGE_FETCH_TIMEOUT_MS);
   try {
-    const response = await fetch(url, {
+    const response = await fetch(inEnglish(url), {
       credentials: 'include',
       redirect: 'follow',
       signal: controller.signal,

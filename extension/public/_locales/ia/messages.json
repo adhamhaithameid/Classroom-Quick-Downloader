@@ -23,14 +23,6 @@
     "message": "Fallite.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Discargar",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Discargamento rapide",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "commentos",
     "description": "comments"
@@ -54,14 +46,6 @@
   "files": {
     "message": "files",
     "description": "files"
-  },
-  "comments_tooltip": {
-    "message": "Numero de commentos sur iste post",
-    "description": "commentsTooltip"
-  },
-  "edited_tooltip": {
-    "message": "Dies inter le publication e le ultime modification",
-    "description": "editedTooltip"
   },
   "download_interrupted": {
     "message": "Discargamento interrumpite.",
@@ -90,13 +74,5 @@
   "cancel_all": {
     "message": "Cancellar toto",
     "description": "cancelAll"
-  },
-  "modified": {
-    "message": "Modificate",
-    "description": "modified"
-  },
-  "after_posting": {
-    "message": "post le publication",
-    "description": "after_posting"
   }
 }

@@ -23,14 +23,6 @@
     "message": "Theip air.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Íoslódáil",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Íoslódáil tapa",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "trácht",
     "description": "comments"
@@ -51,10 +43,6 @@
     "message": "comhaid",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "Líon na dtráchtanna ar an bpostáil seo",
-    "description": "commentsTooltip"
-  },
   "download_interrupted": {
     "message": "Íoslódáil.briste.",
     "description": "downloadInterrupted"
@@ -71,10 +59,6 @@
     "message": "Earráid chumarsáide.",
     "description": "commError"
   },
-  "edited_tooltip": {
-    "message": "Lae idir an fhoilsiú agus an t-eagrú deiridh",
-    "description": "editedTooltip"
-  },
   "comment_singular": {
     "message": "trácht",
     "description": "commentSingular"
@@ -90,13 +74,5 @@
   "cancel_all": {
     "message": "Cealaigh gach rud",
     "description": "cancelAll"
-  },
-  "modified": {
-    "message": "Athraithe",
-    "description": "modified"
-  },
-  "after_posting": {
-    "message": "tar éis foilsiú",
-    "description": "after_posting"
   }
 }

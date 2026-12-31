@@ -23,14 +23,6 @@
     "message": "Defecit.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Download",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Download celer",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "commentaria",
     "description": "comments"
@@ -51,10 +43,6 @@
     "message": "files",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "Numerus commentariorum in hac statione",
-    "description": "commentsTooltip"
-  },
   "download_interrupted": {
     "message": "Download interpellata.",
     "description": "downloadInterrupted"
@@ -71,10 +59,6 @@
     "message": "Communicatio error.",
     "description": "commError"
   },
-  "edited_tooltip": {
-    "message": "Dies inter nuntiationem et ultimam mutationem",
-    "description": "editedTooltip"
-  },
   "comment_singular": {
     "message": "commentaria",
     "description": "commentSingular"
@@ -90,13 +74,5 @@
   "cancel_all": {
     "message": "Omnia irritare",
     "description": "cancelAll"
-  },
-  "modified": {
-    "message": "Mutatum",
-    "description": "modified"
-  },
-  "after_posting": {
-    "message": "post nuntiationem",
-    "description": "after_posting"
   }
 }

@@ -23,14 +23,6 @@
     "message": "Ձախողվեց:",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Ներբեռնել",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Արագ ներբեռնում",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "մեկնաբանություն",
     "description": "comments"
@@ -51,10 +43,6 @@
     "message": "ֆայլեր",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "Մեկնաբանությունների քանակը այս գրառման մեջ",
-    "description": "commentsTooltip"
-  },
   "download_interrupted": {
     "message": "Ներբեռնումը ընդհատվեց:",
     "description": "downloadInterrupted"
@@ -71,10 +59,6 @@
     "message": "Հաղորդակցման սխալ:",
     "description": "commError"
   },
-  "edited_tooltip": {
-    "message": "Օրեր հրապարակման և վերջին խմբագրման միջև",
-    "description": "editedTooltip"
-  },
   "comment_singular": {
     "message": "մեկնաբանություն",
     "description": "commentSingular"
@@ -90,13 +74,5 @@
   "cancel_all": {
     "message": "Չեղարկել բոլորը",
     "description": "cancelAll"
-  },
-  "modified": {
-    "message": "Փոփոխված",
-    "description": "modified"
-  },
-  "after_posting": {
-    "message": "հրապարակումից հետո",
-    "description": "after_posting"
   }
 }

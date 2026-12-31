@@ -39,7 +39,6 @@ describe('TRANSLATIONS table shape', () => {
   it('en stays the reference: every content key present', () => {
     expect(CONTENT_KEYS).toContain('download');
     expect(CONTENT_KEYS).toContain('cancelAll');
-    expect(CONTENT_KEYS).toContain('after_posting');
   });
 
   it('every locale has every content key (completeness)', () => {

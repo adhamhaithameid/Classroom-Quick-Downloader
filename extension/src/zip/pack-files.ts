@@ -11,8 +11,8 @@
  * A file that cannot be fetched does not stop the others. The zip then has a
  * text file with the name, the reason and the link of each missing file.
  */
-import type { ZipFile, ZipJob } from '../contracts/zip';
-import { sortFailurePage, type PageVerdict } from '../core/acquire/page-sort';
+import type { FileMark, ZipFile, ZipJob } from '../contracts/zip';
+import { inEnglish, sortFailurePage, type PageVerdict } from '../core/acquire/page-sort';
 import { attemptUrl, resolveTarget, withAccountIfMissing } from '../core/acquire/resolve-target';
 import { baseFileName, withResponseExtension } from '../core/name/final-name';
 import { extForMime } from '../core/name/mime-ext';
@@ -20,7 +20,7 @@ import { toPortableFileName, toSavablePath } from '../core/name/sanitize';
 import { crc32, directory, localHeader, uniquePath, type ZipEntry } from '../core/zip/zip';
 import { validateDownloadUrl } from '../v2/decision/download-validator';
 
-const AT_ONCE = 3;
+const AT_ONCE = 5;
 /** Every browser and zip tool can open an archive of this size. */
 const PART_BYTES = 1.5e9;
 /** Accounts that can be signed in, as in the download of one file. */
@@ -28,13 +28,14 @@ const ACCOUNTS = [0, 1, 2, 3, 4];
 const TRIES = 3;
 const PAGE_LIMIT = 64 * 1024;
 /** No new bytes for this long: try again. */
-const SILENCE_MS = 30_000;
+const SILENCE_MS = 20_000;
 
 export interface PackDeps {
   fetch: typeof fetch;
   wait(ms: number): Promise<void>;
   now(): Date;
-  onProgress(done: number, failed: number): void;
+  /** The step, and one mark per file (contracts/zip.ts). */
+  onProgress(step: 'download' | 'zip', files: string): void;
   /** A finished zip. Resolves when the browser has saved it. */
   onPart(blob: Blob, part: number, last: boolean): Promise<void>;
   /** Let the browser download this address itself. True when the file is there. Null: this browser can not. */
@@ -63,6 +64,10 @@ export function zipOf(files: readonly ZipContent[], at = new Date()): Blob {
   }
   return new Blob([...parts, ...directory(entries, size)], { type: 'application/zip' });
 }
+
+const PASSING: PageVerdict = { kind: 'network', tryNextAccount: false, retrySameAccount: true };
+/** Before the second round: a short fault of Google or of the connection can pass. */
+const SECOND_ROUND_MS = 4000;
 
 type Fetched = { blob: Blob; crc: number; mime?: string } | { reason: PageVerdict['kind'] };
 
@@ -99,17 +104,19 @@ async function fetchOnce(url: string, deps: PackDeps): Promise<Fetched | { verdi
   };
   deps.signal.addEventListener('abort', stop);
   try {
-    const response = await deps.fetch(url, { credentials: 'include', redirect: 'follow', signal: silence.signal });
+    const response = await deps.fetch(inEnglish(url), { credentials: 'include', redirect: 'follow', signal: silence.signal });
     const mime = (response.headers.get('content-type') ?? '').split(';')[0]!.trim().toLowerCase();
     const isAttachment = /attachment/i.test(response.headers.get('content-disposition') ?? '');
     if (response.ok && (isAttachment || !mime.includes('html'))) {
       const { blob, crc } = await readBody(response, touch);
       return { blob, crc, mime };
     }
+    // Google is busy, or we asked too often: this passes.
+    if (response.status === 429 || response.status >= 500) return { verdict: PASSING };
     const body = (await response.text()).slice(0, PAGE_LIMIT);
     return { verdict: sortFailurePage({ status: response.status, finalUrl: response.url, body }) };
   } catch {
-    return { verdict: { kind: 'network', tryNextAccount: false, retrySameAccount: true } };
+    return { verdict: PASSING };
   } finally {
     clearTimeout(timer);
     deps.signal.removeEventListener('abort', stop);
@@ -139,6 +146,8 @@ async function fetchFile(file: ZipFile, accounts: { last: number | null }, deps:
       else if (verdict.tryNextAccount) break;
       else return { reason: verdict.kind };
     }
+    // The connection is the problem. Another account waits just as long.
+    if (first === 'network') return { reason: first };
   }
   return { reason: first ?? 'unknown' };
 }
@@ -147,10 +156,10 @@ const REASONS: Partial<Record<PageVerdict['kind'], string>> = {
   quota: 'too many people downloaded it today, try again tomorrow',
   'sign-in': 'Google asks you to sign in',
   'no-access': 'your account has no access',
+  locked: 'the teacher locked downloads for this file, open the link to read it',
   'not-found': 'the file does not exist any more',
   network: 'the connection stopped',
-  // The page that Google shows when the owner turned downloads off.
-  unknown: 'Google did not give the file. The owner may have turned off downloads',
+  unknown: 'Google did not give the file',
 };
 
 export async function packFiles(job: ZipJob, deps: PackDeps): Promise<{ done: number; failed: number }> {
@@ -175,24 +184,40 @@ export async function packFiles(job: ZipJob, deps: PackDeps): Promise<{ done: nu
     await deps.onPart(blob, number, last);
   };
 
-  const miss = (file: ZipFile, reason: string | undefined, url = file.url): void => {
+  const miss = (file: ZipFile, reason: string | undefined, url = file.url): FileMark => {
     missing.push(`${file.name || file.url}: ${reason ?? 'the file did not download'}\n${url}\n`);
+    return '!';
   };
 
-  const queue = [...job.files];
+  const marks: FileMark[] = job.files.map(() => '.');
+  const mark = (index: number, now: FileMark): void => {
+    marks[index] = now;
+    deps.onProgress('download', marks.join(''));
+  };
+  let queue = [...job.files.entries()];
+  /** Files for the second round. Null: this is it. */
+  let again: typeof queue | null = [];
+  const isPassing = (reason: PageVerdict['kind']): boolean => reason === 'network' || reason === 'unknown';
   let saving: Promise<void> = Promise.resolve();
   const worker = async (): Promise<void> => {
-    for (let file = queue.shift(); file && !deps.signal.aborted; file = queue.shift()) {
+    for (let next = queue.shift(); next && !deps.signal.aborted; next = queue.shift()) {
+      const [index, file] = next;
+      let result: FileMark = '+';
+      mark(index, '>');
       const target = resolveTarget(file.url, { ext: file.ext });
       const isDoc = target.source === 'docs';
       const name = baseFileName({ name: file.name, ext: file.ext, exportExt: isDoc ? target.expectedExt : undefined, url: file.url });
       const folder = toPortableFileName((file.folder ?? '').replace(/[/\\:]/g, ' ')).slice(0, 80).trim();
       if (isDoc && validateDownloadUrl(target.baseUrl).valid) {
         const address = attemptUrl(target, target.startAccount);
-        if (!deps.saveBeside) miss(file, 'this browser can not put a Google file in a zip, open the link to download it', address);
+        if (!deps.saveBeside) result = miss(file, 'this browser can not put a Google file in a zip, open the link to download it', address);
         else if (await deps.saveBeside(address, folder ? `${folder}/${name}` : name)) done += 1;
-        else miss(file, REASONS.unknown);
-        deps.onProgress(done, missing.length);
+        else if (again) {
+          again.push(next);
+          result = '.';
+        }
+        else result = miss(file, REASONS.unknown);
+        mark(index, result);
         continue;
       }
       const got = await fetchFile(file, accounts, deps);
@@ -202,13 +227,25 @@ export async function packFiles(job: ZipJob, deps: PackDeps): Promise<{ done: nu
         if (size > 0 && size + got.blob.size > PART_BYTES) saving = Promise.all([saving, close(false)]).then(() => undefined);
         add(toSavablePath(folder ? `${folder}/${typed}` : typed), got.blob, got.crc);
         done += 1;
+      } else if (again && isPassing(got.reason)) {
+        again.push(next);
+        result = '.';
       } else {
-        miss(file, REASONS[got.reason]);
+        result = miss(file, REASONS[got.reason]);
+        if (got.reason === 'locked') result = 'L';
       }
-      deps.onProgress(done, missing.length);
+      mark(index, result);
     }
   };
-  await Promise.all(Array.from({ length: AT_ONCE }, worker));
+  const round = (): Promise<unknown> => Promise.all(Array.from({ length: AT_ONCE }, worker));
+  await round();
+  if (again.length > 0 && !deps.signal.aborted) {
+    queue = again;
+    again = null;
+    await deps.wait(SECOND_ROUND_MS);
+    await round();
+  }
+  if (!deps.signal.aborted) deps.onProgress('zip', marks.join(''));
   await saving;
   if (deps.signal.aborted) throw new DOMException('cancelled', 'AbortError');
   if (done === 0) return { done, failed: missing.length };

@@ -23,14 +23,6 @@
     "message": "Bi ser neket.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Daxistin",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Daxistina bilez",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "şîrove",
     "description": "comments"
@@ -54,14 +46,6 @@
   "files": {
     "message": "pel",
     "description": "files"
-  },
-  "comments_tooltip": {
-    "message": "Hejmara şîroveyan li ser vê postê",
-    "description": "commentsTooltip"
-  },
-  "edited_tooltip": {
-    "message": "Rojên di navbera weşandinê û guhertina dawî de",
-    "description": "editedTooltip"
   },
   "download_interrupted": {
     "message": "Daxistin hate qutakirin.",
@@ -90,13 +74,5 @@
   "cancel_all": {
     "message": "Hemûyan betal bike",
     "description": "cancelAll"
-  },
-  "modified": {
-    "message": "Guherî",
-    "description": "modified"
-  },
-  "after_posting": {
-    "message": "piştî weşandinê",
-    "description": "after_posting"
   }
 }

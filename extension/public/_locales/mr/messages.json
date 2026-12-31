@@ -23,14 +23,6 @@
     "message": "अयशस्वी",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "डाउनलोड",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "त्वरित डाउनलोड",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "टिप्पण्या",
     "description": "comments"
@@ -51,10 +43,6 @@
     "message": "फाईल्स",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "या पोस्टवरील टिप्पण्यांची संख्या",
-    "description": "commentsTooltip"
-  },
   "download_interrupted": {
     "message": "डाउनलोड व्यत्यय आला.",
     "description": "downloadInterrupted"
@@ -71,10 +59,6 @@
     "message": "संपर्क त्रुटी.",
     "description": "commError"
   },
-  "edited_tooltip": {
-    "message": "पोस्टिंग आणि शेवटच्या संपादानामधील दिवस",
-    "description": "editedTooltip"
-  },
   "comment_singular": {
     "message": "टिप्पण्या",
     "description": "commentSingular"
@@ -90,13 +74,5 @@
   "cancel_all": {
     "message": "सर्व रद्द करा",
     "description": "cancelAll"
-  },
-  "modified": {
-    "message": "बदलले",
-    "description": "modified"
-  },
-  "after_posting": {
-    "message": "पोस्ट केल्यानंतर",
-    "description": "after_posting"
   }
 }

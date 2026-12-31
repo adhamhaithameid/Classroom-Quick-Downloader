@@ -23,14 +23,6 @@
     "message": "Misheppnaðist.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Tak niður",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Skjót niðurtaking",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "viðmerkingar",
     "description": "comments"
@@ -54,14 +46,6 @@
   "files": {
     "message": "fílur",
     "description": "files"
-  },
-  "comments_tooltip": {
-    "message": "Tal á viðmerkingum á hesum poste",
-    "description": "commentsTooltip"
-  },
-  "edited_tooltip": {
-    "message": "Dagar millum atgongd og seinasta rætting",
-    "description": "editedTooltip"
   },
   "download_interrupted": {
     "message": "Niðurtaking brotin av.",
@@ -90,13 +74,5 @@
   "cancel_all": {
     "message": "Angra alt",
     "description": "cancelAll"
-  },
-  "modified": {
-    "message": "Broytt",
-    "description": "modified"
-  },
-  "after_posting": {
-    "message": "eftir atgongd",
-    "description": "after_posting"
   }
 }

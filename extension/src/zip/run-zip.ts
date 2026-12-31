@@ -4,7 +4,7 @@
  * it in the hidden page entrypoints/zip, because a service worker can not make
  * a blob address. Firefox runs it in its background page.
  */
-import type { ZipJob, ZipProgress } from '../contracts/zip';
+import type { FileMark, ZipJob, ZipProgress } from '../contracts/zip';
 import { toPortableFileName } from '../core/name/sanitize';
 import { packFiles } from './pack-files';
 
@@ -32,14 +32,18 @@ export async function runZip(job: ZipJob, host: ZipHost): Promise<void> {
   running.set(job.id, controller);
   const title = toPortableFileName(job.title.replace(/[/\\:]/g, ' '));
   const total = job.files.length;
-  host.report(job, { state: 'running', done: 0, failed: 0, total });
+  const report = (step: 'download' | 'zip', files: string): void => {
+    const count = (mark: FileMark): number => files.split(mark).length - 1;
+    host.report(job, { state: 'running', step, done: count('+'), failed: count('!') + count('L'), total, files });
+  };
+  report('download', '.'.repeat(total));
   let end: ZipProgress = { state: 'failed' };
   try {
     const { done, failed } = await packFiles(job, {
       fetch: (input, init) => fetch(input, init),
       wait: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
       now: () => new Date(),
-      onProgress: (d, f) => host.report(job, { state: 'running', done: d, failed: f, total }),
+      onProgress: report,
       onPart: async (blob, part, last) => {
         const name = `${part === 1 && last ? title : `${title} (${part})`}.zip`;
         const refused = new Error('the browser did not save the zip');

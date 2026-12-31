@@ -23,14 +23,6 @@
     "message": "Nepavyko.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Atsisiųsti",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Greitas atsisiuntimas",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "komentarai",
     "description": "comments"
@@ -51,10 +43,6 @@
     "message": "failai",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "Komentarų skaičius šiame įraše",
-    "description": "commentsTooltip"
-  },
   "download_interrupted": {
     "message": "Atsisiuntimas pertrauktas.",
     "description": "downloadInterrupted"
@@ -71,10 +59,6 @@
     "message": "Ryšio klaida.",
     "description": "commError"
   },
-  "edited_tooltip": {
-    "message": "Dienos nuo paskelbimo iki paskutinio redagavimo",
-    "description": "editedTooltip"
-  },
   "comment_singular": {
     "message": "komentarai",
     "description": "commentSingular"
@@ -90,13 +74,5 @@
   "cancel_all": {
     "message": "Atšaukti viską",
     "description": "cancelAll"
-  },
-  "modified": {
-    "message": "Pakeista",
-    "description": "modified"
-  },
-  "after_posting": {
-    "message": "po paskelbimo",
-    "description": "after_posting"
   }
 }

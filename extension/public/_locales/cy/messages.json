@@ -23,14 +23,6 @@
     "message": "Methodd.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Lawrlwytho",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Lawrlwytho cyflym",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "sylwadau",
     "description": "comments"
@@ -51,10 +43,6 @@
     "message": "ffeiliau",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "Nifer y sylwadau ar y post hwn",
-    "description": "commentsTooltip"
-  },
   "download_interrupted": {
     "message": "Lawrlwytho wedi'i dorri ar draws.",
     "description": "downloadInterrupted"
@@ -71,10 +59,6 @@
     "message": "Gwall cyfathrebu.",
     "description": "commError"
   },
-  "edited_tooltip": {
-    "message": "Diwrnodau rhwng postio a'r golygiad olaf",
-    "description": "editedTooltip"
-  },
   "comment_singular": {
     "message": "sylwadau",
     "description": "commentSingular"
@@ -90,13 +74,5 @@
   "cancel_all": {
     "message": "Diddymu popeth",
     "description": "cancelAll"
-  },
-  "modified": {
-    "message": "Wedi'i newid",
-    "description": "modified"
-  },
-  "after_posting": {
-    "message": "ar ôl postio",
-    "description": "after_posting"
   }
 }

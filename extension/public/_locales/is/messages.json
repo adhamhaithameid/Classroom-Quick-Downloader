@@ -23,14 +23,6 @@
     "message": "Mistókst.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Sækja",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Flýtiniðurhal",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "ummæli",
     "description": "comments"
@@ -51,10 +43,6 @@
     "message": "skrár",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "Fjöldi athugasemda við þessa færslu",
-    "description": "commentsTooltip"
-  },
   "download_interrupted": {
     "message": "Niðurhal rofið.",
     "description": "downloadInterrupted"
@@ -71,10 +59,6 @@
     "message": "Samskiptavilla.",
     "description": "commError"
   },
-  "edited_tooltip": {
-    "message": "Dagar milli birtingar og síðustu breytingar",
-    "description": "editedTooltip"
-  },
   "comment_singular": {
     "message": "ummæli",
     "description": "commentSingular"
@@ -90,13 +74,5 @@
   "cancel_all": {
     "message": "Hætta við allt",
     "description": "cancelAll"
-  },
-  "modified": {
-    "message": "Breytt",
-    "description": "modified"
-  },
-  "after_posting": {
-    "message": "eftir birtingu",
-    "description": "after_posting"
   }
 }

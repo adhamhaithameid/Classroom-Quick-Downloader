@@ -23,14 +23,6 @@
     "message": "Nenten nyidayang.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Unduh",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Unduh gelis",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "komentar",
     "description": "comments"
@@ -54,14 +46,6 @@
   "files": {
     "message": "berkas",
     "description": "files"
-  },
-  "comments_tooltip": {
-    "message": "Akeh komentar ring postingan puniki",
-    "description": "commentsTooltip"
-  },
-  "edited_tooltip": {
-    "message": "Rahina riantara kakaostokin miwah uahan pungkuran",
-    "description": "editedTooltip"
   },
   "download_interrupted": {
     "message": "Unduh kapegat.",
@@ -90,13 +74,5 @@
   "cancel_all": {
     "message": "Weweh batal makasami",
     "description": "cancelAll"
-  },
-  "modified": {
-    "message": "Kaubah",
-    "description": "modified"
-  },
-  "after_posting": {
-    "message": "sasampun kakaostokin",
-    "description": "after_posting"
   }
 }

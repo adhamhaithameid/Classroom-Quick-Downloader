@@ -23,14 +23,6 @@
     "message": "Kupakula kubulwa.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Kupakula",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Kupakula lukasa",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "maluwi",
     "description": "comments"
@@ -55,14 +47,6 @@
     "message": "mifayile",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "Nomba ya maluwi pa post eyi",
-    "description": "commentsTooltip"
-  },
-  "edited_tooltip": {
-    "message": "Minsu ya katshi ka post ne edit wa ndekelu",
-    "description": "editedTooltip"
-  },
   "download_interrupted": {
     "message": "Kupakula kudi kupingana.",
     "description": "downloadInterrupted"
@@ -78,14 +62,6 @@
   "comm_error": {
     "message": "Mupika wa kuakula.",
     "description": "commError"
-  },
-  "modified": {
-    "message": "Kulongolola",
-    "description": "modified"
-  },
-  "after_posting": {
-    "message": "pashishe pa post",
-    "description": "after_posting"
   },
   "cancel": {
     "message": "Kulekela",

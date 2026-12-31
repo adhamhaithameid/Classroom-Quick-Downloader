@@ -18,8 +18,11 @@ export interface ZipJob {
   tabId?: number;
 }
 
+/** One letter per file, in the order of the job: waiting, active, done, failed, locked by its owner. */
+export type FileMark = '.' | '>' | '+' | '!' | 'L';
+
 export type ZipProgress =
-  | { state: 'running'; done: number; failed: number; total: number }
+  | { state: 'running'; step: 'download' | 'zip'; done: number; failed: number; total: number; files: string }
   | { state: 'saved'; done: number; failed: number; total: number }
   | { state: 'cancelled' }
   | { state: 'failed' };

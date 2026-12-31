@@ -23,14 +23,6 @@
     "message": "Dështoi.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Shkarko",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Shkarkim i shpejtë",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "komente",
     "description": "comments"
@@ -51,10 +43,6 @@
     "message": "skedarë",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "Numri i komenteve në këtë postim",
-    "description": "commentsTooltip"
-  },
   "download_interrupted": {
     "message": "Shkarkimi u ndërpre.",
     "description": "downloadInterrupted"
@@ -71,10 +59,6 @@
     "message": "Gabim komunikimi.",
     "description": "commError"
   },
-  "edited_tooltip": {
-    "message": "Ditë ndërmjet publikimit dhe redaktimit të fundit",
-    "description": "editedTooltip"
-  },
   "comment_singular": {
     "message": "komente",
     "description": "commentSingular"
@@ -90,13 +74,5 @@
   "cancel_all": {
     "message": "Anulo të gjitha",
     "description": "cancelAll"
-  },
-  "modified": {
-    "message": "Ndryshuar",
-    "description": "modified"
-  },
-  "after_posting": {
-    "message": "pas publikimit",
-    "description": "after_posting"
   }
 }

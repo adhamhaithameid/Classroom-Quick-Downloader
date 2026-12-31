@@ -23,14 +23,6 @@
     "message": "Mislearre.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Downloade",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Fluch downloade",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "reaksjes",
     "description": "comments"
@@ -54,14 +46,6 @@
   "files": {
     "message": "bestannen",
     "description": "files"
-  },
-  "comments_tooltip": {
-    "message": "Tal fan reaksjes op dizze post",
-    "description": "commentsTooltip"
-  },
-  "edited_tooltip": {
-    "message": "Dei tusken it pleatsen en de lêste bewurking",
-    "description": "editedTooltip"
   },
   "download_interrupted": {
     "message": "Download ûnderbrutsen.",
@@ -90,13 +74,5 @@
   "cancel_all": {
     "message": "Alles annulearje",
     "description": "cancelAll"
-  },
-  "modified": {
-    "message": "Wizige",
-    "description": "modified"
-  },
-  "after_posting": {
-    "message": "nei it pleatsen",
-    "description": "after_posting"
   }
 }

@@ -23,14 +23,6 @@
     "message": "C'hwitet.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Pellgargañ",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Pellgargañ prim",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "evezhiadennoù",
     "description": "comments"
@@ -54,14 +46,6 @@
   "files": {
     "message": "restroù",
     "description": "files"
-  },
-  "comments_tooltip": {
-    "message": "Niver a evezhiadennoù war ar post-mañ",
-    "description": "commentsTooltip"
-  },
-  "edited_tooltip": {
-    "message": "Deizioù etre an embann hag ar c'hemm diwezhañ",
-    "description": "editedTooltip"
   },
   "download_interrupted": {
     "message": "Pellgargañ paouezet.",
@@ -90,13 +74,5 @@
   "cancel_all": {
     "message": "Nullañ pep tra",
     "description": "cancelAll"
-  },
-  "modified": {
-    "message": "Kemmet",
-    "description": "modified"
-  },
-  "after_posting": {
-    "message": "goude embann",
-    "description": "after_posting"
   }
 }

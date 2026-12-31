@@ -23,14 +23,6 @@
     "message": "ವಿಫಲವಾಗಿದೆ",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "ಡೌನ್‌ಲೋಡ್",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "ತ್ವರಿತ ಡೌನ್‌ಲೋಡ್",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "ಕಾಮೆಂಟ್‌ಗಳು",
     "description": "comments"
@@ -51,10 +43,6 @@
     "message": "ಫೈಲ್‌ಗಳು",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "ಈ ಪೋಸ್ಟ್‌ನಲ್ಲಿನ ಕಾಮೆಂಟ್‌ಗಳ ಸಂಖ್ಯೆ",
-    "description": "commentsTooltip"
-  },
   "download_interrupted": {
     "message": "ಡೌನ್‌ಲೋಡ್ ತಡೆಹಿಡಿಯಲಾಗಿದೆ.",
     "description": "downloadInterrupted"
@@ -71,10 +59,6 @@
     "message": "ಸಂವಹನ ದೋಷ.",
     "description": "commError"
   },
-  "edited_tooltip": {
-    "message": "ಪೋಸ್ಟ್ ಮತ್ತು ಇತ್ತೀಚಿನ ಸಂಪಾದನೆಯ ನಡುವಿನ ದಿನಗಳು",
-    "description": "editedTooltip"
-  },
   "comment_singular": {
     "message": "ಕಾಮೆಂಟ್‌ಗಳು",
     "description": "commentSingular"
@@ -90,13 +74,5 @@
   "cancel_all": {
     "message": "ಎಲ್ಲಾ ರದ್ದುಗೊಳಿಸಿ",
     "description": "cancelAll"
-  },
-  "modified": {
-    "message": "ಬದಲಾಯಿಸಲಾಗಿದೆ",
-    "description": "modified"
-  },
-  "after_posting": {
-    "message": "ಪೋಸ್ಟ್ ಮಾಡಿದ ನಂತರ",
-    "description": "after_posting"
   }
 }

@@ -23,14 +23,6 @@
     "message": "අසාර්ථකයි",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "බාගන්න",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "ඉක්මන් බාගත කිරීම",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "අදහස්",
     "description": "comments"
@@ -51,10 +43,6 @@
     "message": "ගොනු",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "මෙම සටහනේ අදහස් ගණන",
-    "description": "commentsTooltip"
-  },
   "download_interrupted": {
     "message": "බාගැනීම බාධා විය.",
     "description": "downloadInterrupted"
@@ -71,10 +59,6 @@
     "message": "සන්නිවේදන දෝෂයකි.",
     "description": "commError"
   },
-  "edited_tooltip": {
-    "message": "පළ කිරීම සහ අවසන් සංස්කරණය අතර දින",
-    "description": "editedTooltip"
-  },
   "comment_singular": {
     "message": "අදහස්",
     "description": "commentSingular"
@@ -90,13 +74,5 @@
   "cancel_all": {
     "message": "සියල්ල අවලංගු කරන්න",
     "description": "cancelAll"
-  },
-  "modified": {
-    "message": "වෙනස් කරන ලදී",
-    "description": "modified"
-  },
-  "after_posting": {
-    "message": "පළ කිරීමෙන් පසු",
-    "description": "after_posting"
   }
 }

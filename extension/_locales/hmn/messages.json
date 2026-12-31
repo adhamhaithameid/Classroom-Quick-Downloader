@@ -23,14 +23,6 @@
     "message": "Download failed.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Download",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Quick download",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "comments",
     "description": "comments"
@@ -50,10 +42,6 @@
   "files": {
     "message": "files",
     "description": "files"
-  },
-  "comments_tooltip": {
-    "message": "Cov lus hauv qhov post no",
-    "description": "commentsTooltip"
   },
   "download_interrupted": {
     "message": "Kev rub tawm raug cuam tshuam.",
@@ -83,21 +71,9 @@
     "message": "Tso tseg txhua yam",
     "description": "cancelAll"
   },
-  "modified": {
-    "message": "Hloov lawm",
-    "description": "modified"
-  },
-  "after_posting": {
-    "message": "tom qab tshaj tawm",
-    "description": "after_posting"
-  },
   "comment_singular": {
     "message": "comment",
     "description": "commentSingular"
-  },
-  "edited_tooltip": {
-    "message": "Tus hnub nyob nruab nrab qhov tshaj tawm thiab kho zaum kawg",
-    "description": "editedTooltip"
   },
   "download_post": {
     "message": "Download post",

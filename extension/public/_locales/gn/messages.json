@@ -23,14 +23,6 @@
     "message": "Ndojapói.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Mboguejy",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Mboguejy pya'e",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "marandu",
     "description": "comments"
@@ -54,14 +46,6 @@
   "files": {
     "message": "archivokuéra",
     "description": "files"
-  },
-  "comments_tooltip": {
-    "message": "Mboy pa marandu oĩ ko momarandu rehegua",
-    "description": "commentsTooltip"
-  },
-  "edited_tooltip": {
-    "message": "Arape oĩva jehai ha ipahapegua oñemoambuevo",
-    "description": "editedTooltip"
   },
   "download_interrupted": {
     "message": "Mboguejy opyta.",
@@ -90,13 +74,5 @@
   "cancel_all": {
     "message": "Mboguevo opavave",
     "description": "cancelAll"
-  },
-  "modified": {
-    "message": "Oñemoambue",
-    "description": "modified"
-  },
-  "after_posting": {
-    "message": "ojehai rire",
-    "description": "after_posting"
   }
 }

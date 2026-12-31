@@ -64,6 +64,7 @@ export type FailureKind =
   | 'virus-scan'
   | 'sign-in'
   | 'no-access'
+  | 'locked'
   | 'not-found'
   | 'network'
   | 'blocked-url'

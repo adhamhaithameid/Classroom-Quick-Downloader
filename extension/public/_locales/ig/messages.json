@@ -23,14 +23,6 @@
     "message": "Kụrụ afọ n'ala.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Budata",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Nbudata ngwa ngwa",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "okwu",
     "description": "comments"
@@ -51,10 +43,6 @@
     "message": "faịlụ",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "Ọnụọgụ nke nkọwa na post a",
-    "description": "commentsTooltip"
-  },
   "download_interrupted": {
     "message": "Budata kwụsịrị.",
     "description": "downloadInterrupted"
@@ -71,10 +59,6 @@
     "message": "Mperi nzikọrịta ozi.",
     "description": "commError"
   },
-  "edited_tooltip": {
-    "message": "Ọnọdụ ụbọchị dị n'etiti mbipụta na ndozi ikpeazụ",
-    "description": "editedTooltip"
-  },
   "comment_singular": {
     "message": "okwu",
     "description": "commentSingular"
@@ -90,13 +74,5 @@
   "cancel_all": {
     "message": "Kagbuo ihe niile",
     "description": "cancelAll"
-  },
-  "modified": {
-    "message": "Agbanwere",
-    "description": "modified"
-  },
-  "after_posting": {
-    "message": "mgbe e bipụtara ya",
-    "description": "after_posting"
   }
 }

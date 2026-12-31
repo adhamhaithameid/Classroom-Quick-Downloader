@@ -23,14 +23,6 @@
     "message": "ناڪام ٿيو.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "ڊائون لوڊ",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "جلدي ڊائون لوڊ ڪريو",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "تبصرا",
     "description": "comments"
@@ -51,10 +43,6 @@
     "message": "فائلون",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "هن پوسٽ تي تبصرن جو تعداد",
-    "description": "commentsTooltip"
-  },
   "download_interrupted": {
     "message": "ڊائون لوڊ ۾ رڪاوٽ.",
     "description": "downloadInterrupted"
@@ -71,10 +59,6 @@
     "message": "مواصلاتي غلطي.",
     "description": "commError"
   },
-  "edited_tooltip": {
-    "message": "پوسٽ ۽ آخري ترميم جي وچ ۾ ڏينهن",
-    "description": "editedTooltip"
-  },
   "comment_singular": {
     "message": "تبصرا",
     "description": "commentSingular"
@@ -90,13 +74,5 @@
   "cancel_all": {
     "message": "سڀ رد ڪريو",
     "description": "cancelAll"
-  },
-  "modified": {
-    "message": "تبديل ڪيل",
-    "description": "modified"
-  },
-  "after_posting": {
-    "message": "پوسٽ ڪرڻ کان پوءِ",
-    "description": "after_posting"
   }
 }

@@ -23,14 +23,6 @@
     "message": "Sikertelen.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Letöltés",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Gyors letöltés",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "megjegyzés",
     "description": "comments"
@@ -51,10 +43,6 @@
     "message": "fájlok",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "Hozzászólások száma ehhez a bejegyzéshez",
-    "description": "commentsTooltip"
-  },
   "download_interrupted": {
     "message": "A letöltés megszakadt.",
     "description": "downloadInterrupted"
@@ -70,10 +58,6 @@
   "comm_error": {
     "message": "Kommunikációs hiba.",
     "description": "commError"
-  },
-  "edited_tooltip": {
-    "message": "A közzététel és az utolsó szerkesztés között eltelt napok",
-    "description": "editedTooltip"
   },
   "comment_singular": {
     "message": "megjegyzés",
@@ -102,13 +86,5 @@
   "try_again": {
     "message": "Újra",
     "description": "tryAgain"
-  },
-  "modified": {
-    "message": "Módosítva",
-    "description": "modified"
-  },
-  "after_posting": {
-    "message": "közzététel után",
-    "description": "after_posting"
   }
 }

@@ -23,14 +23,6 @@
     "message": "Tsy nahomby.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Ampidino",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Fampidinana haingana",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "hevitra",
     "description": "comments"
@@ -51,10 +43,6 @@
     "message": "rakitra",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "Isan'ny hevitra momba ity lahatsoratra ity",
-    "description": "commentsTooltip"
-  },
   "download_interrupted": {
     "message": "Tapaka ny fampidinana.",
     "description": "downloadInterrupted"
@@ -71,10 +59,6 @@
     "message": "Hadisoana fifandraisana.",
     "description": "commError"
   },
-  "edited_tooltip": {
-    "message": "Andro eo anelanelan'ny famoahana sy ny fanavaozana farany",
-    "description": "editedTooltip"
-  },
   "comment_singular": {
     "message": "hevitra",
     "description": "commentSingular"
@@ -90,13 +74,5 @@
   "cancel_all": {
     "message": "Foano ny rehetra",
     "description": "cancelAll"
-  },
-  "modified": {
-    "message": "Novaina",
-    "description": "modified"
-  },
-  "after_posting": {
-    "message": "taorian'ny famoahana",
-    "description": "after_posting"
   }
 }

@@ -23,14 +23,6 @@
     "message": "Misslyckades.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Ladda ner",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Snabb nedladdning",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "kommentarer",
     "description": "comments"
@@ -51,10 +43,6 @@
     "message": "filer",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "Antal kommentarer på detta inlägg",
-    "description": "commentsTooltip"
-  },
   "download_interrupted": {
     "message": "Nedladdning avbruten.",
     "description": "downloadInterrupted"
@@ -70,10 +58,6 @@
   "comm_error": {
     "message": "Kommunikationsfel.",
     "description": "commError"
-  },
-  "edited_tooltip": {
-    "message": "Dagar mellan inlägg och senaste redigering",
-    "description": "editedTooltip"
   },
   "comment_singular": {
     "message": "kommentarer",
@@ -102,13 +86,5 @@
   "try_again": {
     "message": "Försök igen",
     "description": "tryAgain"
-  },
-  "modified": {
-    "message": "Ändrad",
-    "description": "modified"
-  },
-  "after_posting": {
-    "message": "efter publicering",
-    "description": "after_posting"
   }
 }

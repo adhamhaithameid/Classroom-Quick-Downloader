@@ -23,14 +23,6 @@
     "message": "ʻIkai lava.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Download",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Download vave",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "ngaahi fakamatala",
     "description": "comments"
@@ -54,14 +46,6 @@
   "files": {
     "message": "ngaahi faile",
     "description": "files"
-  },
-  "comments_tooltip": {
-    "message": "Lau ʻo e ngaahi fakamatala ʻi he post ko eni",
-    "description": "commentsTooltip"
-  },
-  "edited_tooltip": {
-    "message": "'Aho 'i he vaha'a tukutu mo e faka'osi fakatonutonu",
-    "description": "editedTooltip"
   },
   "download_interrupted": {
     "message": "Download kuo tuku.",
@@ -90,13 +74,5 @@
   "cancel_all": {
     "message": "Kaniseli kotoa",
     "description": "cancelAll"
-  },
-  "modified": {
-    "message": "Kuo liliu",
-    "description": "modified"
-  },
-  "after_posting": {
-    "message": "hili 'o e tukutu",
-    "description": "after_posting"
   }
 }

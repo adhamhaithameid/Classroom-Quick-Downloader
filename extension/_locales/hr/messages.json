@@ -23,14 +23,6 @@
     "message": "Neuspjelo.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Preuzmi",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Brzo preuzimanje",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "komentara",
     "description": "comments"
@@ -51,10 +43,6 @@
     "message": "datoteke",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "Broj komentara na ovu objavu",
-    "description": "commentsTooltip"
-  },
   "download_interrupted": {
     "message": "Preuzimanje prekinuto.",
     "description": "downloadInterrupted"
@@ -70,10 +58,6 @@
   "comm_error": {
     "message": "Pogreška u komunikaciji.",
     "description": "commError"
-  },
-  "edited_tooltip": {
-    "message": "Dani između objave i zadnjeg uređivanja",
-    "description": "editedTooltip"
   },
   "comment_singular": {
     "message": "komentara",
@@ -102,13 +86,5 @@
   "try_again": {
     "message": "Pokušaj ponovno",
     "description": "tryAgain"
-  },
-  "modified": {
-    "message": "Izmijenjeno",
-    "description": "modified"
-  },
-  "after_posting": {
-    "message": "nakon objave",
-    "description": "after_posting"
   }
 }

@@ -23,14 +23,6 @@
     "message": "Неуспешно.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Преземи",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Брзо преземање",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "коментари",
     "description": "comments"
@@ -51,10 +43,6 @@
     "message": "датотеки",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "Број на коментари на оваа објава",
-    "description": "commentsTooltip"
-  },
   "download_interrupted": {
     "message": "Преземањето е прекинато.",
     "description": "downloadInterrupted"
@@ -71,10 +59,6 @@
     "message": "Грешка во комуникацијата.",
     "description": "commError"
   },
-  "edited_tooltip": {
-    "message": "Денови меѓу објавувањето и последната измена",
-    "description": "editedTooltip"
-  },
   "comment_singular": {
     "message": "коментари",
     "description": "commentSingular"
@@ -90,13 +74,5 @@
   "cancel_all": {
     "message": "Откажи сите",
     "description": "cancelAll"
-  },
-  "modified": {
-    "message": "Променето",
-    "description": "modified"
-  },
-  "after_posting": {
-    "message": "по објавување",
-    "description": "after_posting"
   }
 }

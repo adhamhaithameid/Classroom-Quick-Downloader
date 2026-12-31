@@ -23,14 +23,6 @@
     "message": "Ya gaza.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Sauke",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Saukewa da sauri",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "sharhi",
     "description": "comments"
@@ -51,10 +43,6 @@
     "message": "fayiloli",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "Yawan sharhi akan wannan rubutun",
-    "description": "commentsTooltip"
-  },
   "download_interrupted": {
     "message": "An katse saukewa.",
     "description": "downloadInterrupted"
@@ -71,10 +59,6 @@
     "message": "Kuskuren sadarwa.",
     "description": "commError"
   },
-  "edited_tooltip": {
-    "message": "Kwanakin da suka wuce tsakanin bugawa da gyara na ƙarshe",
-    "description": "editedTooltip"
-  },
   "comment_singular": {
     "message": "sharhi",
     "description": "commentSingular"
@@ -90,13 +74,5 @@
   "cancel_all": {
     "message": "Soke duka",
     "description": "cancelAll"
-  },
-  "modified": {
-    "message": "An canza",
-    "description": "modified"
-  },
-  "after_posting": {
-    "message": "bayan an buga",
-    "description": "after_posting"
   }
 }

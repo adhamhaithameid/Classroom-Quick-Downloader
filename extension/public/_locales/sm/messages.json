@@ -23,14 +23,6 @@
     "message": "Le manuia.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "La'u mai",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "La'u mai vave",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "fa'amatalaga",
     "description": "comments"
@@ -51,10 +43,6 @@
     "message": "faila",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "Numera o fa'amatalaga i lenei pou",
-    "description": "commentsTooltip"
-  },
   "download_interrupted": {
     "message": "Ua motusia le la'uina mai.",
     "description": "downloadInterrupted"
@@ -71,10 +59,6 @@
     "message": "Fesootaiga sese.",
     "description": "commError"
   },
-  "edited_tooltip": {
-    "message": "Aso i le va o le fa'apipi'i ma le toe fa'afouga mulimuli",
-    "description": "editedTooltip"
-  },
   "comment_singular": {
     "message": "fa'amatalaga",
     "description": "commentSingular"
@@ -90,13 +74,5 @@
   "cancel_all": {
     "message": "Fa'aleaogaina uma",
     "description": "cancelAll"
-  },
-  "modified": {
-    "message": "Na suia",
-    "description": "modified"
-  },
-  "after_posting": {
-    "message": "pea fa'apipi'i",
-    "description": "after_posting"
   }
 }

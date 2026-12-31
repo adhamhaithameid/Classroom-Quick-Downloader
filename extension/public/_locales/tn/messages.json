@@ -23,14 +23,6 @@
     "message": "E padile.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Tsenya",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Tsenya ka bonako",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "dikakgelo",
     "description": "comments"
@@ -54,14 +46,6 @@
   "files": {
     "message": "difaele",
     "description": "files"
-  },
-  "comments_tooltip": {
-    "message": "Palo ya dikakgelo mo potsong e",
-    "description": "commentsTooltip"
-  },
-  "edited_tooltip": {
-    "message": "Days between posting and the last edit",
-    "description": "editedTooltip"
   },
   "download_interrupted": {
     "message": "Go tsenya go emisitswe.",
@@ -102,14 +86,6 @@
   "try_again": {
     "message": "Try again",
     "description": "tryAgain"
-  },
-  "modified": {
-    "message": "Modified",
-    "description": "modified"
-  },
-  "after_posting": {
-    "message": "after posting",
-    "description": "after_posting"
   },
   "popup_extension_settings": {
     "message": "Extension Settings",

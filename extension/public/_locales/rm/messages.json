@@ -23,14 +23,6 @@
     "message": "Betg reussì.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Telechargiar",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Telechargiar svelt",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "commentaris",
     "description": "comments"
@@ -54,14 +46,6 @@
   "files": {
     "message": "datotecas",
     "description": "files"
-  },
-  "comments_tooltip": {
-    "message": "Dumber da commentaris sin quest post",
-    "description": "commentsTooltip"
-  },
-  "edited_tooltip": {
-    "message": "Dis tranter la publicaziun e l’ultima midada",
-    "description": "editedTooltip"
   },
   "download_interrupted": {
     "message": "Telechargiar interrut.",
@@ -90,13 +74,5 @@
   "cancel_all": {
     "message": "Annullar tut",
     "description": "cancelAll"
-  },
-  "modified": {
-    "message": "Modifitgà",
-    "description": "modified"
-  },
-  "after_posting": {
-    "message": "suenter la publicaziun",
-    "description": "after_posting"
   }
 }

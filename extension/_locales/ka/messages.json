@@ -23,14 +23,6 @@
     "message": "ვერ მოხერხდა.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "ჩამოტვირთვა",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "სწრაფი ჩამოტვირთვა",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "კომენტარი",
     "description": "comments"
@@ -51,10 +43,6 @@
     "message": "ფაილები",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "კომენტარების რაოდენობა ამ პოსტზე",
-    "description": "commentsTooltip"
-  },
   "download_interrupted": {
     "message": "ჩამოტვირთვა შეწყდა.",
     "description": "downloadInterrupted"
@@ -71,10 +59,6 @@
     "message": "კავშირის შეცდომა.",
     "description": "commError"
   },
-  "edited_tooltip": {
-    "message": "დღეები გამოქვეყნებასა და ბოლო რედაქტირებას შორის",
-    "description": "editedTooltip"
-  },
   "comment_singular": {
     "message": "კომენტარი",
     "description": "commentSingular"
@@ -90,13 +74,5 @@
   "cancel_all": {
     "message": "ყველას გაუქმება",
     "description": "cancelAll"
-  },
-  "modified": {
-    "message": "შეცვლილია",
-    "description": "modified"
-  },
-  "after_posting": {
-    "message": "გამოქვეყნების შემდეგ",
-    "description": "after_posting"
   }
 }

@@ -23,14 +23,6 @@
     "message": "下載失敗",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "下載",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "快速下載",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "則留言",
     "description": "comments"
@@ -50,10 +42,6 @@
   "files": {
     "message": "檔案",
     "description": "files"
-  },
-  "comments_tooltip": {
-    "message": "此貼文的留言數量",
-    "description": "commentsTooltip"
   },
   "download_interrupted": {
     "message": "下載中斷。",
@@ -95,20 +83,8 @@
     "message": "重試",
     "description": "tryAgain"
   },
-  "modified": {
-    "message": "已修改",
-    "description": "modified"
-  },
-  "after_posting": {
-    "message": "發布後",
-    "description": "after_posting"
-  },
   "comment_singular": {
     "message": "則留言",
     "description": "commentSingular"
-  },
-  "edited_tooltip": {
-    "message": "張貼到最後一次編輯的天數",
-    "description": "editedTooltip"
   }
 }

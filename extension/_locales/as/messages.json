@@ -23,14 +23,6 @@
     "message": "বিফল হ’ল",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "ডাউন্লোড",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "দ্ৰুত ডাউন্লোড",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "মন্তব্য",
     "description": "comments"
@@ -51,10 +43,6 @@
     "message": "ফাইলসমূহ",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "এই পোষ্টত মন্তব্যৰ সংখ্যা",
-    "description": "commentsTooltip"
-  },
   "download_interrupted": {
     "message": "ডাউনলড বাধাগ্ৰস্ত হৈছে।",
     "description": "downloadInterrupted"
@@ -71,10 +59,6 @@
     "message": "যোগাযোগৰ ত্ৰুটি।",
     "description": "commError"
   },
-  "edited_tooltip": {
-    "message": "পোষ্ট কৰা আৰু শেষ সম্পাদনাৰ মাজৰ দিন",
-    "description": "editedTooltip"
-  },
   "comment_singular": {
     "message": "মন্তব্য",
     "description": "commentSingular"
@@ -90,13 +74,5 @@
   "cancel_all": {
     "message": "সকলো বাতিল কৰক",
     "description": "cancelAll"
-  },
-  "modified": {
-    "message": "পৰিবৰ্তিত",
-    "description": "modified"
-  },
-  "after_posting": {
-    "message": "পোষ্ট কৰাৰ পিছত",
-    "description": "after_posting"
   }
 }

@@ -23,14 +23,6 @@
     "message": "Falha ao descarregar.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Descarregar",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Descarga rápida",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "comentários",
     "description": "comments"
@@ -50,10 +42,6 @@
   "files": {
     "message": "ficheiros",
     "description": "files"
-  },
-  "comments_tooltip": {
-    "message": "Número de comentários nesta publicação",
-    "description": "commentsTooltip"
   },
   "download_interrupted": {
     "message": "Descarga interrompida.",
@@ -95,20 +83,8 @@
     "message": "Tentar novamente",
     "description": "tryAgain"
   },
-  "modified": {
-    "message": "Modificado",
-    "description": "modified"
-  },
-  "after_posting": {
-    "message": "após a publicação",
-    "description": "after_posting"
-  },
   "comment_singular": {
     "message": "comentário",
     "description": "commentSingular"
-  },
-  "edited_tooltip": {
-    "message": "Dias entre a publicação e a última edição",
-    "description": "editedTooltip"
   }
 }

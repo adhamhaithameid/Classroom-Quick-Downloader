@@ -23,14 +23,6 @@
     "message": "Ebaõnnestus.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Laadi alla",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Kiire allalaadimine",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "kommentaari",
     "description": "comments"
@@ -51,10 +43,6 @@
     "message": "failid",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "Kommentaaride arv selles postituses",
-    "description": "commentsTooltip"
-  },
   "download_interrupted": {
     "message": "Allalaadimine katkestati.",
     "description": "downloadInterrupted"
@@ -71,10 +59,6 @@
     "message": "Sideviga.",
     "description": "commError"
   },
-  "edited_tooltip": {
-    "message": "Päevad postitamise ja viimase muutmise vahel",
-    "description": "editedTooltip"
-  },
   "comment_singular": {
     "message": "kommentaari",
     "description": "commentSingular"
@@ -90,13 +74,5 @@
   "cancel_all": {
     "message": "Tühista kõik",
     "description": "cancelAll"
-  },
-  "modified": {
-    "message": "Muudetud",
-    "description": "modified"
-  },
-  "after_posting": {
-    "message": "pärast postitamist",
-    "description": "after_posting"
   }
 }

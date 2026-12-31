@@ -17,8 +17,8 @@ import { uniquePath } from '../../src/core/zip/zip';
 import { reportProblem } from '../../src/problems/report-problem';
 import { readBody, zipOf, type ZipContent } from '../../src/zip/pack-files';
 
-/** "Download post" starts a file every second: wait a little longer for the next one. */
-export const QUIET_MS = 2000;
+/** The files of "Download post" start 150 ms apart (core/acquire/schedule.ts): wait longer than that for the next one. */
+export const QUIET_MS = 600;
 const CLASSROOM = 'https://classroom.google.com/*';
 const DOCS = 'https://docs.google.com/';
 const FALLBACK_TITLE = 'Google Classroom';

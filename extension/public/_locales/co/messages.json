@@ -23,14 +23,6 @@
     "message": "Fallutu.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Scaricà",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Scaricamentu rapidu",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "cumenti",
     "description": "comments"
@@ -54,14 +46,6 @@
   "files": {
     "message": "schedarii",
     "description": "files"
-  },
-  "comments_tooltip": {
-    "message": "Numeru di cumenti nantu à stu post",
-    "description": "commentsTooltip"
-  },
-  "edited_tooltip": {
-    "message": "Ghjorni trà a publicazione è l'ultima mudificazione",
-    "description": "editedTooltip"
   },
   "download_interrupted": {
     "message": "Scaricamentu interrottu.",
@@ -90,13 +74,5 @@
   "cancel_all": {
     "message": "Annullà tuttu",
     "description": "cancelAll"
-  },
-  "modified": {
-    "message": "Mudificatu",
-    "description": "modified"
-  },
-  "after_posting": {
-    "message": "dopu a publicazione",
-    "description": "after_posting"
   }
 }

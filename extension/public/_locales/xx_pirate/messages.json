@@ -35,14 +35,6 @@
     "message": "Plunder failed, arr!",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Plunder",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Quick plunder",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "comments",
     "description": "comments"
@@ -66,14 +58,6 @@
   "files": {
     "message": "scrolls",
     "description": "files"
-  },
-  "comments_tooltip": {
-    "message": "Number of comments on this post",
-    "description": "commentsTooltip"
-  },
-  "edited_tooltip": {
-    "message": "Days between posting and the last edit",
-    "description": "editedTooltip"
   },
   "download_interrupted": {
     "message": "Plunder interrupted, arr!",
@@ -102,14 +86,6 @@
   "try_again": {
     "message": "Try again",
     "description": "tryAgain"
-  },
-  "modified": {
-    "message": "Modified",
-    "description": "modified"
-  },
-  "after_posting": {
-    "message": "after posting",
-    "description": "after_posting"
   },
   "popup_extension_settings": {
     "message": "Extension Settings",

@@ -23,14 +23,6 @@
     "message": "Misluk.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Aflaai",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Vinnige aflaai",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "kommentare",
     "description": "comments"
@@ -51,10 +43,6 @@
     "message": "lêers",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "Aantal kommentaar op hierdie plasing",
-    "description": "commentsTooltip"
-  },
   "download_interrupted": {
     "message": "Aflaai onderbreek.",
     "description": "downloadInterrupted"
@@ -71,10 +59,6 @@
     "message": "Kommunikasiefout.",
     "description": "commError"
   },
-  "edited_tooltip": {
-    "message": "Dae tussen plasings en die laaste wysiging",
-    "description": "editedTooltip"
-  },
   "comment_singular": {
     "message": "kommentare",
     "description": "commentSingular"
@@ -90,13 +74,5 @@
   "cancel_all": {
     "message": "Kanselleer alles",
     "description": "cancelAll"
-  },
-  "modified": {
-    "message": "Gewysig",
-    "description": "modified"
-  },
-  "after_posting": {
-    "message": "na plaasing",
-    "description": "after_posting"
   }
 }

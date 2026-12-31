@@ -23,14 +23,6 @@
     "message": "Ihlulekile.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Landa",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Ukulanda okusheshayo",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "amazwana",
     "description": "comments"
@@ -51,10 +43,6 @@
     "message": "amafayela",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "Inani lamazwana kulokhu okuthunyelwe",
-    "description": "commentsTooltip"
-  },
   "download_interrupted": {
     "message": "Ukulanda kuphazamisekile.",
     "description": "downloadInterrupted"
@@ -71,10 +59,6 @@
     "message": "Iphutha lokuxhumana.",
     "description": "commError"
   },
-  "edited_tooltip": {
-    "message": "Izinsuku phakathi kokuthunyelwe nokuhlelelwa kokugcina",
-    "description": "editedTooltip"
-  },
   "comment_singular": {
     "message": "amazwana",
     "description": "commentSingular"
@@ -90,13 +74,5 @@
   "cancel_all": {
     "message": "Khansela konke",
     "description": "cancelAll"
-  },
-  "modified": {
-    "message": "Kushintshiwe",
-    "description": "modified"
-  },
-  "after_posting": {
-    "message": "emuva kokuthunyelwe",
-    "description": "after_posting"
   }
 }

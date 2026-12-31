@@ -71,7 +71,7 @@ describe('the stand-in for the downloads API', () => {
     Object.assign(answers, { a: file('one'), b: file('two') });
     const { start } = setup();
     start(`${DRIVE}a`);
-    await vi.advanceTimersByTimeAsync(1000);
+    await vi.advanceTimersByTimeAsync(QUIET_MS - 200);
     start(`${DRIVE}b`);
     await vi.advanceTimersByTimeAsync(QUIET_MS + 100);
     expect(given).toHaveLength(1);

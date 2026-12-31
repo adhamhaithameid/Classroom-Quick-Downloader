@@ -23,14 +23,6 @@
     "message": "Alınmadı.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Yüklə",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Sürətli yükləmə",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "şərh",
     "description": "comments"
@@ -51,10 +43,6 @@
     "message": "fayllar",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "Bu yazkıdakı şərhlərin sayı",
-    "description": "commentsTooltip"
-  },
   "download_interrupted": {
     "message": "Yükləmə dayandırıldı.",
     "description": "downloadInterrupted"
@@ -71,10 +59,6 @@
     "message": "Rabitə xətası.",
     "description": "commError"
   },
-  "edited_tooltip": {
-    "message": "Yerləşdirmə ilə son düzəliş arasındakı günlər",
-    "description": "editedTooltip"
-  },
   "comment_singular": {
     "message": "şərh",
     "description": "commentSingular"
@@ -90,13 +74,5 @@
   "cancel_all": {
     "message": "Hamısını ləğv et",
     "description": "cancelAll"
-  },
-  "modified": {
-    "message": "Dəyişdirilib",
-    "description": "modified"
-  },
-  "after_posting": {
-    "message": "yerləşdirildikdən sonra",
-    "description": "after_posting"
   }
 }

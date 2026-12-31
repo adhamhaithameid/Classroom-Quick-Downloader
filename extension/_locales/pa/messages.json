@@ -23,14 +23,6 @@
     "message": "ਅਸਫਲ",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "ਡਾਉਨਲੋਡ",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "ਤੇਜ਼ ਡਾਉਨਲੋਡ",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "ਟਿੱਪਣੀਆਂ",
     "description": "comments"
@@ -51,10 +43,6 @@
     "message": "ਫਾਇਲਾਂ",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "ਇਸ ਪੋਸਟ ਤੇ ਟਿੱਪਣੀਆਂ ਦੀ ਗਿਣਤੀ",
-    "description": "commentsTooltip"
-  },
   "download_interrupted": {
     "message": "ਡਾਊਨਲੋਡ ਵਿੱਚ ਵਿਘਨ ਪਿਆ।",
     "description": "downloadInterrupted"
@@ -71,10 +59,6 @@
     "message": "ਸੰਚਾਰ ਗਲਤੀ।",
     "description": "commError"
   },
-  "edited_tooltip": {
-    "message": "ਪੋਸਟ ਕਰਨ ਅਤੇ ਆਖਰੀ ਸੋਧ ਵਿਚਕਾਰਲੇ ਦਿਨ",
-    "description": "editedTooltip"
-  },
   "comment_singular": {
     "message": "ਟਿੱਪਣੀਆਂ",
     "description": "commentSingular"
@@ -90,13 +74,5 @@
   "cancel_all": {
     "message": "ਸਭ ਰੱਦ ਕਰੋ",
     "description": "cancelAll"
-  },
-  "modified": {
-    "message": "ਸੋਧਿਆ ਗਿਆ",
-    "description": "modified"
-  },
-  "after_posting": {
-    "message": "ਪੋਸਟ ਕਰਨ ਤੋਂ ਬਾਅਦ",
-    "description": "after_posting"
   }
 }

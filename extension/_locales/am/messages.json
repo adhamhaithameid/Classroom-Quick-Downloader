@@ -23,14 +23,6 @@
     "message": "አልተሳካም።",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "አውርድ",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "ፈጣን ማውረድ",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "አስተያየቶች",
     "description": "comments"
@@ -51,10 +43,6 @@
     "message": "ፋይሎች",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "በዚህ ልጥፍ ላይ የአስተያየቶች ብዛት",
-    "description": "commentsTooltip"
-  },
   "download_interrupted": {
     "message": "ማውረድ ተቋርጧል።",
     "description": "downloadInterrupted"
@@ -71,10 +59,6 @@
     "message": "የግንኙነት ስህተት።",
     "description": "commError"
   },
-  "edited_tooltip": {
-    "message": "በመለጠም እና በመጨረሻ ማስተካከል መካከል ያሉ ቀናት",
-    "description": "editedTooltip"
-  },
   "comment_singular": {
     "message": "አስተያየቶች",
     "description": "commentSingular"
@@ -90,13 +74,5 @@
   "cancel_all": {
     "message": "ሁሉንም ሰርዝ",
     "description": "cancelAll"
-  },
-  "modified": {
-    "message": "ተቀይሯል",
-    "description": "modified"
-  },
-  "after_posting": {
-    "message": "ከልጥፍ በኋላ",
-    "description": "after_posting"
   }
 }

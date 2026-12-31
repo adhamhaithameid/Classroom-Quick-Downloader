@@ -23,14 +23,6 @@
     "message": "Huts egin du.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Deskargatu",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Deskarga azkarra",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "iruzkin",
     "description": "comments"
@@ -51,10 +43,6 @@
     "message": "fitxategiak",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "Iruzkin kopurua mezu honetan",
-    "description": "commentsTooltip"
-  },
   "download_interrupted": {
     "message": "Deskarga eten da.",
     "description": "downloadInterrupted"
@@ -71,10 +59,6 @@
     "message": "Komunikazio errorea.",
     "description": "commError"
   },
-  "edited_tooltip": {
-    "message": "Argitalpenaren eta azken edizioaren arteko egunak",
-    "description": "editedTooltip"
-  },
   "comment_singular": {
     "message": "iruzkin",
     "description": "commentSingular"
@@ -90,13 +74,5 @@
   "cancel_all": {
     "message": "Utzi dena",
     "description": "cancelAll"
-  },
-  "modified": {
-    "message": "Aldatua",
-    "description": "modified"
-  },
-  "after_posting": {
-    "message": "argitaratu ondoren",
-    "description": "after_posting"
   }
 }

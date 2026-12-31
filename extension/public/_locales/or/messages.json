@@ -23,14 +23,6 @@
     "message": "ବିଫଳ ହେଲା",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "ଡାଉନଲୋଡ୍",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "ଶୀଘ୍ର ଡାଉନଲୋଡ୍",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "ମନ୍ତବ୍ୟ",
     "description": "comments"
@@ -51,10 +43,6 @@
     "message": "ଫାଇଲ୍",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "ଏହି ପୋଷ୍ଟରେ ମନ୍ତବ୍ୟ ସଂଖ୍ୟା",
-    "description": "commentsTooltip"
-  },
   "download_interrupted": {
     "message": "ଡାଉନଲୋଡ୍ ବାଧାପ୍ରାପ୍ତ ହେଲା |",
     "description": "downloadInterrupted"
@@ -71,10 +59,6 @@
     "message": "ଯୋଗାଯୋଗ ତ୍ରୁଟି |",
     "description": "commError"
   },
-  "edited_tooltip": {
-    "message": "ପୋଷ୍ଟ କରିବା ଏବଂ ଶେଷ ସମ୍ପାଦନା ମଧ୍ୟରେ ଦିନ",
-    "description": "editedTooltip"
-  },
   "comment_singular": {
     "message": "ମନ୍ତବ୍ୟ",
     "description": "commentSingular"
@@ -90,13 +74,5 @@
   "cancel_all": {
     "message": "ସବୁ ବାତିଲ କରନ୍ତୁ",
     "description": "cancelAll"
-  },
-  "modified": {
-    "message": "ପରିବର୍ତ୍ତିତ",
-    "description": "modified"
-  },
-  "after_posting": {
-    "message": "ପୋଷ୍ଟ କରିବା ପରେ",
-    "description": "after_posting"
   }
 }

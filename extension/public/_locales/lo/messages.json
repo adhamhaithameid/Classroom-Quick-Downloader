@@ -23,14 +23,6 @@
     "message": "ລົ້ມເຫລວ",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "ດາວໂຫລດ",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "ດາວໂຫລດດ່ວນ",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "ຄຳເຫັນ",
     "description": "comments"
@@ -51,10 +43,6 @@
     "message": "ໄຟລ໌",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "ຈຳນວນຄຳເຫັນໃນໂພສນີ້",
-    "description": "commentsTooltip"
-  },
   "download_interrupted": {
     "message": "ການດາວໂຫຼດຖືກຂັດຈັງຫວະ.",
     "description": "downloadInterrupted"
@@ -71,10 +59,6 @@
     "message": "ຂໍ້ຜິດພາດໃນການສື່ສານ.",
     "description": "commError"
   },
-  "edited_tooltip": {
-    "message": "ຈຳນວນວັນ ລະຫວ່າງການໂພສຕ໌ ແລະ ການແກ້ໄຂຄັ້ງສຸດທ້າຍ",
-    "description": "editedTooltip"
-  },
   "comment_singular": {
     "message": "ຄຳເຫັນ",
     "description": "commentSingular"
@@ -90,13 +74,5 @@
   "cancel_all": {
     "message": "ຍົກເລີກທັງໝົດ",
     "description": "cancelAll"
-  },
-  "modified": {
-    "message": "ປ່ຽນແປງແລ້ວ",
-    "description": "modified"
-  },
-  "after_posting": {
-    "message": "ຫຼັງຈາກໂພສຕ໌",
-    "description": "after_posting"
   }
 }

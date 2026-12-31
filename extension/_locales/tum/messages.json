@@ -23,14 +23,6 @@
     "message": "Download failed.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Download",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Quick download",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "ndemanga",
     "description": "comments"
@@ -55,14 +47,6 @@
     "message": "files",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "Number of comments on this post",
-    "description": "commentsTooltip"
-  },
-  "edited_tooltip": {
-    "message": "Mazuŵa pakati pa kuika na kusintha kwaumaliro",
-    "description": "editedTooltip"
-  },
   "download_interrupted": {
     "message": "Download yadukizgika.",
     "description": "downloadInterrupted"
@@ -78,14 +62,6 @@
   "comm_error": {
     "message": "Communication error.",
     "description": "commError"
-  },
-  "modified": {
-    "message": "Kusinthidwa",
-    "description": "modified"
-  },
-  "after_posting": {
-    "message": "pamanyuma pakuika",
-    "description": "after_posting"
   },
   "cancel": {
     "message": "Kanizga",

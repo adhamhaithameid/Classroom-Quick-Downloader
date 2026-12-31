@@ -23,14 +23,6 @@
     "message": "Mislyktes.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Last ned",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Rask nedlasting",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "kommentarer",
     "description": "comments"
@@ -51,10 +43,6 @@
     "message": "filer",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "Antall kommentarer på dette innlegget",
-    "description": "commentsTooltip"
-  },
   "download_interrupted": {
     "message": "Nedlasting avbrutt.",
     "description": "downloadInterrupted"
@@ -70,10 +58,6 @@
   "comm_error": {
     "message": "Kommunikasjonsfeil.",
     "description": "commError"
-  },
-  "edited_tooltip": {
-    "message": "Dager mellom publisering og siste redigering",
-    "description": "editedTooltip"
   },
   "comment_singular": {
     "message": "kommentarer",
@@ -102,13 +86,5 @@
   "try_again": {
     "message": "Prøv igjen",
     "description": "tryAgain"
-  },
-  "modified": {
-    "message": "Endret",
-    "description": "modified"
-  },
-  "after_posting": {
-    "message": "etter publisering",
-    "description": "after_posting"
   }
 }

@@ -23,14 +23,6 @@
     "message": "Pa finn marse.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Download",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Download vit",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "komanter",
     "description": "comments"
@@ -55,14 +47,6 @@
     "message": "files",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "Kantite komanter lor sa post la",
-    "description": "commentsTooltip"
-  },
-  "edited_tooltip": {
-    "message": "Zour ant poste ek dernie modifikasion",
-    "description": "editedTooltip"
-  },
   "download_interrupted": {
     "message": "Download finn aret.",
     "description": "downloadInterrupted"
@@ -78,14 +62,6 @@
   "comm_error": {
     "message": "Erer kominikasyon.",
     "description": "commError"
-  },
-  "modified": {
-    "message": "Modifye",
-    "description": "modified"
-  },
-  "after_posting": {
-    "message": "apre poste",
-    "description": "after_posting"
   },
   "cancel": {
     "message": "Anile",

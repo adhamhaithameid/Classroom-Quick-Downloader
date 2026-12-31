@@ -23,14 +23,6 @@
     "message": "విఫలమైంది",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "డౌన్‌లోడ్",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "త్వరిత డౌన్‌లోడ్",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "వ్యాఖ్యలు",
     "description": "comments"
@@ -51,10 +43,6 @@
     "message": "ఫైళ్లు",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "ఈ పోస్ట్‌పై వ్యాఖ్యల సంఖ్య",
-    "description": "commentsTooltip"
-  },
   "download_interrupted": {
     "message": "డౌన్‌లోడ్ అంతరాయం కలిగింది.",
     "description": "downloadInterrupted"
@@ -71,10 +59,6 @@
     "message": "కమ్యూనికేషన్ లోపం.",
     "description": "commError"
   },
-  "edited_tooltip": {
-    "message": "పోస్ట్ చేయడానికి మరియు చివరి సవరణకు మధ్య రోజులు",
-    "description": "editedTooltip"
-  },
   "comment_singular": {
     "message": "వ్యాఖ్యలు",
     "description": "commentSingular"
@@ -90,13 +74,5 @@
   "cancel_all": {
     "message": "అన్నీ రద్దు చేయి",
     "description": "cancelAll"
-  },
-  "modified": {
-    "message": "మార్చబడింది",
-    "description": "modified"
-  },
-  "after_posting": {
-    "message": "పోస్ట్ చేసిన తర్వాత",
-    "description": "after_posting"
   }
 }

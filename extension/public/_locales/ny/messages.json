@@ -23,14 +23,6 @@
     "message": "Zalephereka.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Tsitsani",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Kutsitsa mwachangu",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "ndemanga",
     "description": "comments"
@@ -51,10 +43,6 @@
     "message": "mafayilo",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "Chiwerengero cha ndemanga pa positiyi",
-    "description": "commentsTooltip"
-  },
   "download_interrupted": {
     "message": "Kutsitsa kwasokonezedwa.",
     "description": "downloadInterrupted"
@@ -71,10 +59,6 @@
     "message": "Zolakwika zolumikizirana.",
     "description": "commError"
   },
-  "edited_tooltip": {
-    "message": "Masiku pakati potsitsa ndikusintha komaliza",
-    "description": "editedTooltip"
-  },
   "comment_singular": {
     "message": "ndemanga",
     "description": "commentSingular"
@@ -90,13 +74,5 @@
   "cancel_all": {
     "message": "Letsani zonse",
     "description": "cancelAll"
-  },
-  "modified": {
-    "message": "Zasinthidwa",
-    "description": "modified"
-  },
-  "after_posting": {
-    "message": "pambuyo pa kutsitsa",
-    "description": "after_posting"
   }
 }

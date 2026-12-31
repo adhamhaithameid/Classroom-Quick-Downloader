@@ -23,14 +23,6 @@
     "message": "فشل التنزيل.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "تنزيل",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "تنزيل سريع",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "تعليقات",
     "description": "comments"
@@ -54,14 +46,6 @@
   "files": {
     "message": "ملفات",
     "description": "files"
-  },
-  "comments_tooltip": {
-    "message": "عدد التعليقات على هذا المنشور",
-    "description": "commentsTooltip"
-  },
-  "edited_tooltip": {
-    "message": "الأيام بين النشر وآخر تعديل",
-    "description": "editedTooltip"
   },
   "download_interrupted": {
     "message": "تم قطع التنزيل.",
@@ -102,13 +86,5 @@
   "try_again": {
     "message": "إعادة المحاولة",
     "description": "tryAgain"
-  },
-  "modified": {
-    "message": "تم التعديل",
-    "description": "modified"
-  },
-  "after_posting": {
-    "message": "بعد النشر",
-    "description": "after_posting"
   }
 }

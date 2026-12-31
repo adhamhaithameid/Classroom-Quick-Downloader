@@ -23,14 +23,6 @@
     "message": "Janiw apakatkänti.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Apakataña",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Jak'a apakataña",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "aruskipawinaka",
     "description": "comments"
@@ -54,14 +46,6 @@
   "files": {
     "message": "archivonaka",
     "description": "files"
-  },
-  "comments_tooltip": {
-    "message": "Qawqha aruskipawinakasa aka qillqatana",
-    "description": "commentsTooltip"
-  },
-  "edited_tooltip": {
-    "message": "Qillqt'añataki ukat askichañataki jak'äwi",
-    "description": "editedTooltip"
   },
   "download_interrupted": {
     "message": "Apakataña jaytjatawa.",
@@ -90,13 +74,5 @@
   "cancel_all": {
     "message": "Taqpach jan sa",
     "description": "cancelAll"
-  },
-  "modified": {
-    "message": "Mayjt'ayata",
-    "description": "modified"
-  },
-  "after_posting": {
-    "message": "qalltaña ukat pusi",
-    "description": "after_posting"
   }
 }

@@ -23,14 +23,6 @@
     "message": "Сәтсіз.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Жүктеп алу",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Жылдам жүктеу",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "пікір",
     "description": "comments"
@@ -51,10 +43,6 @@
     "message": "файлдар",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "Осы жазбадағы пікірлер саны",
-    "description": "commentsTooltip"
-  },
   "download_interrupted": {
     "message": "Жүктеп алу үзілді.",
     "description": "downloadInterrupted"
@@ -71,10 +59,6 @@
     "message": "Байланыс қатесі.",
     "description": "commError"
   },
-  "edited_tooltip": {
-    "message": "Жариялау мен соңғы өңдеу арасындағы күндер",
-    "description": "editedTooltip"
-  },
   "comment_singular": {
     "message": "пікір",
     "description": "commentSingular"
@@ -90,13 +74,5 @@
   "cancel_all": {
     "message": "Барлығын болдырмау",
     "description": "cancelAll"
-  },
-  "modified": {
-    "message": "Өзгертілді",
-    "description": "modified"
-  },
-  "after_posting": {
-    "message": "жариялағаннан кейін",
-    "description": "after_posting"
   }
 }

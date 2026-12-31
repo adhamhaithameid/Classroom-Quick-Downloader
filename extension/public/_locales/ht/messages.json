@@ -23,14 +23,6 @@
     "message": "Pa reyisi.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Telechaje",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Telechaje vit",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "kòmantè",
     "description": "comments"
@@ -54,14 +46,6 @@
   "files": {
     "message": "dosye",
     "description": "files"
-  },
-  "comments_tooltip": {
-    "message": "Kantite kòmantè sou pòs sa a",
-    "description": "commentsTooltip"
-  },
-  "edited_tooltip": {
-    "message": "Jou ki ant piblikasyon an ak dènye modifikasyon an",
-    "description": "editedTooltip"
   },
   "download_interrupted": {
     "message": "Telechajman entèwonpi.",
@@ -90,13 +74,5 @@
   "cancel_all": {
     "message": "Anile tout",
     "description": "cancelAll"
-  },
-  "modified": {
-    "message": "Modifye",
-    "description": "modified"
-  },
-  "after_posting": {
-    "message": "apre piblikasyon",
-    "description": "after_posting"
   }
 }

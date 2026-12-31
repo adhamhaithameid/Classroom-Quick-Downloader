@@ -23,14 +23,6 @@
     "message": "Gagal.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Unduh",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Unduh gancang",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "koméntar",
     "description": "comments"
@@ -51,10 +43,6 @@
     "message": "file",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "Jumlah koméntar dina postingan ieu",
-    "description": "commentsTooltip"
-  },
   "download_interrupted": {
     "message": "Unduh kaganggu.",
     "description": "downloadInterrupted"
@@ -71,10 +59,6 @@
     "message": "Kasalahan komunikasi.",
     "description": "commError"
   },
-  "edited_tooltip": {
-    "message": "Poé antara ngunggahkeun jeung éditan pamungkas",
-    "description": "editedTooltip"
-  },
   "comment_singular": {
     "message": "koméntar",
     "description": "commentSingular"
@@ -90,13 +74,5 @@
   "cancel_all": {
     "message": "Batalkeun sadayana",
     "description": "cancelAll"
-  },
-  "modified": {
-    "message": "Diubah",
-    "description": "modified"
-  },
-  "after_posting": {
-    "message": "sanggeus diunggah",
-    "description": "after_posting"
   }
 }

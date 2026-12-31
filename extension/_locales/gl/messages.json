@@ -23,14 +23,6 @@
     "message": "Fallou.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Descargar",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Descarga rápida",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "comentarios",
     "description": "comments"
@@ -51,10 +43,6 @@
     "message": "ficheiros",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "Número de comentarios nesta publicación",
-    "description": "commentsTooltip"
-  },
   "download_interrupted": {
     "message": "Descarga interrompida.",
     "description": "downloadInterrupted"
@@ -71,10 +59,6 @@
     "message": "Erro de comunicación.",
     "description": "commError"
   },
-  "edited_tooltip": {
-    "message": "Días entre a publicación e a última edición",
-    "description": "editedTooltip"
-  },
   "comment_singular": {
     "message": "comentarios",
     "description": "commentSingular"
@@ -90,13 +74,5 @@
   "cancel_all": {
     "message": "Cancelar todo",
     "description": "cancelAll"
-  },
-  "modified": {
-    "message": "Modificado",
-    "description": "modified"
-  },
-  "after_posting": {
-    "message": "despois da publicación",
-    "description": "after_posting"
   }
 }
