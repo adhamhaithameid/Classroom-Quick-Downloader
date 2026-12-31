@@ -23,14 +23,6 @@
     "message": "Gagal.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Unduh",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Unduh cepet",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "komentar",
     "description": "comments"
@@ -55,10 +47,6 @@
     "message": "berkas",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "Jumlah komentar ing postingan iki",
-    "description": "commentsTooltip"
-  },
   "download_interrupted": {
     "message": "Unduhan diselani.",
     "description": "downloadInterrupted"
@@ -75,18 +63,6 @@
     "message": "Kesalahan komunikasi.",
     "description": "commError"
   },
-  "edited_tooltip": {
-    "message": "Dina antarane posting lan suntingan pungkasan",
-    "description": "editedTooltip"
-  },
-  "modified": {
-    "message": "Diowahi",
-    "description": "modified"
-  },
-  "after_posting": {
-    "message": "bubar posting",
-    "description": "after_posting"
-  },
   "cancel": {
     "message": "Batal",
     "description": "cancel"
@@ -98,5 +74,25 @@
   "cancel_all": {
     "message": "Batal Kabeh",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "Undhuh topik",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Mindai…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Ngompres…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Ngenteni…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Tutup",
+    "description": "close"
   }
 }

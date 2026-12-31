@@ -23,14 +23,6 @@
     "message": "Nieudane.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Pobierz",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Szybkie pobieranie",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "komentarze",
     "description": "comments"
@@ -51,10 +43,6 @@
     "message": "pliki",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "Liczba komentarzy do tego wpisu",
-    "description": "commentsTooltip"
-  },
   "download_interrupted": {
     "message": "Pobieranie przerwane.",
     "description": "downloadInterrupted"
@@ -70,10 +58,6 @@
   "comm_error": {
     "message": "Błąd komunikacji.",
     "description": "commError"
-  },
-  "edited_tooltip": {
-    "message": "Dni między opublikowaniem a ostatnią edycją",
-    "description": "editedTooltip"
   },
   "comment_singular": {
     "message": "komentarz",
@@ -103,12 +87,24 @@
     "message": "Spróbuj ponownie",
     "description": "tryAgain"
   },
-  "modified": {
-    "message": "Zmodyfikowano",
-    "description": "modified"
+  "download_topic": {
+    "message": "Pobierz temat",
+    "description": "downloadTopic"
   },
-  "after_posting": {
-    "message": "po opublikowaniu",
-    "description": "after_posting"
+  "scanning": {
+    "message": "Skanowanie…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Pakowanie…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Oczekiwanie…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Zamknij",
+    "description": "close"
   }
 }

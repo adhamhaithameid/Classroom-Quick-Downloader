@@ -23,14 +23,6 @@
     "message": "E hlole hile.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Khoasolla",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Khoasolla kapele",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "maikutlo",
     "description": "comments"
@@ -51,10 +43,6 @@
     "message": "lifaele",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "Palo ea maikutlo posong ena",
-    "description": "commentsTooltip"
-  },
   "download_interrupted": {
     "message": "Khoasollo e sitisitsoe.",
     "description": "downloadInterrupted"
@@ -70,10 +58,6 @@
   "comm_error": {
     "message": "Phosoto ea puisano.",
     "description": "commError"
-  },
-  "edited_tooltip": {
-    "message": "Matsatsi pakeng tsa ho phatlalatsa le hlophiso ea ho qetela",
-    "description": "editedTooltip"
   },
   "comment_singular": {
     "message": "maikutlo",
@@ -91,12 +75,24 @@
     "message": "Hlakola tsohle",
     "description": "cancelAll"
   },
-  "modified": {
-    "message": "E fetotsoe",
-    "description": "modified"
+  "download_topic": {
+    "message": "Kopitsa sehlooho",
+    "description": "downloadTopic"
   },
-  "after_posting": {
-    "message": "kamora ho phatlalatsoa",
-    "description": "after_posting"
+  "scanning": {
+    "message": "E ntse e hlahloba…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "E ntse e hatella…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "E emetse…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Koala",
+    "description": "close"
   }
 }

@@ -10,6 +10,8 @@ import { stopClassData, syncClassData } from './class-data';
 import { syncPageButton } from './page-download';
 import { setPhotoZoom } from './photo-zoom';
 import { clearMarks, markPosts } from './post-marks';
+import { installRunPanel, uninstallRunPanel } from './run-panel';
+import { syncTopicButtons } from './topic-download';
 
 /** Google changes the page in bursts: wait for the end of one. */
 const QUIET_MS = 80;
@@ -26,6 +28,7 @@ export async function installPageFeatures(): Promise<() => void> {
     const on = settings.extensionEnabled;
     setPhotoZoom(on && settings.photoZoomEnabled);
     syncPageButton(on && settings.downloadAllEnabled);
+    syncTopicButtons(on && settings.downloadAllEnabled);
     syncClassData(on && (settings.statusTagsEnabled || settings.downloadAllEnabled), soon);
     const ticking = markPosts({ due: on && settings.dueDatesEnabled, states: on && settings.statusTagsEnabled });
     if (ticking) clock ??= setInterval(() => !document.hidden && refresh(), CLOCK_MS);
@@ -48,6 +51,7 @@ export async function installPageFeatures(): Promise<() => void> {
   );
   // The date moves under the title on a narrow page.
   window.addEventListener('resize', soon);
+  installRunPanel();
   refresh();
 
   return () => {
@@ -58,6 +62,8 @@ export async function installPageFeatures(): Promise<() => void> {
     if (clock) clearInterval(clock);
     setPhotoZoom(false);
     syncPageButton(false);
+    syncTopicButtons(false);
+    uninstallRunPanel();
     stopClassData();
     clearMarks();
   };

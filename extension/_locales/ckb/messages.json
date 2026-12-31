@@ -23,14 +23,6 @@
     "message": "سەرنەکەوت.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "داگرتن",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "داگرتنی خێرا",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "بۆچوونەکان",
     "description": "comments"
@@ -54,14 +46,6 @@
   "files": {
     "message": "فایلەکان",
     "description": "files"
-  },
-  "comments_tooltip": {
-    "message": "ژمارەی بۆچوونەکان لەسەر ئەم بابەتە",
-    "description": "commentsTooltip"
-  },
-  "edited_tooltip": {
-    "message": "ژمارەی ڕۆژ لە نێوان بڵاوکردنەوە و دوا دەستکاری",
-    "description": "editedTooltip"
   },
   "download_interrupted": {
     "message": "داگرتن پچڕا.",
@@ -91,12 +75,24 @@
     "message": "هەڵوەشاندنەوەی هەموو",
     "description": "cancelAll"
   },
-  "modified": {
-    "message": "دەستکاریکراوە",
-    "description": "modified"
+  "download_topic": {
+    "message": "داگرتنی بابەت",
+    "description": "downloadTopic"
   },
-  "after_posting": {
-    "message": "دوای بڵاوکردنەوە",
-    "description": "after_posting"
+  "scanning": {
+    "message": "سکان دەکرێت…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "دەپەستێنرێت…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "چاوەڕوانە…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "داخستن",
+    "description": "close"
   }
 }

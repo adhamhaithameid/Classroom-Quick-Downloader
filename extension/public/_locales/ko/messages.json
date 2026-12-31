@@ -23,14 +23,6 @@
     "message": "다운로드에 실패했습니다.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "다운로드",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "빠른 다운로드",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "개 댓글",
     "description": "comments"
@@ -51,10 +43,6 @@
     "message": "파일",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "이 게시물의 댓글 수",
-    "description": "commentsTooltip"
-  },
   "download_interrupted": {
     "message": "다운로드가 중단되었습니다.",
     "description": "downloadInterrupted"
@@ -70,10 +58,6 @@
   "comm_error": {
     "message": "통신 오류.",
     "description": "commError"
-  },
-  "edited_tooltip": {
-    "message": "게시와 마지막 수정 사이의 일수",
-    "description": "editedTooltip"
   },
   "comment_singular": {
     "message": "댓글",
@@ -103,12 +87,24 @@
     "message": "다시 시도",
     "description": "tryAgain"
   },
-  "modified": {
-    "message": "수정됨",
-    "description": "modified"
+  "download_topic": {
+    "message": "주제 다운로드",
+    "description": "downloadTopic"
   },
-  "after_posting": {
-    "message": "게시 후",
-    "description": "after_posting"
+  "scanning": {
+    "message": "검색 중…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "압축 중…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "대기 중…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "닫기",
+    "description": "close"
   }
 }

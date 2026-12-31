@@ -23,14 +23,6 @@
     "message": "Ihlulekile.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Landa",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Ukulanda okusheshayo",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "amazwana",
     "description": "comments"
@@ -51,10 +43,6 @@
     "message": "amafayela",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "Inani lamazwana kulokhu okuthunyelwe",
-    "description": "commentsTooltip"
-  },
   "download_interrupted": {
     "message": "Ukulanda kuphazamisekile.",
     "description": "downloadInterrupted"
@@ -70,10 +58,6 @@
   "comm_error": {
     "message": "Iphutha lokuxhumana.",
     "description": "commError"
-  },
-  "edited_tooltip": {
-    "message": "Izinsuku phakathi kokuthunyelwe nokuhlelelwa kokugcina",
-    "description": "editedTooltip"
   },
   "comment_singular": {
     "message": "amazwana",
@@ -91,12 +75,24 @@
     "message": "Khansela konke",
     "description": "cancelAll"
   },
-  "modified": {
-    "message": "Kushintshiwe",
-    "description": "modified"
+  "download_topic": {
+    "message": "Landa isihloko",
+    "description": "downloadTopic"
   },
-  "after_posting": {
-    "message": "emuva kokuthunyelwe",
-    "description": "after_posting"
+  "scanning": {
+    "message": "Iyaskena…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Iyacindezela…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Ilindile…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Vala",
+    "description": "close"
   }
 }

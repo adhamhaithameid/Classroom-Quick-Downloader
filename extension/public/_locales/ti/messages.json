@@ -23,14 +23,6 @@
     "message": "ኣይተዓወተን።",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "ምውራድ",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "ቅልጡፍ ምውራድ",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "ርእይቶታት",
     "description": "comments"
@@ -54,14 +46,6 @@
   "files": {
     "message": "ፋይላት",
     "description": "files"
-  },
-  "comments_tooltip": {
-    "message": "ብዝሒ ርእይቶታት ኣብዚ ጽሑፍ",
-    "description": "commentsTooltip"
-  },
-  "edited_tooltip": {
-    "message": "Days between posting and the last edit",
-    "description": "editedTooltip"
   },
   "download_interrupted": {
     "message": "ምውራድ ተቋሪጹ።",
@@ -91,6 +75,26 @@
     "message": "Cancel All",
     "description": "cancelAll"
   },
+  "download_topic": {
+    "message": "ነቲ ኣርእስቲ ኣውርድ",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "ይስካን ኣሎ…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "ይጽቅጥ ኣሎ…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "ይጽበ ኣሎ…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "ዕጸው",
+    "description": "close"
+  },
   "download_post": {
     "message": "Download post",
     "description": "downloadPost"
@@ -102,14 +106,6 @@
   "try_again": {
     "message": "Try again",
     "description": "tryAgain"
-  },
-  "modified": {
-    "message": "Modified",
-    "description": "modified"
-  },
-  "after_posting": {
-    "message": "after posting",
-    "description": "after_posting"
   },
   "popup_extension_settings": {
     "message": "Extension Settings",

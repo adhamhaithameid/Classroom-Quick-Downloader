@@ -23,14 +23,6 @@
     "message": "Eșuat.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Descărcați",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Descărcare rapidă",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "comentarii",
     "description": "comments"
@@ -51,10 +43,6 @@
     "message": "fișiere",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "Numărul de comentarii la această postare",
-    "description": "commentsTooltip"
-  },
   "download_interrupted": {
     "message": "Descărcare întreruptă.",
     "description": "downloadInterrupted"
@@ -70,10 +58,6 @@
   "comm_error": {
     "message": "Eroare de comunicare.",
     "description": "commError"
-  },
-  "edited_tooltip": {
-    "message": "Zile între postare și ultima editare",
-    "description": "editedTooltip"
   },
   "comment_singular": {
     "message": "comentarii",
@@ -103,12 +87,24 @@
     "message": "Încearcă din nou",
     "description": "tryAgain"
   },
-  "modified": {
-    "message": "Modificat",
-    "description": "modified"
+  "download_topic": {
+    "message": "Descarcă subiectul",
+    "description": "downloadTopic"
   },
-  "after_posting": {
-    "message": "după publicare",
-    "description": "after_posting"
+  "scanning": {
+    "message": "Se scanează…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Se arhivează…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "În așteptare…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Închide",
+    "description": "close"
   }
 }

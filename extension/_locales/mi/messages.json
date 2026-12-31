@@ -23,14 +23,6 @@
     "message": "I rahua.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Tikiake",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Tikiake tere",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "korero",
     "description": "comments"
@@ -51,10 +43,6 @@
     "message": "kōnae",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "Te maha o nga korero mo tenei panui",
-    "description": "commentsTooltip"
-  },
   "download_interrupted": {
     "message": "Kua haukotia te tikiake.",
     "description": "downloadInterrupted"
@@ -70,10 +58,6 @@
   "comm_error": {
     "message": "Hapa korero.",
     "description": "commError"
-  },
-  "edited_tooltip": {
-    "message": "Ngā rā i waenga i te whakapāhā me te whakatika whakamutunga",
-    "description": "editedTooltip"
   },
   "comment_singular": {
     "message": "korero",
@@ -91,12 +75,24 @@
     "message": "Whakakore katoa",
     "description": "cancelAll"
   },
-  "modified": {
-    "message": "Kua whakarerekētia",
-    "description": "modified"
+  "download_topic": {
+    "message": "Tikiake kaupapa",
+    "description": "downloadTopic"
   },
-  "after_posting": {
-    "message": "i muri i te whakapāhā",
-    "description": "after_posting"
+  "scanning": {
+    "message": "Kei te matawai…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Kei te kōpeke…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Kei te tatari…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Katia",
+    "description": "close"
   }
 }

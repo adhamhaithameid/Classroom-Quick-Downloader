@@ -23,14 +23,6 @@
     "message": "ล้มเหลว",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "ดาวน์โหลด",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "ดาวน์โหลดด่วน",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "ความคิดเห็น",
     "description": "comments"
@@ -51,10 +43,6 @@
     "message": "ไฟล์",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "จำนวนความคิดเห็นในโพสต์นี้",
-    "description": "commentsTooltip"
-  },
   "download_interrupted": {
     "message": "การดาวน์โหลดหยุดชะงัก",
     "description": "downloadInterrupted"
@@ -70,10 +58,6 @@
   "comm_error": {
     "message": "ข้อผิดพลาดในการสื่อสาร",
     "description": "commError"
-  },
-  "edited_tooltip": {
-    "message": "วันระหว่างการโพสต์และการแก้ไขครั้งล่าสุด",
-    "description": "editedTooltip"
   },
   "comment_singular": {
     "message": "ความคิดเห็น",
@@ -103,12 +87,24 @@
     "message": "ลองอีกครั้ง",
     "description": "tryAgain"
   },
-  "modified": {
-    "message": "ถูกแก้ไข",
-    "description": "modified"
+  "download_topic": {
+    "message": "ดาวน์โหลดหัวข้อ",
+    "description": "downloadTopic"
   },
-  "after_posting": {
-    "message": "หลังจากโพสต์",
-    "description": "after_posting"
+  "scanning": {
+    "message": "กำลังสแกน…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "กำลังบีบอัด…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "กำลังรอ…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "ปิด",
+    "description": "close"
   }
 }

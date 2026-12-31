@@ -23,14 +23,6 @@
     "message": "Mislykkedes.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Hent",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Hurtig download",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "kommentarer",
     "description": "comments"
@@ -51,10 +43,6 @@
     "message": "filer",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "Antal kommentarer på dette indlæg",
-    "description": "commentsTooltip"
-  },
   "download_interrupted": {
     "message": "Download afbrudt.",
     "description": "downloadInterrupted"
@@ -70,10 +58,6 @@
   "comm_error": {
     "message": "Kommunikationsfejl.",
     "description": "commError"
-  },
-  "edited_tooltip": {
-    "message": "Dage mellem opslag og sidste redigering",
-    "description": "editedTooltip"
   },
   "comment_singular": {
     "message": "kommentarer",
@@ -103,12 +87,24 @@
     "message": "Prøv igen",
     "description": "tryAgain"
   },
-  "modified": {
-    "message": "Ændret",
-    "description": "modified"
+  "download_topic": {
+    "message": "Download emne",
+    "description": "downloadTopic"
   },
-  "after_posting": {
-    "message": "efter opslag",
-    "description": "after_posting"
+  "scanning": {
+    "message": "Scanner…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Pakker…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Venter…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Luk",
+    "description": "close"
   }
 }

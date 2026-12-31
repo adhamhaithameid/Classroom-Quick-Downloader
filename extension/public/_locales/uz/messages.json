@@ -23,14 +23,6 @@
     "message": "Muvaffaqiyatsiz.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Yuklash",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Tez yuklash",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "sharhlar",
     "description": "comments"
@@ -51,10 +43,6 @@
     "message": "fayllar",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "Ushbu postdagi sharhlar soni",
-    "description": "commentsTooltip"
-  },
   "download_interrupted": {
     "message": "Yuklash to‘xtatildi.",
     "description": "downloadInterrupted"
@@ -70,10 +58,6 @@
   "comm_error": {
     "message": "Aloqa xatosi.",
     "description": "commError"
-  },
-  "edited_tooltip": {
-    "message": "E’lon qilish va oxirgi tahrirlash oralig‘idagi kunlar",
-    "description": "editedTooltip"
   },
   "comment_singular": {
     "message": "sharhlar",
@@ -91,12 +75,24 @@
     "message": "Hammasini bekor qilish",
     "description": "cancelAll"
   },
-  "modified": {
-    "message": "O‘zgartirildi",
-    "description": "modified"
+  "download_topic": {
+    "message": "Mavzuni yuklab olish",
+    "description": "downloadTopic"
   },
-  "after_posting": {
-    "message": "e’lon qilingandan keyin",
-    "description": "after_posting"
+  "scanning": {
+    "message": "Skanerlanmoqda…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Siqilmoqda…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Kutilmoqda…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Yopish",
+    "description": "close"
   }
 }

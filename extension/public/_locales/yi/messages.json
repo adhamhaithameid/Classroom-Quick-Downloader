@@ -23,14 +23,6 @@
     "message": "דורכפאַל.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "אראפקאפיע",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "שנעל אראפקאפיע",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "באַמערקונגען",
     "description": "comments"
@@ -51,10 +43,6 @@
     "message": "טעקעס",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "נומער פון באַמערקונגען אויף דעם פּאָסטן",
-    "description": "commentsTooltip"
-  },
   "download_interrupted": {
     "message": "אראפקאפיע ינטעראַפּטיד.",
     "description": "downloadInterrupted"
@@ -70,10 +58,6 @@
   "comm_error": {
     "message": "קאָמוניקאַציע טעות.",
     "description": "commError"
-  },
-  "edited_tooltip": {
-    "message": "טעג צווישן פּאָסטן און דער לעצטער רעדאַקטירונג",
-    "description": "editedTooltip"
   },
   "comment_singular": {
     "message": "באַמערקונגען",
@@ -91,12 +75,24 @@
     "message": "באָטל מאַכן אַלע",
     "description": "cancelAll"
   },
-  "modified": {
-    "message": "גענדערט",
-    "description": "modified"
+  "download_topic": {
+    "message": "אראפלאדן די טעמע",
+    "description": "downloadTopic"
   },
-  "after_posting": {
-    "message": "נאָך פּאָסטן",
-    "description": "after_posting"
+  "scanning": {
+    "message": "סקאנירט…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "קאמפרעסירט…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "ווארט…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "פארמאכן",
+    "description": "close"
   }
 }

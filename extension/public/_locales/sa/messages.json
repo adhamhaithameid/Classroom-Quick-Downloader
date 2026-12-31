@@ -23,14 +23,6 @@
     "message": "विफलम्।",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "अवतारयतु",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "शीघ्रं अवतारणम्",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "टिप्पण्यः",
     "description": "comments"
@@ -54,14 +46,6 @@
   "files": {
     "message": "संचिकाः",
     "description": "files"
-  },
-  "comments_tooltip": {
-    "message": "अस्मिन् प्रकाशने टिप्पणीनां संख्या",
-    "description": "commentsTooltip"
-  },
-  "edited_tooltip": {
-    "message": "प्रकाशनस्य अन्तिमसम्पादनस्य च मध्ये दिनानि",
-    "description": "editedTooltip"
   },
   "download_interrupted": {
     "message": "अवतारणं विच्छिन्नम्।",
@@ -91,12 +75,24 @@
     "message": "सर्वाणि निरस्तुम्",
     "description": "cancelAll"
   },
-  "modified": {
-    "message": "परिवर्तितम्",
-    "description": "modified"
+  "download_topic": {
+    "message": "विषयम् अवारोपयतु",
+    "description": "downloadTopic"
   },
-  "after_posting": {
-    "message": "प्रकाशनानन्तरम्",
-    "description": "after_posting"
+  "scanning": {
+    "message": "परीक्षते…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "सम्पीडयति…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "प्रतीक्षते…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "पिधातु",
+    "description": "close"
   }
 }

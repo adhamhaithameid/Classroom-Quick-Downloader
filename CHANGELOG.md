@@ -4,7 +4,7 @@ This is the main engineering changelog for Classroom Quick Downloader.
 It focuses on meaningful product, reliability, security, and architecture changes instead of raw commit history.
 
 ## Versioning Notes
-- Current extension release line: `1.9.28`
+- Current extension release line: `1.9.33`
 - `1.9.25` and `1.9.26` describe parts of the 1.9.24 build in smaller steps. The stores got 1.9.24 and then 1.9.27.
 - The `1.8.0`→`1.8.7` ladder below materializes the post-1.8.0 work as 0.0.1 steps anchored to commit dates; the `1.5.6`→`1.8.0` ladder remains the internal history of the 1.5→1.8 line: every point version is anchored to the commit record and file-change dates of its window; patches never reach `.10` — the next minor takes over (`1.6.9` → `1.7.0`, `1.7.9` → `1.8.0`, `1.8.9` → `1.9.0` when the Free-completion milestone ships)
 - Planned next engine milestone: post-1.6 acquisition strategy wiring (API download tier behind the consent gate)
@@ -12,6 +12,45 @@ It focuses on meaningful product, reliability, security, and architecture change
 - The versions before `1.0.0` are in one list at the end, and not in the changelog for users
 
 ## [Unreleased]
+
+## [1.9.33] - 2026-12-31
+
+### Fixed
+- A file in a zip continues where its connection stopped, with a range request. It started again from zero before, so a large file could never finish on a weak line. A file that ends too early is not saved.
+- When the connection breaks while a class is read, the page is opened again, up to four times. A post that Google did not show is in the list with its title.
+- After a broken connection, a file was not tried with the other accounts.
+
+## [1.9.32] - 2026-12-31
+
+### Changed
+- On a phone, a flag is a label on the top edge of the post ("Edited", "2 comments"). It was cut off by the edge of the screen.
+- On a phone, a download button is an icon with the number of files, 44px high, in the same colors as on a computer. All buttons of a list stand in one column.
+
+## [1.9.31] - 2026-12-31
+
+### Added
+- "Download topic" on each topic of Classwork: one zip with a folder per post (`src/v2/render/page/topic-download.ts`). When all files are known, nothing is read again.
+
+### Changed
+- A flag in a Classwork row is a tag beside the title or the date, not a badge on the icon of the post (#1055).
+
+## [1.9.30] - 2026-12-31
+
+### Added
+- A panel shows what "Download all" does: scanning, downloading or zipping, and every file of the queue with its state. It stays on other pages of Classroom, and it can cancel (`src/v2/render/page/run-panel.ts`). When files are missing it stays open, with their names and links.
+- Runs wait in line: a second click for another class starts when the first one ends (`src/v2/render/page/class-run.ts`).
+- The words for the steps, in all 147 languages. A language without them fails the tests.
+
+## [1.9.29] - 2026-12-31
+
+### Changed
+- "Download post" starts its files 50 ms apart, not 1 s. The engine starts a file every 150 ms, not 400 ms, and still loads 3 at once. A zip loads 5 at once.
+- Six words that nothing used are gone from the 147 languages. They were in four content scripts.
+
+### Fixed
+- A file that fails because of the connection, or because Google is busy, gets a second round when the other files are done. A test gives 40 files random faults and expects all of them.
+- A file that never answered was tried with all 5 accounts and held a zip for up to 7 minutes.
+- A file that the teacher locked got the wrong reason ("sign in"). It has its own reason now. The extension asks Drive for its error pages in English, so this works in every language.
 
 ## [1.9.28] - 2026-12-31
 

@@ -23,14 +23,6 @@
     "message": "Échec.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Télécharger",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Téléchargement rapide",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "commentaires",
     "description": "comments"
@@ -51,10 +43,6 @@
     "message": "fichiers",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "Nombre de commentaires sur ce post",
-    "description": "commentsTooltip"
-  },
   "download_interrupted": {
     "message": "Téléchargement interrompu.",
     "description": "downloadInterrupted"
@@ -70,10 +58,6 @@
   "comm_error": {
     "message": "Erreur de communication.",
     "description": "commError"
-  },
-  "edited_tooltip": {
-    "message": "Jours entre la publication et la dernière modification",
-    "description": "editedTooltip"
   },
   "comment_singular": {
     "message": "commentaire",
@@ -103,12 +87,24 @@
     "message": "Réessayer",
     "description": "tryAgain"
   },
-  "modified": {
-    "message": "Modifié",
-    "description": "modified"
+  "download_topic": {
+    "message": "Télécharger le thème",
+    "description": "downloadTopic"
   },
-  "after_posting": {
-    "message": "après la publication",
-    "description": "after_posting"
+  "scanning": {
+    "message": "Analyse…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Compression…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "En attente…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Fermer",
+    "description": "close"
   }
 }

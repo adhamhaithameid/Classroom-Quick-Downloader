@@ -23,14 +23,6 @@
     "message": "Janiw apakatkänti.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Apakataña",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Jak'a apakataña",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "aruskipawinaka",
     "description": "comments"
@@ -54,14 +46,6 @@
   "files": {
     "message": "archivonaka",
     "description": "files"
-  },
-  "comments_tooltip": {
-    "message": "Qawqha aruskipawinakasa aka qillqatana",
-    "description": "commentsTooltip"
-  },
-  "edited_tooltip": {
-    "message": "Qillqt'añataki ukat askichañataki jak'äwi",
-    "description": "editedTooltip"
   },
   "download_interrupted": {
     "message": "Apakataña jaytjatawa.",
@@ -91,12 +75,24 @@
     "message": "Taqpach jan sa",
     "description": "cancelAll"
   },
-  "modified": {
-    "message": "Mayjt'ayata",
-    "description": "modified"
+  "download_topic": {
+    "message": "P'iqi arsu apaqaña",
+    "description": "downloadTopic"
   },
-  "after_posting": {
-    "message": "qalltaña ukat pusi",
-    "description": "after_posting"
+  "scanning": {
+    "message": "Uñakipaski…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Q'ipthapiski…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Suyaski…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Jist'antaña",
+    "description": "close"
   }
 }

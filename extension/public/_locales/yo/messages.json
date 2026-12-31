@@ -23,14 +23,6 @@
     "message": "O kuna.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Ṣe igbasilẹ",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Igbasilẹ iyara",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "awọn asọye",
     "description": "comments"
@@ -51,10 +43,6 @@
     "message": "awọn faili",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "Nọmba awọn asọye lori ifiweranṣẹ yii",
-    "description": "commentsTooltip"
-  },
   "download_interrupted": {
     "message": "Igbasilẹ ti daduro.",
     "description": "downloadInterrupted"
@@ -70,10 +58,6 @@
   "comm_error": {
     "message": "Aṣiṣe ibaraẹnisọrọ.",
     "description": "commError"
-  },
-  "edited_tooltip": {
-    "message": "Àwọn ọjọ́ láàrín ìfiwéré àti àtúnṣe ìgbẹ̀yìn",
-    "description": "editedTooltip"
   },
   "comment_singular": {
     "message": "awọn asọye",
@@ -91,12 +75,24 @@
     "message": "Fagilé gbogbo rẹ̀",
     "description": "cancelAll"
   },
-  "modified": {
-    "message": "Ti yí padà",
-    "description": "modified"
+  "download_topic": {
+    "message": "Ṣe ìgbàsílẹ̀ àkòrí",
+    "description": "downloadTopic"
   },
-  "after_posting": {
-    "message": "lẹ́yìn ìfiwéré",
-    "description": "after_posting"
+  "scanning": {
+    "message": "Ń ṣàyẹ̀wò…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Ń dì í…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Ń dúró…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Pa dé",
+    "description": "close"
   }
 }

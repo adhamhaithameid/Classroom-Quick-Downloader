@@ -23,14 +23,6 @@
     "message": "失敗しました。",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "ダウンロード",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "クイックダウンロード",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "件のコメント",
     "description": "comments"
@@ -50,14 +42,6 @@
   "files": {
     "message": "ファイル",
     "description": "files"
-  },
-  "comments_tooltip": {
-    "message": "この投稿へのコメント数",
-    "description": "commentsTooltip"
-  },
-  "edited_tooltip": {
-    "message": "投稿から最終編集までの日数",
-    "description": "editedTooltip"
   },
   "download_interrupted": {
     "message": "ダウンロードが中断されました。",
@@ -103,12 +87,24 @@
     "message": "再試行",
     "description": "tryAgain"
   },
-  "modified": {
-    "message": "変更済み",
-    "description": "modified"
+  "download_topic": {
+    "message": "トピックをダウンロード",
+    "description": "downloadTopic"
   },
-  "after_posting": {
-    "message": "投稿後",
-    "description": "after_posting"
+  "scanning": {
+    "message": "スキャン中…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "圧縮中…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "待機中…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "閉じる",
+    "description": "close"
   }
 }

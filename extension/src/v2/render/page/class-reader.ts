@@ -71,23 +71,27 @@ const isLoading = (doc: Document): boolean => [...doc.querySelectorAll<HTMLEleme
  * When the last answer of Google came, and how long to wait for one more: an
  * answer can start the next question, and a slow connection needs more time.
  */
-function answers(doc: Document): { last: number; patience: number } {
+function answers(doc: Document): { last: number; patience: number; isBroken: boolean } {
   const clock = doc.defaultView?.performance;
   let last = 0;
   let slowest = 0;
-  for (const { responseEnd, duration, initiatorType } of (clock?.getEntriesByType?.('resource') ?? []) as PerformanceResourceTiming[]) {
+  let isBroken = false;
+  for (const { responseEnd, duration, initiatorType, responseStatus, name } of (clock?.getEntriesByType?.('resource') ?? []) as PerformanceResourceTiming[]) {
     if (initiatorType !== 'xmlhttprequest' && initiatorType !== 'fetch') continue;
     last = Math.max(last, responseEnd);
     slowest = Math.max(slowest, duration);
+    // Classroom itself did not answer. (Old browsers do not say it: undefined.)
+    if ((responseStatus === 0 || responseStatus >= 500) && name.startsWith(location.origin)) isBroken = true;
   }
-  return { last: last && clock!.timeOrigin + last, patience: Math.max(CALM_MS, Math.min(slowest * 1.5, ROW_LIMIT_MS / 2)) };
+  return { last: last && clock!.timeOrigin + last, patience: Math.max(CALM_MS, Math.min(slowest * 1.5, ROW_LIMIT_MS / 2)), isBroken };
 }
 
 /**
  * A page of Classroom behind the real one. It has a real size, because Google
  * loads by what is in view, and it is inert, so it can never take the focus.
+ * Null: the page did not load. `empty`: it loaded, and the class has no posts.
  */
-async function withFrame<T>(url: string, ready: string, signal: AbortSignal, read: (doc: Document) => Promise<T>): Promise<T | null> {
+async function withFrame<T>(url: string, ready: string, signal: AbortSignal, empty: T, read: (doc: Document) => Promise<T>): Promise<T | null> {
   const frame = document.createElement('iframe');
   frame.setAttribute('data-cqd-injected', 'true');
   frame.setAttribute('aria-hidden', 'true');
@@ -114,7 +118,8 @@ async function withFrame<T>(url: string, ready: string, signal: AbortSignal, rea
       LOAD_MS,
       signal,
     );
-    return found && frame.contentDocument?.querySelector(ready) ? await read(frame.contentDocument) : null;
+    if (!found) return null;
+    return frame.contentDocument?.querySelector(ready) ? await read(frame.contentDocument) : empty;
   } finally {
     keepFocus.stop();
     frame.remove();
@@ -177,12 +182,18 @@ const rowsOf = (doc: Document, topic?: string): HTMLElement[] => [...partOf(doc,
 /** Google adds the part under the header when the row opens. */
 const isFilled = (row: HTMLElement): boolean => [...row.children].slice(1).some((part) => (part.textContent ?? '').trim() !== '');
 
+const titleOf = (row: HTMLElement): string => toggleOf(row)?.getAttribute('aria-label')?.trim() ?? '';
+
 function open(row: HTMLElement): void {
   const toggle = toggleOf(row);
   // What can not take the focus does not take it from the user.
   toggle?.removeAttribute('tabindex');
   toggle?.click();
 }
+
+/** A connection can break while a page loads: open the page again, this many times. */
+const PASSES = 4;
+const NEXT_PASS_MS = 1500;
 
 export interface ReadOptions {
   /** Posts that are known already. */
@@ -212,6 +223,8 @@ class RowReader {
   private readonly known = new Set<HTMLElement>();
   private readonly opened = new Map<HTMLElement, OpenRow>();
   private changedAt = Date.now();
+  /** Rows that gave no sure answer, because the connection broke. */
+  readonly doubtful: HTMLElement[] = [];
   /** When the last new row came. */
   listChangedAt = Date.now();
 
@@ -269,9 +282,13 @@ class RowReader {
     for (const [row, seen] of this.opened) {
       if (!this.isReady(row, seen, isCalm)) continue;
       this.opened.delete(row);
-      // An empty row is not a row without files: say nothing about it.
-      if (!isFilled(row)) continue;
-      posts.push({ id: postIdOf(row)!, title: toggleOf(row)?.getAttribute('aria-label')?.trim() ?? '', files: filesIn(row), state: readState(row) });
+      const files = filesIn(row);
+      // An empty row is not a row without files. Neither is one whose files did not load.
+      if (!isFilled(row) || (files.length === 0 && answers(this.doc).isBroken)) {
+        this.doubtful.push(row);
+        continue;
+      }
+      posts.push({ id: postIdOf(row)!, title: titleOf(row), files, state: readState(row) });
     }
     return posts;
   }
@@ -300,9 +317,35 @@ class RowReader {
   }
 }
 
+export interface ClassworkRead {
+  posts: ReadPost[];
+  /** Posts that Google did not show after several passes. */
+  unread: Array<{ id: string; title: string }>;
+}
+
 /** Read the Classwork page: all rows, or only the ones that `options` names. */
-export async function readClasswork(url: string, signal: AbortSignal, options: ReadOptions = {}): Promise<ReadPost[]> {
-  const posts = await withFrame(url, ROW, signal, async (doc) => {
+export async function readClasswork(url: string, signal: AbortSignal, options: ReadOptions = {}): Promise<ClassworkRead> {
+  const posts: ReadPost[] = [];
+  const skip = new Set(options.skip);
+  let unread: ClassworkRead['unread'] = [];
+  for (let pass = 1; pass <= PASSES; pass += 1) {
+    if (pass > 1) await wait(NEXT_PASS_MS);
+    const read = await readPage(url, signal, { ...options, skip });
+    if (!read) continue;
+    posts.push(...read.posts);
+    for (const { id } of read.posts) skip.add(id);
+    // The page loads, and these rows still say nothing: more passes will not help.
+    const isStuck = pass > 1 && read.posts.length === 0 && read.unread.length === unread.length;
+    unread = read.unread;
+    if (unread.length === 0 || isStuck) return { posts, unread };
+  }
+  // The page never loaded: that is not a class without posts.
+  if (posts.length === 0 && unread.length === 0) throw new Error('Classwork did not load');
+  return { posts, unread };
+}
+
+function readPage(url: string, signal: AbortSignal, options: ReadOptions): Promise<ClassworkRead | null> {
+  return withFrame<ClassworkRead>(url, ROW, signal, { posts: [], unread: [] }, async (doc) => {
     const reader = new RowReader(doc, options);
     const all: ReadPost[] = [];
     /** The last click on "View more". */
@@ -322,17 +365,18 @@ export async function readClasswork(url: string, signal: AbortSignal, options: R
         const more = moreAt > reader.listChangedAt ? [] : moreButtons(doc, options.topic);
         for (const button of more) button.click();
         if (more.length > 0) moreAt = Date.now();
-        else if (reader.isIdle && !isLoading(doc)) return all;
+        else if (reader.isIdle && !isLoading(doc)) {
+          return { posts: all, unread: reader.doubtful.map((row) => ({ id: postIdOf(row)!, title: titleOf(row) })) };
+        }
       }
       await wait(reader.isBusyOpening ? 0 : POLL_MS);
     }
   });
-  return posts ?? [];
 }
 
 /** Read every post of the Stream, down to the first one of the class. */
 export async function readStream(url: string, signal: AbortSignal, onFiles: (count: number) => void = () => undefined): Promise<ReadPost[]> {
-  const files = await withFrame(url, POST, signal, async (doc) => {
+  const readAll = async (doc: Document): Promise<KnownFile[]> => {
     const count = (): number => doc.querySelectorAll(POST).length;
     for (;;) {
       const before = count();
@@ -362,6 +406,11 @@ export async function readStream(url: string, signal: AbortSignal, onFiles: (cou
       signal,
     );
     return filesIn(doc);
-  });
-  return files ? [{ id: 'stream', title: 'Stream', files, state: null }] : [];
+  };
+  for (let pass = 1; pass <= PASSES; pass += 1) {
+    if (pass > 1) await wait(NEXT_PASS_MS);
+    const files = await withFrame(url, POST, signal, [], readAll);
+    if (files) return files.length > 0 ? [{ id: 'stream', title: 'Stream', files, state: null }] : [];
+  }
+  throw new Error('the Stream did not load');
 }

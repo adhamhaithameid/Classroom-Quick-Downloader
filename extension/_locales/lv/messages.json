@@ -23,14 +23,6 @@
     "message": "Neizdevās.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Lejupielādēt",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Ātrā lejupielāde",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "komentāri",
     "description": "comments"
@@ -51,10 +43,6 @@
     "message": "faili",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "Komentāru skaits par šo ziņu",
-    "description": "commentsTooltip"
-  },
   "download_interrupted": {
     "message": "Lejupielāde pārtraukta.",
     "description": "downloadInterrupted"
@@ -70,10 +58,6 @@
   "comm_error": {
     "message": "Saziņas kļūda.",
     "description": "commError"
-  },
-  "edited_tooltip": {
-    "message": "Dienas starp publicēšanu un pēdējo rediģēšanu",
-    "description": "editedTooltip"
   },
   "comment_singular": {
     "message": "komentāri",
@@ -91,12 +75,24 @@
     "message": "Atcelt visu",
     "description": "cancelAll"
   },
-  "modified": {
-    "message": "Mainīts",
-    "description": "modified"
+  "download_topic": {
+    "message": "Lejupielādēt tēmu",
+    "description": "downloadTopic"
   },
-  "after_posting": {
-    "message": "pēc publicēšanas",
-    "description": "after_posting"
+  "scanning": {
+    "message": "Notiek skenēšana…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Notiek arhivēšana…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Gaida…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Aizvērt",
+    "description": "close"
   }
 }

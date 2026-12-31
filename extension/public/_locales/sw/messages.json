@@ -23,14 +23,6 @@
     "message": "Imeshindwa.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Pakua",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Pakua haraka",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "maoni",
     "description": "comments"
@@ -51,10 +43,6 @@
     "message": "faili",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "Idadi ya maoni kwenye chapisho hili",
-    "description": "commentsTooltip"
-  },
   "download_interrupted": {
     "message": "Upakuaji umekatizwa.",
     "description": "downloadInterrupted"
@@ -70,10 +58,6 @@
   "comm_error": {
     "message": "Hitilafu ya mawasiliano.",
     "description": "commError"
-  },
-  "edited_tooltip": {
-    "message": "Siku kati ya kuchapisha na kuhariri kwa mwisho",
-    "description": "editedTooltip"
   },
   "comment_singular": {
     "message": "maoni",
@@ -91,12 +75,24 @@
     "message": "Ghairi zote",
     "description": "cancelAll"
   },
-  "modified": {
-    "message": "Imebadilishwa",
-    "description": "modified"
+  "download_topic": {
+    "message": "Pakua mada",
+    "description": "downloadTopic"
   },
-  "after_posting": {
-    "message": "baada ya kuchapisha",
-    "description": "after_posting"
+  "scanning": {
+    "message": "Inachanganua…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Inabana…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Inasubiri…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Funga",
+    "description": "close"
   }
 }

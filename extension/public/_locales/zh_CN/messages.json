@@ -23,14 +23,6 @@
     "message": "下载失败",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "下载",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "快速下载",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "条评论",
     "description": "comments"
@@ -50,10 +42,6 @@
   "files": {
     "message": "文件",
     "description": "files"
-  },
-  "comments_tooltip": {
-    "message": "此帖子的评论数",
-    "description": "commentsTooltip"
   },
   "download_interrupted": {
     "message": "下载中断。",
@@ -95,20 +83,28 @@
     "message": "重试",
     "description": "tryAgain"
   },
-  "modified": {
-    "message": "已修改",
-    "description": "modified"
+  "download_topic": {
+    "message": "下载主题",
+    "description": "downloadTopic"
   },
-  "after_posting": {
-    "message": "发布后",
-    "description": "after_posting"
+  "scanning": {
+    "message": "正在扫描…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "正在压缩…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "等待中…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "关闭",
+    "description": "close"
   },
   "comment_singular": {
     "message": "条评论",
     "description": "commentSingular"
-  },
-  "edited_tooltip": {
-    "message": "发布到最后一次编辑的天数",
-    "description": "editedTooltip"
   }
 }

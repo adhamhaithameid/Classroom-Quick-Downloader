@@ -23,14 +23,6 @@
     "message": "Falli.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Niżżel",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Niżżel malajr",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "kummenti",
     "description": "comments"
@@ -51,10 +43,6 @@
     "message": "fajls",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "Numru ta' kummenti fuq din il-kariga",
-    "description": "commentsTooltip"
-  },
   "download_interrupted": {
     "message": "Tniżżil interrott.",
     "description": "downloadInterrupted"
@@ -70,10 +58,6 @@
   "comm_error": {
     "message": "Żball fil-komunikazzjoni.",
     "description": "commError"
-  },
-  "edited_tooltip": {
-    "message": "Jiem bejn l-ippubblikar u l-aħħar editja",
-    "description": "editedTooltip"
   },
   "comment_singular": {
     "message": "kummenti",
@@ -91,12 +75,24 @@
     "message": "Ikkanċella kollox",
     "description": "cancelAll"
   },
-  "modified": {
-    "message": "Modifikat",
-    "description": "modified"
+  "download_topic": {
+    "message": "Niżżel is-suġġett",
+    "description": "downloadTopic"
   },
-  "after_posting": {
-    "message": "wara l-ippubblikar",
-    "description": "after_posting"
+  "scanning": {
+    "message": "Qed jiskennja…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Qed jikkompressa…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Qed jistenna…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Agħlaq",
+    "description": "close"
   }
 }

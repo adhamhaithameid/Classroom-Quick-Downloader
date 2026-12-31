@@ -6,9 +6,13 @@
  * The state is Google's own word, copied from the open row, so it is right in
  * every language. A closed row does not hold it: the class reader reads it in
  * a hidden frame (class-reader.ts). No class name of Google is used: they change.
+ *
+ * A row also shows its flags here, as tags in the same line. The badge of the
+ * flag renderer has no place in a row: it stood on the icon of the post.
  */
 import { GOOGLE_POST_ATTR, postIdOf } from '../../../detect/structure/post-root';
 import { measureAgain } from '../../../ui/download-button/header-place';
+import { commentsLabel, uiText } from '../ui-text';
 import { dayWords, readDue, timeLeft, urgencyOf, type Due } from './due-date';
 
 export type Tone = 'good' | 'bad' | 'late' | 'plain';
@@ -117,6 +121,25 @@ function isOpenWork(row: Element, { text, tone }: WorkState): boolean {
 /** Turned in, graded or missing: there is no deadline to wait for. */
 const isOver = ({ text, tone }: WorkState): boolean => tone !== 'plain' || /^(graded|returned)$/i.test(text);
 
+/** The flags of a row, as tags: how many comments, and the pen of an edited post. */
+function flagTags(row: Element): HTMLElement[] {
+  const badge = row.querySelector('.cqd-flag');
+  if (!badge) return [];
+  return (['comment', 'edited'] as const).flatMap((kind) => {
+    const part = badge.classList.contains('cqd-both-badge')
+      ? badge.querySelector(`.cqd-both-icon-${kind}`)?.parentElement
+      : badge.classList.contains(`cqd-${kind}-badge`) && badge;
+    const icon = part && part.querySelector('svg');
+    if (!icon) return [];
+    const count = kind === 'comment' ? (part.querySelector('.cqd-flag-text, .cqd-both-value')?.textContent ?? '') : '';
+    const el = tag(`cqd-flag-tag cqd-flag-${kind}`, '');
+    el.setAttribute('role', 'img');
+    el.setAttribute('aria-label', kind === 'comment' ? commentsLabel(Number(count) || 0) : uiText.edited());
+    el.append(icon.cloneNode(true), count);
+    return [el];
+  });
+}
+
 function tag(className: string, text: string): HTMLElement {
   const el = document.createElement('span');
   el.className = `cqd-mark ${className}`;
@@ -127,8 +150,8 @@ function tag(className: string, text: string): HTMLElement {
 const shown = new WeakMap<Element, string>();
 
 /** Draw the tags after `anchor`, or at the end of its line. False: they were there already, and nothing changed. */
-function draw(anchor: HTMLElement, inLine: boolean, state: WorkState | null, due: Due | null, now: Date, lang: string): boolean {
-  const tags: HTMLElement[] = [];
+function draw(anchor: HTMLElement, inLine: boolean, state: WorkState | null, due: Due | null, now: Date, lang: string, flags: HTMLElement[] = []): boolean {
+  const tags = [...flags];
   if (state) tags.push(tag(`cqd-state-${state.tone}`, state.text));
   if (due) {
     const left = timeLeft(due, now, lang);
@@ -191,7 +214,7 @@ function markRow(row: HTMLElement, options: MarkOptions, now: Date, lang: string
   const state = states.get(id) ?? null;
   const due = state && isOver(state) ? null : readDue(date.data, now, lang);
   highlight(dateEl, options.due ? due : null);
-  const isNew = draw(anchor, isUnderTitle, options.states && state && !isOpenWork(row, state) ? state : null, options.due ? due : null, now, lang);
+  const isNew = draw(anchor, isUnderTitle, options.states && state && !isOpenWork(row, state) ? state : null, options.due ? due : null, now, lang, flagTags(row));
   if (isNew) measureAgain(row);
 }
 
@@ -211,7 +234,7 @@ function markDetails(post: HTMLElement, options: MarkOptions, now: Date, lang: s
 
 /** Bring all tags on the page up to date. True: a clock is running on one. */
 export function markPosts(options: MarkOptions, now = new Date()): boolean {
-  if (!options.due && !options.states) {
+  if (!options.due && !options.states && !document.querySelector(`${ROW} .cqd-flag`)) {
     clearMarks();
     return false;
   }
@@ -244,6 +267,8 @@ const CSS = `
   --bad: #8c1d18; --bad-bg: #fce4e2;
   --warm: #6b3a00; --warm-bg: #ffe8cc;
   --info: #0842a0; --info-bg: #dfeafe;
+  --comment: #6a00ae; --comment-bg: #f2e3ff;
+  --edited: #00555f; --edited-bg: #d5f0f3;
   --plain: #444746; --plain-bg: #e4e7eb;
   display: inline-flex;
   flex: none;
@@ -257,6 +282,8 @@ html[data-cqd-theme="dark"] .${MARKS} {
   --bad: #f9c8c4; --bad-bg: #4f1714;
   --warm: #ffcf99; --warm-bg: #432600;
   --info: #c3d8fd; --info-bg: #12305f;
+  --comment: #e2c4ff; --comment-bg: #3c1558;
+  --edited: #94e6f0; --edited-bg: #073b42;
   --plain: #d5d8d6; --plain-bg: #333537;
 }
 .cqd-mark {
@@ -275,6 +302,11 @@ html[data-cqd-theme="dark"] .${MARKS} {
 .cqd-state-bad, .cqd-due-today { color: var(--bad); background: var(--bad-bg); }
 .cqd-state-late, .cqd-due-soon { color: var(--warm); background: var(--warm-bg); }
 .cqd-due-week { color: var(--info); background: var(--info-bg); }
+.cqd-flag-comment { color: var(--comment); background: var(--comment-bg); }
+.cqd-flag-edited { color: var(--edited); background: var(--edited-bg); }
+.cqd-flag-tag { display: inline-flex; align-items: center; gap: 4px; padding: 0 6px; }
+.cqd-flag-tag svg { flex: none; width: 14px; height: 14px; }
+li:has(.cqd-flag-tag) :is(.cqd-flag, .cqd-overlay-container) { display: none !important; }
 
 [data-${DUE}="today"] { color: #b3261e !important; font-weight: 500; }
 [data-${DUE}="soon"] { color: #8a4b00 !important; font-weight: 500; }
@@ -289,6 +321,8 @@ html[data-cqd-theme="dark"] [data-${DUE}="week"] { color: #a8c7fa !important; }
   li .${MARKS} { margin-inline: 3px 0; gap: 4px; vertical-align: 1px; position: sticky; inset-inline-end: 0; }
   li :has(> .${MARKS}:last-child) { text-overflow: clip !important; }
   li .cqd-mark { height: 18px; padding: 0 5px; border-radius: 5px; font-size: 11px; line-height: 18px; }
+  li .cqd-flag-tag { gap: 3px; padding: 0 4px; }
+  li .cqd-flag-tag svg { width: 12px; height: 12px; }
 }
 @media (forced-colors: active) { .cqd-mark { border: 1px solid CanvasText; line-height: 20px; } }
 `;

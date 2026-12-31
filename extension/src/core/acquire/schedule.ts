@@ -21,7 +21,7 @@ import type { DownloadJob } from '../../contracts/download';
 import { holdsSlot } from './job';
 
 export const DEFAULT_SLOTS = 3;
-export const DEFAULT_START_GAP_MS = 400;
+export const DEFAULT_START_GAP_MS = 150;
 
 export interface ScheduleInput {
   jobs: readonly DownloadJob[];

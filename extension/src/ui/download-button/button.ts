@@ -9,6 +9,7 @@
  * Each scope has its own words, so nobody has to guess how much will download:
  *   file   "Download"                a circle on each file; the word opens on hover
  *   post   "Download post"           on each post with two files or more
+ *   topic  "Download topic"          on each topic of Classwork (a post button for its posts)
  *   page   "Download all"            once, under "Upcoming" (a post button for every post)
  *   class  "Download all classroom"  once, in the class header
  *
@@ -16,13 +17,15 @@
  * cqd-* state classes stay on the button for the engines that look for them.
  */
 
-import { classButtonLabel, filesLabel, pageButtonLabel, postButtonLabel, uiText } from '../../v2/render/ui-text';
+import { classButtonLabel, filesLabel, pageButtonLabel, postButtonLabel, topicButtonLabel, uiText } from '../../v2/render/ui-text';
 import { injectButtonSheet } from './sheet';
 
 export type ButtonScope = 'file' | 'post' | 'class';
 export type ButtonState = 'idle' | 'loading' | 'trying' | 'success' | 'error' | 'cancelled';
 
 export interface StateDetails {
+  /** Post and class only: the step, when it is not "Downloading…". */
+  label?: string;
   /** Why it failed, or what it is doing. */
   message?: string;
   /** Post and class only. */
@@ -79,8 +82,8 @@ export interface ButtonOptions {
   /** Number of files (scopes 'post' and 'class'). */
   count?: number;
   dark?: boolean;
-  /** Scope 'post', for every post on the page: "Download all". */
-  wholePage?: boolean;
+  /** Scope 'post', for more than one post: "Download all" or "Download topic". */
+  covers?: 'page' | 'topic';
 }
 
 /** Build a button in its idle state. The caller adds its own data and clicks. */
@@ -90,7 +93,7 @@ export function createDownloadButton(scope: ButtonScope, options: ButtonOptions 
   if (options.name) button.dataset.cqdName = options.name;
   if (options.count !== undefined) button.dataset.cqdGroupCount = String(options.count);
   if (options.dark) button.classList.add('cqd-theme-dark');
-  if (options.wholePage) button.dataset.cqdWholePage = 'true';
+  if (options.covers) button.dataset.cqdCovers = options.covers;
   setDownloadButtonState(button, 'idle');
   return button;
 }
@@ -170,7 +173,8 @@ function fileWords(state: ButtonState, details: StateDetails): Words {
 }
 
 function idleLabel(button: HTMLElement): string {
-  if (button.dataset.cqdWholePage) return pageButtonLabel();
+  if (button.dataset.cqdCovers === 'page') return pageButtonLabel();
+  if (button.dataset.cqdCovers === 'topic') return topicButtonLabel();
   return scopeOf(button) === 'class' ? classButtonLabel() : postButtonLabel();
 }
 
@@ -187,7 +191,7 @@ function groupWords(button: HTMLElement, state: ButtonState, details: StateDetai
       };
     case 'loading':
     case 'trying':
-      return { label: uiText.downloading(), sub: details.message ?? progress };
+      return { label: details.label ?? uiText.downloading(), sub: details.message ?? progress };
     case 'cancelled':
       return { label: uiText.cancelled(), sub: details.message ?? '' };
     case 'success':
@@ -212,7 +216,7 @@ export function setDownloadButtonState(
   const scope = scopeOf(button);
   const previous = getDownloadButtonState(button);
   if (scope === 'file' && FINISHED.has(previous) && state !== 'idle') return;
-  const shown = `${state}|${details.message ?? ''}|${details.done ?? ''}|${details.failed ?? ''}|${details.total ?? ''}|${button.dataset.cqdGroupCount ?? ''}`;
+  const shown = `${state}|${details.label ?? ''}|${details.message ?? ''}|${details.done ?? ''}|${details.failed ?? ''}|${details.total ?? ''}|${button.dataset.cqdGroupCount ?? ''}`;
   if (lastShown.get(button) === shown) return;
   lastShown.set(button, shown);
 

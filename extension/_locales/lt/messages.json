@@ -23,14 +23,6 @@
     "message": "Nepavyko.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Atsisiųsti",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Greitas atsisiuntimas",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "komentarai",
     "description": "comments"
@@ -51,10 +43,6 @@
     "message": "failai",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "Komentarų skaičius šiame įraše",
-    "description": "commentsTooltip"
-  },
   "download_interrupted": {
     "message": "Atsisiuntimas pertrauktas.",
     "description": "downloadInterrupted"
@@ -70,10 +58,6 @@
   "comm_error": {
     "message": "Ryšio klaida.",
     "description": "commError"
-  },
-  "edited_tooltip": {
-    "message": "Dienos nuo paskelbimo iki paskutinio redagavimo",
-    "description": "editedTooltip"
   },
   "comment_singular": {
     "message": "komentarai",
@@ -91,12 +75,24 @@
     "message": "Atšaukti viską",
     "description": "cancelAll"
   },
-  "modified": {
-    "message": "Pakeista",
-    "description": "modified"
+  "download_topic": {
+    "message": "Atsisiųsti temą",
+    "description": "downloadTopic"
   },
-  "after_posting": {
-    "message": "po paskelbimo",
-    "description": "after_posting"
+  "scanning": {
+    "message": "Nuskaitoma…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Glaudinama…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Laukiama…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Uždaryti",
+    "description": "close"
   }
 }

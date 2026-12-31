@@ -23,14 +23,6 @@
     "message": "Nenten nyidayang.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Unduh",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Unduh gelis",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "komentar",
     "description": "comments"
@@ -54,14 +46,6 @@
   "files": {
     "message": "berkas",
     "description": "files"
-  },
-  "comments_tooltip": {
-    "message": "Akeh komentar ring postingan puniki",
-    "description": "commentsTooltip"
-  },
-  "edited_tooltip": {
-    "message": "Rahina riantara kakaostokin miwah uahan pungkuran",
-    "description": "editedTooltip"
   },
   "download_interrupted": {
     "message": "Unduh kapegat.",
@@ -91,12 +75,24 @@
     "message": "Weweh batal makasami",
     "description": "cancelAll"
   },
-  "modified": {
-    "message": "Kaubah",
-    "description": "modified"
+  "download_topic": {
+    "message": "Unduh topik",
+    "description": "downloadTopic"
   },
-  "after_posting": {
-    "message": "sasampun kakaostokin",
-    "description": "after_posting"
+  "scanning": {
+    "message": "Mindai…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Ngompres…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Ngantos…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Tutup",
+    "description": "close"
   }
 }

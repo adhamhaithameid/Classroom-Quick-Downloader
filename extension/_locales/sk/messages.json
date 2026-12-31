@@ -23,14 +23,6 @@
     "message": "Zlyhalo.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Stiahnuť",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Rýchle stiahnutie",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "komentárov",
     "description": "comments"
@@ -51,10 +43,6 @@
     "message": "súbory",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "Počet komentárov k tomuto príspevku",
-    "description": "commentsTooltip"
-  },
   "download_interrupted": {
     "message": "Sťahovanie prerušené.",
     "description": "downloadInterrupted"
@@ -70,10 +58,6 @@
   "comm_error": {
     "message": "Chyba komunikácie.",
     "description": "commError"
-  },
-  "edited_tooltip": {
-    "message": "Dni medzi zverejnením a poslednou úpravou",
-    "description": "editedTooltip"
   },
   "comment_singular": {
     "message": "komentárov",
@@ -103,12 +87,24 @@
     "message": "Skúsiť znova",
     "description": "tryAgain"
   },
-  "modified": {
-    "message": "Zmenené",
-    "description": "modified"
+  "download_topic": {
+    "message": "Stiahnuť tému",
+    "description": "downloadTopic"
   },
-  "after_posting": {
-    "message": "po zverejnení",
-    "description": "after_posting"
+  "scanning": {
+    "message": "Prehľadávanie…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Komprimovanie…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Čakanie…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Zavrieť",
+    "description": "close"
   }
 }

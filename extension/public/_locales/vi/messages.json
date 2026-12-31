@@ -23,14 +23,6 @@
     "message": "Thất bại.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Tải xuống",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Tải xuống nhanh",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "nhận xét",
     "description": "comments"
@@ -51,10 +43,6 @@
     "message": "tệp",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "Số bình luận về bài viết này",
-    "description": "commentsTooltip"
-  },
   "download_interrupted": {
     "message": "Tải xuống bị gián đoạn.",
     "description": "downloadInterrupted"
@@ -70,10 +58,6 @@
   "comm_error": {
     "message": "Lỗi giao tiếp.",
     "description": "commError"
-  },
-  "edited_tooltip": {
-    "message": "Số ngày giữa lần đăng và lần chỉnh sửa cuối cùng",
-    "description": "editedTooltip"
   },
   "comment_singular": {
     "message": "bình luận",
@@ -103,12 +87,24 @@
     "message": "Thử lại",
     "description": "tryAgain"
   },
-  "modified": {
-    "message": "Đã sửa đổi",
-    "description": "modified"
+  "download_topic": {
+    "message": "Tải chủ đề",
+    "description": "downloadTopic"
   },
-  "after_posting": {
-    "message": "sau khi đăng",
-    "description": "after_posting"
+  "scanning": {
+    "message": "Đang quét…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Đang nén…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Đang chờ…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Đóng",
+    "description": "close"
   }
 }

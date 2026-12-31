@@ -23,14 +23,6 @@
     "message": "မအောင်မြင်ပါ။",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "ဒေါင်းလုဒ်",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "အမြန် ဒေါင်းလုဒ်",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "မှတ်ချက်များ",
     "description": "comments"
@@ -51,10 +43,6 @@
     "message": "ဖိုင်များ",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "ဤပို့စ်ရှိ မှတ်ချက်အရေအတွက်",
-    "description": "commentsTooltip"
-  },
   "download_interrupted": {
     "message": "ဒေါင်းလုဒ် ပြတ်တောက်သွားသည်။",
     "description": "downloadInterrupted"
@@ -70,10 +58,6 @@
   "comm_error": {
     "message": "ဆက်သွယ်ရေး အမှား။",
     "description": "commError"
-  },
-  "edited_tooltip": {
-    "message": "ပို့စ်တင်ခြင်းနှင့် နောက်ဆုံး တည်းဖြတ်ခြင်းကြား ရက်များ",
-    "description": "editedTooltip"
   },
   "comment_singular": {
     "message": "မှတ်ချက်များ",
@@ -91,12 +75,24 @@
     "message": "အားလုံး ပယ်ဖျက်",
     "description": "cancelAll"
   },
-  "modified": {
-    "message": "ပြောင်းလဲပြီး",
-    "description": "modified"
+  "download_topic": {
+    "message": "ခေါင်းစဉ်ကို ဒေါင်းလုဒ်လုပ်ရန်",
+    "description": "downloadTopic"
   },
-  "after_posting": {
-    "message": "ပို့စ်တင်ပြီးနောက်",
-    "description": "after_posting"
+  "scanning": {
+    "message": "စကင်ဖတ်နေသည်…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "ဇစ်လုပ်နေသည်…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "စောင့်ဆိုင်းနေသည်…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "ပိတ်ရန်",
+    "description": "close"
   }
 }

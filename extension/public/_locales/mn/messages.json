@@ -23,14 +23,6 @@
     "message": "Амжилтгүй.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Татах",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Хурдан татах",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "сэтгэгдэл",
     "description": "comments"
@@ -51,10 +43,6 @@
     "message": "файлууд",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "Энэ нийтлэл дээрх сэтгэгдлийн тоо",
-    "description": "commentsTooltip"
-  },
   "download_interrupted": {
     "message": "Татаж авалт тасалдлаа.",
     "description": "downloadInterrupted"
@@ -70,10 +58,6 @@
   "comm_error": {
     "message": "Харилцааны алдаа.",
     "description": "commError"
-  },
-  "edited_tooltip": {
-    "message": "Нийтэлсэн ба сүүлчийн засвар хоёрын хоорондох өдрүүд",
-    "description": "editedTooltip"
   },
   "comment_singular": {
     "message": "сэтгэгдэл",
@@ -91,12 +75,24 @@
     "message": "Бүгдийг цуцлах",
     "description": "cancelAll"
   },
-  "modified": {
-    "message": "Өөрчлөгдсөн",
-    "description": "modified"
+  "download_topic": {
+    "message": "Сэдвийг татах",
+    "description": "downloadTopic"
   },
-  "after_posting": {
-    "message": "нийтэлсний дараа",
-    "description": "after_posting"
+  "scanning": {
+    "message": "Скан хийж байна…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Шахаж байна…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Хүлээж байна…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Хаах",
+    "description": "close"
   }
 }

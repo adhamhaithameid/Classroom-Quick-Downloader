@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { scanFormUrl, sortFailurePage } from '../../src/core/acquire/page-sort';
+import { inEnglish, scanFormUrl, sortFailurePage } from '../../src/core/acquire/page-sort';
 
 const SCAN_PAGE = `<html><body><form id="download-form" action="https://drive.usercontent.google.com/download" method="get">
 <input type="hidden" name="id" value="big1"><input type="hidden" name="export" value="download">
@@ -45,5 +45,12 @@ describe('new engine: failure page sorting', () => {
 
   it('retries the same account when the second look got the file', () => {
     expect(sortFailurePage({ status: 200, servedFile: true }).retrySameAccount).toBe(true);
+  });
+
+  it('knows a file that its owner locked, and asks Drive for that page in English', () => {
+    const body = '<p class="uc-error-subcaption">Only the owner and editors can download this file.</p>';
+    expect(sortFailurePage({ status: 200, body })).toEqual({ kind: 'locked', tryNextAccount: true });
+    expect(inEnglish('https://drive.usercontent.google.com/download?id=1&authuser=1')).toBe('https://drive.usercontent.google.com/download?id=1&authuser=1&hl=en');
+    expect(inEnglish('https://docs.google.com/document/d/1/export')).not.toContain('hl=');
   });
 });
