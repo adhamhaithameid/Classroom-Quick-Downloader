@@ -74,5 +74,25 @@
   "cancel_all": {
     "message": "Whakakore katoa",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "Tikiake kaupapa",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Kei te matawai…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Kei te kōpeke…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Kei te tatari…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Katia",
+    "description": "close"
   }
 }

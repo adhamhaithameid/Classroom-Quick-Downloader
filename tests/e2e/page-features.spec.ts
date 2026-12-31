@@ -370,6 +370,26 @@ for (const dir of ['ltr', 'rtl']) {
   });
 }
 
+test('the panel is readable in the dark theme, and full width on a phone', async () => {
+  const page = await open(STREAM_URL, stream(), { copyrightReminderAcknowledged: true, classroomTheme: 'dark' });
+  await page.locator('#cqd-page-download').click();
+  const panel = page.locator('.cqd-run-panel');
+  await expect(panel).toContainText('Scanning');
+  await expect(panel).toHaveClass(/cqd-theme-dark/);
+  await expect(panel.locator('li')).toHaveCount(6, { timeout: 15_000 });
+  await page.waitForTimeout(300);
+  expect(await weakText(page)).toEqual([]);
+  await shot(page, 'panel-dark');
+  await page.setViewportSize({ width: 390, height: 800 });
+  const box = (await panel.boundingBox())!;
+  expect([box.x, box.width]).toEqual([0, 390]);
+  expect(box.y + box.height).toBeCloseTo(800, 0);
+  expect(box.height).toBeLessThanOrEqual(480);
+  await shot(page, 'panel-phone');
+  await panel.getByRole('button', { name: 'Cancel' }).click();
+  await page.close();
+});
+
 test('on a phone the button stands above the posts', async () => {
   const page = await open(STREAM_URL, doc(`<main role="main"><section id="posts">${post('s1', ['alpha'])}</section></main>`));
   await page.setViewportSize({ width: 390, height: 800 });

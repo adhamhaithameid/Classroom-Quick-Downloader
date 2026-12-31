@@ -74,5 +74,25 @@
   "cancel_all": {
     "message": "Kagbuo ihe niile",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "Budata isiokwu",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Na-enyocha…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Na-emechi zip…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Na-eche…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Mechie",
+    "description": "close"
   }
 }

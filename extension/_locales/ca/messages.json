@@ -86,5 +86,25 @@
   "try_again": {
     "message": "Torna-ho a provar",
     "description": "tryAgain"
+  },
+  "download_topic": {
+    "message": "Baixa el tema",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "S'està escanejant…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "S'està comprimint…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "En espera…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Tanca",
+    "description": "close"
   }
 }

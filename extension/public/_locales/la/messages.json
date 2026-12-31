@@ -74,5 +74,25 @@
   "cancel_all": {
     "message": "Omnia irritare",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "Thema extrahere",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Perscrutatur…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Comprimitur…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Exspectat…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Claudere",
+    "description": "close"
   }
 }

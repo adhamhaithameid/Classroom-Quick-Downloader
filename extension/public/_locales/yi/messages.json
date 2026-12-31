@@ -74,5 +74,25 @@
   "cancel_all": {
     "message": "באָטל מאַכן אַלע",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "אראפלאדן די טעמע",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "סקאנירט…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "קאמפרעסירט…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "ווארט…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "פארמאכן",
+    "description": "close"
   }
 }

@@ -86,5 +86,25 @@
   "try_again": {
     "message": "ลองอีกครั้ง",
     "description": "tryAgain"
+  },
+  "download_topic": {
+    "message": "ดาวน์โหลดหัวข้อ",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "กำลังสแกน…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "กำลังบีบอัด…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "กำลังรอ…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "ปิด",
+    "description": "close"
   }
 }

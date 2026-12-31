@@ -74,5 +74,25 @@
   "cancel_all": {
     "message": "ಎಲ್ಲಾ ರದ್ದುಗೊಳಿಸಿ",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "ವಿಷಯ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "ಸ್ಕ್ಯಾನ್ ಮಾಡಲಾಗುತ್ತಿದೆ…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "ಜಿಪ್ ಮಾಡಲಾಗುತ್ತಿದೆ…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "ಕಾಯುತ್ತಿದೆ…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "ಮುಚ್ಚಿ",
+    "description": "close"
   }
 }

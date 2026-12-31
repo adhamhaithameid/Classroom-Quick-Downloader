@@ -9,6 +9,8 @@ import { stopClassData, syncClassData } from '../src/v2/render/page/class-data';
 import * as reader from '../src/v2/render/page/class-reader';
 import { installPageFeatures } from '../src/v2/render/page';
 import { removePageButton, syncPageButton } from '../src/v2/render/page/page-download';
+import { allRuns, cancelRun } from '../src/v2/render/page/class-run';
+import { installRunPanel, uninstallRunPanel } from '../src/v2/render/page/run-panel';
 import { setPhotoZoom } from '../src/v2/render/page/photo-zoom';
 import { clearMarks, isStateLoading, markPosts, readState, setWorkState } from '../src/v2/render/page/post-marks';
 
@@ -34,6 +36,7 @@ afterEach(() => {
   clearMarks();
   stopClassData();
   removePageButton();
+  uninstallRunPanel();
   vi.restoreAllMocks();
   vi.useRealTimers();
   history.replaceState(null, '', '/');
@@ -333,7 +336,6 @@ describe('"Download all"', () => {
   let sent: Array<Record<string, unknown>>;
   let accept: boolean;
   let pressed: (event: object) => void;
-  const handlers = new WeakMap<Element, (event: object) => void>();
   /** The module listens once, for all runs. */
   const hears = new Set<(message: object) => void>();
   const button = (): HTMLButtonElement => document.querySelector<HTMLButtonElement>('#cqd-page-download')!;
@@ -372,10 +374,7 @@ describe('"Download all"', () => {
     });
     const listen = HTMLButtonElement.prototype.addEventListener;
     vi.spyOn(HTMLButtonElement.prototype, 'addEventListener').mockImplementation(function (this: HTMLButtonElement, type: string, listener: EventListenerOrEventListenerObject) {
-      if (type === 'click') {
-        pressed = listener as unknown as typeof pressed;
-        handlers.set(this, pressed);
-      }
+      if (type === 'click' && this.id === 'cqd-page-download') pressed = listener as unknown as typeof pressed;
       listen.call(this, type, listener);
     });
     syncPageButton(true);
@@ -441,6 +440,76 @@ describe('"Download all"', () => {
     expect(sent).toEqual([]);
     expect(button().dataset.state).toBe('error');
     await vi.advanceTimersByTimeAsync(6000);
+  });
+
+  describe('with the panel', () => {
+    const panel = (): HTMLElement | null => document.querySelector('.cqd-run-panel');
+    const part = (name: string): HTMLElement => panel()!.querySelector(`.cqd-run-panel-${name}`)!;
+    const marks = (): string => [...panel()!.querySelectorAll<HTMLElement>('li')].map((li) => li.dataset.mark).join('');
+    const progress = (files: string, step = 'download'): void => {
+      const count = (mark: string): number => files.split(mark).length - 1;
+      tell({ state: 'running', step, done: count('+'), failed: count('!'), total: files.length, files });
+    };
+    beforeEach(() => {
+      vi.stubGlobal('matchMedia', () => ({ matches: false }));
+      installRunPanel();
+    });
+    afterEach(async () => {
+      for (const run of [...allRuns()]) cancelRun(run);
+      await vi.advanceTimersByTimeAsync(6000);
+      vi.unstubAllGlobals();
+    });
+
+    it('says each step, shows every file, and stays on another page', async () => {
+      let answer: (posts: reader.ReadPost[]) => void = () => undefined;
+      vi.mocked(reader.readStream).mockReturnValue(new Promise((resolve) => (answer = resolve)));
+      await click();
+      expect(part('step').textContent).toBe('Scanning…');
+      expect(part('count').textContent).toBe('1 file');
+      expect(part('fold').hidden).toBe(true);
+      answer([{ id: 'stream', title: 'Stream', files: [{ ...file, id: 'F2', name: 'b.pdf' }], state: null }]);
+      await vi.advanceTimersByTimeAsync(10);
+      expect(part('step').textContent).toBe('Downloading…');
+      expect([...panel()!.querySelectorAll('.cqd-run-panel-name')].map((el) => el.textContent)).toEqual(['a.pdf', 'b.pdf']);
+      progress('+>');
+      expect(marks()).toBe('+>');
+      expect(panel()!.querySelectorAll('.cqd-run-panel-said')[1]!.textContent).toBe('Downloading…');
+      syncPageButton(true, '/u/1/w/COURSE/t/all');
+      progress('+!', 'zip');
+      expect(part('step').textContent).toBe('Zipping…');
+      expect(marks()).toBe('+!');
+      panel()!.remove(); // Google clears the page
+      tell({ state: 'saved', done: 1, failed: 1, total: 2 });
+      expect(part('step').textContent).toBe('Downloaded');
+      expect(part('close').getAttribute('aria-label')).toBe('Close');
+      part('close').click();
+      expect(panel()).toBeNull();
+    });
+
+    it('stays open with the names of the missing files until the user closes it', async () => {
+      await click();
+      part('fold').click();
+      progress('L!', 'zip');
+      tell({ state: 'saved', done: 0, failed: 2, total: 2 });
+      await vi.advanceTimersByTimeAsync(60_000);
+      expect(panel()!.dataset.open).toBe('true');
+      expect([...panel()!.querySelectorAll('a')].map((a) => [a.textContent, a.href.includes('/file/d/F')])).toEqual([['a.pdf', true], ['a.pdf', true]]);
+      part('close').click();
+      expect(panel()).toBeNull();
+      expect(button().dataset.state).toBe('idle');
+    });
+
+    it('folds the list, and its cross cancels the run', async () => {
+      await click();
+      expect(panel()!.dataset.open).toBe('true');
+      part('fold').click();
+      expect(panel()!.dataset.open).toBe('false');
+      expect(part('fold').getAttribute('aria-expanded')).toBe('false');
+      part('close').click();
+      expect(sent.at(-1)).toMatchObject({ type: 'CQD_ZIP_CANCEL' });
+      expect(panel()).toBeNull();
+    });
+
   });
 });
 

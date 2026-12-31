@@ -74,5 +74,25 @@
   "cancel_all": {
     "message": "Otkaži sve",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "Preuzmi temu",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Skeniranje…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Pakovanje…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Čekanje…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Zatvori",
+    "description": "close"
   }
 }

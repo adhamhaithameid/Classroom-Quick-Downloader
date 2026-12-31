@@ -86,5 +86,25 @@
   "try_again": {
     "message": "Cuba lagi",
     "description": "tryAgain"
+  },
+  "download_topic": {
+    "message": "Muat turun topik",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Mengimbas…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Memampatkan…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Menunggu…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Tutup",
+    "description": "close"
   }
 }

@@ -74,5 +74,25 @@
   "cancel_all": {
     "message": "सर्व रद्द करा",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "विषय डाउनलोड करा",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "स्कॅन करत आहे…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "झिप करत आहे…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "प्रतीक्षेत…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "बंद करा",
+    "description": "close"
   }
 }

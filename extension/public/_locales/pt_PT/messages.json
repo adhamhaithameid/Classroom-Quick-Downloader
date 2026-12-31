@@ -83,6 +83,26 @@
     "message": "Tentar novamente",
     "description": "tryAgain"
   },
+  "download_topic": {
+    "message": "Transferir tópico",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "A analisar…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "A comprimir…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "A aguardar…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Fechar",
+    "description": "close"
+  },
   "comment_singular": {
     "message": "comentário",
     "description": "commentSingular"

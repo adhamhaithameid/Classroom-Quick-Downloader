@@ -71,6 +71,26 @@
     "message": "Kanselahin lahat",
     "description": "cancelAll"
   },
+  "download_topic": {
+    "message": "I-download ang paksa",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Nag-i-scan…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Zini-zip…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Naghihintay…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Isara",
+    "description": "close"
+  },
   "comment_singular": {
     "message": "komento",
     "description": "commentSingular"

@@ -74,5 +74,25 @@
   "cancel_all": {
     "message": "Kanselleer alles",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "Laai onderwerp af",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Skandeer tans…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Zip tans…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Wag tans…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Maak toe",
+    "description": "close"
   }
 }

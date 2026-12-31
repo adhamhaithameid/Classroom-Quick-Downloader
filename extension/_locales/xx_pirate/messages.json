@@ -83,6 +83,26 @@
     "message": "Download all classroom",
     "description": "downloadClass"
   },
+  "download_topic": {
+    "message": "Download topic",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Scanning…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Zipping…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Waiting…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Close",
+    "description": "close"
+  },
   "try_again": {
     "message": "Try again",
     "description": "tryAgain"

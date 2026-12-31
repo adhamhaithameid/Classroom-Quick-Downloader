@@ -1,40 +1,24 @@
 // filepath: extension/src/v2/render/page/page-download.ts
 /**
  * PAGE DOWNLOAD (#1059): one "Download all" button under the "Upcoming" card of
- * the Stream. It saves every file of the class in one zip: first it reads all
- * of Classwork and the whole Stream in hidden frames (class-reader.ts), then
- * the background fetches the files and packs them (src/zip). It needs
- * no Google permission. After the read, the tab can go to another page.
+ * the Stream. It saves every file of the class in one zip (class-run.ts), and
+ * needs no Google permission. After the read, the tab can go to another page.
  *
  * The card is found by its place: the narrow column beside the posts. A phone
  * has no such column, so the button stands above the posts there.
  */
-import { ZIP_CANCEL, ZIP_PROGRESS, ZIP_START, type ZipFile, type ZipProgress } from '../../../contracts/zip';
 import { GOOGLE_POST_ATTR } from '../../../detect/structure/post-root';
-import { reportProblem } from '../../../problems/report-problem';
-import { askRuntime } from '../../../shared/ask-runtime';
-import { createDownloadButton, isCancelArmed, setDownloadButtonState } from '../../../ui/download-button/button';
+import { createDownloadButton, isCancelArmed } from '../../../ui/download-button/button';
 import { isPageDark } from '../../../ui/theme';
 import { ensureCopyrightReminderAcknowledged } from '../copyright-reminder';
-import { filesLabel } from '../ui-text';
-import { classOf, classworkUrl, keepPosts, knownPosts, streamUrl, type ClassPath } from './class-data';
-import { readClasswork, readStream, type ReadPost } from './class-reader';
+import { classOf, type ClassPath } from './class-data';
+import { addRun, cancelRun, isEnded, onRunChange, runFor, showRun, type Target } from './class-run';
 
 const BUTTON_ID = 'cqd-page-download';
 const STREAM = /\/c\/[^/]+\/?$/;
-/** How long a result stays on the button. */
-const RESULT_MS = 5000;
-
-interface Run {
-  id: string;
-  /** The class it belongs to: another class has a button of its own. */
-  classId: string;
-  stop: AbortController;
-  show: (button: HTMLButtonElement) => void;
-}
 
 let button: HTMLButtonElement | null = null;
-let run: Run | null = null;
+let stopRuns: (() => void) | null = null;
 
 const shownPost = (): HTMLElement | undefined => [...document.querySelectorAll<HTMLElement>(`[${GOOGLE_POST_ATTR}]`)].find((el) => el.offsetWidth > 0);
 
@@ -66,127 +50,48 @@ function lastCard(column: Element): Element {
     : (cards.at(-1) ?? column);
 }
 
-/** One file can be in many posts. It goes into the folder of the first one. */
-export function filesForZip(posts: readonly ReadPost[], account: string): ZipFile[] {
-  const seen = new Set<string>();
-  const user = /\d+/.exec(account)?.[0];
-  return posts.flatMap((post) =>
-    post.files.flatMap((file): ZipFile[] => {
-      if (seen.has(file.id)) return [];
-      seen.add(file.id);
-      const url = new URL(file.url);
-      if (user) url.searchParams.set('authuser', user);
-      return [{ url: url.toString(), name: file.name, folder: post.title }];
-    }),
-  );
-}
-
-function update(current: Run, show: Run['show']): void {
-  if (run !== current) return;
-  current.show = show;
-  if (button?.dataset.cqdClass === current.classId) show(button);
-}
-
-function finish(current: Run, show: Run['show']): void {
-  update(current, show);
-  setTimeout(() => {
-    if (run !== current) return;
-    run = null;
-    if (button) setDownloadButtonState(button, 'idle');
-  }, RESULT_MS);
-}
-
-async function start(where: ClassPath, title: string): Promise<void> {
-  const current: Run = { id: crypto.randomUUID(), classId: where.id, stop: new AbortController(), show: () => undefined };
-  run = current;
-  const { signal } = current.stop;
-  try {
-    const counts = { work: 0, stream: 0 };
-    const reading = (): void => update(current, (el) => setDownloadButtonState(el, 'loading', { message: filesLabel(counts.work + counts.stream), total: 1 }));
-    reading();
-    const known = knownPosts(where);
-    const add = (posts: readonly ReadPost[]): void => {
-      counts.work += posts.reduce((sum, post) => sum + post.files.length, 0);
-      reading();
-    };
-    add(known);
-    const [work, stream] = await Promise.all([
-      readClasswork(classworkUrl(where), signal, {
-        skip: new Set(known.map((post) => post.id)),
-        onPosts: (posts) => {
-          keepPosts(where, posts);
-          add(posts);
-        },
-      }),
-      readStream(streamUrl(where), signal, (count) => {
-        counts.stream = count;
-        reading();
-      }),
-    ]);
-    const files = filesForZip([...known, ...work, ...stream], where.account);
-    if (files.length === 0) {
-      finish(current, (el) => setDownloadButtonState(el, 'error', { message: filesLabel(0) }));
-      return;
-    }
-    update(current, (el) => setDownloadButtonState(el, 'loading', { done: 0, total: files.length }));
-    const accepted = await askRuntime({ type: ZIP_START, id: current.id, title, files });
-    if (accepted !== true) throw new Error('the background did not take the class');
-  } catch (error) {
-    if (signal.aborted) return;
-    reportProblem('page.download-class', error);
-    finish(current, (el) => setDownloadButtonState(el, 'error', { message: '' }));
-  }
-}
-
-function onProgress(message: { type?: string; id?: string; progress?: ZipProgress }): void {
-  if (message?.type !== ZIP_PROGRESS || !run || message.id !== run.id || !message.progress) return;
-  // A message that was on its way when the user cancelled.
-  if (run.stop.signal.aborted) return;
-  const progress = message.progress;
-  switch (progress.state) {
-    case 'running':
-      update(run, (el) => setDownloadButtonState(el, 'loading', progress));
-      break;
-    case 'saved':
-      finish(run, (el) => setDownloadButtonState(el, 'success', progress));
-      break;
-    case 'cancelled':
-      finish(run, (el) => setDownloadButtonState(el, 'cancelled'));
-      break;
-    case 'failed':
-      finish(run, (el) => setDownloadButtonState(el, 'error', { message: '' }));
-  }
-}
-
-function cancel(current: Run): void {
-  current.stop.abort();
-  void askRuntime({ type: ZIP_CANCEL, id: current.id }).catch(() => undefined);
-  finish(current, (el) => setDownloadButtonState(el, 'cancelled'));
-}
-
-async function onClick(event: MouseEvent): Promise<void> {
+/** A click on "Download all" or "Download topic": start, or cancel what runs. */
+export async function onRunClick(event: MouseEvent, button: HTMLButtonElement, target: () => Target | null): Promise<void> {
   // A script on the page must not start the download of a whole class.
-  if (!event.isTrusted || !button) return;
-  if (run) {
-    if (isCancelArmed(button)) cancel(run);
+  if (!event.isTrusted) return;
+  event.stopPropagation();
+  const wanted = target();
+  if (!wanted) return;
+  const run = runFor(wanted.where.id, wanted.topic?.id);
+  if (run && !isEnded(run)) {
+    if (isCancelArmed(button)) cancelRun(run);
     return;
   }
-  const where = classOf(location.pathname);
-  if (!where || !(await ensureCopyrightReminderAcknowledged(button)) || run) return;
-  await start(where, titleOfClass());
+  if (await ensureCopyrightReminderAcknowledged(button)) addRun(wanted);
 }
 
-/** "Biology - Google Classroom" without the last part, which changes with the language. */
-function titleOfClass(): string {
+function targetOfPage(): Target | null {
+  const where = classOf(location.pathname);
+  return where && { where, title: titleOfClass(where) };
+}
+
+function show(): void {
+  if (button) showRun(button, runFor(button.dataset.cqdClass!));
+}
+
+/**
+ * The link to the class in the top bar holds its name and its section. The title
+ * of the browser tab is the second choice: on Classwork it says "Classwork for".
+ */
+export function titleOfClass({ id }: ClassPath): string {
+  for (const link of document.querySelectorAll(`nav a[href$="/c/${CSS.escape(id)}"]`)) {
+    const words = [...link.querySelectorAll('span')].filter((el) => el.childElementCount === 0).map((el) => el.textContent.trim()).filter(Boolean);
+    if (words.length > 0) return words.join(' ');
+  }
   const cut = document.title.lastIndexOf(' - ');
   return cut > 0 ? document.title.slice(0, cut).trim() : '';
 }
 
-let listening = false;
-
 export function removePageButton(): void {
   button?.remove();
   button = null;
+  stopRuns?.();
+  stopRuns = null;
 }
 
 export function syncPageButton(on: boolean, path = location.pathname): void {
@@ -196,21 +101,19 @@ export function syncPageButton(on: boolean, path = location.pathname): void {
     removePageButton();
     return;
   }
-  if (!listening) {
-    listening = true;
-    chrome.runtime.onMessage.addListener(onProgress);
-  }
   if (button?.isConnected && button.dataset.cqdClass === where.id) return;
   removePageButton();
   addStyle();
-  button = createDownloadButton('post', { dark: isPageDark(), wholePage: true });
+  button = createDownloadButton('post', { dark: isPageDark(), covers: 'page' });
   button.id = BUTTON_ID;
   button.dataset.cqdClass = where.id;
   button.setAttribute('data-cqd-injected', 'true');
-  button.addEventListener('click', (event) => void onClick(event));
+  const own = button;
+  button.addEventListener('click', (event) => void onRunClick(event, own, targetOfPage));
   place(button);
   // Google redraws the page often: a run that goes on shows on the new button.
-  if (run?.classId === where.id) run.show(button);
+  stopRuns = onRunChange(show);
+  show();
 }
 
 /** Where the button goes: under the last card beside the posts, or above the posts. */

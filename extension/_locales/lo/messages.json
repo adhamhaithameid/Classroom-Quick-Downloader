@@ -74,5 +74,25 @@
   "cancel_all": {
     "message": "ຍົກເລີກທັງໝົດ",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "ດາວໂຫຼດຫົວຂໍ້",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "ກຳລັງສະແກນ…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "ກຳລັງບີບອັດ…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "ກຳລັງລໍຖ້າ…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "ປິດ",
+    "description": "close"
   }
 }

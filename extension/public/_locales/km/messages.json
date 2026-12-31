@@ -74,5 +74,25 @@
   "cancel_all": {
     "message": "បោះបង់ទាំងអស់",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "ទាញយកប្រធានបទ",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "កំពុងស្កេន…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "កំពុងបង្ហាប់…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "កំពុងរង់ចាំ…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "បិទ",
+    "description": "close"
   }
 }

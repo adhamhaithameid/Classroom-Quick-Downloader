@@ -86,5 +86,25 @@
   "try_again": {
     "message": "আবার চেষ্টা করুন",
     "description": "tryAgain"
+  },
+  "download_topic": {
+    "message": "বিষয় ডাউনলোড করুন",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "স্ক্যান করা হচ্ছে…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "জিপ করা হচ্ছে…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "অপেক্ষা করছে…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "বন্ধ করুন",
+    "description": "close"
   }
 }

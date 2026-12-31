@@ -86,5 +86,25 @@
   "try_again": {
     "message": "ניסיון נוסף",
     "description": "tryAgain"
+  },
+  "download_topic": {
+    "message": "הורדת הנושא",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "סריקה…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "כיווץ…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "בהמתנה…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "סגירה",
+    "description": "close"
   }
 }

@@ -74,5 +74,25 @@
   "cancel_all": {
     "message": "Kansul Ɔl",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "Dawnlod di tɔpik",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "De skan…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "De zip…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "De wet…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Lɔk",
+    "description": "close"
   }
 }

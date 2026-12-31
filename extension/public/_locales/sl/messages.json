@@ -86,5 +86,25 @@
   "try_again": {
     "message": "Poskusi znova",
     "description": "tryAgain"
+  },
+  "download_topic": {
+    "message": "Prenesi temo",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Pregledovanje…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Stiskanje…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Čakanje…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Zapri",
+    "description": "close"
   }
 }

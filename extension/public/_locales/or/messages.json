@@ -74,5 +74,25 @@
   "cancel_all": {
     "message": "ସବୁ ବାତିଲ କରନ୍ତୁ",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "ବିଷୟ ଡାଉନଲୋଡ୍ କରନ୍ତୁ",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "ସ୍କାନ୍ କରାଯାଉଛି…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "ଜିପ୍ କରାଯାଉଛି…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "ଅପେକ୍ଷା କରୁଛି…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "ବନ୍ଦ କରନ୍ତୁ",
+    "description": "close"
   }
 }

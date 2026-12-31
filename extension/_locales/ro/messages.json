@@ -86,5 +86,25 @@
   "try_again": {
     "message": "Încearcă din nou",
     "description": "tryAgain"
+  },
+  "download_topic": {
+    "message": "Descarcă subiectul",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Se scanează…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Se arhivează…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "În așteptare…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Închide",
+    "description": "close"
   }
 }

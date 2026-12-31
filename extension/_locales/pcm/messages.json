@@ -74,5 +74,25 @@
   "cancel_all": {
     "message": "Kansul Evritin",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "Download di topic",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Dey scan…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Dey zip…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Dey wait…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Close am",
+    "description": "close"
   }
 }

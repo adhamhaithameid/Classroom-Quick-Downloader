@@ -74,5 +74,25 @@
   "cancel_all": {
     "message": "Hamısını ləğv et",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "Mövzunu endir",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Skan edilir…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Sıxılır…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Gözləyir…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Bağla",
+    "description": "close"
   }
 }

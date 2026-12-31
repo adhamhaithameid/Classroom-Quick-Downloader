@@ -74,5 +74,25 @@
   "cancel_all": {
     "message": "Annullà tuttu",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "Scaricà u tema",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Analisi…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Cumpressione…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "In attesa…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Chjude",
+    "description": "close"
   }
 }

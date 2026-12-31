@@ -74,5 +74,25 @@
   "cancel_all": {
     "message": "Cancellar toto",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "Discargar thema",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Scannante…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Comprimente…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "In attender…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Clauder",
+    "description": "close"
   }
 }

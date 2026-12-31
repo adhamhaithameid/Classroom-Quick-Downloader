@@ -74,5 +74,25 @@
   "cancel_all": {
     "message": "Kanzura zvose",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "Dhawunirodha musoro",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Iri kuongorora…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Iri kudzvanya…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Yakamirira…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Vhara",
+    "description": "close"
   }
 }

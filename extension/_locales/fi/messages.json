@@ -86,5 +86,25 @@
   "try_again": {
     "message": "Yritä uudelleen",
     "description": "tryAgain"
+  },
+  "download_topic": {
+    "message": "Lataa aihe",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Skannataan…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Pakataan…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Odottaa…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Sulje",
+    "description": "close"
   }
 }

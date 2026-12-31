@@ -86,5 +86,25 @@
   "try_again": {
     "message": "Prøv igjen",
     "description": "tryAgain"
+  },
+  "download_topic": {
+    "message": "Last ned emnet",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Skanner…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Pakker…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Venter…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Lukk",
+    "description": "close"
   }
 }

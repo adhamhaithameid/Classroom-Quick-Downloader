@@ -86,5 +86,25 @@
   "try_again": {
     "message": "Tekrar dene",
     "description": "tryAgain"
+  },
+  "download_topic": {
+    "message": "Konuyu indir",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Taranıyor…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Sıkıştırılıyor…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Bekliyor…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Kapat",
+    "description": "close"
   }
 }

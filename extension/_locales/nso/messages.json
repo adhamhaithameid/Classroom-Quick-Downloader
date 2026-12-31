@@ -75,6 +75,26 @@
     "message": "Cancel All",
     "description": "cancelAll"
   },
+  "download_topic": {
+    "message": "Taonelouta hlogo",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "E a sekena…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "E a gatelela…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "E emetše…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Tswalela",
+    "description": "close"
+  },
   "download_post": {
     "message": "Download post",
     "description": "downloadPost"

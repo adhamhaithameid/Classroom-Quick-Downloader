@@ -74,5 +74,25 @@
   "cancel_all": {
     "message": "Hemûyan betal bike",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "Mijarê daxe",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Tê seh kirin…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Tê pêçan…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Li bendê ye…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Bigire",
+    "description": "close"
   }
 }

@@ -86,5 +86,25 @@
   "try_again": {
     "message": "再試行",
     "description": "tryAgain"
+  },
+  "download_topic": {
+    "message": "トピックをダウンロード",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "スキャン中…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "圧縮中…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "待機中…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "閉じる",
+    "description": "close"
   }
 }

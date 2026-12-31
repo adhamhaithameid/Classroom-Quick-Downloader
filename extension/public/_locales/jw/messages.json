@@ -74,5 +74,25 @@
   "cancel_all": {
     "message": "Batal Kabeh",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "Undhuh topik",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Mindai…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Ngompres…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Ngenteni…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Tutup",
+    "description": "close"
   }
 }

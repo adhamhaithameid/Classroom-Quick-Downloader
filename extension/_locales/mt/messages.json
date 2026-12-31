@@ -74,5 +74,25 @@
   "cancel_all": {
     "message": "Ikkanċella kollox",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "Niżżel is-suġġett",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Qed jiskennja…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Qed jikkompressa…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Qed jistenna…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Agħlaq",
+    "description": "close"
   }
 }

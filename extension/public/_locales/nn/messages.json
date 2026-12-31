@@ -74,5 +74,25 @@
   "cancel_all": {
     "message": "Avbryt alt",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "Last ned emnet",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Skannar…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Pakkar…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Ventar…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Lukk",
+    "description": "close"
   }
 }

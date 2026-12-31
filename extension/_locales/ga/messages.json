@@ -74,5 +74,25 @@
   "cancel_all": {
     "message": "Cealaigh gach rud",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "Íoslódáil an topaic",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Á scanadh…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Á zipeáil…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Ag fanacht…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Dún",
+    "description": "close"
   }
 }

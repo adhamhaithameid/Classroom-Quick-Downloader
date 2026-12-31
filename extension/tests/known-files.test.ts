@@ -4,7 +4,7 @@ import { clearKnownFiles, knownFileNodes, onKnownFiles, setKnownFiles } from '..
 import { EngineV2 } from '../src/engines/v2/engine-v2';
 import { ViewKind } from '../src/engines/types';
 import { classOf, classworkUrl, keepPosts, knownPosts, streamUrl } from '../src/v2/render/page/class-data';
-import { filesForZip } from '../src/v2/render/page/page-download';
+import { filesForZip } from '../src/v2/render/page/class-run';
 
 const url = (id: string): string => `https://drive.google.com/file/d/${id}/view?authuser=1`;
 const ID = 'FILE_ID_LONG_ENOUGH_01';

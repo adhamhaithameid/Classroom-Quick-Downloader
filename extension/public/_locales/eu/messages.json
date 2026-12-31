@@ -74,5 +74,25 @@
   "cancel_all": {
     "message": "Utzi dena",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "Deskargatu gaia",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Eskaneatzen…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Konprimatzen…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Zain…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Itxi",
+    "description": "close"
   }
 }

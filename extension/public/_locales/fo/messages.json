@@ -74,5 +74,25 @@
   "cancel_all": {
     "message": "Angra alt",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "Heinta evnið",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Skannar…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Pakkar…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Bíðar…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Lat aftur",
+    "description": "close"
   }
 }

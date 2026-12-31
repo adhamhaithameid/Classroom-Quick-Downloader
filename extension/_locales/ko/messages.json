@@ -86,5 +86,25 @@
   "try_again": {
     "message": "다시 시도",
     "description": "tryAgain"
+  },
+  "download_topic": {
+    "message": "주제 다운로드",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "검색 중…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "압축 중…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "대기 중…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "닫기",
+    "description": "close"
   }
 }

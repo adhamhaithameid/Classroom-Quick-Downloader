@@ -74,5 +74,25 @@
   "cancel_all": {
     "message": "Fagilé gbogbo rẹ̀",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "Ṣe ìgbàsílẹ̀ àkòrí",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Ń ṣàyẹ̀wò…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Ń dì í…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Ń dúró…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Pa dé",
+    "description": "close"
   }
 }

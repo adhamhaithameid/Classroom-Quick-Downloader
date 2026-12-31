@@ -74,5 +74,25 @@
   "cancel_all": {
     "message": "Anulo të gjitha",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "Shkarko temën",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Po skanohet…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Po ngjeshet…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Në pritje…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Mbyll",
+    "description": "close"
   }
 }

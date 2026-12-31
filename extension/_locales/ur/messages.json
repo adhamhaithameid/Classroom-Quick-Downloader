@@ -86,5 +86,25 @@
   "try_again": {
     "message": "دوبارہ کوشش کریں",
     "description": "tryAgain"
+  },
+  "download_topic": {
+    "message": "موضوع ڈاؤن لوڈ کریں",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "اسکین ہو رہا ہے…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "زپ ہو رہا ہے…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "انتظار میں…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "بند کریں",
+    "description": "close"
   }
 }

@@ -74,5 +74,25 @@
   "cancel_all": {
     "message": "ყველას გაუქმება",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "თემის ჩამოტვირთვა",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "სკანირება…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "შეკუმშვა…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "მოლოდინი…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "დახურვა",
+    "description": "close"
   }
 }

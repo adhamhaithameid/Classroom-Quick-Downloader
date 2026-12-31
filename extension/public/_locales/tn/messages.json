@@ -75,6 +75,26 @@
     "message": "Cancel All",
     "description": "cancelAll"
   },
+  "download_topic": {
+    "message": "Folosa setlhogo",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "E a sekena…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "E a gatelela…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "E letile…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Tswala",
+    "description": "close"
+  },
   "download_post": {
     "message": "Download post",
     "description": "downloadPost"

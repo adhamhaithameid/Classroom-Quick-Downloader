@@ -74,5 +74,25 @@
   "cancel_all": {
     "message": "എല്ലാം റദ്ദാക്കുക",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "വിഷയം ഡൗൺലോഡ് ചെയ്യുക",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "സ്കാൻ ചെയ്യുന്നു…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "സിപ്പ് ചെയ്യുന്നു…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "കാത്തിരിക്കുന്നു…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "അടയ്ക്കുക",
+    "description": "close"
   }
 }

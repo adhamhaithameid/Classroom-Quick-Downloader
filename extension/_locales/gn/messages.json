@@ -74,5 +74,25 @@
   "cancel_all": {
     "message": "Mboguevo opavave",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "Emboguejy temaite",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Ohesa'ỹijo hína…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Omomichĩ hína…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Oha'arõ hína…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Emboty",
+    "description": "close"
   }
 }

@@ -10,6 +10,7 @@ import { stopClassData, syncClassData } from './class-data';
 import { syncPageButton } from './page-download';
 import { setPhotoZoom } from './photo-zoom';
 import { clearMarks, markPosts } from './post-marks';
+import { installRunPanel, uninstallRunPanel } from './run-panel';
 
 /** Google changes the page in bursts: wait for the end of one. */
 const QUIET_MS = 80;
@@ -48,6 +49,7 @@ export async function installPageFeatures(): Promise<() => void> {
   );
   // The date moves under the title on a narrow page.
   window.addEventListener('resize', soon);
+  installRunPanel();
   refresh();
 
   return () => {
@@ -58,6 +60,7 @@ export async function installPageFeatures(): Promise<() => void> {
     if (clock) clearInterval(clock);
     setPhotoZoom(false);
     syncPageButton(false);
+    uninstallRunPanel();
     stopClassData();
     clearMarks();
   };

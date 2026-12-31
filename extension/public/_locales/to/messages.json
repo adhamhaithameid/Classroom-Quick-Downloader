@@ -74,5 +74,25 @@
   "cancel_all": {
     "message": "Kaniseli kotoa",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "Download e tefito",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Sivi…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Fakamaʻopoʻopo…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Tatali…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Tāpuni",
+    "description": "close"
   }
 }

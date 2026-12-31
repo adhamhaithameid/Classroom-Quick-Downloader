@@ -74,5 +74,25 @@
   "cancel_all": {
     "message": "Atcelt visu",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "Lejupielādēt tēmu",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Notiek skenēšana…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Notiek arhivēšana…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Gaida…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Aizvērt",
+    "description": "close"
   }
 }

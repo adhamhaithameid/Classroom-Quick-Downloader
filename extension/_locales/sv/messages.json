@@ -86,5 +86,25 @@
   "try_again": {
     "message": "Försök igen",
     "description": "tryAgain"
+  },
+  "download_topic": {
+    "message": "Ladda ned ämnet",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Skannar…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Zippar…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Väntar…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Stäng",
+    "description": "close"
   }
 }

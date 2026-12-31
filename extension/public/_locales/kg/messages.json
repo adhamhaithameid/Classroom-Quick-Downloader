@@ -75,6 +75,26 @@
     "message": "Cancel All",
     "description": "cancelAll"
   },
+  "download_topic": {
+    "message": "Baka ntu-diambu",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Ke tala…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Ke kanga…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Ke kinga…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Kanga",
+    "description": "close"
+  },
   "download_post": {
     "message": "Download post",
     "description": "downloadPost"

@@ -74,5 +74,25 @@
   "cancel_all": {
     "message": "Fa'aleaogaina uma",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "La'u mai le autu",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "O su'esu'e…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "O fa'apipi'i…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "O fa'atali…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Tapuni",
+    "description": "close"
   }
 }

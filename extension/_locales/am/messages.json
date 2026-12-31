@@ -74,5 +74,25 @@
   "cancel_all": {
     "message": "ሁሉንም ሰርዝ",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "ርዕሱን አውርድ",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "በመቃኘት ላይ…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "በመጭመቅ ላይ…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "በመጠበቅ ላይ…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "ዝጋ",
+    "description": "close"
   }
 }

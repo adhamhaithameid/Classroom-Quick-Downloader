@@ -74,5 +74,25 @@
   "cancel_all": {
     "message": "Nullañ pep tra",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "Pellgargañ an danvez",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "O skannañ…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "O koazhañ…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "O c'hortoz…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Serriñ",
+    "description": "close"
   }
 }

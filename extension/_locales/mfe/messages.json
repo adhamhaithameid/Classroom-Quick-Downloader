@@ -74,5 +74,25 @@
   "cancel_all": {
     "message": "Anile Tou",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "Telesarz size",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Pe skanne…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Pe zipe…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Pe atann…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Ferme",
+    "description": "close"
   }
 }

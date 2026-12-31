@@ -74,5 +74,25 @@
   "cancel_all": {
     "message": "Foano ny rehetra",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "Hisintona ny lohahevitra",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Mijery…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Manindry…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Miandry…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Hidio",
+    "description": "close"
   }
 }

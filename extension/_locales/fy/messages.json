@@ -74,5 +74,25 @@
   "cancel_all": {
     "message": "Alles annulearje",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "Underwerp downloade",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Scant…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Ynpakke…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Wachtet…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Slute",
+    "description": "close"
   }
 }

@@ -74,5 +74,25 @@
   "cancel_all": {
     "message": "அனைத்தையும் ரத்து செய்",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "தலைப்பைப் பதிவிறக்கு",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "ஸ்கேன் செய்கிறது…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "ஜிப் செய்கிறது…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "காத்திருக்கிறது…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "மூடு",
+    "description": "close"
   }
 }

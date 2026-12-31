@@ -74,5 +74,25 @@
   "cancel_all": {
     "message": "Jooji dhammaan",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "Soo dejiso mowduuca",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Waa la baarayaa…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Waa la cufayaa…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Waa la sugayaa…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Xir",
+    "description": "close"
   }
 }

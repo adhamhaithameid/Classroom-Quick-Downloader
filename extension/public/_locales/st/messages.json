@@ -74,5 +74,25 @@
   "cancel_all": {
     "message": "Hlakola tsohle",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "Kopitsa sehlooho",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "E ntse e hlahloba…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "E ntse e hatella…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "E emetse…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Koala",
+    "description": "close"
   }
 }

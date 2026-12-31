@@ -74,5 +74,25 @@
   "cancel_all": {
     "message": "အားလုံး ပယ်ဖျက်",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "ခေါင်းစဉ်ကို ဒေါင်းလုဒ်လုပ်ရန်",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "စကင်ဖတ်နေသည်…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "ဇစ်လုပ်နေသည်…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "စောင့်ဆိုင်းနေသည်…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "ပိတ်ရန်",
+    "description": "close"
   }
 }

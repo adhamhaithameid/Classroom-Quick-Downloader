@@ -75,6 +75,26 @@
     "message": "Cancel All",
     "description": "cancelAll"
   },
+  "download_topic": {
+    "message": "Zwá motó ya likambo",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Ezali koluka…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Ezali kokanga…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Ezali kozela…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Kanga",
+    "description": "close"
+  },
   "download_post": {
     "message": "Download post",
     "description": "downloadPost"

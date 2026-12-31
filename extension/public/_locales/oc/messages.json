@@ -74,5 +74,25 @@
   "cancel_all": {
     "message": "Anullar tot",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "Telecargar lo tèma",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Analisi…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Compression…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "En espèra…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Tampar",
+    "description": "close"
   }
 }

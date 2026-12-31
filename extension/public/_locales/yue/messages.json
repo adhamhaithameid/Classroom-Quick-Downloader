@@ -74,5 +74,25 @@
   "cancel_all": {
     "message": "全部取消",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "下載主題",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "掃描緊…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "壓縮緊…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "等緊…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "關閉",
+    "description": "close"
   }
 }

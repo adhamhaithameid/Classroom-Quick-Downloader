@@ -74,5 +74,25 @@
   "cancel_all": {
     "message": "Tühista kõik",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "Laadi teema alla",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Skannimine…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Pakkimine…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Ootel…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Sule",
+    "description": "close"
   }
 }

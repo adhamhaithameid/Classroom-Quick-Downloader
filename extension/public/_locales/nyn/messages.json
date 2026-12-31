@@ -74,5 +74,25 @@
   "cancel_all": {
     "message": "Hagarika Byona",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "Iha omutwe",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Nikyetegyereza…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Nikikomera…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Nikirinda…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Kinga",
+    "description": "close"
   }
 }

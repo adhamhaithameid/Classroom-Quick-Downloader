@@ -74,5 +74,25 @@
   "cancel_all": {
     "message": "Барлығын болдырмау",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "Тақырыпты жүктеп алу",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Скандалуда…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Қысылуда…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Күтуде…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Жабу",
+    "description": "close"
   }
 }

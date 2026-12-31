@@ -86,5 +86,25 @@
   "try_again": {
     "message": "Újra",
     "description": "tryAgain"
+  },
+  "download_topic": {
+    "message": "Téma letöltése",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Keresés…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Tömörítés…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Várakozás…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Bezárás",
+    "description": "close"
   }
 }

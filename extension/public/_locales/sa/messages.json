@@ -74,5 +74,25 @@
   "cancel_all": {
     "message": "सर्वाणि निरस्तुम्",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "विषयम् अवारोपयतु",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "परीक्षते…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "सम्पीडयति…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "प्रतीक्षते…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "पिधातु",
+    "description": "close"
   }
 }

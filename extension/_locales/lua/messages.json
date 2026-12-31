@@ -74,5 +74,25 @@
   "cancel_all": {
     "message": "Kulekela Yonso",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "Angata tshiena-bualu",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Udi ukebulula…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Udi ukanga…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Udi windila…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Kanga",
+    "description": "close"
   }
 }

@@ -86,5 +86,25 @@
   "try_again": {
     "message": "Δοκιμάστε ξανά",
     "description": "tryAgain"
+  },
+  "download_topic": {
+    "message": "Λήψη θέματος",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Σάρωση…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Συμπίεση…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Αναμονή…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Κλείσιμο",
+    "description": "close"
   }
 }

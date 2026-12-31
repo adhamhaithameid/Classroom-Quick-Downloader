@@ -74,5 +74,25 @@
   "cancel_all": {
     "message": "Letsani zonse",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "Tsitsani mutu",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Ikusanthula…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Ikupanikiza…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Ikudikira…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Tsekani",
+    "description": "close"
   }
 }

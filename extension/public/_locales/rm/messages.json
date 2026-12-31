@@ -74,5 +74,25 @@
   "cancel_all": {
     "message": "Annullar tut",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "Telechargiar il tema",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Scannar…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Cumprimer…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Spetgar…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Serrar",
+    "description": "close"
   }
 }

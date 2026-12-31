@@ -74,5 +74,25 @@
   "cancel_all": {
     "message": "Sguir à h-uile",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "Luchdaich a-nuas an cuspair",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Ga sganadh…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Ga dhùmhlachadh…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "A' feitheamh…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Dùin",
+    "description": "close"
   }
 }

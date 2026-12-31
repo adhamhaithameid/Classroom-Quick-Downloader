@@ -75,6 +75,26 @@
     "message": "Cancel All",
     "description": "cancelAll"
   },
+  "download_topic": {
+    "message": "ነቲ ኣርእስቲ ኣውርድ",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "ይስካን ኣሎ…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "ይጽቅጥ ኣሎ…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "ይጽበ ኣሎ…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "ዕጸው",
+    "description": "close"
+  },
   "download_post": {
     "message": "Download post",
     "description": "downloadPost"

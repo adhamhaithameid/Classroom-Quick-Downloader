@@ -74,5 +74,25 @@
   "cancel_all": {
     "message": "Taqpach jan sa",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "P'iqi arsu apaqaña",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Uñakipaski…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Q'ipthapiski…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Suyaski…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Jist'antaña",
+    "description": "close"
   }
 }

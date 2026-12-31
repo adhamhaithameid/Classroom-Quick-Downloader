@@ -74,5 +74,25 @@
   "cancel_all": {
     "message": "Ghairi zote",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "Pakua mada",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Inachanganua…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Inabana…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Inasubiri…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Funga",
+    "description": "close"
   }
 }

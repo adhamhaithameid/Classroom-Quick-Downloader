@@ -71,6 +71,26 @@
     "message": "Kanselahon tanan",
     "description": "cancelAll"
   },
+  "download_topic": {
+    "message": "I-download ang hilisgutan",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Nag-scan…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Nag-zip…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Naghulat…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Isira",
+    "description": "close"
+  },
   "comment_singular": {
     "message": "komento",
     "description": "commentSingular"

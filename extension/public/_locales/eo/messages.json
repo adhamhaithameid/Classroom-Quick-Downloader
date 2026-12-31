@@ -74,5 +74,25 @@
   "cancel_all": {
     "message": "Nuligi Ĉiujn",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "Elŝuti temon",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Skanado…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Densigado…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Atendado…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Fermi",
+    "description": "close"
   }
 }

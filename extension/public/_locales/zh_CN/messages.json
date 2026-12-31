@@ -83,6 +83,26 @@
     "message": "重试",
     "description": "tryAgain"
   },
+  "download_topic": {
+    "message": "下载主题",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "正在扫描…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "正在压缩…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "等待中…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "关闭",
+    "description": "close"
+  },
   "comment_singular": {
     "message": "条评论",
     "description": "commentSingular"

@@ -74,5 +74,25 @@
   "cancel_all": {
     "message": "Hammasini bekor qilish",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "Mavzuni yuklab olish",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Skanerlanmoqda…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Siqilmoqda…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Kutilmoqda…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Yopish",
+    "description": "close"
   }
 }

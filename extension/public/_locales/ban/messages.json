@@ -74,5 +74,25 @@
   "cancel_all": {
     "message": "Weweh batal makasami",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "Unduh topik",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Mindai…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Ngompres…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Ngantos…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Tutup",
+    "description": "close"
   }
 }

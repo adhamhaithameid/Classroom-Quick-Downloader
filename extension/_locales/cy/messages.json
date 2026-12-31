@@ -74,5 +74,25 @@
   "cancel_all": {
     "message": "Diddymu popeth",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "Lawrlwytho'r pwnc",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Yn sganio…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Yn sipio…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Yn aros…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Cau",
+    "description": "close"
   }
 }

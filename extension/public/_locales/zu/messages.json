@@ -74,5 +74,25 @@
   "cancel_all": {
     "message": "Khansela konke",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "Landa isihloko",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Iyaskena…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Iyacindezela…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Ilindile…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Vala",
+    "description": "close"
   }
 }

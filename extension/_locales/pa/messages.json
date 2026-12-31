@@ -74,5 +74,25 @@
   "cancel_all": {
     "message": "ਸਭ ਰੱਦ ਕਰੋ",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "ਵਿਸ਼ਾ ਡਾਊਨਲੋਡ ਕਰੋ",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "ਸਕੈਨ ਹੋ ਰਿਹਾ ਹੈ…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "ਜ਼ਿਪ ਹੋ ਰਿਹਾ ਹੈ…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "ਉਡੀਕ ਵਿੱਚ…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "ਬੰਦ ਕਰੋ",
+    "description": "close"
   }
 }

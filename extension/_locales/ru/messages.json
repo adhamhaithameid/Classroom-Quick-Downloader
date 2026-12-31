@@ -86,5 +86,25 @@
   "try_again": {
     "message": "Повторить",
     "description": "tryAgain"
+  },
+  "download_topic": {
+    "message": "Скачать тему",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Сканирование…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Сжатие…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Ожидание…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Закрыть",
+    "description": "close"
   }
 }

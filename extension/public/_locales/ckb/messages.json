@@ -74,5 +74,25 @@
   "cancel_all": {
     "message": "هەڵوەشاندنەوەی هەموو",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "داگرتنی بابەت",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "سکان دەکرێت…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "دەپەستێنرێت…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "چاوەڕوانە…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "داخستن",
+    "description": "close"
   }
 }

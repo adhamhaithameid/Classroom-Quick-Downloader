@@ -74,5 +74,25 @@
   "cancel_all": {
     "message": "అన్నీ రద్దు చేయి",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "అంశాన్ని డౌన్‌లోడ్ చేయండి",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "స్కాన్ చేస్తోంది…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "జిప్ చేస్తోంది…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "వేచి ఉంది…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "మూసివేయండి",
+    "description": "close"
   }
 }

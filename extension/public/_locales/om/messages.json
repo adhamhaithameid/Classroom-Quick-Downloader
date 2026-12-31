@@ -75,6 +75,26 @@
     "message": "Cancel All",
     "description": "cancelAll"
   },
+  "download_topic": {
+    "message": "Mata duree buufadhu",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Sakatta'aa jira…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Cuunfaa jira…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Eegaa jira…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Cufi",
+    "description": "close"
+  },
   "download_post": {
     "message": "Download post",
     "description": "downloadPost"

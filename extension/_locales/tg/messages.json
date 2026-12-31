@@ -74,5 +74,25 @@
   "cancel_all": {
     "message": "Ҳамаро бекор кунед",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "Боргирии мавзӯъ",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Скан мешавад…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Фишурда мешавад…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Дар интизор…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Пӯшидан",
+    "description": "close"
   }
 }

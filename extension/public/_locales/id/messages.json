@@ -86,5 +86,25 @@
   "try_again": {
     "message": "Coba lagi",
     "description": "tryAgain"
+  },
+  "download_topic": {
+    "message": "Download topik",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Memindai…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Mengompresi…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Menunggu…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Tutup",
+    "description": "close"
   }
 }

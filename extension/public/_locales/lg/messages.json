@@ -75,6 +75,26 @@
     "message": "Cancel All",
     "description": "cancelAll"
   },
+  "download_topic": {
+    "message": "Wanula omutwe",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Ekebera…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Ekuŋŋaanya…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Erinze…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Ggalawo",
+    "description": "close"
+  },
   "download_post": {
     "message": "Download post",
     "description": "downloadPost"

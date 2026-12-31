@@ -74,5 +74,25 @@
   "cancel_all": {
     "message": "Չեղարկել բոլորը",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "Ներբեռնել թեման",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Սկանավորում…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Սեղմում…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Սպասում…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Փակել",
+    "description": "close"
   }
 }

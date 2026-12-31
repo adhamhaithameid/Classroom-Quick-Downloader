@@ -75,6 +75,26 @@
     "message": "Cancel All",
     "description": "cancelAll"
   },
+  "download_topic": {
+    "message": "Kura umutwe",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Iriko irasuzuma…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Iriko irapfunyika…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Irarindiriye…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Ugara",
+    "description": "close"
+  },
   "download_post": {
     "message": "Download post",
     "description": "downloadPost"

@@ -74,5 +74,25 @@
   "cancel_all": {
     "message": "Atšaukti viską",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "Atsisiųsti temą",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Nuskaitoma…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Glaudinama…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Laukiama…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Uždaryti",
+    "description": "close"
   }
 }

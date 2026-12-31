@@ -86,5 +86,25 @@
   "try_again": {
     "message": "Zkusit znovu",
     "description": "tryAgain"
+  },
+  "download_topic": {
+    "message": "Stáhnout téma",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Prohledávání…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Komprimace…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Čekání…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Zavřít",
+    "description": "close"
   }
 }

@@ -74,5 +74,25 @@
   "cancel_all": {
     "message": "সকলো বাতিল কৰক",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "বিষয় ডাউনল’ড কৰক",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "স্কেন কৰি থকা হৈছে…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "জিপ কৰি থকা হৈছে…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "অপেক্ষা কৰি আছে…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "বন্ধ কৰক",
+    "description": "close"
   }
 }

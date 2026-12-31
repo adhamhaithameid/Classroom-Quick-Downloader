@@ -86,5 +86,25 @@
   "try_again": {
     "message": "Нов опит",
     "description": "tryAgain"
+  },
+  "download_topic": {
+    "message": "Изтегляне на темата",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Сканиране…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Архивиране…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Изчакване…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Затваряне",
+    "description": "close"
   }
 }

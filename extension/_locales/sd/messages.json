@@ -74,5 +74,25 @@
   "cancel_all": {
     "message": "سڀ رد ڪريو",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "موضوع ڊائون لوڊ ڪريو",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "اسڪين ٿي رهيو آهي…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "زپ ٿي رهيو آهي…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "انتظار ۾…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "بند ڪريو",
+    "description": "close"
   }
 }

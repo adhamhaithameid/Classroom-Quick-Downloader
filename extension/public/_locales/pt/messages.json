@@ -86,5 +86,25 @@
   "try_again": {
     "message": "Tentar de novo",
     "description": "tryAgain"
+  },
+  "download_topic": {
+    "message": "Baixar tópico",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Verificando…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Compactando…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Aguardando…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Fechar",
+    "description": "close"
   }
 }

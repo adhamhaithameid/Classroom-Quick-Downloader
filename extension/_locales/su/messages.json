@@ -74,5 +74,25 @@
   "cancel_all": {
     "message": "Batalkeun sadayana",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "Undeur topik",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Nyeken…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Ngomprés…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Ngantosan…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Tutup",
+    "description": "close"
   }
 }

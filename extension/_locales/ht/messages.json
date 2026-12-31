@@ -74,5 +74,25 @@
   "cancel_all": {
     "message": "Anile tout",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "Telechaje sijè a",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Ap eskane…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Ap konprese…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Ap tann…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Fèmen",
+    "description": "close"
   }
 }

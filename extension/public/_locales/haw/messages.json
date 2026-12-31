@@ -74,5 +74,25 @@
   "cancel_all": {
     "message": "Hoʻōki i nā mea a pau",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "Hoʻoiho i ke kumuhana",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Ke nānā nei…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Ke ʻōpili nei…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Ke kali nei…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Pani",
+    "description": "close"
   }
 }

@@ -74,5 +74,25 @@
   "cancel_all": {
     "message": "Soke duka",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "Sauke maudu'i",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Ana dubawa…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Ana matsewa…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Ana jira…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Rufe",
+    "description": "close"
   }
 }

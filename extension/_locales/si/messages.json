@@ -74,5 +74,25 @@
   "cancel_all": {
     "message": "සියල්ල අවලංගු කරන්න",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "මාතෘකාව බාගන්න",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "ස්කෑන් කරමින්…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "සිප් කරමින්…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "රැඳී සිටී…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "වසන්න",
+    "description": "close"
   }
 }

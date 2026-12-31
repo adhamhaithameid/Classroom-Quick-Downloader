@@ -74,5 +74,25 @@
   "cancel_all": {
     "message": "Llapanmanta saqichiy",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "Temata uraykachiy",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Qhawachkan…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Ñitichkan…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Suyachkan…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Wichqay",
+    "description": "close"
   }
 }

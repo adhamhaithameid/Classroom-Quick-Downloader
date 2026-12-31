@@ -74,5 +74,25 @@
   "cancel_all": {
     "message": "Бүгдийг цуцлах",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "Сэдвийг татах",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Скан хийж байна…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Шахаж байна…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Хүлээж байна…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Хаах",
+    "description": "close"
   }
 }

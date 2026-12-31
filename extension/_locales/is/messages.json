@@ -74,5 +74,25 @@
   "cancel_all": {
     "message": "Hætta við allt",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "Sækja efni",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Skannar…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Þjappar…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Bíður…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Loka",
+    "description": "close"
   }
 }
