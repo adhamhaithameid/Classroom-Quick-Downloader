@@ -2571,3 +2571,16 @@ input {
   background: var(--cqd-blue);
   transition: width var(--cqd-transition-fast);
 }
+
+/* The colors of the Classroom page (settings, General). */
+.cqd-theme-row { display: grid; gap: 8px; padding: 12px; }
+
+/* Firefox for Android opens the popup as a page of its own: use the whole
+   screen, and give a finger 44px. */
+@media (hover: none) and (pointer: coarse) {
+  body { width: 100%; height: 100dvh; }
+  .cqd-scroll-container { padding-bottom: env(safe-area-inset-bottom); }
+  .cqd-switch { position: relative; }
+  .cqd-switch::after { content: ''; position: absolute; inset: -12px -6px; }
+  .cqd-toggle-row { min-height: 44px; }
+}

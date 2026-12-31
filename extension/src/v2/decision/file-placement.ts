@@ -197,7 +197,7 @@ export function computePlacement(
   // placement.
   const attachmentCount =
     countSingleButtonEligibleFiles(post, recipe) + extraDownloadableCount;
-  if (attachmentCount >= recipe.downloadAll.minFilesForDownloadAll) {
+  if (attachmentCount >= minFilesForGroup(recipe, post.isExpanded)) {
     const downloadAllId = `download-all:${post.id}`;
 
     if (!isAlreadyPlaced(downloadAllId, post.element)) {
@@ -242,6 +242,14 @@ export function computePlacement(
   }
 
   return decisions;
+}
+
+/**
+ * A closed Classwork row hides the button of each file, so one file is enough
+ * for "Download post" there. In an open row that file has its own button.
+ */
+export function minFilesForGroup(recipe: PlacementRecipe, isExpanded: boolean): number {
+  return recipe.hideWhenCollapsed && !isExpanded ? 1 : recipe.downloadAll.minFilesForDownloadAll;
 }
 
 /**

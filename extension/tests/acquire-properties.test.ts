@@ -16,7 +16,7 @@
  *   P5 Determinism of the simulator resolver and totality of the outcome
  *      mapper — pure functions that must never throw or drift.
  */
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import {
   AUTHUSER_CANDIDATES,

@@ -38,14 +38,18 @@ export type BooleanSettingsKey =
   // worker). On by default on Chrome and Edge; on Firefox the browser's own
   // data-collection consent also has to allow it
   // (src/privacy/usage-stats-consent.ts).
-  | 'usageStatsEnabled';
+  | 'usageStatsEnabled'
+  // What the extension adds to the Classroom page (src/v2/render/page/).
+  | 'photoZoomEnabled'
+  | 'dueDatesEnabled'
+  | 'statusTagsEnabled';
 
 /**
  * 0h4d.3.1: the user's naming template ('' = off — files keep today's flat
  * names). String key, still FLAT in storage like every other setting; the
  * migration back-fills it from the default like the boolean keys.
  */
-export type StringSettingsKey = 'namingTemplate' | 'downloadFolder' | 'downloadEngine';
+export type StringSettingsKey = 'namingTemplate' | 'downloadFolder' | 'downloadEngine' | 'classroomTheme';
 
 /**
  * Which download engine saves files: 'classic' (the original handler) or
@@ -54,6 +58,16 @@ export type StringSettingsKey = 'namingTemplate' | 'downloadFolder' | 'downloadE
  */
 export type DownloadEngineChoice = 'classic' | 'new';
 export const DOWNLOAD_ENGINE_CHOICES: readonly DownloadEngineChoice[] = ['classic', 'new'];
+
+/** 'light' is Classroom as Google makes it. 'auto' follows the device. */
+export type ClassroomTheme = 'light' | 'dark' | 'auto';
+export const CLASSROOM_THEMES: readonly ClassroomTheme[] = ['light', 'dark', 'auto'];
+
+/** String settings with a fixed list of values. */
+const CHOICES: Partial<Record<SettingsKey, readonly string[]>> = {
+  downloadEngine: DOWNLOAD_ENGINE_CHOICES,
+  classroomTheme: CLASSROOM_THEMES,
+};
 
 export type SettingsKey = BooleanSettingsKey | StringSettingsKey;
 
@@ -69,8 +83,11 @@ export const BOOLEAN_SETTINGS_KEYS: readonly BooleanSettingsKey[] = [
   'apiBetaConfirmed',
   'copyrightReminderAcknowledged',
   'usageStatsEnabled',
+  'photoZoomEnabled',
+  'dueDatesEnabled',
+  'statusTagsEnabled',
 ];
-export const STRING_SETTINGS_KEYS: readonly StringSettingsKey[] = ['namingTemplate', 'downloadFolder', 'downloadEngine'];
+export const STRING_SETTINGS_KEYS: readonly StringSettingsKey[] = ['namingTemplate', 'downloadFolder', 'downloadEngine', 'classroomTheme'];
 export const SETTINGS_KEYS: readonly SettingsKey[] = [
   ...BOOLEAN_SETTINGS_KEYS,
   ...STRING_SETTINGS_KEYS,
@@ -90,12 +107,16 @@ export const DEFAULT_SETTINGS: Settings = {
   apiBetaConfirmed: false,
   copyrightReminderAcknowledged: false,
   usageStatsEnabled: true,
+  photoZoomEnabled: true,
+  dueDatesEnabled: true,
+  statusTagsEnabled: true,
   // Template OFF by default: files keep today's flat names until the user
   // picks one (Pro-gated in the options UI).
   namingTemplate: '',
   // #865: one folder inside Downloads for every file ('' = Downloads itself).
   downloadFolder: '',
   downloadEngine: 'classic',
+  classroomTheme: 'light',
 };
 
 export const SETTINGS_SCHEMA_VERSION = 2;
@@ -112,11 +133,8 @@ function coerce(key: SettingsKey, value: unknown): boolean | string {
   if (key === 'namingTemplate' || key === 'downloadFolder') {
     return typeof value === 'string' ? value : DEFAULT_SETTINGS[key];
   }
-  if (key === 'downloadEngine') {
-    return DOWNLOAD_ENGINE_CHOICES.includes(value as DownloadEngineChoice)
-      ? (value as string)
-      : DEFAULT_SETTINGS.downloadEngine;
-  }
+  const choices = CHOICES[key];
+  if (choices) return choices.includes(value as string) ? (value as string) : DEFAULT_SETTINGS[key];
   if (typeof value === 'boolean') return value;
   return DEFAULT_SETTINGS[key];
 }
@@ -134,8 +152,8 @@ export interface MigrationResult {
  */
 export function migrateRawSettings(raw: Record<string, unknown>): MigrationResult {
   const missing = SETTINGS_KEYS.filter((k) =>
-    k === 'downloadEngine'
-      ? !DOWNLOAD_ENGINE_CHOICES.includes(raw[k] as DownloadEngineChoice)
+    CHOICES[k]
+      ? !CHOICES[k].includes(raw[k] as string)
       : typeof raw[k] !== ((STRING_SETTINGS_KEYS as readonly string[]).includes(k) ? 'string' : 'boolean'),
   );
   const settings = {} as Settings;

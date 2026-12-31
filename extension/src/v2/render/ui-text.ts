@@ -104,3 +104,4 @@ export function commentsLabel(count: number): string {
  */
 export const postButtonLabel = (): string => wordOr('downloadPost', 'downloadAll');
 export const classButtonLabel = (): string => wordOr('downloadClass', 'downloadAll');
+export const pageButtonLabel = (): string => word('downloadAll');

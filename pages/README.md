@@ -1,12 +1,13 @@
 # Project pages
 
-GitHub Pages serves a link hub with three cards. `.github/workflows/github-pages.yml` builds it on every PR and publishes it on every push to `main`.
+GitHub Pages serves a link hub with four cards. `.github/workflows/github-pages.yml` builds it on every PR and publishes it on every push to `main`.
 
 | Path | Source | Rebuilt |
 |---|---|---|
 | `/` | `pages/index.html`, filled in by `tools/build_pages_hub.py` | Every PR and every merge |
 | `/floorplan/` | `pages/floorplan-src/`, built by `tools/build_floorplan.sh` | Every PR and every merge |
 | `/graph/` | `tools/rebuild_graph.py` output | Every PR and every merge |
+| `/links/` | `pages/repodeck/repodeck.config.json`, built by [Repodeck](https://github.com/adhamhaithameid/repodeck) | Every PR and every merge |
 | Website card | `vars.PUBLIC_SITE_URL` | After each website deploy |
 
 Each PR uploads the built site as the `pages-preview` artifact. Download it from the workflow run to check the change before you merge.
@@ -14,6 +15,10 @@ Each PR uploads the built site as the `pages-preview` artifact. Download it from
 ## Theme and background
 
 The page opens in dark mode. The button at the top right switches to light mode, and the browser remembers the choice. The background reuses the website's floating icons from `website/src/lib/svgCatalog/`.
+
+## The links page
+
+To change it, run `npx github:adhamhaithameid/repodeck --root pages/repodeck` and use the manager. The workflow pins Repodeck to one commit.
 
 ## The AI step
 

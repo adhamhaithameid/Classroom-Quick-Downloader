@@ -77,7 +77,7 @@ describe('options page (0h4d.1.8)', () => {
   it('has no download engine switch in V4, which always saves with the new engine', async () => {
     render();
     await settle();
-    expect(container.querySelectorAll('.cqd-options-row')).toHaveLength(8);
+    expect(container.querySelectorAll('.cqd-options-row')).toHaveLength(12);
     expect(container.querySelector('[aria-label="New download engine (preview)"]')).toBeNull();
   });
 
@@ -95,19 +95,29 @@ describe('options page (0h4d.1.8)', () => {
     expect(container.textContent).toContain('Downloads/My School/worksheet.pdf');
   });
 
+  it('saves the theme that the user picks for Classroom', async () => {
+    render();
+    await settle();
+    const dark = container.querySelector<HTMLInputElement>('input[type="radio"][value="dark"]')!;
+    expect(container.querySelector<HTMLInputElement>('input[type="radio"][value="light"]')!.checked).toBe(true);
+    await act(async () => dark.click());
+    expect(store.classroomTheme).toBe('dark');
+    expect(dark.checked).toBe(true);
+  });
+
   it('renders every settings row with a toggle', async () => {
     store.cqdV2Mode = 'v2';
     render();
     await settle();
     const rows = [...container.querySelectorAll('.cqd-options-row')];
-    expect(rows).toHaveLength(9);
+    expect(rows).toHaveLength(13);
     const labels = [...container.querySelectorAll('.cqd-options-label')].map((l) => l.textContent);
     expect(labels).toContain('Enable Extension');
     expect(labels).toContain('Comment flags');
     expect(labels).toContain('Reduce motion');
     expect(labels).toContain('Share anonymous usage stats');
     const switches = [...container.querySelectorAll('[role="switch"]')];
-    expect(switches).toHaveLength(8);
+    expect(switches).toHaveLength(11);
     // Every legacy key is on by default; reduce motion and the new download
     // engine preview are opt-IN (false).
     const reduceMotion = container.querySelector('[aria-label="Reduce motion"]');

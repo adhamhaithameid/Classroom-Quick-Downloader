@@ -37,7 +37,7 @@
  * The validator's allowlist is duplicated here ON PURPOSE: it pins the
  * security set — a drift in either copy fails loudly.
  */
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import {
   DRIVE_DOWNLOAD_ENDPOINT,

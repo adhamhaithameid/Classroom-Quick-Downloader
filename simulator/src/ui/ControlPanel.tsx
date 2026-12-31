@@ -29,6 +29,9 @@ const SETTING_LABELS: Record<BooleanSettingsKey, string> = {
   usageStatsEnabled: 'Share anonymous usage stats',
   apiBetaConfirmed: 'API beta confirmed',
   copyrightReminderAcknowledged: 'Copyright reminder acknowledged',
+  dueDatesEnabled: 'Due date highlights',
+  statusTagsEnabled: 'Status tags',
+  photoZoomEnabled: 'Large photos',
 };
 
 function boolSetting(key: BooleanSettingsKey): boolean {

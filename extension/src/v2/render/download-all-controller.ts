@@ -388,8 +388,9 @@ function launchFiles(postId: string, run: GroupRun, files: GroupFile[]): void {
   const startFile = (file: GroupFile): void => {
     if (run.cancelPending || runs.get(postId) !== run) return;
     if (getDownloadButtonState(file.button) !== 'idle') {
-      // Another actor owns this button — count it as-is.
+      // Another run owns this button. Follow its request, or this run never ends.
       file.state = stateOfButton(file.button);
+      file.requestId = file.button.dataset.cqdRequestId ?? null;
       updateRunUI(run);
       return;
     }
@@ -461,7 +462,6 @@ function handleFileSettled(requestId: RequestId, outcome: AcquireOutcome): void 
         break;
     }
     updateRunUI(run);
-    return;
   }
 }
 
