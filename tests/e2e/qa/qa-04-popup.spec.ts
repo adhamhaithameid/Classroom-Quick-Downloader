@@ -188,12 +188,12 @@ test.describe("qa-04 popup", () => {
       );
       await check.screenshot("popup-settings");
 
-      // An open section shows all of its content. A fixed height once hid the flags.
-      const openSettings = popup.locator('[aria-controls="cqd-settings-body"]');
-      if ((await openSettings.getAttribute("aria-expanded")) === "false") await openSettings.click();
-      await popup.waitForTimeout(600);
-      const cut = await popup.locator("#cqd-settings-body > div").evaluate((el) => el.scrollHeight - el.clientHeight);
-      check.assert("the open settings are not cut off", cut <= 1, `${cut}px hidden`);
+      // The page of the settings can be scrolled to its last switch.
+      await popup.getByRole("button", { name: "Extension Settings" }).click();
+      const last = popup.locator('#cqd-settings [role="switch"]').last();
+      await last.scrollIntoViewIfNeeded();
+      check.assert("the last switch can be reached", await last.isVisible());
+      check.expect("nothing is wider than the popup", await popup.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), true);
       await popup.close();
     });
   });

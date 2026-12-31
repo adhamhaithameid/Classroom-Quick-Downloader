@@ -5,6 +5,7 @@
  * milestone crossings detected in the same transaction, batch crossings
  * record only the highest rung, and a cleared pending never resurrects.
  */
+import { LEVEL_NAMES } from '../src/history/level-names';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   COUNTED_IDS_CAP,
@@ -53,9 +54,15 @@ function seedStoreWith(stats: ReturnType<typeof createEmptyStats>): Store {
 describe('milestone ladder helpers', () => {
   it('exposes the owner-approved ladder', () => {
     expect(MILESTONE_LADDER).toEqual([
-      1, 50, 100, 250, 500, 1000, 2500, 5000, 7500, 10000, 25000, 50000, 75000,
+      1, 10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 7500, 10000, 25000, 50000, 75000,
       100000, 250000, 500000, 750000, 1000000,
     ]);
+  });
+
+  it('has one name for each level, and all fit on the board', () => {
+    expect(LEVEL_NAMES).toHaveLength(MILESTONE_LADDER.length);
+    expect(new Set(LEVEL_NAMES).size).toBe(LEVEL_NAMES.length);
+    expect(Math.max(...LEVEL_NAMES.map((name) => name.length))).toBeLessThanOrEqual(20);
   });
 
   it('nextMilestone walks upward and returns null past the final rung', () => {
@@ -84,20 +91,21 @@ describe('user levels derived from the ladder (levels feature)', () => {
       expect(levelFor(rung)).toBe(index + 1);
     });
     expect(levelFor(1)).toBe(1);
-    expect(levelFor(1_000_000)).toBe(18);
+    expect(levelFor(1_000_000)).toBe(20);
   });
 
   it('stays at the lower level between rungs', () => {
     expect(levelFor(2)).toBe(1);
-    expect(levelFor(49)).toBe(1);
-    expect(levelFor(63)).toBe(2);
-    expect(levelFor(999)).toBe(5);
-    expect(levelFor(999_999)).toBe(17);
+    expect(levelFor(9)).toBe(1);
+    expect(levelFor(49)).toBe(3);
+    expect(levelFor(63)).toBe(4);
+    expect(levelFor(999)).toBe(7);
+    expect(levelFor(999_999)).toBe(19);
   });
 
-  it('never passes level 18 past the final rung', () => {
-    expect(levelFor(1_000_001)).toBe(18);
-    expect(levelFor(12_345_678)).toBe(18);
+  it('never passes level 20 past the final rung', () => {
+    expect(levelFor(1_000_001)).toBe(20);
+    expect(levelFor(12_345_678)).toBe(20);
   });
 
   it('treats non-finite and negative counts as level 0 (garbage never inflates)', () => {

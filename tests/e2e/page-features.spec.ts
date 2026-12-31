@@ -481,7 +481,7 @@ test('the settings and the popup hold the theme choice', async () => {
     chrome.tabs.query = ((_query: unknown, done?: (tabs: chrome.tabs.Tab[]) => void) => (done ? done([tab]) : Promise.resolve([tab]))) as typeof chrome.tabs.query;
   });
   await popup.goto(`chrome-extension://${id}/popup.html`);
-  await popup.getByRole('button', { name: 'Open extension settings section' }).click();
+  await popup.getByRole('button', { name: 'Extension Settings' }).click();
   await expect(popup.getByRole('radio', { name: 'Dark' })).toBeChecked();
   await popup.getByRole('radio', { name: 'Light' }).check();
   await expect(page.locator('html')).not.toHaveAttribute('data-cqd-theme', 'dark');
