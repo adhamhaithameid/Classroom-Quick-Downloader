@@ -85,6 +85,11 @@ export default defineConfig({
         find: '../../tests/simulator',
         replacement: path.join(repoRoot, 'tests', 'simulator'),
       },
+      // tests/integration-extension-cloudflare.test.ts: the same reason.
+      {
+        find: '../../cloudflare-worker',
+        replacement: path.join(repoRoot, 'cloudflare-worker'),
+      },
     ],
   },
 });

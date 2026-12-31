@@ -7,7 +7,8 @@ import { crc32 as nodeCrc } from 'node:zlib';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { packFiles, type PackDeps } from '../src/zip/pack-files';
 import type { ZipFile } from '../src/contracts/zip';
-import { crc32, uniquePath } from '../src/core/zip/zip';
+import { extForMime } from '../src/core/name/mime-ext';
+import { crc32, directory, localHeader, uniquePath, type ZipEntry } from '../src/core/zip/zip';
 import { readJob } from '../entrypoints/background/class-zip';
 
 const drive = (id: string): string => `https://drive.google.com/file/d/${id}/view?authuser=1`;
@@ -67,6 +68,52 @@ describe('the zip of a class', () => {
     const bytes = new TextEncoder().encode('classroom '.repeat(999));
     expect(crc32(bytes)).toBe(nodeCrc(bytes));
     expect(crc32(bytes.subarray(500), crc32(bytes.subarray(0, 500)))).toBe(nodeCrc(bytes));
+  });
+
+  it('writes the date, the size and the place of each file, as another tool reads them', () => {
+    const files: Array<[string, string, Date]> = [
+      ['a.txt', 'first', new Date(2026, 11, 31, 13, 47, 58)],
+      ['ب/b.txt', 'the second', new Date(1975, 5, 9, 1, 2, 4)],
+    ];
+    const parts: BlobPart[] = [];
+    const entries: ZipEntry[] = [];
+    let offset = 0;
+    for (const [path, text, at] of files) {
+      const bytes = new TextEncoder().encode(text);
+      const entry = { path, crc: crc32(bytes), size: bytes.length, at, offset };
+      const header = localHeader(entry);
+      parts.push(header, bytes);
+      entries.push(entry);
+      offset += header.length + bytes.length;
+    }
+    const all = Buffer.concat([...parts, ...directory(entries, offset)].map((part) => Buffer.from(part as Uint8Array)));
+    writeFileSync(join(dir, 'd.zip'), all);
+    const python = 'import json,sys,zipfile\nz=zipfile.ZipFile(sys.argv[1])\nprint(json.dumps([[i.filename,i.date_time,i.file_size,i.compress_size,i.compress_type,i.header_offset,i.extract_version,i.create_version,z.read(i).decode()] for i in z.infolist()]))';
+    const read = JSON.parse(execFileSync('python3', ['-I', '-c', python, join(dir, 'd.zip')], { encoding: 'utf8' })) as unknown[];
+    expect(read).toEqual([
+      ['a.txt', [2026, 12, 31, 13, 47, 58], 5, 5, 0, 0, 20, 20, 'first'],
+      // A zip knows no year before 1980.
+      ['ب/b.txt', [1980, 6, 9, 1, 2, 4], 10, 10, 0, entries[1]!.offset, 20, 20, 'the second'],
+    ]);
+    // The header before the bytes says the same as the list at the end.
+    const list = all.subarray(offset);
+    expect(all.subarray(4, 30)).toEqual(list.subarray(6, 32));
+  });
+
+  it.each(
+    Object.entries({
+      pdf: 'application/pdf', zip: 'application/zip application/x-zip-compressed', rtf: 'application/rtf', doc: 'application/msword',
+      docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', ppt: 'application/vnd.ms-powerpoint',
+      pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation', xls: 'application/vnd.ms-excel',
+      xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', txt: 'text/plain', csv: 'text/csv', jpg: 'image/jpeg',
+      png: 'image/png', gif: 'image/gif', webp: 'image/webp', mp4: 'video/mp4', webm: 'video/webm', mp3: 'audio/mpeg', wav: 'audio/wav',
+    }),
+  )('knows the type of a .%s file', (ext, types) => {
+    for (const type of types.split(' ')) expect(extForMime(` ${type.toUpperCase()} `)).toBe(ext);
+  });
+
+  it('gives no extension for an unknown type', () => {
+    expect([extForMime(undefined), extForMime(''), extForMime('application/octet-stream')]).toEqual([undefined, undefined, undefined]);
   });
 
   it('never gives two files one path', () => {

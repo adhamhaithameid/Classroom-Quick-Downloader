@@ -1,0 +1,392 @@
+// filepath: extension/tests/page-parts.test.ts
+/**
+ * The logic of src/v2/render/page in jsdom: which tag, which state, which
+ * message. Layout and color are in tests/e2e/page-features.spec.ts.
+ */
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { applyClassroomTheme } from '../src/v2/render/page/classroom-theme';
+import { stopClassData, syncClassData } from '../src/v2/render/page/class-data';
+import * as reader from '../src/v2/render/page/class-reader';
+import { installPageFeatures } from '../src/v2/render/page';
+import { removePageButton, syncPageButton } from '../src/v2/render/page/page-download';
+import { setPhotoZoom } from '../src/v2/render/page/photo-zoom';
+import { clearMarks, isStateLoading, markPosts, readState, setWorkState } from '../src/v2/render/page/post-marks';
+
+const HIDDEN = '<span aria-hidden="true">Estigfend</span>';
+const state = (inner: string, color = 'rgb(20, 108, 46)'): string =>
+  `<span data-submission-id="2" data-render-simple-labels="true" style="color:${color}">${inner}</span>`;
+const row = (id: string, date: string, body = '', open = false): string => `<li data-stream-item-id="${id}">
+  <div><div role="button" aria-expanded="${open}" aria-label="Title ${id}"></div>
+    <div style="border:1px solid"><div>Completed Assignment</div><i aria-hidden="true">assignment</i></div>
+    <span class="title">\u202aTitle ${id}\u202c\u200f</span><div class="date">${date}</div>
+    <button aria-haspopup="menu" aria-expanded="false">x</button></div>${body && `<div>${body}</div>`}</li>`;
+const page = (rows: string): void => void (document.body.innerHTML = `<main><ol>${rows}</ol></main>`);
+const tags = (id: string): string[] => [...document.querySelectorAll(`[data-stream-item-id="${id}"] .cqd-mark`)].map((el) => el.textContent!);
+const NOW = new Date(2026, 10, 20, 10, 0);
+const ALL = { due: true, states: true };
+const wide = (width: number, height = 60, top = 0, left = 0): DOMRect => ({ width, height, top, left, right: left + width, bottom: top + height, x: left, y: top }) as DOMRect;
+
+beforeEach(() => {
+  Range.prototype.getBoundingClientRect = () => wide(0, 0);
+  sessionStorage.clear();
+});
+afterEach(() => {
+  clearMarks();
+  stopClassData();
+  removePageButton();
+  vi.restoreAllMocks();
+  vi.useRealTimers();
+  history.replaceState(null, '', '/');
+});
+
+describe('post marks', () => {
+  it('reads the state of an open row, and nothing while Google loads it', () => {
+    page(row('a1', 'Due Nov 7', `Posted Nov 1 ${state(`<span><span>Turned in</span></span>${HIDDEN}`)}`, true) + row('a2', 'Due Nov 7', state(`${HIDDEN}<span>Loading submission details</span>`), true));
+    const [a, b] = [...document.querySelectorAll('li')];
+    expect(readState(a!)).toEqual({ text: 'Turned in', tone: 'good' });
+    expect(isStateLoading(b!)).toBe(true);
+    expect(readState(b!)).toBeNull();
+    markPosts(ALL, NOW);
+    expect(tags('a1')).toEqual(['Turned in']);
+    expect(tags('a2')).toEqual([]);
+  });
+
+  it('ignores the numbers that a teacher sees, and a header alone', () => {
+    page(row('b1', 'Due Nov 7', state(`<span>12 Turned in</span>${HIDDEN}`), true) + '<li data-stream-item-id="b2"></li>');
+    expect(readState(document.querySelector('li')!)).toBeNull();
+    expect(readState(document.querySelectorAll('li')[1]!)).toBeNull();
+    expect(() => markPosts(ALL, NOW)).not.toThrow();
+  });
+
+  it('shows what the class reader found, stops the clock of finished work, and is not repeated', () => {
+    page(row('c1', 'Due Nov 21') + row('c2', 'Due Nov 21') + row('c3', 'Due Nov 21') + row('c4', 'No due date'));
+    setWorkState('c1', { text: 'Turned in', tone: 'good' });
+    setWorkState('c2', { text: 'Assigned', tone: 'plain' });
+    setWorkState('c3', null);
+    expect(markPosts(ALL, NOW)).toBe(true);
+    expect(tags('c1')).toEqual(['Turned in']);
+    expect(tags('c2')[0]).toContain('Tomorrow');
+    expect(tags('c3')).toHaveLength(1);
+    expect(tags('c4')).toEqual([]);
+    const first = document.querySelector('.cqd-marks');
+    markPosts(ALL, NOW);
+    expect(document.querySelector('.cqd-marks')).toBe(first);
+    expect(markPosts({ due: false, states: false }, NOW)).toBe(false);
+    expect(document.querySelector('.cqd-mark, [data-cqd-due]')).toBeNull();
+  });
+
+  it('puts the date of a post page beside it, until it passes', () => {
+    document.body.innerHTML = '<main><div data-stream-item-id="d1"><h1>Essay</h1><span>Ann</span><span id="due">Due Nov 21, 11:59 PM</span></div></main>';
+    markPosts(ALL, NOW);
+    expect(tags('d1')).toHaveLength(1);
+    document.getElementById('due')!.textContent = 'Due Nov 19';
+    markPosts(ALL, NOW);
+    expect(tags('d1')).toEqual([]);
+  });
+});
+
+describe('classroom theme', () => {
+  it('turns fixed colors, new sheets too, keeps text on pictures white, and puts all back', async () => {
+    document.head.innerHTML = '<style>.a { background-color: rgb(255, 255, 255); } @media all { .b { color: rgb(0, 0, 0); } } .c { background-color: white; }</style>';
+    const rule = (sheet: number, i: number): CSSStyleRule => document.styleSheets[sheet]!.cssRules[i] as CSSStyleRule;
+    applyClassroomTheme('dark');
+    expect(document.documentElement.getAttribute('data-cqd-theme')).toBe('dark');
+    expect(rule(0, 0).style.backgroundColor).not.toBe('rgb(255, 255, 255)');
+    document.head.insertAdjacentHTML('beforeend', '<style>.late { background-color: rgb(255, 255, 255); }</style>');
+    const late = [...document.styleSheets].findIndex((s) => (s.cssRules[0] as CSSStyleRule).selectorText === '.late');
+    await vi.waitFor(() => expect(rule(late, 0).style.backgroundColor).not.toBe('rgb(255, 255, 255)'));
+    applyClassroomTheme('light');
+    expect(rule(0, 0).style.backgroundColor).toBe('rgb(255, 255, 255)');
+    expect(document.documentElement.hasAttribute('data-cqd-theme')).toBe(false);
+  });
+
+  it('gives way to a dark mode extension, and follows the device on "auto"', () => {
+    let change = (): void => undefined;
+    const media = { matches: false, addEventListener: (_: string, f: () => void) => (change = f) };
+    vi.stubGlobal('matchMedia', () => media);
+    applyClassroomTheme('auto');
+    expect(document.documentElement.hasAttribute('data-cqd-theme')).toBe(false);
+    media.matches = true;
+    change();
+    expect(document.documentElement.getAttribute('data-cqd-theme')).toBe('dark');
+    applyClassroomTheme('light');
+    document.documentElement.setAttribute('data-darkreader-scheme', 'dark');
+    applyClassroomTheme('dark');
+    expect(document.documentElement.hasAttribute('data-cqd-theme')).toBe(false);
+    document.documentElement.removeAttribute('data-darkreader-scheme');
+    applyClassroomTheme('light');
+    vi.unstubAllGlobals();
+  });
+});
+
+it('photo zoom opens after a rest, closes with Escape, and ignores a finger', () => {
+  vi.useFakeTimers();
+  document.body.innerHTML = '<img src="https://lh3.googleusercontent.com/a-/ALV=s32-c">';
+  const img = document.querySelector('img')!;
+  img.getBoundingClientRect = () => wide(32, 32, 100, 100);
+  document.elementsFromPoint = () => [document.body, img];
+  const move = (pointerType: string, clientX = 110): void => {
+    document.dispatchEvent(Object.assign(new MouseEvent('pointermove', { clientX, clientY: 110 }), { pointerType }));
+    vi.advanceTimersByTime(200);
+  };
+  const isOpen = (): boolean => document.querySelector('.cqd-photo')?.classList.contains('cqd-open') ?? false;
+  setPhotoZoom(true);
+  move('touch');
+  expect(isOpen()).toBe(false);
+  move('mouse');
+  expect(isOpen()).toBe(true);
+  expect(document.querySelector<HTMLImageElement>('.cqd-photo img')!.src).toContain('=s512-c');
+  document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+  expect(isOpen()).toBe(false);
+  document.elementsFromPoint = () => [document.body];
+  move('mouse', 300);
+  expect(isOpen()).toBe(false);
+  setPhotoZoom(false);
+  expect(document.querySelector('.cqd-photo')).toBeNull();
+});
+
+describe('class data', () => {
+  it('reads a class once, tells about it, and reads a post again after its page was open', async () => {
+    vi.useFakeTimers();
+    page(row('110', 'No due date') + row('111', 'No due date'));
+    const read = vi.spyOn(reader, 'readClasswork').mockImplementation(async (_url, _signal, _skip, onPosts) => {
+      const posts = [{ id: '110', title: 'A', files: [], state: { text: 'Missing', tone: 'bad' as const } }];
+      onPosts!(posts);
+      return posts;
+    });
+    const news = vi.fn();
+    const visit = async (path: string): Promise<void> => {
+      syncClassData(true, news, path);
+      await vi.advanceTimersByTimeAsync(2000);
+    };
+    await visit('/u/0/w/COURSE/t/all');
+    await visit('/u/0/w/COURSE/t/all');
+    expect(read).toHaveBeenCalledTimes(1);
+    expect(read.mock.calls[0]![0]).toBe('/u/0/w/COURSE/t/all');
+    expect(news).toHaveBeenCalled();
+    markPosts(ALL, NOW);
+    expect(tags('110')).toEqual(['Missing']);
+    await visit(`/u/0/c/COURSE/a/${btoa('110')}/details`);
+    await visit('/u/0/c/COURSE/a/%%/details');
+    await visit('/u/0/w/COURSE/t/all');
+    expect(read).toHaveBeenCalledTimes(2);
+    expect([...read.mock.calls[1]![2]!]).toEqual([]);
+  });
+
+  it('stops when the user leaves, and does not ask again after an error', async () => {
+    vi.useFakeTimers();
+    page(row('210', 'No due date'));
+    let signal: AbortSignal | undefined;
+    const read = vi.spyOn(reader, 'readClasswork').mockImplementation((_u, s) => {
+      signal = s;
+      return new Promise(() => undefined);
+    });
+    syncClassData(true, () => undefined, '/w/TWO/t/all');
+    await vi.advanceTimersByTimeAsync(2000);
+    syncClassData(true, () => undefined, '/c/TWO');
+    expect(signal!.aborted).toBe(true);
+    read.mockRejectedValue(new Error('no frame'));
+    for (let i = 0; i < 3; i += 1) {
+      syncClassData(true, () => undefined, '/w/TWO/t/all');
+      await vi.advanceTimersByTimeAsync(2000);
+    }
+    expect(read).toHaveBeenCalledTimes(2);
+  });
+});
+
+/** jsdom loads no frames: put this page into each frame the reader opens. */
+function serve(html: string, wake: (doc: Document) => void = () => undefined): void {
+  const append = HTMLElement.prototype.append;
+  vi.spyOn(HTMLElement.prototype, 'append').mockImplementation(function (this: HTMLElement, ...nodes) {
+    append.apply(this, nodes);
+    const [frame] = nodes;
+    if (!(frame instanceof HTMLIFrameElement)) return;
+    const doc = document.implementation.createHTMLDocument();
+    Object.defineProperty(frame, 'contentDocument', { value: doc });
+    doc.body.innerHTML = html;
+    wake(doc);
+  });
+}
+const link = (id: string): string => `<a href="https://drive.google.com/file/d/${id}/view" aria-label="Attachment: PDF: ${id}.pdf"><div>${id}.pdf</div></a>`;
+
+describe('class reader', () => {
+  it('opens each row, waits for its files, tries a deaf row again, and gives the focus back', async () => {
+    vi.useFakeTimers();
+    document.body.innerHTML = '<input>';
+    document.querySelector('input')!.focus();
+    let deaf = true;
+    serve(`<ol>${row('r1', 'x')}${row('r2', 'x')}${row('r3', 'x')}${row('skip', 'x')}</ol>`, (doc) => {
+      for (const li of doc.querySelectorAll('li')) {
+        li.querySelector('[role="button"]')!.addEventListener('click', () => {
+          const id = li.dataset.streamItemId!;
+          if (id === 'r2' && deaf) return void (deaf = false);
+          if (id === 'r3') return;
+          li.insertAdjacentHTML('beforeend', `<div>Posted Nov 1 ${state(`${HIDDEN}<span>Loading</span>`)}</div>`);
+          setTimeout(() => (li.querySelector('[data-render-simple-labels]')!.innerHTML = `<span>Graded</span>${HIDDEN}`), 300);
+          setTimeout(() => li.lastElementChild!.insertAdjacentHTML('beforeend', link(`file-${id}`)), 1500);
+        });
+      }
+    });
+    const seen: string[] = [];
+    const reading = reader.readClasswork('/w/x/t/all', new AbortController().signal, new Set(['skip']), (posts) => seen.push(...posts.map((p) => p.id)));
+    await vi.advanceTimersByTimeAsync(20_000);
+    const posts = await reading;
+    expect(posts.map((p) => [p.id, p.title, p.files.map((f) => f.name), p.state?.text])).toEqual([
+      ['r1', 'Title r1', ['file-r1.pdf'], 'Graded'],
+      ['r2', 'Title r2', ['file-r2.pdf'], 'Graded'],
+    ]);
+    expect(seen).toEqual(['r1', 'r2']);
+    expect(document.querySelector('iframe')).toBeNull();
+    expect(document.activeElement).toBe(document.querySelector('input'));
+  });
+
+  it('scrolls the stream to its end', async () => {
+    vi.useFakeTimers();
+    Element.prototype.scrollIntoView = () => undefined;
+    let more = 2;
+    serve(`<div data-stream-item-id="s0">${link('zero')}</div>`, (doc) => {
+      Object.defineProperty(doc, 'scrollingElement', { value: { scrollHeight: 1, scrollTo: () => { if (more > 0) doc.body.insertAdjacentHTML('beforeend', `<div data-stream-item-id="s${more}">${link(`more-${more--}`)}</div>`); } } });
+    });
+    const counts: number[] = [];
+    const reading = reader.readStream('/c/x', new AbortController().signal, (n) => counts.push(n));
+    await vi.advanceTimersByTimeAsync(20_000);
+    expect((await reading)[0]!.files.map((f) => f.id)).toEqual(['zero', 'more-2', 'more-1']);
+    expect(counts).toEqual([2, 3]);
+  });
+
+  it('knows a class without posts, and stops on a cancel', async () => {
+    vi.useFakeTimers();
+    serve('<p></p>'.repeat(300));
+    const empty = reader.readClasswork('/w/x/t/all', new AbortController().signal);
+    await vi.advanceTimersByTimeAsync(8000);
+    expect(await empty).toEqual([]);
+    const stop = new AbortController();
+    const cancelled = expect(reader.readStream('/c/x', stop.signal)).rejects.toThrow('cancelled');
+    stop.abort();
+    await vi.advanceTimersByTimeAsync(1000);
+    await cancelled;
+    expect(document.querySelector('iframe')).toBeNull();
+  });
+});
+
+describe('"Download all"', () => {
+  const file = { id: 'F1', url: 'https://drive.google.com/file/d/F1/view', name: 'a.pdf' };
+  let tell: (progress: object, id?: string) => void;
+  let sent: Array<Record<string, unknown>>;
+  let accept: boolean;
+  let pressed: (event: object) => void;
+  /** The module listens once, for all runs. */
+  const hears = new Set<(message: object) => void>();
+  const button = (): HTMLButtonElement => document.querySelector<HTMLButtonElement>('#cqd-page-download')!;
+  const click = async (): Promise<void> => {
+    // jsdom can not make a click of a person: call the listener with one.
+    pressed({ isTrusted: true });
+    await vi.advanceTimersByTimeAsync(800);
+  };
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    accept = true;
+    sent = [];
+    document.title = 'Biology - Google Classroom';
+    history.replaceState(null, '', '/u/1/c/COURSE');
+    document.body.innerHTML = '<main><aside><h2>Upcoming</h2></aside><section><div data-stream-item-id="p1">x</div></section></main>';
+    Object.defineProperty(document.querySelector('[data-stream-item-id]')!, 'offsetWidth', { value: 700 });
+    document.querySelector('[data-stream-item-id]')!.getBoundingClientRect = () => wide(700, 200, 100, 300);
+    document.querySelector('aside')!.getBoundingClientRect = () => wide(200, 120, 100, 0);
+    vi.mocked(chrome.storage.local.get).mockImplementation(((_k: unknown, done?: (v: object) => void) => {
+      const stored = { copyrightReminderAcknowledged: true };
+      done?.(stored);
+      return Promise.resolve(stored);
+    }) as never);
+    vi.mocked(chrome.runtime.sendMessage).mockImplementation(((m: Record<string, unknown>, done?: (v: unknown) => void) => {
+      sent.push(m);
+      done?.(accept);
+    }) as never);
+    vi.spyOn(reader, 'readClasswork').mockImplementation(async (_u, _s, _k, onPosts) => {
+      onPosts!([{ id: '9', title: 'Week 1', files: [file], state: null }]);
+      return [{ id: '9', title: 'Week 1', files: [file], state: null }];
+    });
+    vi.spyOn(reader, 'readStream').mockImplementation(async (_u, _s, onFiles) => {
+      onFiles!(1);
+      return [{ id: 'stream', title: 'Stream', files: [file, { ...file, id: 'F2' }], state: null }];
+    });
+    const listen = HTMLButtonElement.prototype.addEventListener;
+    vi.spyOn(HTMLButtonElement.prototype, 'addEventListener').mockImplementation(function (this: HTMLButtonElement, type: string, listener: EventListenerOrEventListenerObject) {
+      if (type === 'click') pressed = listener as unknown as typeof pressed;
+      listen.call(this, type, listener);
+    });
+    syncPageButton(true);
+    for (const [listener] of vi.mocked(chrome.runtime.onMessage.addListener).mock.calls) hears.add(listener as (m: object) => void);
+    tell = (progress, id = String(sent.at(-1)?.id)) => {
+      for (const listener of hears) listener({ type: 'CQD_ZIP_PROGRESS', id, progress });
+    };
+  });
+
+  it('collects the class, follows the zip, and goes back to rest', async () => {
+    button().click(); // a script on the page
+    await vi.advanceTimersByTimeAsync(100);
+    expect(button().dataset.state).toBe('idle');
+    await click();
+    expect(sent.at(-1)).toMatchObject({ type: 'CQD_ZIP_START', title: 'Biology', files: [{ folder: 'Week 1' }, { folder: 'Stream' }] });
+    tell({ state: 'running', done: 1, failed: 0, total: 2 }, 'another run');
+    expect(button().textContent).toContain('0 / 2');
+    tell({ state: 'running', done: 1, failed: 0, total: 2 });
+    expect(button().textContent).toContain('1 / 2');
+    // Google redraws the page: the run shows on the new button.
+    button().remove();
+    syncPageButton(true);
+    expect(button().textContent).toContain('1 / 2');
+    tell({ state: 'saved', done: 2, failed: 0, total: 2 });
+    expect(button().dataset.state).toBe('success');
+    await vi.advanceTimersByTimeAsync(6000);
+    expect(button().dataset.state).toBe('idle');
+    syncPageButton(true, '/u/1/w/COURSE/t/all');
+    expect(button()).toBeNull();
+  });
+
+  it('cancels, and a late message does not bring the run back', async () => {
+    await click();
+    const { id } = sent.at(-1)!;
+    await click();
+    expect(sent.at(-1)).toEqual({ type: 'CQD_ZIP_CANCEL', id });
+    expect(button().dataset.state).toBe('cancelled');
+    tell({ state: 'running', done: 1, failed: 0, total: 2 }, String(id));
+    expect(button().dataset.state).toBe('cancelled');
+    await vi.advanceTimersByTimeAsync(6000);
+  });
+
+  it.each([
+    ['the zip fails', () => tell({ state: 'failed' }), 'error'],
+    ['the background cancels', () => tell({ state: 'cancelled' }), 'cancelled'],
+  ])('says so when %s', async (_name, happen, want) => {
+    await click();
+    happen();
+    expect(button().dataset.state).toBe(want);
+    await vi.advanceTimersByTimeAsync(6000);
+  });
+
+  it('says so when the class has no files, or nobody takes the job', async () => {
+    accept = false;
+    await click();
+    expect(button().dataset.state).toBe('error');
+    await vi.advanceTimersByTimeAsync(6000);
+    vi.mocked(reader.readClasswork).mockResolvedValue([]);
+    vi.mocked(reader.readStream).mockResolvedValue([]);
+    sessionStorage.clear();
+    sent = [];
+    await click();
+    expect(sent).toEqual([]);
+    expect(button().dataset.state).toBe('error');
+    await vi.advanceTimersByTimeAsync(6000);
+  });
+});
+
+it('one place runs all page features, and takes them away', async () => {
+  page(row('z1', 'Due Tomorrow'));
+  const stop = await installPageFeatures();
+  await vi.waitFor(() => expect(tags('z1')).toHaveLength(1));
+  window.dispatchEvent(new Event('resize'));
+  stop();
+  expect(tags('z1')).toEqual([]);
+});
