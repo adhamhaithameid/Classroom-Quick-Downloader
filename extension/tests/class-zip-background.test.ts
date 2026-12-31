@@ -159,6 +159,27 @@ describe('in Firefox, without a hidden page', () => {
     expect(downloads.map((d) => d.filename)).toEqual(['Biology/Week 1/Essay.docx']);
   });
 
+  it('on Android gives the zip to the page, with a list of the Google Docs', async () => {
+    const given: Array<{ type: string; name: string; blob: Blob }> = [];
+    Object.assign(chrome.runtime, { getPlatformInfo: (done: (info: { os: string }) => void) => done({ os: 'android' }) });
+    Object.assign(chrome.tabs, {
+      query: (_q: unknown, done: (tabs: unknown[]) => void) => done([{ id: 7, active: true }]),
+      sendMessage: (_id: number, m: { type: string; progress: ZipProgress; name: string; blob: Blob }, done: (v?: unknown) => void) => {
+        if (m.type === 'CQD_ZIP_PROGRESS') told.push(m.progress);
+        else given.push(m);
+        done(true);
+      },
+    });
+    const doc = { url: 'https://docs.google.com/document/d/DOC_ID_LONG_ENOUGH/edit', name: 'Essay' };
+    await send({ type: 'CQD_ZIP_START', id: 'z1', title: 'Biology', files: [...files, doc] }, tab);
+    await vi.waitFor(() => expect(told.at(-1)).toEqual({ state: 'saved', done: 1, failed: 1, total: 2 }));
+    expect(downloads).toEqual([]);
+    expect(given.map((g) => [g.type, g.name])).toEqual([['CQD_SAVE_HERE', 'Biology.zip']]);
+    const text = await given[0]!.blob.text();
+    expect(text).toContain('Week 1/Notes.pdf');
+    expect(text).toMatch(/Essay: this browser can not put a Google file in a zip[^\n]*\nhttps:\/\/docs\.google\.com\/document\/d\/DOC_ID_LONG_ENOUGH\/export/);
+  });
+
   it('says so when the browser does not save the zip', async () => {
     item = { id: 1, state: 'interrupted' };
     await send({ type: 'CQD_ZIP_START', id: 'z1', title: 'Biology', files }, tab);

@@ -49,7 +49,9 @@ interface Row { id: string; title: string; date: string; posted?: string; state?
  * the files more than a second later. One row is open at a time.
  */
 const ROW_SCRIPT = `<style>@media (max-width: 600px) {
-  .Vu2fZd { max-width: 100%; } .under-title { display: block !important; } .wCDkmf { display: none; }
+  .Vu2fZd { max-width: 100%; } .under-title { display: block !important; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+  .column { flex: 0 1 auto !important; width: calc(100% - 128px); }
+  .column > div > div { flex-direction: column; align-items: flex-start !important; width: 100%; } .wCDkmf { display: none; }
   li div:has(> .Vu2fZd) { flex-direction: column; align-items: flex-start !important; }
 }</style><script>
 let ignored = false;
@@ -81,7 +83,7 @@ const row = (r: Row): string => `<li data-stream-item-id="${r.id}" data-row="${J
   <div class="jWCzBe gmNu1d" style="display:flex;align-items:center;position:relative;height:60px">
     <div class="SFCE1b JUr7jb" role="button" tabindex="0" aria-expanded="false" aria-label="${r.title}" style="position:absolute;inset:0" onclick="openRow(this)"></div>
     <div style="flex:none;width:36px;height:36px;margin:0 16px 0 24px;border-radius:50%;box-sizing:border-box;${r.state?.[0] === 'Assigned' ? 'background:#d0e4ff' : 'border:2px solid var(--gm3-sys-color-outline,#747775)'}"><div style="position:absolute;width:1px;height:1px;overflow:hidden">${r.state ? 'Completed Assignment' : 'Material'}</div><i aria-hidden="true"></i></div>
-    <div style="display:flex;align-items:center;flex:1;min-width:0;height:59px">
+    <div class="column" style="display:flex;align-items:center;flex:1;height:59px">
       <div style="display:flex;flex:1 1 344px;min-width:0"><div style="display:flex;align-items:center;min-width:0">
         <span class="Vu2fZd" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px;color:var(--gm3-sys-color-on-surface,#1f1f1f)">&#x202a;${r.title}&#x202c;&#x200f;</span>
         <div class="under-title" style="display:none">${r.date}</div>
@@ -104,6 +106,7 @@ ${row({ id: 'r7', title: 'Lab Task (Assignment1)', date: `Due ${day(-8)}`, state
 ${row({ id: 'r8', title: 'Bonus Lab', date: `Due ${day(-7)}`, state: ['Turned in late', 'inherit'] })}
 ${row({ id: 'r9', title: 'lecture 3 (edited)', date: `Edited ${day(-30)}`, files: ['kappa'] })}
 ${row({ id: 'r10', title: 'lecture 4', date: `Edited ${day(-33)}`, files: ['lambda', 'alpha'] })}
+${row({ id: 'r11', title: 'Smart home network project with a long name', date: `Due ${day(-5)}, 12:09 AM`, state: ['Missing', 'var(--gm3-sys-color-error,#b3261e)'], files: ['lambda', 'alpha'] })}
 </ul></main>`);
 
 const post = (id: string, files: string[]): string => `<div class="n4xnA" data-stream-item-id="${id}" style="position:relative;padding:20px;margin-bottom:20px;border-radius:16px;background:var(--gm3-sys-color-surface-container,#f0f4f9)">
@@ -252,6 +255,13 @@ test('on a phone a row keeps its title', async () => {
   await expect(button).toBeVisible({ timeout: 20_000 });
   expect((await button.boundingBox())!.width).toBeLessThanOrEqual(48);
   await expect(button).toHaveAttribute('aria-label', /Download post/);
+  // The real page: a title that Google cuts, in a column that does not shrink by itself.
+  const long = page.locator('[data-stream-item-id="r11"]');
+  await expect(long.locator('.cqd-download-all-btn')).toBeVisible();
+  const [icon, tagBox, menu] = await Promise.all(['.cqd-download-all-btn', '.cqd-marks', '[aria-haspopup]'].map(async (part) => (await long.locator(part).boundingBox())!));
+  expect(tagBox!.x + tagBox!.width).toBeLessThanOrEqual(icon!.x + 1);
+  expect(icon!.x + icon!.width).toBeLessThanOrEqual(menu!.x + 1);
+  expect(menu!.x + menu!.width).toBeLessThanOrEqual(390);
   // The tag follows the date, and the three dots stay in the row.
   await expect(page.locator('[data-stream-item-id="r2"] .under-title .cqd-mark')).toHaveCount(1);
   const dots = (await page.locator('[data-stream-item-id="r9"] [aria-haspopup]').boundingBox())!;

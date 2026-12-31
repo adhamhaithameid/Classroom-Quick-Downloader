@@ -139,6 +139,23 @@ describe('room in the header', () => {
     expect(btn.classList).toContain('cqd-own-line');
   });
 
+  it('shows the icon in a closed row, also when Google already cuts the title', () => {
+    const row = (open: boolean) => {
+      const btn = show(`<ul><li class="post"><div style="display:flex"><b role="button" aria-expanded="${open}"></b><h1 style="overflow:hidden">Title</h1>${MENU}</div></li></ul>`);
+      place(btn);
+      Range.prototype.getClientRects = () => [rect(0, 700)] as unknown as DOMRectList;
+      const all = vi.mocked(Element.prototype.getBoundingClientRect).getMockImplementation()!;
+      vi.mocked(Element.prototype.getBoundingClientRect).mockImplementation(function (this: Element) {
+        return this.matches('h1') ? rect(0, 200) : all.call(this);
+      });
+      at(400);
+      return btn.classList;
+    };
+    expect(row(false)).toContain('cqd-compact');
+    expect(row(false)).not.toContain('cqd-own-line');
+    expect(row(true)).toContain('cqd-own-line');
+  });
+
   it('shows only the icon when the class name leaves no room', () => {
     const btn = show('<nav><h1 id="name">Class</h1></nav>');
     expect(placeAfterTitle(btn, document.getElementById('name')!)).toBe(true);

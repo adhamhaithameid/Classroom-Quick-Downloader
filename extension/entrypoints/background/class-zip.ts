@@ -9,6 +9,7 @@ import { inFolder } from '../../src/core/name/template';
 import { toSavablePath } from '../../src/core/name/sanitize';
 import { askRuntime } from '../../src/shared/ask-runtime';
 import { countCompletedDownload } from '../../src/history/download-stats';
+import { giveToPage, isAndroid } from './android-downloads';
 import { discardDownload } from './discard-download';
 import { getDownloadFolderSync } from './name-template';
 import { isExtensionPageSender } from './sender-guard';
@@ -90,9 +91,14 @@ const local: ZipHost = {
   save,
 };
 
+const android: ZipHost = {
+  ...local,
+  saveZip: (blob, name) => giveToPage({ name, blob }),
+};
+
 async function start(job: ZipJob): Promise<void> {
   if (!hasOffscreen()) {
-    void runZip(job, local);
+    void runZip(job, (await isAndroid()) ? android : local);
     return;
   }
   await openPage();

@@ -20,7 +20,8 @@ import type { DownloadAsk, DownloadJob, EngineStatus, JobAsker } from '../../../
 import type { BridgePort } from '../../../src/contracts/ports';
 import { createBrowserSave, type DownloadsApiLike } from '../../../src/adapters/download/browser-save';
 import { createJobStore } from '../../../src/adapters/download/job-store';
-import { createDownloadEngine, type DownloadEngine } from './engine';
+import { createAndroidDownloads, isAndroid } from '../android-downloads';
+import { createDownloadEngine, type DownloadDelta, type DownloadEngine } from './engine';
 import { fetchFailurePage } from './fetch-page';
 import { validateDownloadUrl } from '../../../src/v2/decision/download-validator';
 import { settlePlan, statusDelivery, type SettleOutcome } from './status';
@@ -185,9 +186,10 @@ async function watchCookiesPermission(): Promise<() => boolean> {
 /** Build the engine and connect it to the worker's events. */
 export async function startDownloadEngine(options: StartOptions): Promise<EngineWiring> {
   if (!chrome.downloads || !chrome.storage?.local) throw new Error('downloads API unavailable');
+  const own = (await isAndroid()) ? createAndroidDownloads() : null;
   const store = createJobStore(storageArea());
   const save = createBrowserSave({
-    downloads: chrome.downloads as unknown as DownloadsApiLike,
+    downloads: own ?? (chrome.downloads as unknown as DownloadsApiLike),
     runtime: chrome.runtime,
     useContainers: await watchCookiesPermission(),
   });
@@ -227,9 +229,9 @@ export async function startDownloadEngine(options: StartOptions): Promise<Engine
   chrome.alarms?.onAlarm?.addListener((alarm) => {
     if (alarm.name === ENGINE_TICK_ALARM) void engine.tick();
   });
-  chrome.downloads.onChanged?.addListener((delta) => {
-    void engine.onDownloadChanged(delta);
-  });
+  const onChanged = (delta: DownloadDelta): void => void engine.onDownloadChanged(delta);
+  if (own) own.onChanged.addListener(onChanged);
+  else chrome.downloads.onChanged?.addListener(onChanged);
   try {
     chrome.storage.onChanged.addListener((changes, area) => {
       if (area !== 'local' || !(MODE_STORAGE_KEY in changes || 'downloadEngine' in changes)) return;
