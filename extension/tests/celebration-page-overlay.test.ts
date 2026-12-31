@@ -186,7 +186,7 @@ describe('milestone celebration on Classroom pages (claim arbiter)', () => {
     expect(burstFn).toHaveBeenCalledTimes(1);
     // Rung 100 is the 3rd ladder value: the banner names level 3, same copy
     // contract as the popup toast.
-    expect(banner()?.textContent).toContain('Level 3 reached — 100 files!');
+    expect(banner()?.textContent).toContain('Level 5 reached — 100 files!');
     // The burst canvas is aria-hidden; the banner announces politely.
     expect(document.body.querySelector(':scope > canvas')?.getAttribute('aria-hidden')).toBe(
       'true',
@@ -302,7 +302,7 @@ describe('milestone celebration on Classroom pages (claim arbiter)', () => {
 
     expect(burstFn).toHaveBeenCalledTimes(1);
     // Rung 50 is the 2nd ladder value: level 2.
-    expect(banner()?.textContent).toContain('Level 2 reached — 50 files!');
+    expect(banner()?.textContent).toContain('Level 4 reached — 50 files!');
     expect((store.get(DOWNLOAD_STATS_KEY) as Record<string, unknown>).milestonePending).toBeNull();
   });
 
@@ -323,7 +323,7 @@ describe('milestone celebration on Classroom pages (claim arbiter)', () => {
   it('replaces the banner when a second milestone claims while one is up', async () => {
     seedStats(store, statsRecord());
     await boot();
-    expect(banner()?.textContent).toContain('Level 3 reached — 100 files!');
+    expect(banner()?.textContent).toContain('Level 5 reached — 100 files!');
     seedStats(
       store,
       statsRecord({ lifetimeCount: 250, milestonePending: 250, lastMilestoneReached: 250 }),
@@ -332,7 +332,7 @@ describe('milestone celebration on Classroom pages (claim arbiter)', () => {
     await flushTasks();
     const layers = document.querySelectorAll('.cqd-celebration-layer');
     expect(layers).toHaveLength(1);
-    expect(banner()?.textContent).toContain('Level 4 reached — 250 files!');
+    expect(banner()?.textContent).toContain('Level 6 reached — 250 files!');
   });
 
   it('shows banner only under the OS reduced-motion gate', async () => {
@@ -340,7 +340,7 @@ describe('milestone celebration on Classroom pages (claim arbiter)', () => {
     seedStats(store, statsRecord());
     await boot();
     expect(burstFn).not.toHaveBeenCalled();
-    expect(banner()?.textContent).toContain('Level 3 reached — 100 files!');
+    expect(banner()?.textContent).toContain('Level 5 reached — 100 files!');
     expect((store.get(DOWNLOAD_STATS_KEY) as Record<string, unknown>).milestonePending).toBeNull();
   });
 

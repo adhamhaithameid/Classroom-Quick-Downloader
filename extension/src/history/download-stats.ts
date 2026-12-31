@@ -33,7 +33,7 @@ export const DOWNLOAD_STATS_INTEGRITY_KEY = 'cqd_download_stats_integrity_v1';
 
 /** Owner-approved ladder — do not reorder or extend without a decision. */
 export const MILESTONE_LADDER: readonly number[] = [
-  1, 50, 100, 250, 500, 1000, 2500, 5000, 7500, 10000, 25000, 50000, 75000,
+  1, 10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 7500, 10000, 25000, 50000, 75000,
   100000, 250000, 500000, 750000, 1000000,
 ];
 
@@ -192,7 +192,7 @@ export function nextMilestone(count: number): number | null {
  * User level derived from the lifetime count — no extra storage. Level 0 is
  * the fresh-install state (below the first rung); level N means the Nth
  * ladder rung has been reached (1 file → level 1 … 1,000,000 files →
- * level 18). Counts only ever grow, so levels never decrease. Non-finite or
+ * level 20). Counts only ever grow, so levels never decrease. Non-finite or
  * negative inputs sanitize to 0: garbage never inflates the level.
  */
 export function levelFor(lifetimeCount: number): number {

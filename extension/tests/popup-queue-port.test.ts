@@ -136,8 +136,8 @@ describe('popup queue port transport', () => {
 
     const panel = container.querySelector('section[aria-label="Download queue"]');
     expect(panel).not.toBeNull();
-    expect(container.querySelector('.cqd-queue-title')?.textContent).toContain('1 active');
-    expect(container.querySelector('.cqd-queue-name')?.textContent).toBe('syllabus.pdf');
+    expect(container.querySelector('.cqd-queue h2')?.textContent).toContain('1 active');
+    expect(container.querySelector('.cqd-queue .cqd-file-name')?.textContent).toBe('syllabus.pdf');
   });
 
   it('falls back to one snapshot when the host has no working port', async () => {
@@ -154,7 +154,7 @@ describe('popup queue port transport', () => {
       (call) => (call[0] as { type?: string }).type === 'CQD_QUEUE_SNAPSHOT',
     );
     expect(snapshotCalls).toHaveLength(1);
-    expect(container.querySelector('.cqd-queue-name')?.textContent).toBe('syllabus.pdf');
+    expect(container.querySelector('.cqd-queue .cqd-file-name')?.textContent).toBe('syllabus.pdf');
   });
 
   it('retries after disconnects, then falls back to one snapshot', async () => {
@@ -189,7 +189,7 @@ describe('popup queue port transport', () => {
       (call) => (call[0] as { type?: string }).type === 'CQD_QUEUE_SNAPSHOT',
     );
     expect(snapshotCalls).toHaveLength(1);
-    expect(container.querySelector('.cqd-queue-name')?.textContent).toBe('syllabus.pdf');
+    expect(container.querySelector('.cqd-queue .cqd-file-name')?.textContent).toBe('syllabus.pdf');
   });
 
   it('disconnects the port on unmount and never retries after it', async () => {

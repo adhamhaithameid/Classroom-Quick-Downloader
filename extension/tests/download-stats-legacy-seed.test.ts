@@ -61,7 +61,7 @@ describe('seedStatsFromLegacyCount (pure)', () => {
     expect(stats.lifetimeCount).toBe(523);
     // Rungs ≤ 523: 1, 50, 100, 250, 500 → level 5, last reached 500.
     expect(stats.lastMilestoneReached).toBe(500);
-    expect(levelFor(stats.lifetimeCount)).toBe(5);
+    expect(levelFor(stats.lifetimeCount)).toBe(7);
     // History is acknowledged, not re-celebrated.
     expect(stats.milestonePending).toBeNull();
     expect(stats.countedDownloadIds).toEqual([]);
@@ -152,7 +152,7 @@ describe('ensureDownloadStatsSeeded (serialized chain)', () => {
     const result = await countCompletedDownload('dl-1');
     expect(result.stats.lifetimeCount).toBe(524);
     expect(result.crossed).toEqual([]);
-    expect(levelFor(result.stats.lifetimeCount)).toBe(5);
+    expect(levelFor(result.stats.lifetimeCount)).toBe(7);
   });
 
   it('a claim right after seeding finds nothing to celebrate', async () => {
@@ -176,6 +176,6 @@ describe('ensureDownloadStatsSeeded (serialized chain)', () => {
     const seeded = await ensureDownloadStatsSeeded();
     expect(seeded.lifetimeCount).toBe(523);
     expect(seeded.lastMilestoneReached).toBe(500);
-    expect(levelFor(seeded.lifetimeCount)).toBe(5);
+    expect(levelFor(seeded.lifetimeCount)).toBe(7);
   });
 });

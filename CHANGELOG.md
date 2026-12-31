@@ -4,7 +4,7 @@ This is the main engineering changelog for Classroom Quick Downloader.
 It focuses on meaningful product, reliability, security, and architecture changes instead of raw commit history.
 
 ## Versioning Notes
-- Current extension release line: `1.9.33`
+- Current extension release line: `1.9.34`
 - `1.9.25` and `1.9.26` describe parts of the 1.9.24 build in smaller steps. The stores got 1.9.24 and then 1.9.27.
 - The `1.8.0`→`1.8.7` ladder below materializes the post-1.8.0 work as 0.0.1 steps anchored to commit dates; the `1.5.6`→`1.8.0` ladder remains the internal history of the 1.5→1.8 line: every point version is anchored to the commit record and file-change dates of its window; patches never reach `.10` — the next minor takes over (`1.6.9` → `1.7.0`, `1.7.9` → `1.8.0`, `1.8.9` → `1.9.0` when the Free-completion milestone ships)
 - Planned next engine milestone: post-1.6 acquisition strategy wiring (API download tier behind the consent gate)
@@ -12,6 +12,22 @@ It focuses on meaningful product, reliability, security, and architecture change
 - The versions before `1.0.0` are in one list at the end, and not in the changelog for users
 
 ## [Unreleased]
+
+## [1.9.34] - 2026-12-31
+
+### Added
+- The popup shows the level on a chalkboard (`entrypoints/popup/board-canvas.ts`). At a new level an eraser rubs the old text away and a piece of chalk writes the new one.
+- 20 levels with names (`src/history/level-names.ts`). The two new ones start at 10 and 25 files, so nobody loses a level.
+- The history says why a file is missing: locked by the teacher, or not downloaded, with a button to try again.
+
+### Changed
+- New popup: theme and settings in the top bar, one history with a ring for all files, and a small bar with five buttons. The theme button changes Classroom and the popup.
+- The popup has no download folder, usage stats switch or diagnostics report. They are in the options.
+- `App.tsx` and `App.css` of the popup and their parts went from 5,400 lines to 2,000, in small files.
+
+### Fixed
+- The popup showed two totals that could differ. The ring adds up to the number that the level uses.
+- The changelog dates in the popup and on the website were counted back from the day of the build. They come from this file now.
 
 ## [1.9.33] - 2026-12-31
 
