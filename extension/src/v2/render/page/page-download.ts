@@ -140,6 +140,8 @@ function addStyle(): void {
   style.textContent = `
 #${BUTTON_ID} { display: flex; width: 100%; height: 44px; margin: 16px 0; border-radius: 12px; }
 #${BUTTON_ID} .cqd-download-all-sub:not(:empty) { max-width: 260px; margin-inline-start: 4px; opacity: 0.9; }
+/* A phone: the size and the shape of "New announcement", which stands above it. */
+@media (max-width: 600px) { #${BUTTON_ID} { width: fit-content; max-width: 100% !important; height: 44px; margin: 8px 0 12px; padding-inline: 20px 24px; border-radius: 9999px; } }
 `;
   document.head.append(style);
 }

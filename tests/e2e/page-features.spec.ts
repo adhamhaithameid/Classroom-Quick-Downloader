@@ -308,6 +308,24 @@ test('the panel is readable in the dark theme, and full width on a phone', async
   await page.close();
 });
 
+test('on a phone every button is big enough for a finger, and no flag is cut off', async () => {
+  const flagged = post('s1', ['alpha', 'beta']).replace('Jan 20', 'Jan 20 (Edited Jan 21)');
+  const page = await open(STREAM_URL, doc(`<main role="main" style="padding:0 8px"><section id="posts" style="margin-top:20px">${flagged}</section></main>`));
+  await page.setViewportSize({ width: 390, height: 800 });
+  const flag = page.locator('.cqd-flag');
+  await expect(flag).toBeVisible({ timeout: 10_000 });
+  const box = (await flag.boundingBox())!;
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(await flag.evaluate((el) => getComputedStyle(el, '::after').content)).toBe('"Edited"');
+  await expect(page.locator('.cqd-btn')).toHaveCount(4);
+  for (const button of await page.locator('.cqd-btn').all()) {
+    const { width, height } = (await button.boundingBox())!;
+    expect(Math.min(width, height), (await button.getAttribute('aria-label'))!).toBeGreaterThanOrEqual(44);
+  }
+  await shot(page, 'stream-phone');
+  await page.close();
+});
+
 test('on a phone a row keeps its title', async () => {
   const page = await open(CLASSWORK_URL, CLASSWORK);
   await page.setViewportSize({ width: 390, height: 800 });
@@ -320,7 +338,7 @@ test('on a phone a row keeps its title', async () => {
   // A closed row has one line: the button is an icon there, with its full name.
   const button = page.locator('[data-stream-item-id="r9"] .cqd-download-all-btn');
   await expect(button).toBeVisible({ timeout: 20_000 });
-  expect((await button.boundingBox())!.width).toBeLessThanOrEqual(48);
+  expect((await button.boundingBox())!.width).toBeLessThanOrEqual(56);
   await expect(button).toHaveAttribute('aria-label', /Download post/);
   // The real page: a title that Google cuts, in a column that does not shrink by itself.
   const long = page.locator('[data-stream-item-id="r11"]');

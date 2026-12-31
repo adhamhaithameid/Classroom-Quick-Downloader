@@ -8,7 +8,7 @@
  * text or the menu, leave the header, or cut the title short tries again without
  * its number of files, so it needs less room, and then in the gap before the due
  * date, where it takes no room at all. If nothing fits, the post button gets its own line right under the header, and the class button
- * shows its icon only. So does the post button of a closed Classwork row, which has one line only. It is measured again when the width changes.
+ * shows its icon only. So does the post button of a closed Classwork row, which has one line only, and every post button on a phone. It is measured again when the width changes.
  */
 
 import { POST_ROOT_SELECTOR } from '../../detect/structure/post-root';
@@ -221,12 +221,18 @@ function changedPlace(header: Element): Place[] {
 const isClosedRow = ({ header }: Place): boolean =>
   header.closest('li')?.querySelector('[aria-expanded="false"]:not([aria-haspopup])') != null;
 
+const isPhone = (): boolean => typeof matchMedia === 'function' && matchMedia('(max-width: 600px)').matches;
+
 /** Runs after layout, for all changed headers at once. */
 function measure(headers: Element[]): void {
-  let left = headers.flatMap(changedPlace);
+  const places = headers.flatMap(changedPlace);
+  // On a phone every button in a header is the same small icon with its number
+  // of files, so a list of rows has one straight column of them.
+  const small = isPhone() ? places.filter(({ btn }) => btn.dataset.cqdScope === 'post') : [];
+  let left = places.filter((place) => !small.includes(place));
   for (const mode of ['row', 'tight', 'gap'] as const) left = withoutRoom(left, mode);
   const closed = left.filter(isClosedRow);
-  const homeless = [...left.filter((place) => !closed.includes(place)), ...withoutRoom(closed, 'icon')];
+  const homeless = [...left.filter((place) => !closed.includes(place)), ...withoutRoom([...closed, ...small], 'icon')];
   homeless.forEach((place) => put(place, 'out'));
 }
 

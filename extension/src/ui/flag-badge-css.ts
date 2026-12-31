@@ -93,4 +93,35 @@ li[data-stream-item-id] > .cqd-overlay-container {
 li[data-stream-item-id] .cqd-both-badge { top: 10px; height: 40px; padding-block: 2px; }
 li[data-stream-item-id] .cqd-both-badge:is(:hover, :focus-visible) { height: 72px; }
 li[data-stream-item-id] .cqd-both-plus { display: none; }
+
+/* A phone has no hover and no free space beside the card, so the round badge was
+   cut off and never said its number. It is a small label on the top edge there. */
+@media (max-width: 600px) {
+  :not(li)[data-stream-item-id] > .cqd-flag,
+  :not(li)[data-stream-item-id] > .cqd-overlay-container > .cqd-flag,
+  :not(li)[data-stream-item-id] .cqd-flag:is(:hover, :focus-visible) {
+    top: -10px !important;
+    inset-inline-start: 16px !important;
+    flex-direction: row;
+    gap: 4px;
+    width: auto;
+    height: 20px;
+    padding: 0 8px 0 6px;
+    border-radius: 10px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 20px;
+    transition: none;
+  }
+  :not(li)[data-stream-item-id] :is(.cqd-flag-icon, .cqd-both-icon) { width: 14px; height: 20px; }
+  :not(li)[data-stream-item-id] .cqd-flag svg { width: 14px; height: 14px; }
+  :not(li)[data-stream-item-id] .cqd-flag-text { display: none; }
+  /* The label holds the whole word, in the language of the page. */
+  :not(li)[data-stream-item-id] .cqd-flag:not(.cqd-both-badge)::after { content: attr(aria-label); }
+  :not(li)[data-stream-item-id] .cqd-both-section { flex-direction: row; gap: 4px; }
+  :not(li)[data-stream-item-id] .cqd-both-value { max-height: none; opacity: 1; font-size: 12px; line-height: 20px; }
+  :not(li)[data-stream-item-id] .cqd-both-icon-edited + .cqd-both-value, .cqd-both-plus { display: none; }
+  :not(li)[data-stream-item-id] > .cqd-overlay-container { box-shadow: inset 0 0 0 1.5px var(--cqd-frame); }
+}
 `;
