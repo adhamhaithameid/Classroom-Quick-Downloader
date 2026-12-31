@@ -14,9 +14,12 @@ const GAP = 10;
 const LARGEST = 160;
 const PERSON = /^(?:https?:)?\/\/lh\d+\.googleusercontent\.com\/(?:a|a-|ogw)\//;
 
+/** The first letter of a name, for a person without a photo. Large, it says nothing new. */
+const LETTER = /\/a\/[^=]+=[^/]*-mo\b/;
+
 /** The address of the same photo, large. Null: not a person's photo. */
 export function largePhoto(src: string): string | null {
-  if (!PERSON.test(src)) return null;
+  if (!PERSON.test(src) || LETTER.test(src)) return null;
   const url = src.startsWith('//') ? `https:${src}` : src;
   const size = `s${SIZE * 2}-c`;
   // The size starts at the first "=", and can hold another: "=s75-c-fbw=1".

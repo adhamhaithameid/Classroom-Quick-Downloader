@@ -1,19 +1,24 @@
-// filepath: extension/src/adapters/zip/pack-files.ts
+// filepath: extension/src/zip/pack-files.ts
 /**
  * PACK FILES: fetch the files of a class and pack them into one zip (more than
  * one when a class is over PART_BYTES). Runs in a page of the extension, with
  * the cookies of the user, like a download of one file does.
  *
+ * A Google Doc, Sheet or Slides file goes beside the zip, not into it: Google
+ * sends its export through googleusercontent.com, which this extension may not
+ * read. A permission for that would show every user a new warning.
+ *
  * A file that cannot be fetched does not stop the others. The zip then has a
  * text file with the name, the reason and the link of each missing file.
  */
-import type { ZipFile, ZipJob } from '../../contracts/zip';
-import { sortFailurePage, type PageVerdict } from '../../core/acquire/page-sort';
-import { attemptUrl, resolveTarget, withAccountIfMissing } from '../../core/acquire/resolve-target';
-import { baseFileName, withResponseExtension } from '../../core/name/final-name';
-import { toPortableFileName, toSavablePath } from '../../core/name/sanitize';
-import { crc32, directory, localHeader, uniquePath, type ZipEntry } from '../../core/zip/zip';
-import { validateDownloadUrl } from '../../v2/decision/download-validator';
+import type { ZipFile, ZipJob } from '../contracts/zip';
+import { sortFailurePage, type PageVerdict } from '../core/acquire/page-sort';
+import { attemptUrl, resolveTarget, withAccountIfMissing } from '../core/acquire/resolve-target';
+import { baseFileName, withResponseExtension } from '../core/name/final-name';
+import { extForMime } from '../core/name/mime-ext';
+import { toPortableFileName, toSavablePath } from '../core/name/sanitize';
+import { crc32, directory, localHeader, uniquePath, type ZipEntry } from '../core/zip/zip';
+import { validateDownloadUrl } from '../v2/decision/download-validator';
 
 const AT_ONCE = 3;
 /** Every browser and zip tool can open an archive of this size. */
@@ -27,12 +32,13 @@ const SILENCE_MS = 30_000;
 
 export interface PackDeps {
   fetch: typeof fetch;
-  extForMime(mime: string | undefined): string | undefined;
   wait(ms: number): Promise<void>;
   now(): Date;
   onProgress(done: number, failed: number): void;
   /** A finished zip. Resolves when the browser has saved it. */
   onPart(blob: Blob, part: number, last: boolean): Promise<void>;
+  /** Let the browser download this address itself. True when the file is there. */
+  saveBeside(url: string, path: string): Promise<boolean>;
   signal: AbortSignal;
 }
 
@@ -121,6 +127,8 @@ const REASONS: Partial<Record<PageVerdict['kind'], string>> = {
   'no-access': 'your account has no access',
   'not-found': 'the file does not exist any more',
   network: 'the connection stopped',
+  // The page that Google shows when the owner turned downloads off.
+  unknown: 'Google did not give the file. The owner may have turned off downloads',
 };
 
 export async function packFiles(job: ZipJob, deps: PackDeps): Promise<{ done: number; failed: number }> {
@@ -150,24 +158,34 @@ export async function packFiles(job: ZipJob, deps: PackDeps): Promise<{ done: nu
     await deps.onPart(blob, number, last);
   };
 
+  const miss = (file: ZipFile, reason: PageVerdict['kind']): void => {
+    missing.push(`${file.name || file.url}: ${REASONS[reason] ?? 'the file did not download'}\n${file.url}\n`);
+  };
+
   const queue = [...job.files];
   let saving: Promise<void> = Promise.resolve();
   const worker = async (): Promise<void> => {
     for (let file = queue.shift(); file && !deps.signal.aborted; file = queue.shift()) {
+      const target = resolveTarget(file.url, { ext: file.ext });
+      const isDoc = target.source === 'docs';
+      const name = baseFileName({ name: file.name, ext: file.ext, exportExt: isDoc ? target.expectedExt : undefined, url: file.url });
+      const folder = toPortableFileName((file.folder ?? '').replace(/[/\\:]/g, ' ')).slice(0, 80).trim();
+      if (isDoc && validateDownloadUrl(target.baseUrl).valid) {
+        const isSaved = await deps.saveBeside(attemptUrl(target, target.startAccount), folder ? `${folder}/${name}` : name);
+        if (isSaved) done += 1;
+        else miss(file, 'unknown');
+        deps.onProgress(done, missing.length);
+        continue;
+      }
       const got = await fetchFile(file, accounts, deps);
       if (deps.signal.aborted) return;
       if ('blob' in got) {
-        const target = resolveTarget(file.url, { ext: file.ext });
-        const name = withResponseExtension(
-          baseFileName({ name: file.name, ext: file.ext, exportExt: target.source === 'docs' ? target.expectedExt : undefined, url: file.url }),
-          deps.extForMime(got.mime),
-        );
-        const folder = toPortableFileName((file.folder ?? '').replace(/[/\\:]/g, ' ')).slice(0, 80).trim();
+        const typed = withResponseExtension(name, extForMime(got.mime));
         if (size > 0 && size + got.blob.size > PART_BYTES) saving = Promise.all([saving, close(false)]).then(() => undefined);
-        add(toSavablePath(folder ? `${folder}/${name}` : name), got.blob, got.crc);
+        add(toSavablePath(folder ? `${folder}/${typed}` : typed), got.blob, got.crc);
         done += 1;
       } else {
-        missing.push(`${file.name || file.url}: ${REASONS[got.reason] ?? 'the file did not download'}\n${file.url}\n`);
+        miss(file, got.reason);
       }
       deps.onProgress(done, missing.length);
     }
@@ -180,6 +198,7 @@ export async function packFiles(job: ZipJob, deps: PackDeps): Promise<{ done: nu
     const bytes = new TextEncoder().encode(`These files are not in the zip:\n\n${missing.join('\n')}`);
     add('Not downloaded.txt', new Blob([bytes]), crc32(bytes));
   }
-  await close(true);
+  // A class with Google Docs only has nothing for a zip.
+  if (entries.length > 0) await close(true);
   return { done, failed: missing.length };
 }

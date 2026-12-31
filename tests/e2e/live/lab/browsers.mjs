@@ -73,6 +73,9 @@ async function launchChromium({ browser, headless, profileDir, downloadDir, prox
     ],
   });
   const root = await context.browser().newBrowserCDPSession();
+  // Playwright gives each download a random name. LAB_REAL_NAMES=1 lets the browser
+  // name and place it as for a user: in the Downloads folder of this computer.
+  if (process.env.LAB_REAL_NAMES === '1') await root.send('Browser.setDownloadBehavior', { behavior: 'default' });
   // Load, remove, load: the profile can still run the cached background script of
   // the build before, also when the version is new. A fresh install never does.
   const load = () => root.send('Extensions.loadUnpacked', { path: buildDir(browser) });
@@ -105,8 +108,10 @@ async function launchChromium({ browser, headless, profileDir, downloadDir, prox
     goto: (url) => page.goto(url, { waitUntil: 'domcontentloaded', timeout: 45_000 }),
     evaluate: (fn, arg) => page.evaluate(fn, arg),
     click: (x, y) => page.mouse.click(x, y),
+    hover: (x, y) => page.mouse.move(x, y, { steps: 4 }),
     screenshot: (file) => page.screenshot({ path: file }),
     theme: (scheme) => page.emulateMedia({ colorScheme: scheme }),
+    resize: (width, height) => page.setViewportSize({ width, height }),
     inExtension: (fn, arg) => extensionPage.evaluate(fn, arg),
     storageSet: (values) => extensionPage.evaluate((v) => chrome.storage.local.set(v), values),
     downloads: () =>
@@ -250,11 +255,16 @@ async function launchFirefox({ headless, profileDir, downloadDir, proxy }) {
         { type: 'pointerDown', button: 0 }, { type: 'pointerUp', button: 0 },
       ] }],
     }),
+    hover: (x, y) => send('input.performActions', {
+      context,
+      actions: [{ type: 'pointer', id: 'mouse', actions: [{ type: 'pointerMove', x: Math.round(x), y: Math.round(y) }] }],
+    }),
     screenshot: async (file) => {
       const { data } = await send('browsingContext.captureScreenshot', { context });
       fs.writeFileSync(file, Buffer.from(data, 'base64'));
     },
     theme: null, // set below when the browser supports it
+    resize: null, // Firefox refuses it here: use Chrome or Brave for a narrow page
     inExtension,
     storageSet: (values) => inExtension((v) => browser.storage.local.set(v), values),
     downloads: () => inExtension(async () =>

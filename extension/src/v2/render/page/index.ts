@@ -6,6 +6,7 @@
  */
 import { getPageDomPort } from '../../../adapters/dom/mutation-observer-dom-port';
 import { loadSettings, watchSettings, type Settings } from '../../../ui/settings/store';
+import { stopClassData, syncClassData } from './class-data';
 import { syncPageButton } from './page-download';
 import { setPhotoZoom } from './photo-zoom';
 import { clearMarks, markPosts } from './post-marks';
@@ -25,6 +26,7 @@ export async function installPageFeatures(): Promise<() => void> {
     const on = settings.extensionEnabled;
     setPhotoZoom(on && settings.photoZoomEnabled);
     syncPageButton(on && settings.downloadAllEnabled);
+    syncClassData(on && (settings.statusTagsEnabled || settings.downloadAllEnabled), soon);
     const ticking = markPosts({ due: on && settings.dueDatesEnabled, states: on && settings.statusTagsEnabled });
     if (ticking) clock ??= setInterval(() => !document.hidden && refresh(), CLOCK_MS);
     else if (clock) {
@@ -44,15 +46,19 @@ export async function installPageFeatures(): Promise<() => void> {
     { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['aria-expanded', 'aria-hidden', 'data-cqd-file-id'] },
     soon,
   );
+  // The date moves under the title on a narrow page.
+  window.addEventListener('resize', soon);
   refresh();
 
   return () => {
+    window.removeEventListener('resize', soon);
     stopSettings();
     stopPage();
     if (timer) clearTimeout(timer);
     if (clock) clearInterval(clock);
     setPhotoZoom(false);
     syncPageButton(false);
+    stopClassData();
     clearMarks();
   };
 }

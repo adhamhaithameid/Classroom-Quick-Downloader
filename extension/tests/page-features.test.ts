@@ -2,7 +2,7 @@
 /** The parts of src/v2/render/page that need no layout. The rest: tests/e2e/page-features.spec.ts. */
 import { describe, expect, it } from 'vitest';
 import { dayWords, readDue, timeLeft, urgencyOf } from '../src/v2/render/page/due-date';
-import { darkTwin } from '../src/v2/render/page/dark-colors';
+import { darkTwin, isTextOnPicture } from '../src/v2/render/page/dark-colors';
 import { largePhoto } from '../src/v2/render/page/photo-zoom';
 import { toneOf } from '../src/v2/render/page/post-marks';
 
@@ -82,7 +82,21 @@ describe('darkTwin', () => {
   });
 });
 
+describe('isTextOnPicture', () => {
+  it('knows the white text on a class picture, and not the text of a button', () => {
+    expect(isTextOnPicture('var(--gm3-sys-color-surface,#fff)')).toBe(true);
+    expect(isTextOnPicture('var(--gm3-sys-color-on-primary, white)')).toBe(true);
+    expect(isTextOnPicture('var(--gm3-button-filled-label-text-color,var(--gm3-sys-color-on-primary,#fff))')).toBe(false);
+    expect(isTextOnPicture('var(--gm3-sys-color-on-surface,#1f1f1f)')).toBe(false);
+  });
+});
+
 describe('largePhoto', () => {
+  it('leaves the letter of a person without a photo small', () => {
+    expect(largePhoto('https://lh3.googleusercontent.com/a/ACg8ocKn=s32-c-mo')).toBeNull();
+    expect(largePhoto('https://lh3.googleusercontent.com/a-/ALV-UjUo=s32-c')).toContain('=s512-c');
+  });
+
   it.each([
     ['//lh3.googleusercontent.com/a/ACg8oc_x-Y=s75-c-fbw=1', 'https://lh3.googleusercontent.com/a/ACg8oc_x-Y=s512-c'],
     ['https://lh3.googleusercontent.com/ogw/AF2b=s32-c-mo', 'https://lh3.googleusercontent.com/ogw/AF2b=s512-c'],

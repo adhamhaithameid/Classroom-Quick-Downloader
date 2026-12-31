@@ -3,14 +3,15 @@
  * CLASS ZIP: the background side of "Download all". The page sends the list of
  * files. This part starts the packing, saves the archive, and tells the tab.
  */
-import { runZip, stopZip, type ZipHost } from '../../src/adapters/zip/run-zip';
-import { ZIP_CANCEL, ZIP_PART, ZIP_PROGRESS, ZIP_REPORT, ZIP_RUN, ZIP_START, ZIP_STOP, type ZipFile, type ZipJob, type ZipProgress } from '../../src/contracts/zip';
+import { runZip, stopZip, type ZipHost } from '../../src/zip/run-zip';
+import { ZIP_CANCEL, ZIP_PROGRESS, ZIP_REPORT, ZIP_RUN, ZIP_SAVE, ZIP_START, ZIP_STOP, type ZipFile, type ZipJob, type ZipProgress } from '../../src/contracts/zip';
 import { inFolder } from '../../src/core/name/template';
-import { toPortableFileName, toSavablePath } from '../../src/core/name/sanitize';
+import { toSavablePath } from '../../src/core/name/sanitize';
+import { askRuntime } from '../../src/shared/ask-runtime';
 import { countCompletedDownload } from '../../src/history/download-stats';
+import { discardDownload } from './discard-download';
 import { getDownloadFolderSync } from './name-template';
 import { isExtensionPageSender } from './sender-guard';
-import { extForMime } from './url-helpers';
 
 const PAGE = 'zip.html';
 const FALLBACK_TITLE = 'Google Classroom';
@@ -21,9 +22,9 @@ export const zipNameFor = (item: { url?: string }): string | undefined => names.
 
 const hasOffscreen = (): boolean => typeof chrome.offscreen?.createDocument === 'function';
 
-/** Save one archive. True when all of it is on the disk. */
-async function save(url: string, title: string): Promise<boolean> {
-  const filename = toSavablePath(inFolder(getDownloadFolderSync(), toPortableFileName(title.replace(/[/\\:]/g, ' '))));
+/** Save one address. True when all of it is on the disk, and it is not a web page. */
+async function save(url: string, path: string): Promise<boolean> {
+  const filename = toSavablePath(inFolder(getDownloadFolderSync(), path));
   names.set(url, filename);
   try {
     return await new Promise<boolean>((resolve) => {
@@ -33,7 +34,9 @@ async function save(url: string, title: string): Promise<boolean> {
         chrome.downloads.search({ id }, ([item]) => {
           if (item?.state === 'in_progress') return;
           chrome.downloads.onChanged.removeListener(onChanged);
-          resolve(item?.state === 'complete');
+          const isPage = /html/i.test(item?.mime ?? '');
+          if (item && isPage) discardDownload(item.id);
+          resolve(item?.state === 'complete' && !isPage);
         });
       };
       const onChanged = (delta: { id: number; state?: unknown }): void => {
@@ -80,12 +83,11 @@ async function openPage(): Promise<void> {
 }
 
 const local: ZipHost = {
-  extForMime,
   report: (job, progress) => {
     tell(job.id, job.tabId, progress);
     void onEnd(job.id, progress);
   },
-  save: (_job, url, filename) => save(url, filename),
+  save,
 };
 
 async function start(job: ZipJob): Promise<void> {
@@ -94,7 +96,7 @@ async function start(job: ZipJob): Promise<void> {
     return;
   }
   await openPage();
-  await chrome.runtime.sendMessage({ type: ZIP_RUN, job });
+  await askRuntime({ type: ZIP_RUN, job });
 }
 
 const text = (value: unknown, limit: number): string => (typeof value === 'string' ? value.slice(0, limit) : '');
@@ -127,16 +129,16 @@ export function installClassZip(): void {
       }
       case ZIP_CANCEL:
         stopZip(message.id);
-        if (hasOffscreen()) void chrome.runtime.sendMessage({ type: ZIP_STOP, id: message.id }).catch(() => undefined);
+        if (hasOffscreen()) void askRuntime({ type: ZIP_STOP, id: message.id }).catch(() => undefined);
         return false;
       case ZIP_REPORT:
         if (!isExtensionPageSender(sender)) return false;
         tell(message.id, message.tabId, message.progress);
         void onEnd(message.id, message.progress);
         return false;
-      case ZIP_PART:
+      case ZIP_SAVE:
         if (!isExtensionPageSender(sender)) return false;
-        void save(message.url, message.filename).then(sendResponse);
+        void save(message.url, message.path).then(sendResponse);
         return true;
       default:
         return false;

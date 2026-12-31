@@ -159,12 +159,6 @@ export function ensurePostClickWiring(postEl: HTMLElement, postId?: string): voi
 const groupPosts = new WeakMap<HTMLButtonElement, HTMLElement>();
 export const postOfGroupButton = (button: HTMLButtonElement): HTMLElement | undefined => groupPosts.get(button);
 
-/** A group button outside every post: `root` holds the files that it downloads. */
-export function bindGroupButton(button: HTMLButtonElement, root: HTMLElement): void {
-  groupPosts.set(button, root);
-  wireClicks(button);
-}
-
 function wireClicks(root: HTMLElement): void {
   setupDelegatedClickHandler(
     root,

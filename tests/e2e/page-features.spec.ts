@@ -25,7 +25,7 @@ const GOOGLE_STYLES = [...CAPTURED.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)]
   .join('\n');
 const HTML_CLASS = /<html[^>]*class="([^"]*)"/.exec(CAPTURED)![1]!;
 const BODY_CLASS = /<body[^>]*class="([^"]*)"/.exec(CAPTURED)![1]!;
-const PHOTO = 'https://lh3.googleusercontent.com/a/ACg8ocTestPhoto=s40-c-fbw=1';
+const PHOTO = 'https://lh3.googleusercontent.com/a-/ALV-ocTestPhoto=s40-c-fbw=1';
 
 const day = (offset: number): string => {
   const date = new Date();
@@ -39,42 +39,73 @@ const doc = (body: string, dir = 'ltr'): string => `<!doctype html>
 <meta name="viewport" content="width=device-width">${GOOGLE_STYLES}</head>
 <body class="${BODY_CLASS}" style="margin:0;font-family:Roboto,Arial,sans-serif">${body}</body></html>`;
 
-interface Row { id: string; title: string; date: string; posted?: string; state?: [string, string]; comments?: number; open?: boolean }
+const file = (id: string): string => `<div class="luto0c" data-attachment-id="${id}" style="position:relative;width:300px;height:80px;margin:8px 0;border:1px solid var(--gm3-sys-color-outline-variant,#c4c7c5);border-radius:12px"><a class="VkhHKd e7EEH nQaZq" aria-label="Attachment: PDF: ${id}.pdf" href="https://drive.google.com/file/d/FIXTURE_FILE_ID_LONG_${id}/view?usp=classroom_web"><div class="YVvGBb VjRxGc">${id}.pdf</div></a></div>`;
 
-const row = (r: Row): string => `<li data-stream-item-id="${r.id}" class="tfGBod TIunU" style="display:block;position:relative;border-bottom:1px solid var(--gm3-sys-color-outline-variant,#c4c7c5)">
+interface Row { id: string; title: string; date: string; posted?: string; state?: [string, string]; comments?: number; files?: string[] }
+
+/**
+ * What the live page does (December 2026): a closed row holds nothing. After a
+ * click it shows a frame with "Loading submission details", then the state, and
+ * the files more than a second later. One row is open at a time.
+ */
+const ROW_SCRIPT = `<style>@media (max-width: 600px) {
+  .Vu2fZd { max-width: 100%; } .under-title { display: block !important; } .wCDkmf { display: none; }
+  li div:has(> .Vu2fZd) { flex-direction: column; align-items: flex-start !important; }
+}</style><script>
+let ignored = false;
+function openRow(toggle) {
+  const li = toggle.closest('li');
+  if (parent !== window && li.dataset.streamItemId === 'r10' && !ignored) { ignored = true; return; }
+  const open = toggle.getAttribute('aria-expanded') !== 'true';
+  for (const other of document.querySelectorAll('li > div > [aria-expanded="true"]')) { other.setAttribute('aria-expanded', 'false'); const body = other.closest('li').querySelector('.panel'); if (body) body.style.display = 'none'; }
+  toggle.setAttribute('aria-expanded', open);
+  toggle.focus();
+  const known = li.querySelector('.panel');
+  if (known) { known.style.display = open ? 'block' : 'none'; return; }
+  const row = JSON.parse(li.dataset.row);
+  const panel = document.createElement('div');
+  panel.className = 'panel';
+  panel.style.cssText = 'padding:16px 24px;background:var(--gm3-sys-color-surface-container,#f0f4f9)';
+  const hidden = '<span aria-hidden="true" style="display:block;visibility:hidden;height:0">Estigfend</span>';
+  const state = (inner) => row.state ? '<span class="state" data-submission-id="2" data-render-simple-labels="true" style="font-size:14px;color:' + row.state[1] + '">' + inner + '</span>' : '';
+  setTimeout(() => {
+    panel.innerHTML = '<div style="display:flex;justify-content:space-between"><div style="font-size:12px">' + (row.posted || 'Posted Jan 2') + '</div>' + state(hidden + '<span>Loading submission details</span>') + '</div><p>Read the instructions.</p>';
+    li.firstElementChild.after(panel);
+  }, 100);
+  setTimeout(() => { const el = panel.querySelector('.state'); if (el) el.innerHTML = '<span><span>' + row.state[0] + '</span></span>' + hidden; }, 400);
+  setTimeout(() => panel.insertAdjacentHTML('beforeend', row.html), 1600);
+}
+</script>`;
+
+const row = (r: Row): string => `<li data-stream-item-id="${r.id}" data-row="${JSON.stringify({ ...r, html: (r.files ?? []).map(file).join('') }).replaceAll('&', '&amp;').replaceAll('"', '&quot;')}" class="tfGBod TIunU" style="display:block;position:relative;border-bottom:1px solid var(--gm3-sys-color-outline-variant,#c4c7c5)">
   <div class="jWCzBe gmNu1d" style="display:flex;align-items:center;position:relative;height:60px">
-    <div class="SFCE1b JUr7jb" role="button" tabindex="0" aria-expanded="${r.open ?? false}" aria-label="${r.title}" style="position:absolute;inset:0"
-      onclick="const o=this.getAttribute('aria-expanded')!=='true';this.setAttribute('aria-expanded',o);this.closest('li').querySelector('.panel').style.display=o?'block':'none'"></div>
-    <div style="flex:none;width:36px;height:36px;margin:0 16px 0 24px;border-radius:50%;box-sizing:border-box;border:2px solid var(--gm3-sys-color-outline,#747775)"></div>
+    <div class="SFCE1b JUr7jb" role="button" tabindex="0" aria-expanded="false" aria-label="${r.title}" style="position:absolute;inset:0" onclick="openRow(this)"></div>
+    <div style="flex:none;width:36px;height:36px;margin:0 16px 0 24px;border-radius:50%;box-sizing:border-box;${r.state?.[0] === 'Assigned' ? 'background:#d0e4ff' : 'border:2px solid var(--gm3-sys-color-outline,#747775)'}"><div style="position:absolute;width:1px;height:1px;overflow:hidden">${r.state ? 'Completed Assignment' : 'Material'}</div><i aria-hidden="true"></i></div>
     <div style="display:flex;align-items:center;flex:1;min-width:0;height:59px">
       <div style="display:flex;flex:1 1 344px;min-width:0"><div style="display:flex;align-items:center;min-width:0">
-        <span class="Vu2fZd" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px;color:var(--gm3-sys-color-on-surface,#1f1f1f)">${r.title}</span>
+        <span class="Vu2fZd" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px;color:var(--gm3-sys-color-on-surface,#1f1f1f)">&#x202a;${r.title}&#x202c;&#x200f;</span>
+        <div class="under-title" style="display:none">${r.date}</div>
         ${r.comments ? `<div class="qCWAqb seqYL" style="width:31px;height:20px"><div class="gmNu1d huI6Cb">${r.comments}</div></div>` : ''}
       </div></div>
       <div class="wCDkmf" style="flex:0 1 210px;margin-left:16px;text-align:end;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--gm3-sys-color-on-surface-variant,#444746)">${r.date}</div>
     </div>
     <div style="flex:none;width:40px;height:40px;margin:0 8px 0 4px"><button type="button" aria-haspopup="menu" aria-expanded="false" aria-label="More options" style="position:relative;width:40px;height:40px;background:none;border:0;color:inherit"><i aria-hidden="true">&#8942;</i></button></div>
   </div>
-  <div class="panel" style="display:${r.open ? 'block' : 'none'};padding:16px 24px;background:var(--gm3-sys-color-surface-container,#f0f4f9)">
-    <div style="display:flex;justify-content:space-between"><div style="font-size:12px">${r.posted ?? 'Posted Jan 2'}</div>${r.state ? `<div style="font-size:14px;color:${r.state[1]}">${r.state[0]}</div>` : ''}</div>
-    <p>Read the instructions.</p>
-  </div>
 </li>`;
 
-const CLASSWORK = doc(`<main role="main" style="max-width:960px;margin:24px auto;background:var(--gm3-sys-color-surface,#fff)"><ul style="list-style:none;padding:0;margin:0">
+const CLASSWORK = doc(`${ROW_SCRIPT}<main role="main" style="max-width:960px;margin:24px auto;background:var(--gm3-sys-color-surface,#fff)"><ul style="list-style:none;padding:0;margin:0">
 ${row({ id: 'r1', title: 'Final project proposal', date: `Due ${day(0)}, 11:59 PM` })}
 ${row({ id: 'r2', title: 'Lab 11 Task', date: 'Due Tomorrow, 11:59 PM' })}
 ${row({ id: 'r3', title: 'Lab 12 Task', date: `Due ${day(4)}, 11:59 PM` })}
-${row({ id: 'r4', title: 'Reading list', date: `Due ${day(9)}` })}
-${row({ id: 'r5', title: 'CSC411 SUT Documentation Submission', date: `Due ${day(-24)}`, state: ['Turned in', 'var(--gm3-sys-color-tertiary,#146c2e)'], open: true })}
-${row({ id: 'r6', title: 'Lab 10 Task', date: `Due ${day(-18)}`, state: ['Missing', 'var(--gm3-sys-color-error,#b3261e)'], open: true })}
-${row({ id: 'r7', title: 'Lab Task (Assignment1)', date: `Due ${day(-8)}`, state: ['Graded', 'inherit'], open: true })}
-${row({ id: 'r8', title: 'Bonus Lab', date: `Due ${day(-7)}`, state: ['Turned in late', 'inherit'], open: true })}
-${row({ id: 'r9', title: 'lecture 3 (edited)', date: `Edited ${day(-30)}` })}
-${row({ id: 'r10', title: 'lecture 4', date: `Edited ${day(-33)}` })}
+${row({ id: 'r4', title: 'Reading list', date: `Due ${day(9)}`, state: ['Assigned', 'inherit'] })}
+${row({ id: 'r5', title: 'CSC411 SUT Documentation Submission', date: `Due ${day(-24)}`, state: ['Turned in', 'var(--gm3-sys-color-tertiary,#146c2e)'] })}
+${row({ id: 'r6', title: 'Lab 10 Task', date: `Due ${day(-18)}`, state: ['Missing', 'var(--gm3-sys-color-error,#b3261e)'] })}
+${row({ id: 'r7', title: 'Lab Task (Assignment1)', date: `Due ${day(-8)}`, state: ['Graded', 'inherit'] })}
+${row({ id: 'r8', title: 'Bonus Lab', date: `Due ${day(-7)}`, state: ['Turned in late', 'inherit'] })}
+${row({ id: 'r9', title: 'lecture 3 (edited)', date: `Edited ${day(-30)}`, files: ['kappa'] })}
+${row({ id: 'r10', title: 'lecture 4', date: `Edited ${day(-33)}`, files: ['lambda', 'alpha'] })}
 </ul></main>`);
 
-const file = (id: string): string => `<div class="luto0c" data-attachment-id="${id}" style="position:relative;width:300px;height:80px;margin:8px 0;border:1px solid var(--gm3-sys-color-outline-variant,#c4c7c5);border-radius:12px"><a class="VkhHKd e7EEH nQaZq" aria-label="Attachment: PDF: ${id}.pdf" href="https://drive.google.com/file/d/FIXTURE_FILE_ID_LONG_${id}/view?usp=classroom_web"><div class="YVvGBb VjRxGc">${id}.pdf</div></a></div>`;
 const post = (id: string, files: string[]): string => `<div class="n4xnA" data-stream-item-id="${id}" style="position:relative;padding:20px;margin-bottom:20px;border-radius:16px;background:var(--gm3-sys-color-surface-container,#f0f4f9)">
   <div style="display:flex;align-items:center;gap:12px"><div style="position:relative;width:40px;height:40px"><img alt="" src="${PHOTO}" width="40" height="40" style="border-radius:50%"><span style="position:absolute;inset:0"></span></div><div style="flex:1"><div>Ann Teacher</div><div style="font-size:12px">Jan 20</div></div>
   <button aria-haspopup="menu" aria-label="More options" style="width:40px;height:40px"><i aria-hidden="true">&#8942;</i></button></div>
@@ -82,7 +113,8 @@ const post = (id: string, files: string[]): string => `<div class="n4xnA" data-s
 
 const stream = (dir = 'ltr'): string => doc(`<main role="main" style="max-width:1000px;margin:24px auto;display:flex;gap:24px">
   <aside style="flex:none;width:196px"><div id="upcoming" style="border:1px solid var(--gm3-sys-color-outline-variant,#c4c7c5);border-radius:8px;padding:16px"><h2 style="font-size:16px;margin:0 0 12px">Upcoming</h2><div>Woohoo, no work due soon!</div><a href="/a/not-turned-in/all">View all</a></div></aside>
-  <section id="posts" style="flex:1">${post('s1', ['alpha', 'beta'])}${post('s2', ['gamma'])}</section></main>`, dir);
+  <section id="posts" style="flex:1">${post('s1', ['alpha', 'beta'])}${post('s2', ['gamma'])}<div style="height:1400px"></div></section></main>
+  <script>addEventListener('scroll', () => { if (!document.getElementById('late')) document.getElementById('posts').insertAdjacentHTML('beforeend', ${JSON.stringify(`<div id="late">${post('s3', ['delta'])}</div>`).replaceAll('</', '<\\/')}); });</script>`, dir);
 
 let context: BrowserContext;
 let html = '';
@@ -108,12 +140,15 @@ test.beforeAll(async () => {
     channel: 'chromium',
     headless: process.env.E2E_HEADED !== '1',
     viewport: { width: 1200, height: 900 },
-    args: [`--disable-extensions-except=${EXTENSION_PATH}`, `--load-extension=${EXTENSION_PATH}`, '--no-first-run'],
+    args: [`--disable-extensions-except=${EXTENSION_PATH}`, `--load-extension=${EXTENSION_PATH}`, '--no-first-run', '--host-resolver-rules=MAP drive.usercontent.google.com 127.0.0.1'],
   });
   await context.route(/^https:\/\//, (route) => {
     const { hostname } = new URL(route.request().url());
     if (hostname === 'classroom.google.com' && route.request().resourceType() === 'document') {
-      return route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: html });
+      // A hidden frame asks for the other page of the class.
+      const isOther = route.request().frame().parentFrame() !== null;
+      const body = isOther ? (route.request().url().includes('/w/') ? CLASSWORK : stream()) : html;
+      return route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body });
     }
     if (hostname === 'lh3.googleusercontent.com') {
       return route.fulfill({
@@ -141,16 +176,37 @@ test('a row says how soon it is due, with a clock for the last two days', async 
   await page.close();
 });
 
-test('a row shows the state of the work, and keeps it when it closes', async () => {
+test('closed rows show the state of the work and a download button, and nobody opened them', async () => {
   const page = await open(CLASSWORK_URL, CLASSWORK);
-  await expect(marks(page, 'r5')).toHaveText('Turned in');
+  // The user is typing while the class is read.
+  await page.evaluate(() => { const box = document.createElement('input'); box.id = 'typing'; document.body.prepend(box); box.focus(); });
+  await expect(marks(page, 'r5')).toHaveText('Turned in', { timeout: 20_000 });
   await expect(marks(page, 'r5')).toHaveClass(/cqd-state-good/);
   await expect(marks(page, 'r6')).toHaveClass(/cqd-state-bad/);
   await expect(marks(page, 'r7')).toHaveText('Graded');
   await expect(marks(page, 'r8')).toHaveClass(/cqd-state-late/);
-  await page.locator('[data-stream-item-id="r6"] [role="button"]').click({ position: { x: 300, y: 20 } });
-  await page.waitForTimeout(500);
-  await expect(marks(page, 'r6')).toHaveText('Missing');
+  await expect(marks(page, 'r4')).toHaveText('Next week'); // "Assigned" is no news
+  const button = (id: string) => page.locator(`[data-stream-item-id="${id}"] .cqd-download-all-btn`);
+  await expect(button('r9')).toContainText('1 file', { timeout: 20_000 });
+  await expect(button('r10')).toContainText('2 files');
+  await expect(button('r5')).toHaveCount(0);
+  await expect(page.locator('li > div > [aria-expanded="true"]')).toHaveCount(0);
+  await expect(page.locator('iframe[data-cqd-injected]')).toHaveCount(0, { timeout: 15_000 });
+  await expect(page.locator('#typing')).toBeFocused();
+  // The tag stands after the title, not on the icon.
+  const [title, tag] = [(await page.locator('[data-stream-item-id="r5"] .Vu2fZd').boundingBox())!, (await marks(page, 'r5').boundingBox())!];
+  expect(tag.x).toBeGreaterThanOrEqual(title.x + title.width);
+  await shot(page, 'classwork-closed');
+
+  // One click opens the row, and the file gets its own button.
+  await page.locator('[data-stream-item-id="r9"] .SFCE1b').click({ position: { x: 300, y: 20 } });
+  await expect(page.locator('[data-stream-item-id="r9"] .cqd-download-btn')).toHaveCount(1);
+  await expect(button('r9')).toHaveCount(0);
+
+  // The next visit in this tab reads nothing again.
+  await page.reload();
+  await expect(button('r10')).toBeVisible({ timeout: 2500 });
+  await page.waitForTimeout(2500);
   await page.close();
 });
 
@@ -191,6 +247,16 @@ test('on a phone a row keeps its title', async () => {
     const title = (await page.locator(`[data-stream-item-id="${id}"] .Vu2fZd`).first().boundingBox())!;
     expect(title.width, id).toBeGreaterThan(60);
   }
+  // A closed row has one line: the button is an icon there, with its full name.
+  const button = page.locator('[data-stream-item-id="r9"] .cqd-download-all-btn');
+  await expect(button).toBeVisible({ timeout: 20_000 });
+  expect((await button.boundingBox())!.width).toBeLessThanOrEqual(48);
+  await expect(button).toHaveAttribute('aria-label', /Download post/);
+  // The tag follows the date, and the three dots stay in the row.
+  await expect(page.locator('[data-stream-item-id="r2"] .under-title .cqd-mark')).toHaveCount(1);
+  const dots = (await page.locator('[data-stream-item-id="r9"] [aria-haspopup]').boundingBox())!;
+  expect(dots.x + dots.width).toBeLessThanOrEqual(390);
+  await shot(page, 'classwork-phone');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await page.close();
 });
@@ -204,7 +270,7 @@ const weakText = (page: Page): Promise<string[]> => page.evaluate(() => {
   };
   const weak: string[] = [];
   for (const el of document.querySelectorAll<HTMLElement>('body *')) {
-    if (!el.offsetWidth || getComputedStyle(el).opacity === '0' || el.closest('style, script, .cqd-btn') || ![...el.childNodes].some((n) => n.nodeType === 3 && n.nodeValue!.trim())) continue;
+    if (el.offsetWidth < 2 || el.closest('[aria-hidden="true"]') || (el.parentElement?.offsetWidth ?? 2) < 2 || getComputedStyle(el).opacity === '0' || el.closest('style, script, .cqd-btn') || ![...el.childNodes].some((n) => n.nodeType === 3 && n.nodeValue!.trim())) continue;
     let back: Element | null = el;
     while (back && !((rgba(getComputedStyle(back).backgroundColor)[3] ?? 1) > 0.5)) back = back.parentElement;
     const [a, b] = [lum(rgba(getComputedStyle(el).color)), lum(back ? rgba(getComputedStyle(back).backgroundColor) : [255, 255, 255])];
@@ -262,24 +328,43 @@ test('a photo opens large under a resting mouse, through a click layer', async (
 });
 
 for (const dir of ['ltr', 'rtl']) {
-  test(`one button under "Upcoming" downloads every file on the page (${dir})`, async () => {
-    const page = await open(STREAM_URL, stream(dir));
+  test(`one button under "Upcoming" collects every file of the class (${dir})`, async () => {
+    const page = await open(STREAM_URL, stream(dir), { copyrightReminderAcknowledged: true });
     const button = page.locator('#cqd-page-download');
     await expect(button).toContainText('Download all');
-    await expect(button).toContainText('3 files');
     const [card, box] = [(await page.locator('#upcoming').boundingBox())!, (await button.boundingBox())!];
     expect(box.y).toBeGreaterThanOrEqual(card.y + card.height);
     expect(Math.abs(box.width - card.width)).toBeLessThan(2);
-    // More posts load: the number grows.
-    await page.evaluate((more) => document.getElementById('posts')!.insertAdjacentHTML('beforeend', more), post('s3', ['delta']));
-    await expect(button).toContainText('4 files');
     await shot(page, `stream-${dir}`);
+    // A script on the page can not start it.
+    await page.evaluate(() => document.getElementById('cqd-page-download')!.click());
+    await expect(button).toHaveAttribute('data-state', 'idle');
     await button.click();
     await expect(button).toHaveAttribute('data-state', 'loading');
-    await expect(page.locator('[data-stream-item-id="s1"] .cqd-download-btn').first()).not.toHaveAttribute('data-state', 'idle');
+    // Stream: alpha, beta, gamma, and delta that loads on scroll. Classwork: kappa, lambda, and alpha again.
+    await expect(button).toContainText('/ 6', { timeout: 20_000 });
+    await expect(page.locator('iframe[data-cqd-injected]')).toHaveCount(0);
+    await button.click();
+    await expect(button).toHaveAttribute('data-state', 'cancelled');
     await page.close();
   });
 }
+
+test('on a phone the button stands above the posts', async () => {
+  const page = await open(STREAM_URL, doc(`<main role="main"><section id="posts">${post('s1', ['alpha'])}</section></main>`));
+  await page.setViewportSize({ width: 390, height: 800 });
+  const button = page.locator('#cqd-page-download');
+  await expect(button).toBeVisible();
+  expect((await button.boundingBox())!.y).toBeLessThan((await page.locator('[data-stream-item-id="s1"]').boundingBox())!.y);
+  await page.close();
+});
+
+test('the class name stays white on its picture in the dark theme', async () => {
+  const page = await open(STREAM_URL, doc('<main><h1 class="name">Biology</h1></main>'), { classroomTheme: 'dark' });
+  await page.addStyleTag({ content: '.name { color: var(--gm3-sys-color-surface,#fff); }' });
+  await expect(page.locator('.name')).toHaveCSS('color', 'rgb(255, 255, 255)');
+  await page.close();
+});
 
 test('the settings and the popup hold the theme choice', async () => {
   const page = await open(CLASSWORK_URL, CLASSWORK);

@@ -47,7 +47,8 @@ export const ARTIFACTS_ROOT = path.join(REPO_ROOT, "qa-artifacts");
 
 export const SELECTORS = {
   downloadButton: "button.cqd-download-btn",
-  downloadAllButton: "button.cqd-download-all-btn",
+  // "Download all" of the class (#cqd-page-download) is not the button of a post.
+  downloadAllButton: "button.cqd-download-all-btn:not(#cqd-page-download)",
   injectedMarker: '[data-cqd-injected="true"]',
   attachmentContainerStream: ".luto0c",
   attachmentContainerDetails: ".KlRXdf",

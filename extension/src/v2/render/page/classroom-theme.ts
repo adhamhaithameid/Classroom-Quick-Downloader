@@ -11,7 +11,7 @@
  */
 import { getPageDomPort } from '../../../adapters/dom/mutation-observer-dom-port';
 import { THEME_ATTRIBUTE } from '../../../ui/theme';
-import { DARK_PALETTE, darkTwin, type Use } from './dark-colors';
+import { DARK_PALETTE, darkTwin, isTextOnPicture, type Use } from './dark-colors';
 
 import type { ClassroomTheme } from '../../../ui/settings/store';
 const STYLE_ID = 'cqd-classroom-theme';
@@ -62,7 +62,8 @@ function turn(rule: CSSRule): void {
     if (style && 'selectorText' in rule) {
       for (const [property, use] of Object.entries(USES)) {
         const was = style.getPropertyValue(property);
-        const twin = was && darkTwin(NAMED[was] ?? was, use);
+        const isWhite = use === 'text' && isTextOnPicture(was) && !style.getPropertyValue('background-color') && !style.getPropertyValue('background');
+        const twin = isWhite ? '#fff' : was && darkTwin(NAMED[was] ?? was, use);
         if (!twin) continue;
         changes.push({ style, property, was });
         style.setProperty(property, twin, style.getPropertyPriority(property));

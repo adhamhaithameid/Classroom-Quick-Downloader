@@ -5,11 +5,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { crc32 as nodeCrc } from 'node:zlib';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { packFiles, type PackDeps } from '../src/adapters/zip/pack-files';
+import { packFiles, type PackDeps } from '../src/zip/pack-files';
 import type { ZipFile } from '../src/contracts/zip';
 import { crc32, uniquePath } from '../src/core/zip/zip';
 import { readJob } from '../entrypoints/background/class-zip';
-import { extForMime } from '../entrypoints/background/url-helpers';
 
 const drive = (id: string): string => `https://drive.google.com/file/d/${id}/view?authuser=1`;
 
@@ -28,6 +27,7 @@ interface Served {
 async function pack(files: ZipFile[], served: Record<string, Served>, abort?: AbortController) {
   const zips: Blob[] = [];
   const asked: string[] = [];
+  const beside: string[] = [];
   const deps: PackDeps = {
     fetch: (async (input: string) => {
       const url = new URL(input);
@@ -40,15 +40,18 @@ async function pack(files: ZipFile[], served: Record<string, Served>, abort?: Ab
       }
       return new Response(hit.body, { status: hit.status ?? 200, headers: { 'content-type': hit.type ?? 'application/pdf' } });
     }) as typeof fetch,
-    extForMime,
     wait: async () => undefined,
     now: () => new Date(2026, 11, 31, 13, 30, 20),
     onProgress: () => undefined,
     onPart: async (blob) => void zips.push(blob),
+    saveBeside: async (url, path) => {
+      beside.push(`${path} <- ${url}`);
+      return !path.includes('locked');
+    },
     signal: (abort ?? new AbortController()).signal,
   };
   const result = await packFiles({ id: 'z', title: 'Biology', files }, deps);
-  return { result, zips, asked };
+  return { result, zips, asked, beside };
 }
 
 async function unzip(blob: Blob): Promise<(path: string) => string> {
@@ -77,15 +80,13 @@ describe('the zip of a class', () => {
         { url: drive('one'), name: 'Notes.pdf', folder: 'Week 1: cells / tissue' },
         { url: drive('two'), name: 'Notes.pdf', folder: 'Week 1: cells / tissue' },
         { url: drive('ar'), name: 'ملخص الدرس', ext: 'pdf', folder: 'الأسبوع الأول' },
-        { url: 'https://docs.google.com/document/d/doc1/edit', name: 'Essay' },
       ],
-      { one: { body: 'first' }, two: { body: 'second' }, ar: { body: 'arabic' }, doc1: { body: 'word', type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' } },
+      { one: { body: 'first' }, two: { body: 'second' }, ar: { body: 'arabic' } },
     );
-    expect(result).toEqual({ done: 4, failed: 0 });
+    expect(result).toEqual({ done: 3, failed: 0 });
     const read = await unzip(zips[0]!);
-    expect(read('').split('\n').sort()).toEqual(['Essay.docx', 'Week 1  cells   tissue/Notes (2).pdf', 'Week 1  cells   tissue/Notes.pdf', 'الأسبوع الأول/ملخص الدرس.pdf'].sort());
+    expect(read('').split('\n').sort()).toEqual(['Week 1  cells   tissue/Notes (2).pdf', 'Week 1  cells   tissue/Notes.pdf', 'الأسبوع الأول/ملخص الدرس.pdf'].sort());
     expect([read('Week 1  cells   tissue/Notes.pdf'), read('Week 1  cells   tissue/Notes (2).pdf')].sort()).toEqual(['first', 'second']);
-    expect(read('Essay.docx')).toBe('word');
   });
 
   it('finds the account that may open the files, and starts with it the next time', async () => {
@@ -108,6 +109,19 @@ describe('the zip of a class', () => {
     const read = await unzip(zips[0]!);
     expect(read('Not downloaded.txt')).toContain('gone.pdf: the file does not exist any more');
     expect(read('Not downloaded.txt')).toContain('https://evil.example/x');
+  });
+
+  it('saves Google Docs beside the zip, in the format that Google exports', async () => {
+    const { result, zips, beside } = await pack(
+      [
+        { url: 'https://docs.google.com/document/d/doc1/edit?authuser=1', name: 'Essay', folder: 'Week 1' },
+        { url: 'https://docs.google.com/spreadsheets/d/doc2/edit', name: 'locked' },
+      ],
+      {},
+    );
+    expect(beside[0]).toBe('Week 1/Essay.docx <- https://docs.google.com/document/d/doc1/export?format=docx&authuser=1');
+    expect(result).toEqual({ done: 1, failed: 1 });
+    expect(zips).toHaveLength(1); // only the list of what is missing
   });
 
   it('follows "Download anyway" for a file that Drive can not scan', async () => {

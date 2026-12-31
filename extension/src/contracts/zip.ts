@@ -33,4 +33,4 @@ export const ZIP_PROGRESS = 'CQD_ZIP_PROGRESS';
 export const ZIP_RUN = 'CQD_ZIP_RUN';
 export const ZIP_STOP = 'CQD_ZIP_STOP';
 export const ZIP_REPORT = 'CQD_ZIP_REPORT';
-export const ZIP_PART = 'CQD_ZIP_PART';
+export const ZIP_SAVE = 'CQD_ZIP_SAVE';

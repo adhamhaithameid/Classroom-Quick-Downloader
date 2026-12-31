@@ -85,6 +85,10 @@ const SURFACE_TWINS: Record<string, string> = {
   '194,231,255': PALETTE['secondary-container']!,
 };
 
+/** White text on a class picture. In the dark palette these two names are dark. */
+const ON_PICTURE = /^var\(--gm3-sys-color-(?:surface|on-primary),\s*(?:#fff|#ffffff|white|rgb\(255, 255, 255\))\)$/i;
+export const isTextOnPicture = (value: string): boolean => ON_PICTURE.test(value.trim());
+
 /**
  * The dark twin of a fixed color, or null to leave it. Only grays change, and
  * the few blues and reds above. A colored chip keeps its light look, because

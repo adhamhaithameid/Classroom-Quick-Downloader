@@ -4,11 +4,11 @@
  * a post: the state of your work (#1056), and how soon it is due (#1057).
  *
  * The state is Google's own word, copied from the open row, so it is right in
- * every language. Google writes it at the end of the line that starts with the
- * "Posted" date. A closed row does not hold it, so we keep what we saw until
- * the page reloads. No class name of Google is used: they change.
+ * every language. A closed row does not hold it: the class reader reads it in
+ * a hidden frame (class-reader.ts). No class name of Google is used: they change.
  */
 import { GOOGLE_POST_ATTR, postIdOf } from '../../../detect/structure/post-root';
+import { measureAgain } from '../../../ui/download-button/header-place';
 import { dayWords, readDue, timeLeft, urgencyOf, type Due } from './due-date';
 
 export type Tone = 'good' | 'bad' | 'late' | 'plain';
@@ -25,6 +25,11 @@ const NOT_TEXT = `button, a, i, h1, .${MARKS}, [data-cqd-injected], [aria-hidden
 
 const states = new Map<string, WorkState>();
 
+/** The class reader knows the state of rows that were never opened. */
+export function setWorkState(postId: string, state: WorkState | null): void {
+  if (state) states.set(postId, state);
+}
+
 function textNodes(root: Element): Text[] {
   const walker = root.ownerDocument.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   const found: Text[] = [];
@@ -37,7 +42,7 @@ function textNodes(root: Element): Text[] {
 }
 
 const boxOf = (text: Text): DOMRect => {
-  const range = document.createRange();
+  const range = text.ownerDocument.createRange();
   range.selectNodeContents(text);
   return range.getBoundingClientRect();
 };
@@ -51,15 +56,44 @@ export function toneOf(text: string, color: string): Tone {
   return 'plain';
 }
 
-/** The word at the end of the line that starts with the "Posted" date. */
-function readState(row: Element, header: Element): WorkState | null {
+/** The control that opens a row. Its label is the title of the post. */
+export const toggleOf = (row: Element): HTMLElement | null => row.querySelector<HTMLElement>('[aria-expanded]:not([aria-haspopup])');
+
+/** Google marks the state of a submission. Hidden words there only hold the width. */
+const STATE = '[data-submission-id][data-render-simple-labels]';
+
+/**
+ * While Google loads the state it writes "Loading submission details" there.
+ * Then the hidden word that holds the width comes first; later it comes last.
+ */
+export const isStateLoading = (row: Element): boolean => row.querySelector(`${STATE} > [aria-hidden="true"]:first-child`) !== null;
+
+/** Google puts invisible direction marks around a title on a right-to-left page. */
+const plain = (text: string | null | undefined): string => (text ?? '').replace(/[\u200e\u200f\u061c\u202a-\u202e\u2066-\u2069]/g, '').trim();
+
+/**
+ * The state of your work in an open row. When the mark of Google is not there,
+ * it is the word at the end of the line that starts with the "Posted" date.
+ */
+export function readState(row: Element): WorkState | null {
+  const [header, ...parts] = row.children;
+  if (!header || isStateLoading(row)) return null;
+  const marked = [...row.querySelectorAll(STATE)].filter((el) => !header.contains(el)).flatMap(textNodes);
+  const words = marked.length > 0 ? marked : besideDate(row, parts.flatMap(textNodes));
+  const text = [...new Set(words.map((node) => plain(node.data)))].join(', ');
+  // A teacher sees numbers there: "12 Turned in".
+  if (!text || text.length > 40 || /\p{Nd}/u.test(text)) return null;
+  const el = words[0]!.parentElement!;
+  return { text, tone: toneOf(text, (el.ownerDocument.defaultView ?? window).getComputedStyle(el).color) };
+}
+
+function besideDate(row: Element, lines: Text[]): Text[] {
   const rtl = getComputedStyle(row).direction === 'rtl';
   const rowBox = row.getBoundingClientRect();
   const middle = rowBox.left + rowBox.width / 2;
-  const lines = [...row.children].filter((part) => part !== header).flatMap((part) => textNodes(part));
   const posted = lines.find((text) => boxOf(text).height > 0);
   // The first line of an open row is the date it was posted.
-  if (!posted || !/\p{Nd}/u.test(posted.data)) return null;
+  if (!posted || !/\p{Nd}/u.test(posted.data)) return [];
   const postedBox = boxOf(posted);
   const beside = lines.filter((text) => {
     const box = boxOf(text);
@@ -67,15 +101,19 @@ function readState(row: Element, header: Element): WorkState | null {
     const sameLine = Math.abs(box.top + box.height / 2 - postedBox.top - postedBox.height / 2) < 14;
     return sameLine && (rtl ? box.right < middle : box.left > middle);
   });
-  // A teacher sees numbers there: "12 Turned in".
-  if (beside.length !== 1) return null;
-  const word = beside[0]!.data.trim();
-  if (word.length > 32 || /\p{Nd}/u.test(word)) return null;
-  return { text: word, tone: toneOf(word, getComputedStyle(beside[0]!.parentElement!).color) };
+  return beside.length === 1 ? beside : [];
 }
 
-/** Not worth a tag: it says that nothing happened yet. */
-const isNews = ({ text }: WorkState): boolean => !/^assigned$/i.test(text);
+/**
+ * "Assigned" is not worth a tag: nothing happened yet. Google fills the round
+ * icon of such work, and draws only an outline when you are done with it.
+ */
+function isOpenWork(row: Element, { text, tone }: WorkState): boolean {
+  if (tone !== 'plain') return false;
+  if (/^assigned$/i.test(text)) return true;
+  const circle = row.querySelector('i')?.parentElement;
+  return !!circle && !/^(transparent|rgba\(\d+, \d+, \d+, 0\))$/.test(getComputedStyle(circle).backgroundColor);
+}
 /** Turned in, graded or missing: there is no deadline to wait for. */
 const isOver = ({ text, tone }: WorkState): boolean => tone !== 'plain' || /^(graded|returned)$/i.test(text);
 
@@ -88,30 +126,32 @@ function tag(className: string, text: string): HTMLElement {
 
 const shown = new WeakMap<Element, string>();
 
-/** Draw the tags after `anchor`. The same tags again change nothing on the page. */
-function draw(anchor: HTMLElement, state: WorkState | null, due: Due | null, now: Date, lang: string): void {
+/** Draw the tags after `anchor`, or at the end of its line. False: they were there already, and nothing changed. */
+function draw(anchor: HTMLElement, inLine: boolean, state: WorkState | null, due: Due | null, now: Date, lang: string): boolean {
   const tags: HTMLElement[] = [];
   if (state) tags.push(tag(`cqd-state-${state.tone}`, state.text));
   if (due) {
     const left = timeLeft(due, now, lang);
     tags.push(tag(`cqd-due-${urgencyOf(due)}`, [dayWords(due, lang), left].filter(Boolean).join(' · ')));
   }
-  const next = anchor.nextElementSibling;
+  const next = inLine ? anchor.lastElementChild : anchor.nextElementSibling;
   let box = next?.classList.contains(MARKS) ? (next as HTMLElement) : null;
   if (tags.length === 0) {
     box?.remove();
-    return;
+    return box !== null;
   }
   const key = tags.map((el) => `${el.className}|${el.textContent}`).join('||');
-  if (box && shown.get(box) === key) return;
+  if (box && shown.get(box) === key) return false;
   if (!box) {
     box = document.createElement('span');
     box.className = MARKS;
     box.setAttribute('data-cqd-injected', 'true');
-    anchor.after(box);
+    if (inLine) anchor.append(box);
+    else anchor.after(box);
   }
   box.replaceChildren(...tags);
   shown.set(box, key);
+  return true;
 }
 
 /** The color of the date itself. */
@@ -130,19 +170,29 @@ export interface MarkOptions {
 function markRow(row: HTMLElement, options: MarkOptions, now: Date, lang: string): void {
   const header = row.firstElementChild;
   const words = header ? textNodes(header) : [];
-  const title = words[0]?.parentElement;
-  const dateEl = words.at(-1)?.parentElement;
+  // The first text can be hidden: "Completed Assignment", for the icon.
+  const name = plain(toggleOf(row)?.getAttribute('aria-label'));
+  const title = (words.find((text) => plain(text.data) === name) ?? words[0])?.parentElement;
+  const date = words.findLast((text) => boxOf(text).height > 0) ?? words.at(-1);
+  const dateEl = date?.parentElement;
   if (!header || !title || !dateEl || title === dateEl) return;
+  // On a phone Google writes the date under the title: the tags follow it there.
+  const isUnderTitle = boxOf(date).top >= title.getBoundingClientRect().bottom - 6;
+  const anchor = isUnderTitle ? dateEl : title;
+  for (const old of row.querySelectorAll<HTMLElement>(`.${MARKS}`)) {
+    if (old !== (isUnderTitle ? dateEl.lastElementChild : title.nextElementSibling)) old.remove();
+  }
 
   const id = postIdOf(row)!;
-  if (header.querySelector('[aria-expanded="true"]:not([aria-haspopup])')) {
-    const state = readState(row, header);
+  if (toggleOf(row)?.getAttribute('aria-expanded') === 'true') {
+    const state = readState(row);
     if (state) states.set(id, state);
   }
   const state = states.get(id) ?? null;
-  const due = state && isOver(state) ? null : readDue(dateEl.textContent ?? '', now, lang);
+  const due = state && isOver(state) ? null : readDue(date.data, now, lang);
   highlight(dateEl, options.due ? due : null);
-  draw(title, options.states && state && isNews(state) ? state : null, options.due ? due : null, now, lang);
+  const isNew = draw(anchor, isUnderTitle, options.states && state && !isOpenWork(row, state) ? state : null, options.due ? due : null, now, lang);
+  if (isNew) measureAgain(row);
 }
 
 /** The page of one post: the date stands under the title. */
@@ -155,7 +205,7 @@ function markDetails(post: HTMLElement, options: MarkOptions, now: Date, lang: s
     const due = found ? null : readDue(el.textContent ?? '', now, lang);
     if (due) found = true;
     highlight(el, due);
-    draw(el, null, due, now, lang);
+    draw(el, false, null, due, now, lang);
   }
 }
 
@@ -233,11 +283,10 @@ html[data-cqd-theme="dark"] [data-${DUE}="today"] { color: #f2b8b5 !important; }
 html[data-cqd-theme="dark"] [data-${DUE}="soon"] { color: #ffb86b !important; }
 html[data-cqd-theme="dark"] [data-${DUE}="week"] { color: #a8c7fa !important; }
 
-/* A narrow row has no room beside the title: the tags go under it, in the
-   free 18px at the foot of the 60px row. */
+/* A phone: the row is one short line under the title. */
 @media (max-width: 600px) {
-  li .${MARKS} { position: absolute; bottom: 3px; margin: 0; gap: 4px; }
-  li .cqd-mark { height: 17px; padding: 0 6px; border-radius: 5px; font-size: 11px; line-height: 17px; }
+  li .${MARKS} { margin-inline: 8px 0; gap: 4px; vertical-align: 1px; }
+  li .cqd-mark { height: 18px; padding: 0 6px; border-radius: 5px; font-size: 11px; line-height: 18px; }
 }
 @media (forced-colors: active) { .cqd-mark { border: 1px solid CanvasText; line-height: 20px; } }
 `;

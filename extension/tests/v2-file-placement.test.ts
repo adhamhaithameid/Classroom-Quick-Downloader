@@ -223,14 +223,18 @@ describe('File Placement: View-Specific Behavior', () => {
     expect(single!.reasonCodes).toContain('ANCHOR_FILE_ELEMENT');
   });
 
-  it('classwork list collapsed post produces no decisions', () => {
+  // Owner, 2026-12-31: a closed row must offer its files too. The button of each
+  // file stays hidden with the file, so "Download post" is there for one file.
+  it('classwork list collapsed post offers only "Download post"', () => {
     const file = mockFile('collapsed_20chars_pa');
     const post = mockPost('collapsed-1', [file], false); // collapsed
 
     const decisions = computePlacement(post, ViewKind.CLASSWORK_LIST);
 
-    // Collapsed classwork post → 0 decisions (hideWhenCollapsed = true)
-    expect(decisions).toHaveLength(0);
+    expect(decisions.map((d) => d.fileId)).toEqual(['download-all:collapsed-1']);
+    expect(computePlacement(mockPost('collapsed-2', [], false), ViewKind.CLASSWORK_LIST)).toHaveLength(0);
+    // Files known from the class reader count too (engines/known-files.ts).
+    expect(computePlacement(mockPost('collapsed-3', [], false), ViewKind.CLASSWORK_LIST, 1)).toHaveLength(1);
   });
 
   it('classwork list expanded post produces decisions', () => {

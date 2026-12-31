@@ -16,9 +16,10 @@ It focuses on meaningful product, reliability, security, and architecture change
 ### Added
 - `classroomTheme` setting: light, dark, or the same as the device. Dark sets Google's own dark color variables, and gives fixed colors in Google's stylesheets a dark twin inside the rule (`src/v2/render/page/classroom-theme.ts`).
 - Due dates show how soon work is due, with a countdown for the last two days (#1057). `dueDatesEnabled` turns it off.
-- Status tags on Classwork titles: Turned in, Missing, Graded, Turned in late (#1056). The word is Google's own. A row must be open once. `statusTagsEnabled` turns it off.
+- Status tags on Classwork titles: Turned in, Missing, Graded, Turned in late (#1056). The word is Google's own. `statusTagsEnabled` turns it off.
+- Closed Classwork rows show the status and "Download post", also for one file. The class is read once per tab in a hidden frame of the same site (`src/v2/render/page/class-reader.ts`).
+- "Download all" under "Upcoming" saves the whole class as one zip, with a folder per post (#1059). It reads all of Classwork and the Stream first. Google Docs, Sheets and Slides go beside the zip. A text file lists what Google did not give. Chromium needs the `offscreen` permission for it, which shows no warning.
 - A large profile photo under a resting mouse (#1058). `photoZoomEnabled` turns it off.
-- "Download all" under "Upcoming" on the Stream, for every post that is loaded (#1059). It needs no Google permission.
 - Firefox for Android 142 and newer (`gecko_android`). The popup and Options fit a phone.
 - A page with every link of the project at `/links/` on GitHub Pages, built by Repodeck.
 
