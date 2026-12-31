@@ -1,0 +1,58 @@
+// filepath: extension/src/v2/render/page/index.ts
+/**
+ * PAGE FEATURES: what the extension adds to the Classroom page besides download
+ * buttons and flags. One place reads the settings, watches the page and calls
+ * each feature, so all of them follow the switches at once, in every tab.
+ */
+import { getPageDomPort } from '../../../adapters/dom/mutation-observer-dom-port';
+import { loadSettings, watchSettings, type Settings } from '../../../ui/settings/store';
+import { syncPageButton } from './page-download';
+import { setPhotoZoom } from './photo-zoom';
+import { clearMarks, markPosts } from './post-marks';
+
+/** Google changes the page in bursts: wait for the end of one. */
+const QUIET_MS = 200;
+/** The clock on a due date shows minutes. */
+const CLOCK_MS = 30_000;
+
+export async function installPageFeatures(): Promise<() => void> {
+  let settings: Settings = await loadSettings();
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  let clock: ReturnType<typeof setInterval> | null = null;
+
+  const refresh = (): void => {
+    timer = null;
+    const on = settings.extensionEnabled;
+    setPhotoZoom(on && settings.photoZoomEnabled);
+    syncPageButton(on && settings.downloadAllEnabled);
+    const ticking = markPosts({ due: on && settings.dueDatesEnabled, states: on && settings.statusTagsEnabled });
+    if (ticking) clock ??= setInterval(() => !document.hidden && refresh(), CLOCK_MS);
+    else if (clock) {
+      clearInterval(clock);
+      clock = null;
+    }
+  };
+  const soon = (): void => {
+    timer ??= setTimeout(refresh, QUIET_MS);
+  };
+
+  const stopSettings = watchSettings((changed) => {
+    settings = { ...settings, ...changed };
+    soon();
+  });
+  const stopPage = getPageDomPort().observe(
+    { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['aria-expanded', 'aria-hidden', 'data-cqd-file-id'] },
+    soon,
+  );
+  refresh();
+
+  return () => {
+    stopSettings();
+    stopPage();
+    if (timer) clearTimeout(timer);
+    if (clock) clearInterval(clock);
+    setPhotoZoom(false);
+    syncPageButton(false);
+    clearMarks();
+  };
+}

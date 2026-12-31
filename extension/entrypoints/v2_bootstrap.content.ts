@@ -239,6 +239,12 @@ export default defineContentScript({
         // Motion mirror is cosmetic — engine bootstrap continues.
       }
 
+      // 3e-3. What the extension adds to the page itself (src/v2/render/page/): due dates,
+      //     states, large photos, and the button for the whole page.
+      void import('../src/v2/render/page')
+        .then(({ installPageFeatures }) => installPageFeatures())
+        .catch((error) => reportProblem('page.features', error));
+
       // 3f. Keyboard route (bug 2.1 + hotkey follow-up): Alt+Shift+D is
       //     relayed by the background as CQD_RUN_DOWNLOAD_ALL. Modes whose
       //     DOM engine is EngineV2 — v2 AND v3 (EngineV3 delegates its DOM

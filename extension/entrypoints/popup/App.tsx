@@ -37,6 +37,7 @@ import {
   loadSettings,
   saveSetting,
   watchSettings,
+  type ClassroomTheme,
   type Settings,
 } from '../../src/ui/settings/store';
 import { MilestoneCelebration } from './MilestoneCelebration';
@@ -851,6 +852,12 @@ function App() {
     void saveSetting('reducedMotionPreferred', nextState);
   }
 
+  function handlePickTheme(theme: ClassroomTheme) {
+    if (!settings) return;
+    dispatch({ type: 'settings-patched', settings: { ...settings, classroomTheme: theme } });
+    void saveSetting('classroomTheme', theme);
+  }
+
   function handleToggleSettingsCollapse() {
     const next = !settingsCollapsed;
     setSettingsCollapsed(next);
@@ -1543,6 +1550,11 @@ function App() {
                               onToggle={handleToggleReduceMotion}
                               disabled={isLoadingSettings}
                             />
+                            <ThemePicker
+                              theme={settings?.classroomTheme ?? 'light'}
+                              disabled={isLoadingSettings}
+                              onPick={handlePickTheme}
+                            />
                           </div>
                         </div>
 
@@ -2214,6 +2226,33 @@ export function FlagPills({
           {pill.label}
         </button>
       ))}
+    </div>
+  );
+}
+
+const THEME_CHOICES: { value: ClassroomTheme; label: string }[] = [
+  { value: 'light', label: 'Light' },
+  { value: 'dark', label: 'Dark' },
+  { value: 'auto', label: 'Device' },
+];
+
+/** The colors of the Classroom page, not of this popup. */
+export function ThemePicker({ theme, disabled, onPick }: {
+  theme: string;
+  disabled?: boolean;
+  onPick: (theme: ClassroomTheme) => void;
+}) {
+  return (
+    <div className="cqd-theme-row">
+      <span id="cqd-popup-theme" className="cqd-toggle-label">Classroom theme</span>
+      <div className="cqd-segments" role="radiogroup" aria-labelledby="cqd-popup-theme">
+        {THEME_CHOICES.map(({ value, label }) => (
+          <label key={value} className="cqd-segment">
+            <input type="radio" name="cqd-theme" value={value} checked={theme === value} disabled={!!disabled} onChange={() => onPick(value)} />
+            <span>{label}</span>
+          </label>
+        ))}
+      </div>
     </div>
   );
 }

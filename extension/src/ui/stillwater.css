@@ -187,3 +187,37 @@ html {
   min-height: 0;
   overflow: hidden;
 }
+
+/* ===== A choice of a few values, in one row (popup and options) ===== */
+.cqd-segments {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--cqd-surface);
+}
+.cqd-segment { position: relative; flex: 1; }
+.cqd-segment input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.cqd-segment span {
+  display: block;
+  padding: 7px 10px;
+  border-radius: 7px;
+  font-size: var(--cqd-fs-caption);
+  font-weight: 500;
+  text-align: center;
+  white-space: nowrap;
+  color: var(--cqd-text-muted);
+  transition: background var(--cqd-transition-fast), color var(--cqd-transition-fast);
+}
+.cqd-segment input:checked + span { background: var(--cqd-bg); color: var(--cqd-text-main); box-shadow: var(--cqd-shadow-soft); }
+.cqd-segment input:focus-visible + span { outline: 2px solid var(--cqd-blue); outline-offset: 1px; }
+.cqd-segment input:disabled + span { opacity: 0.55; }
+
+@media (forced-colors: active) {
+  .cqd-segment input:checked + span { outline: 2px solid Highlight; }
+}
+
+/* A finger needs a larger target than a mouse. */
+@media (pointer: coarse) {
+  .cqd-segment span { padding-block: 13px; }
+}

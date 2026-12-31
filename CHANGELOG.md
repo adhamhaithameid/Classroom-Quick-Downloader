@@ -11,6 +11,23 @@ It focuses on meaningful product, reliability, security, and architecture change
 - Every version here has a [GitHub release](https://github.com/adhamhaithameid/Classroom-Quick-Downloader/releases) with the same text. A version without its own build has the source of that day
 - The versions before `1.0.0` are in one list at the end, and not in the changelog for users
 
+## [Unreleased]
+
+### Added
+- `classroomTheme` setting: light, dark, or the same as the device. Dark sets Google's own dark color variables, and gives fixed colors in Google's stylesheets a dark twin inside the rule (`src/v2/render/page/classroom-theme.ts`).
+- Due dates show how soon work is due, with a countdown for the last two days (#1057). `dueDatesEnabled` turns it off.
+- Status tags on Classwork titles: Turned in, Missing, Graded, Turned in late (#1056). The word is Google's own. A row must be open once. `statusTagsEnabled` turns it off.
+- A large profile photo under a resting mouse (#1058). `photoZoomEnabled` turns it off.
+- "Download all" under "Upcoming" on the Stream, for every post that is loaded (#1059). It needs no Google permission.
+- Firefox for Android 142 and newer (`gecko_android`). The popup and Options fit a phone.
+- A page with every link of the project at `/links/` on GitHub Pages, built by Repodeck.
+
+### Changed
+- A flagged Classwork row has a light tint and a smaller badge, not a frame (#1055).
+
+### Fixed
+- A "Download post" run that met a file of another run never ended.
+
 ## [1.9.27] - 2026-12-26
 
 ### Added

@@ -58,6 +58,8 @@ export const GROUP_FEEDBACK_MS = 3000;
 export const GROUP_CANCELLED_RESET_MS = 1500;
 /** V1 parity (src/download-all/state.ts): minimum attachments for a group. */
 export const MIN_FILES_FOR_DOWNLOAD_ALL = 2;
+/** The group of the button for the whole page (src/v2/render/page/page-download.ts). */
+export const PAGE_GROUP = 'whole-page';
 
 // ============================================================================
 // TYPES
@@ -246,6 +248,7 @@ export function handleRunDownloadAllRequest(): boolean {
     const fileId = button.getAttribute('data-cqd-file-id') || '';
     if (!fileId.startsWith('download-all:')) continue;
     const postId = fileId.slice('download-all:'.length);
+    if (postId === PAGE_GROUP) continue; // the hotkey runs one post at a time
 
     // Busy group — skip it (V1 parity: only idle groups are eligible).
     const run = runs.get(postId);
@@ -388,8 +391,9 @@ function launchFiles(postId: string, run: GroupRun, files: GroupFile[]): void {
   const startFile = (file: GroupFile): void => {
     if (run.cancelPending || runs.get(postId) !== run) return;
     if (getDownloadButtonState(file.button) !== 'idle') {
-      // Another actor owns this button — count it as-is.
+      // Another run owns this button. Follow its request, or this run never ends.
       file.state = stateOfButton(file.button);
+      file.requestId = file.button.dataset.cqdRequestId ?? null;
       updateRunUI(run);
       return;
     }
@@ -461,7 +465,6 @@ function handleFileSettled(requestId: RequestId, outcome: AcquireOutcome): void 
         break;
     }
     updateRunUI(run);
-    return;
   }
 }
 

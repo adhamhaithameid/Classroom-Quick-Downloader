@@ -23,6 +23,7 @@ import {
   watchSettings,
   type Settings,
   type BooleanSettingsKey,
+  type ClassroomTheme,
   type SettingsKey,
 } from '../../src/ui/settings/store';
 import {
@@ -50,7 +51,7 @@ const ROWS: Row[] = [
   {
     key: 'downloadAllEnabled',
     label: 'Download All button',
-    description: 'Show the per-post Download All control.',
+    description: 'Show the button on each post, and the one under Upcoming for the whole page.',
   },
   {
     key: 'commentsFlagEnabled',
@@ -77,6 +78,31 @@ const ROWS: Row[] = [
     label: 'Share anonymous usage stats',
     description: 'Send anonymous download counts and error reports. This helps us find and fix bugs.',
   },
+];
+
+/** What the extension adds to the Classroom page itself. */
+const PAGE_ROWS: Row[] = [
+  {
+    key: 'dueDatesEnabled',
+    label: 'Due date highlights',
+    description: 'Show how soon work is due, such as Tomorrow or Next week, with a countdown for the last two days.',
+  },
+  {
+    key: 'statusTagsEnabled',
+    label: 'Status tags',
+    description: 'Show Turned in, Missing or Graded beside the title, after you open the post once.',
+  },
+  {
+    key: 'photoZoomEnabled',
+    label: 'Large photos',
+    description: 'Rest the mouse on a profile photo to see it large.',
+  },
+];
+
+const THEMES: { value: ClassroomTheme; label: string }[] = [
+  { value: 'light', label: 'Light' },
+  { value: 'dark', label: 'Dark' },
+  { value: 'auto', label: 'Same as device' },
 ];
 
 const FIREFOX_TOO_OLD = 'Needs Firefox 140 or newer. Usage stats stay off.';
@@ -142,6 +168,35 @@ export function OptionsApp() {
     void saveSetting(key, !settings[key]);
   };
 
+  const switchRow = (row: Row) => (
+    <div key={row.key} className="cqd-options-row">
+      <div className="cqd-options-row-text">
+        <span className={`cqd-options-label ${row.primary ? 'cqd-options-label-primary' : ''}`}>
+          {row.label}
+        </span>
+        <span className="cqd-options-description">
+          {row.key === 'usageStatsEnabled' && firefox && ffConsent === 'unsupported'
+            ? FIREFOX_TOO_OLD
+            : row.description}
+        </span>
+      </div>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={isOn(row.key)}
+        aria-label={row.label}
+        disabled={
+          loading ||
+          (row.key === 'usageStatsEnabled' && firefox && ffConsent === 'unsupported')
+        }
+        className={`cqd-options-toggle ${isOn(row.key) ? 'on' : 'off'}`}
+        onClick={() => toggle(row.key)}
+      >
+        <span className="cqd-options-knob" />
+      </button>
+    </div>
+  );
+
   return (
     <main className={`cqd-options ${settings.reducedMotionPreferred ? 'cqd-reduce-motion' : ''}`}>
       <header className="cqd-options-header">
@@ -149,34 +204,34 @@ export function OptionsApp() {
         <p className="cqd-options-sub">Settings apply immediately — no save button needed.</p>
       </header>
       <section className="cqd-options-card" aria-label="Settings">
-        {ROWS.map((row) => (
-          <div key={row.key} className="cqd-options-row">
-            <div className="cqd-options-row-text">
-              <span className={`cqd-options-label ${row.primary ? 'cqd-options-label-primary' : ''}`}>
-                {row.label}
-              </span>
-              <span className="cqd-options-description">
-                {row.key === 'usageStatsEnabled' && firefox && ffConsent === 'unsupported'
-                  ? FIREFOX_TOO_OLD
-                  : row.description}
-              </span>
-            </div>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={isOn(row.key)}
-              aria-label={row.label}
-              disabled={
-                loading ||
-                (row.key === 'usageStatsEnabled' && firefox && ffConsent === 'unsupported')
-              }
-              className={`cqd-options-toggle ${isOn(row.key) ? 'on' : 'off'}`}
-              onClick={() => toggle(row.key)}
-            >
-              <span className="cqd-options-knob" />
-            </button>
+        {ROWS.map(switchRow)}
+      </section>
+      <section className="cqd-options-card" aria-label="Classroom page">
+        <div className="cqd-options-row cqd-options-row-stack">
+          <div className="cqd-options-row-text">
+            <span id="cqd-theme-label" className="cqd-options-label">Classroom theme</span>
+            <span className="cqd-options-description">Change the colors of the Classroom page.</span>
           </div>
-        ))}
+          <div className="cqd-segments" role="radiogroup" aria-labelledby="cqd-theme-label">
+            {THEMES.map(({ value, label }) => (
+              <label key={value} className="cqd-segment">
+                <input
+                  type="radio"
+                  name="cqd-classroom-theme"
+                  value={value}
+                  checked={settings.classroomTheme === value}
+                  disabled={loading}
+                  onChange={() => {
+                    setSettings((prev) => ({ ...prev, classroomTheme: value }));
+                    void saveSetting('classroomTheme', value);
+                  }}
+                />
+                <span>{label}</span>
+              </label>
+            ))}
+          </div>
+        </div>
+        {PAGE_ROWS.map(switchRow)}
       </section>
       <DownloadEngineCard loading={loading} settings={settings} onChange={setSettings} />
       <DownloadFolderCard loading={loading} saved={settings.downloadFolder} />
@@ -397,7 +452,8 @@ function DownloadEngineCard({
   };
   if (mode === null) return null;
   if (profileOf(mode).save === 'new') {
-    return isFirefoxBuild() ? (
+    // Firefox for Android has no containers.
+    return isFirefoxBuild() && !navigator.userAgent.includes('Android') ? (
       <section className="cqd-options-card" aria-label="Download engine">
         <ContainerAccountsRow />
       </section>

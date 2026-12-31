@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
-"""Assemble the GitHub Pages site: a link hub with three cards.
+"""Assemble the GitHub Pages site: a link hub with four cards.
 
     /            pages/index.html, with each card's last update time filled in
     /floorplan/  the exported floorplan map (tools/build_floorplan.sh)
     /graph/      the knowledge graph that tools/rebuild_graph.py builds
+    /links/      every link of the project, built by Repodeck from pages/repodeck
 
 The background reuses the website's floating icons: the icon catalog and the
 placements in website/src/lib/svgCatalog/.
 
 Used by .github/workflows/github-pages.yml and runnable locally:
     python3 tools/build_pages_hub.py --graph-site graphify-out/site \
-        --floorplan-page <export.html> --out _site
+        --floorplan-page <export.html> --links-site <repodeck out> --out _site
 
 Times come from, in order:
     floorplan  the export's own "generatedAt" stamp
@@ -105,12 +106,15 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--graph-site", required=True, type=Path, help="built knowledge-graph site folder")
     parser.add_argument("--floorplan-page", required=True, type=Path, help="exported floorplan HTML")
+    parser.add_argument("--links-site", required=True, type=Path, help="built Repodeck folder")
     parser.add_argument("--out", required=True, type=Path, help="output folder for the Pages artifact")
     args = parser.parse_args()
 
     floorplan_page = args.floorplan_page
     if not (args.graph_site / "index.html").is_file():
         sys.exit(f"error: {args.graph_site}/index.html is missing")
+    if not (args.links_site / "index.html").is_file():
+        sys.exit(f"error: {args.links_site}/index.html is missing")
     if not floorplan_page.is_file():
         sys.exit(f"error: {floorplan_page} is missing")
 
@@ -123,6 +127,7 @@ def main() -> None:
     times = {
         "FLOORPLAN": floorplan_time(floorplan_page),
         "GRAPH": parse_iso(graph_env) if graph_env else datetime.now(timezone.utc),
+        "LINKS": last_commit_time("pages/repodeck"),
         "WEBSITE": parse_iso(website_env) if website_env else last_commit_time("website"),
     }
 
@@ -145,6 +150,7 @@ def main() -> None:
     (out / "floorplan").mkdir()
     shutil.copyfile(floorplan_page, out / "floorplan" / "index.html")
     shutil.copytree(args.graph_site, out / "graph")
+    shutil.copytree(args.links_site, out / "links")
 
     for key, when in times.items():
         print(f"{key.lower():<10} {iso(when)}")

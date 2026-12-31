@@ -6,16 +6,17 @@
  * buttons here, change them here, and share the one stylesheet (sheet.ts). So
  * a change of engine never changes what the user sees.
  *
- * Three scopes, three words, so nobody has to guess how much will download:
+ * Each scope has its own words, so nobody has to guess how much will download:
  *   file   "Download"                a circle on each file; the word opens on hover
  *   post   "Download post"           on each post with two files or more
+ *   page   "Download all"            once, under "Upcoming" (a post button for every post)
  *   class  "Download all classroom"  once, in the class header
  *
  * The state is `data-state`, and the stylesheet reads nothing else. The older
  * cqd-* state classes stay on the button for the engines that look for them.
  */
 
-import { classButtonLabel, filesLabel, postButtonLabel, uiText } from '../../v2/render/ui-text';
+import { classButtonLabel, filesLabel, pageButtonLabel, postButtonLabel, uiText } from '../../v2/render/ui-text';
 import { injectButtonSheet } from './sheet';
 
 export type ButtonScope = 'file' | 'post' | 'class';
@@ -78,6 +79,8 @@ export interface ButtonOptions {
   /** Number of files (scopes 'post' and 'class'). */
   count?: number;
   dark?: boolean;
+  /** Scope 'post', for every post on the page: "Download all". */
+  wholePage?: boolean;
 }
 
 /** Build a button in its idle state. The caller adds its own data and clicks. */
@@ -87,6 +90,7 @@ export function createDownloadButton(scope: ButtonScope, options: ButtonOptions 
   if (options.name) button.dataset.cqdName = options.name;
   if (options.count !== undefined) button.dataset.cqdGroupCount = String(options.count);
   if (options.dark) button.classList.add('cqd-theme-dark');
+  if (options.wholePage) button.dataset.cqdWholePage = 'true';
   setDownloadButtonState(button, 'idle');
   return button;
 }
@@ -165,6 +169,11 @@ function fileWords(state: ButtonState, details: StateDetails): Words {
   return { label, sub: state === 'error' ? (details.message ?? uiText.failed()) : '' };
 }
 
+function idleLabel(button: HTMLElement): string {
+  if (button.dataset.cqdWholePage) return pageButtonLabel();
+  return scopeOf(button) === 'class' ? classButtonLabel() : postButtonLabel();
+}
+
 function groupWords(button: HTMLElement, state: ButtonState, details: StateDetails): Words {
   const total = details.total ?? Number(button.dataset.cqdGroupCount ?? 0);
   const done = details.done ?? 0;
@@ -173,7 +182,7 @@ function groupWords(button: HTMLElement, state: ButtonState, details: StateDetai
   switch (state) {
     case 'idle':
       return {
-        label: scopeOf(button) === 'class' ? classButtonLabel() : postButtonLabel(),
+        label: idleLabel(button),
         sub: total > 0 ? filesLabel(total) : '',
       };
     case 'loading':

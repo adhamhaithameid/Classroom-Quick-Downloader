@@ -128,7 +128,10 @@ export default defineConfig({
           optional: ["technicalAndInteraction"],
         },
         strict_min_version: "109.0"
-      }
+      },
+      // Firefox for Android. 142 is the first version there that asks the user
+      // about data collection, so an older one could not honour the answer.
+      gecko_android: { strict_min_version: "142.0" },
     }
   },
   // Static assets (icons, generated _locales) live in public/. Do not point

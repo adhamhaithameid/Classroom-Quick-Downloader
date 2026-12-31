@@ -69,13 +69,20 @@ export const FLAG_BADGE_CSS = `
 [data-stream-item-id]:not(li):has(h1) > .cqd-overlay-container > .cqd-flag { top: -10px; }
 
 /* A Classwork row: the list around it cuts too, and must keep cutting to close a
-   topic. So the badge is smaller and stays in the 24px before the row's icon. */
+   topic. So the badge stays in the 24px before the row's icon, with the same air
+   on both sides. Rows touch each other, so a frame on each one made a stack of
+   double lines (#1055): a flagged row has a light tint instead. */
 li[data-stream-item-id] > .cqd-flag,
-li[data-stream-item-id] > .cqd-overlay-container > .cqd-flag { top: 20px; inset-inline-start: 3px; width: 20px; height: 20px; }
-li[data-stream-item-id] .cqd-flag:is(:hover, :focus-visible) { height: 38px; }
-li[data-stream-item-id] :is(.cqd-flag-icon, .cqd-both-icon) { width: 20px; height: 20px; }
-li[data-stream-item-id] .cqd-flag svg { width: 13px; height: 13px; }
-li[data-stream-item-id] .cqd-overlay-container { border-radius: 8px; box-shadow: inset 0 0 0 2px var(--cqd-frame); }
+li[data-stream-item-id] > .cqd-overlay-container > .cqd-flag { top: 21px; inset-inline-start: 3px; width: 18px; height: 18px; border-radius: 9px; }
+li[data-stream-item-id] .cqd-flag:is(:hover, :focus-visible) { height: 36px; }
+li[data-stream-item-id] :is(.cqd-flag-icon, .cqd-both-icon) { width: 18px; height: 18px; }
+li[data-stream-item-id] .cqd-flag svg { width: 12px; height: 12px; }
+li[data-stream-item-id] .cqd-flag :is(.cqd-flag-text, .cqd-both-value) { font-size: 11px; }
+li[data-stream-item-id] > .cqd-overlay-container {
+  border-radius: 0;
+  box-shadow: none;
+  background: linear-gradient(color-mix(in srgb, var(--cqd-frame) 7%, transparent) 0 0) top / 100% 60px no-repeat;
+}
 
 /* Both: the two icons one above the other, with a plus between them. */
 .cqd-both-badge { height: 72px; padding-block: 4px; background-color: var(--cqd-color-both, #FF4036); }
@@ -83,7 +90,7 @@ li[data-stream-item-id] .cqd-overlay-container { border-radius: 8px; box-shadow:
 .cqd-both-section { display: flex; flex-direction: column; align-items: center; }
 .cqd-both-icon { height: 26px; }
 .cqd-both-plus { font-size: 13px; font-weight: 700; line-height: 12px; }
-li[data-stream-item-id] .cqd-both-badge { top: 7px; height: 46px; padding-block: 3px; }
-li[data-stream-item-id] .cqd-both-badge:is(:hover, :focus-visible) { height: 78px; }
+li[data-stream-item-id] .cqd-both-badge { top: 10px; height: 40px; padding-block: 2px; }
+li[data-stream-item-id] .cqd-both-badge:is(:hover, :focus-visible) { height: 72px; }
 li[data-stream-item-id] .cqd-both-plus { display: none; }
 `;
