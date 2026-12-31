@@ -241,6 +241,9 @@ export default defineContentScript({
 
       // 3e-3. What the extension adds to the page itself (src/v2/render/page/): due dates,
       //     states, large photos, and the button for the whole page.
+      void import('../src/v2/render/page/save-here')
+        .then(({ installSaveHere }) => installSaveHere())
+        .catch((error) => reportProblem('page.save-here', error));
       void import('../src/v2/render/page')
         .then(({ installPageFeatures }) => installPageFeatures())
         .catch((error) => reportProblem('page.features', error));

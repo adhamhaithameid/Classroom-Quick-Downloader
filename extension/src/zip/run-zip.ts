@@ -12,6 +12,11 @@ export interface ZipHost {
   report(job: ZipJob, progress: ZipProgress): void;
   /** Save this address as a file in the download folder. True when it is there. */
   save(url: string, path: string): Promise<boolean>;
+  /**
+   * Firefox for Android: takes the zip itself, and saves nothing beside it.
+   * Our security policy does not let us read a blob address again.
+   */
+  saveZip?(zip: Blob, path: string): Promise<boolean>;
 }
 
 const running = new Map<string, AbortController>();
@@ -36,15 +41,20 @@ export async function runZip(job: ZipJob, host: ZipHost): Promise<void> {
       now: () => new Date(),
       onProgress: (d, f) => host.report(job, { state: 'running', done: d, failed: f, total }),
       onPart: async (blob, part, last) => {
+        const name = `${part === 1 && last ? title : `${title} (${part})`}.zip`;
+        const refused = new Error('the browser did not save the zip');
+        if (host.saveZip) {
+          if (!(await host.saveZip(blob, name))) throw refused;
+          return;
+        }
         const url = URL.createObjectURL(blob);
-        const name = part === 1 && last ? title : `${title} (${part})`;
         try {
-          if (!(await host.save(url, `${name}.zip`))) throw new Error('the browser did not save the zip');
+          if (!(await host.save(url, name))) throw refused;
         } finally {
           URL.revokeObjectURL(url);
         }
       },
-      saveBeside: (url, path) => host.save(url, `${title}/${path}`),
+      saveBeside: host.saveZip ? null : (url, path) => host.save(url, `${title}/${path}`),
       signal: controller.signal,
     });
     end = done > 0 ? { state: 'saved', done, failed, total } : { state: 'failed' };

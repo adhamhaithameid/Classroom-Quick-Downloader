@@ -20,7 +20,7 @@ It focuses on meaningful product, reliability, security, and architecture change
 - Closed Classwork rows show the status and "Download post", also for one file. The class is read once per tab in a hidden frame of the same site (`src/v2/render/page/class-reader.ts`).
 - "Download all" under "Upcoming" saves the whole class as one zip, with a folder per post (#1059). It reads all of Classwork and the Stream first. Google Docs, Sheets and Slides go beside the zip. A text file lists what Google did not give. Chromium needs the `offscreen` permission for it, which shows no warning.
 - A large profile photo under a resting mouse (#1058). `photoZoomEnabled` turns it off.
-- Firefox for Android 142 and newer (`gecko_android`). The popup and Options fit a phone.
+- Firefox for Android 142 and newer (`gecko_android`). The popup and Options fit a phone. Its downloads API never answers, so the background fetches a file and the page saves it with a link (`entrypoints/background/android-downloads.ts`). Firefox shows one save dialog at a time, so more files become one zip.
 - A page with every link of the project at `/links/` on GitHub Pages, built by Repodeck.
 
 ### Changed
