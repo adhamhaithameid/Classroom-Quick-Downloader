@@ -37,6 +37,15 @@ describe('manifest least-privilege guard (S3)', () => {
     expect(required.match(/'\w+'/g)).toEqual(["'downloads'", "'storage'", "'alarms'"]);
   });
 
+  // 2026-12-31: "Download all" makes one zip, and a service worker can not make
+  // a file. `offscreen` shows no warning, so an update disables nobody.
+  it('adds only the offscreen permission, and only outside Firefox', () => {
+    const hook = wxtConfig.match(/'build:manifestGenerated'[\s\S]*?\n {4}\},/)?.[0] ?? '';
+    expect(hook).toContain("browser !== 'firefox'");
+    expect(hook.match(/permissions \?\? \[\]\), ([^\]]*)\]/)?.[1]).toBe("'offscreen'");
+    expect(wxtConfig.match(/manifest\.permissions = /g)).toHaveLength(1);
+  });
+
   // The Google sign-in is on hold with "Download all classroom" (2026-12-26).
   it('asks for no Google sign-in while that feature is on hold', () => {
     expect(wxtConfig).not.toMatch(/'identity'|oauth2:|auth\/classroom\./);

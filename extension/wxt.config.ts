@@ -39,6 +39,12 @@ export default defineConfig({
       const kept = infos.filter(({ name }) => !ARCHIVED_PAGE_SCRIPTS.includes(name));
       infos.splice(0, infos.length, ...kept);
     },
+    // A hidden page of our own packs the files of a class into one zip. Chromium
+    // wants a permission for it and shows the user no warning. Firefox does not
+    // know the permission: its background page does this work.
+    'build:manifestGenerated': (wxt, manifest) => {
+      if (wxt.config.browser !== 'firefox') manifest.permissions = [...(manifest.permissions ?? []), 'offscreen'];
+    },
     'build:done': (wxt, output) => {
       if (wxt.config.mode !== 'production') return;
       const faults = shippedBuildFaults(wxt.config.outDir, [...output.steps.flatMap((step) => step.chunks), ...output.publicAssets].map((file) => file.fileName));

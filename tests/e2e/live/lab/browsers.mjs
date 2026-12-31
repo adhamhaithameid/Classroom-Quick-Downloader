@@ -9,12 +9,15 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
 
 export const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..');
-export const PROFILES = path.join(REPO, 'tests/e2e/.live-profile');
+// In the main checkout, also when the lab runs in a worktree: a removed worktree
+// must not take the sign-in with it.
+const MAIN = path.dirname(execFileSync('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], { cwd: REPO, encoding: 'utf8' }).trim());
+export const PROFILES = path.join(MAIN, 'tests/e2e/.live-profile');
 export const OUT = path.join(REPO, 'qa-artifacts/live/lab');
 
 export const APPS = {

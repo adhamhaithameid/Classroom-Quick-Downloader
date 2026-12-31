@@ -1,0 +1,36 @@
+// filepath: extension/src/contracts/zip.ts
+/** "Download all" of a class: the page asks, the background saves one zip. */
+
+export interface ZipFile {
+  url: string;
+  name: string;
+  ext?: string;
+  /** The title of the post: its files go into one folder. */
+  folder?: string;
+}
+
+export interface ZipJob {
+  id: string;
+  /** The class: the name of the zip. */
+  title: string;
+  files: ZipFile[];
+  /** The tab that asked. It hears the progress. */
+  tabId?: number;
+}
+
+export type ZipProgress =
+  | { state: 'running'; done: number; failed: number; total: number }
+  | { state: 'saved'; done: number; failed: number; total: number }
+  | { state: 'cancelled' }
+  | { state: 'failed' };
+
+/** Page → background. */
+export const ZIP_START = 'CQD_ZIP_START';
+export const ZIP_CANCEL = 'CQD_ZIP_CANCEL';
+/** Background → page. */
+export const ZIP_PROGRESS = 'CQD_ZIP_PROGRESS';
+/** Background ↔ the hidden page that packs the files (Chromium only). */
+export const ZIP_RUN = 'CQD_ZIP_RUN';
+export const ZIP_STOP = 'CQD_ZIP_STOP';
+export const ZIP_REPORT = 'CQD_ZIP_REPORT';
+export const ZIP_PART = 'CQD_ZIP_PART';
