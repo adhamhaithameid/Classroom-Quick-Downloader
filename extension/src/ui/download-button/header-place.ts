@@ -143,16 +143,34 @@ function isCut(text: DOMRect, from: Element, header: Element): boolean {
   return false;
 }
 
-/** The header's text keeps its place and stays whole. */
-function leavesText(box: DOMRect, header: Element): boolean {
+/** The part of the text that a reader sees: the boxes around it clip the rest. */
+function visiblePart(text: DOMRect, from: Element, header: Element): DOMRect {
+  let { left, right } = text;
+  for (let el = from; header.contains(el); el = el.parentElement!) {
+    if (!isClipBox(el)) continue;
+    const clip = el.getBoundingClientRect();
+    left = Math.max(left, clip.left);
+    right = Math.min(right, clip.right);
+  }
+  return { left, right, width: right - left, top: text.top, bottom: text.bottom, height: text.height } as DOMRect;
+}
+
+/**
+ * The header's text keeps its place and stays whole. The icon is the last
+ * chance: Google itself cuts a long title on a phone, so there it may be cut.
+ */
+function leavesText(box: DOMRect, header: Element, mayCut: boolean): boolean {
   const range = document.createRange();
   return textNodes(header).every((text) => {
+    const from = text.parentElement!;
     range.selectNodeContents(text);
-    return [...range.getClientRects()].every((rect) => !overlaps(box, rect) && !isCut(rect, text.parentElement!, header));
+    return [...range.getClientRects()].every((rect) =>
+      mayCut ? !overlaps(box, visiblePart(rect, from, header)) : !overlaps(box, rect) && !isCut(rect, from, header),
+    );
   });
 }
 
-function fits({ btn, header, keepClear }: Place): boolean {
+function fits({ btn, header, keepClear }: Place, mode: Mode): boolean {
   const box = btn.getBoundingClientRect();
   const limits = header.getBoundingClientRect();
   if (box.left < limits.left - 1 || box.right > limits.right + 1) return false;
@@ -163,7 +181,7 @@ function fits({ btn, header, keepClear }: Place): boolean {
     return el !== btn && header.contains(el) && dots.width > 0 && (dots.right > limits.right + 1 || dots.left < limits.left - 1);
   });
   if (isPushedOut) return false;
-  return leavesText(box, header) && !near.some((el) => el !== btn && overlaps(box, el.getBoundingClientRect()));
+  return leavesText(box, header, mode === 'icon') && !near.some((el) => el !== btn && overlaps(box, el.getBoundingClientRect()));
 }
 
 /** How far the last text of the header, the due date, starts from the header's end. */
@@ -185,7 +203,7 @@ function withoutRoom(tried: Place[], mode: Mode): Place[] {
   const widths = tried.map(({ btn }) => btn.getBoundingClientRect().width);
   const room = mode === 'row' ? ROOM : 0;
   tried.forEach(({ btn }, i) => (btn.style.minWidth = `${widths[i] + room}px`));
-  const failed = tried.filter((place) => !fits(place));
+  const failed = tried.filter((place) => !fits(place, mode));
   tried.forEach(({ btn }) => (btn.style.minWidth = ''));
   return failed;
 }

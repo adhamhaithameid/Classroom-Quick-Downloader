@@ -377,6 +377,10 @@ export const BUTTON_SHEET = `
 /* No room beside the class name: the icon says it, with the full name for a
    screen reader and as the tooltip. */
 .cqd-btn${GROUP}.cqd-compact .cqd-download-all-main { display: none; }
+/* A closed row on a phone. Google's text column must shrink, or the icon pushes
+   the three dots out. The dots bring their own space. */
+li .cqd-btn${GROUP}.cqd-in-header.cqd-compact { margin-inline: 0 -4px; }
+li :has(+ .cqd-btn.cqd-in-header.cqd-compact) { min-width: 0 !important; }
 
 /* A page without a header menu: a line of its own under the files. */
 .cqd-btn${GROUP}.cqd-under-files { display: flex; align-self: flex-start; margin-block: 14px 18px; margin-inline: 0; }

@@ -285,8 +285,10 @@ html[data-cqd-theme="dark"] [data-${DUE}="week"] { color: #a8c7fa !important; }
 
 /* A phone: the row is one short line under the title. */
 @media (max-width: 600px) {
-  li .${MARKS} { margin-inline: 8px 0; gap: 4px; vertical-align: 1px; }
-  li .cqd-mark { height: 18px; padding: 0 6px; border-radius: 5px; font-size: 11px; line-height: 18px; }
+  /* No room: the tag stays whole at the end of the line, over the end of the date. */
+  li .${MARKS} { margin-inline: 3px 0; gap: 4px; vertical-align: 1px; position: sticky; inset-inline-end: 0; }
+  li :has(> .${MARKS}:last-child) { text-overflow: clip !important; }
+  li .cqd-mark { height: 18px; padding: 0 5px; border-radius: 5px; font-size: 11px; line-height: 18px; }
 }
 @media (forced-colors: active) { .cqd-mark { border: 1px solid CanvasText; line-height: 20px; } }
 `;

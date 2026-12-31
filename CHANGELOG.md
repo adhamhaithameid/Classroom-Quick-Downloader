@@ -28,6 +28,7 @@ It focuses on meaningful product, reliability, security, and architecture change
 
 ### Fixed
 - A "Download post" run that met a file of another run never ended.
+- On a phone, a closed Classwork row with a long title had no download button. It shows the icon now, and the status tag stays whole.
 
 ## [1.9.27] - 2026-12-26
 
