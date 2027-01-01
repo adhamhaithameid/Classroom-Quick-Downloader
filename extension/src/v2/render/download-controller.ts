@@ -215,7 +215,7 @@ export function handleSingleDownloadClickV2(
   } catch { /* ignore */ }
 
   setDownloadButtonState(button, 'loading');
-  publishRequest(requestId, { fileId, url, ext, name, ...postAround(button) });
+  publishRequest(requestId, { fileId, url, ext, name }, postAround(button));
   return requestId;
 }
 
@@ -252,7 +252,8 @@ function nextRequestId(): RequestId {
 
 function publishRequest(
   requestId: RequestId,
-  file: { fileId: string; url: string; ext: string; name: string; post?: string; topic?: string },
+  file: { fileId: string; url: string; ext: string; name: string },
+  around: { post?: string; topic?: string },
 ): void {
   if (!busRef) {
     // No bus (bootstrap never ran) — fail the button honestly instead of
@@ -273,8 +274,7 @@ function publishRequest(
       url: file.url,
       ext: file.ext || undefined,
       name: file.name || undefined,
-      ...(file.post && { post: file.post }),
-      ...(file.topic && { topic: file.topic }),
+      ...around,
     },
     nameHint: {
       preferredStem: stem || 'file',

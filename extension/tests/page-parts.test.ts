@@ -742,6 +742,19 @@ describe('"Download all"', () => {
           expect(allRuns().at(-1)).toMatchObject({ title: 'Biology Spring - Tasks', topic: { name: 'Tasks' } });
         });
 
+        it('saves what the student turned in, with the name of the student', async () => {
+          history.replaceState(null, '', '/u/1/c/COURSE/sp/STUDENT/all/default');
+          const filter = document.querySelector('[role="combobox"]')!.parentElement!.parentElement!;
+          const name = Object.assign(document.createElement('h2'), { textContent: 'Sam Lee' });
+          const menu = Object.assign(document.createElement('nav'), { textContent: 'Not a name' });
+          for (const el of [name, menu]) Object.defineProperty(el, 'offsetWidth', { value: 90 });
+          filter.before(name, menu);
+          syncWorkButton(true);
+          await go();
+          expect(vi.mocked(reader.readClasswork).mock.calls[0]![0]).toContain('/sp/STUDENT/');
+          expect(allRuns().at(-1)).toMatchObject({ title: 'Biology Spring - Sam Lee', ownWork: '/u/1/c/COURSE/sp/STUDENT/all/default' });
+        });
+
         it('follows the page: one button, a new one when the filter changes, none elsewhere', () => {
           syncWorkButton(true);
           const first = own();

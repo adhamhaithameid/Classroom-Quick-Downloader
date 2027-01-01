@@ -9,6 +9,8 @@ import { boardInfo } from '../entrypoints/popup/board-info';
 import { kindOf, sharesOf } from '../src/ui/file-types';
 import { ago, sizeOf, type HistoryRow } from '../entrypoints/popup/History';
 import { loadWords } from '../entrypoints/popup/words';
+import { settingsAsText } from '../src/ui/settings/settings-file';
+import { DEFAULT_SETTINGS } from '../src/ui/settings/store';
 import { CQD_STATS_CLAIM_CELEBRATION, createEmptyStats, DOWNLOAD_STATS_INTEGRITY_KEY, DOWNLOAD_STATS_KEY, type DownloadStats } from '../src/history/download-stats';
 import { recordChecksum } from '../src/history/history-store';
 
@@ -412,6 +414,47 @@ describe('the settings', () => {
     expect(store).toMatchObject({ photoZoomEnabled: true, downloadFolder: '', usageStatsEnabled: false, copyrightReminderAcknowledged: true });
     await tab('Downloads');
     expect(get<HTMLInputElement>('input[aria-label="Folder"]').value).toBe('');
+  });
+
+  it('saves the settings as a file, and loads them from one', async () => {
+    store.downloadFolder = 'Uni';
+    let saved: Blob | undefined;
+    let chosen: File | undefined;
+    vi.stubGlobal('URL', Object.assign(class extends URL {}, { createObjectURL: (blob: Blob) => ((saved = blob), 'blob:x'), revokeObjectURL: vi.fn() }));
+    const names: string[] = [];
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+      names.push(this.download);
+    });
+    vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementation(function (this: HTMLInputElement) {
+      if (!chosen) return void this.dispatchEvent(new Event('cancel'));
+      Object.defineProperty(this, 'files', { value: [chosen] });
+      this.dispatchEvent(new Event('change'));
+    });
+    await openSettings();
+    await tab('Advanced');
+    await click(button('Export: Save the settings'));
+    expect(names).toEqual(['cqd-settings.json']);
+    expect(note('Save the settings')).toBe('Saved as cqd-settings.json.');
+    const text = settingsAsText({ ...DEFAULT_SETTINGS, downloadFolder: 'Uni' });
+    expect(saved!.size).toBe(text.length);
+    await settle(10_000);
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:x');
+
+    const load = async (content?: string): Promise<void> => {
+      chosen = content === undefined ? undefined : Object.assign(new File([content], 'x.json'), { text: async () => content });
+      await click(button('Import: Load the settings'));
+    };
+    await load();
+    expect(note('Load the settings')).toBe('From a file that you saved.');
+    for (const strange of ['{}', ' '.repeat(50_001)]) {
+      await load(strange);
+      expect(note('Load the settings')).toBe('This is not a settings file.');
+    }
+    store.downloadFolder = '';
+    await load(text);
+    expect(note('Load the settings')).toBe('Loaded.');
+    expect(store.downloadFolder).toBe('Uni');
+    vi.restoreAllMocks();
   });
 
   it('opens on the settings when the browser asks for them', async () => {

@@ -168,6 +168,22 @@ describe('background/index', () => {
     expect(uninstallUrl).toContain('a=0');
     expect(chrome.runtime.onMessage.addListener).toHaveBeenCalled();
     expect(chrome.tabs.onUpdated.addListener).toHaveBeenCalled();
+
+    // The toolbar icon follows its switch.
+    updateGlobalIcon.mockClear();
+    for (const [listener] of vi.mocked(chrome.storage.onChanged.addListener).mock.calls) listener({ liveIconEnabled: { newValue: false } }, 'local');
+    await flushAsyncWork();
+    expect(updateGlobalIcon).toHaveBeenCalledWith(false);
+
+    // A page gets the words of its panels, and nobody else does.
+    const words = vi.fn();
+    const ask = (id: string): unknown[] => vi.mocked(chrome.runtime.onMessage.addListener).mock.calls.map(([listener]) => listener({ type: 'CQD_PAGE_WORDS', language: 'en' }, { id }, words));
+    ask('a stranger');
+    await flushAsyncWork();
+    expect(words).not.toHaveBeenCalled();
+    expect(ask(chrome.runtime.id)).toContain(true);
+    await flushAsyncWork();
+    expect(words).toHaveBeenCalledWith(expect.objectContaining({ chooseFiles: 'Choose files', grade: 'Grade' }));
   });
 
   it('sends success on download completion even when filename hook did not finalize the request', async () => {

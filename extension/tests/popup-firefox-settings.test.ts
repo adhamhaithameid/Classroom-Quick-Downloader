@@ -9,11 +9,11 @@ import { flushSync } from 'react-dom';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const gecko = vi.hoisted(() => ({ value: true }));
+const gecko = vi.hoisted(() => ({ value: true, consent: 'granted' }));
 vi.mock('../src/privacy/usage-stats-consent', () => ({
   isFirefoxBuild: () => gecko.value,
-  readFirefoxConsent: async () => 'granted',
-  setFirefoxConsent: async () => 'granted',
+  readFirefoxConsent: async () => gecko.consent,
+  setFirefoxConsent: async (isOn: boolean) => (gecko.consent = isOn ? 'granted' : 'denied'),
 }));
 
 import { SettingsPage } from '../entrypoints/popup/Settings';
@@ -22,6 +22,7 @@ import { DEFAULT_SETTINGS } from '../src/ui/settings/store';
 const LABEL = '[aria-label="Firefox container accounts"]';
 
 const nothing = (): void => undefined;
+const change = vi.fn();
 
 describe('settings: container accounts switch', () => {
   let container: HTMLDivElement;
@@ -59,7 +60,7 @@ describe('settings: container accounts switch', () => {
 
   async function renderWith(store: Record<string, unknown>): Promise<void> {
     stubChrome(store);
-    flushSync(() => root.render(createElement(SettingsPage, { settings: DEFAULT_SETTINGS, onToggle: nothing, onChange: nothing, onChangelog: nothing, onPrivacy: nothing, onClearHistory: nothing })));
+    flushSync(() => root.render(createElement(SettingsPage, { settings: DEFAULT_SETTINGS, onToggle: nothing, onChange: change, onChangelog: nothing, onPrivacy: nothing, onClearHistory: nothing })));
     await act(async () => {
       await vi.advanceTimersByTimeAsync(50);
     });
@@ -68,6 +69,8 @@ describe('settings: container accounts switch', () => {
 
   beforeEach(() => {
     gecko.value = true;
+    gecko.consent = 'granted';
+    change.mockClear();
     granted = false;
     container = document.createElement('div');
     document.body.appendChild(container);
@@ -95,6 +98,39 @@ describe('settings: container accounts switch', () => {
     granted = true;
     await renderWith({});
     expect((container.querySelector(LABEL) as HTMLInputElement).checked).toBe(true);
+  });
+
+  const openTab = (at: number): Promise<void> => act(async () => container.querySelectorAll<HTMLElement>('[role="tab"]')[at]!.click());
+  const stats = (): HTMLInputElement => container.querySelector<HTMLInputElement>('[aria-label="Share anonymous usage stats"]')!;
+
+  it('shares stats only when Firefox allows it too', async () => {
+    await renderWith({});
+    await openTab(3);
+    expect(stats().checked).toBe(true);
+    await act(async () => stats().click());
+    expect(change).toHaveBeenLastCalledWith('usageStatsEnabled', false);
+    expect(stats().checked).toBe(false);
+    await act(async () => stats().click());
+    expect(change).toHaveBeenLastCalledWith('usageStatsEnabled', true);
+  });
+
+  it('says why an old Firefox sends nothing', async () => {
+    gecko.consent = 'unsupported';
+    await renderWith({});
+    await openTab(3);
+    expect(stats().disabled).toBe(true);
+    expect(container.textContent).toContain('Needs Firefox 140 or newer.');
+  });
+
+  it('loads a settings file in a tab, because Firefox closes its popup for a file window', async () => {
+    await renderWith({});
+    const create = vi.fn(async () => undefined);
+    const close = vi.spyOn(window, 'close').mockImplementation(() => undefined);
+    Object.assign(chrome.tabs, { create, getCurrent: async () => undefined });
+    Object.assign(chrome.runtime, { getURL: (path: string) => `moz-extension://x${path}` });
+    await act(async () => container.querySelector<HTMLElement>('[aria-label="Import: Load the settings"]')!.click());
+    expect(create).toHaveBeenCalledWith({ url: 'moz-extension://x/popup.html#settings' });
+    expect(close).toHaveBeenCalled();
   });
 
   it('is not there in Chromium, whose downloads can not take a container', async () => {
