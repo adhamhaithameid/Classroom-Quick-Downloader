@@ -50,11 +50,6 @@ export const TRANSLATIONS: Record<string, Record<string, string>> = {
     cancel: 'Cancel',
     cancelled: 'Cancelled',
     cancelAll: 'Cancel All',
-    // For the options page, through chrome.i18n.getMessage (entrypoints/popup/i18n.ts).
-    // English only for now. The texts of the popup are in entrypoints/popup/words.ts.
-    popupUseContainers: 'Use Firefox container accounts',
-    popupUseContainersDescription:
-      'Downloads from a container tab use that container\u2019s Google account. Firefox asks for the cookies permission once.',
   },
   ar: {
     download: 'تنزيل',

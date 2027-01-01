@@ -24,19 +24,20 @@ import { composeSuggestedFilename } from './url-helpers';
 
 let cached: Settings = DEFAULT_SETTINGS;
 let watcherStarted = false;
+let ready: Promise<unknown> = Promise.resolve();
 
 /** Start the watcher once; safe to call from every background entry path. */
 export function startNameTemplateWatcher(): void {
   if (watcherStarted) return;
   watcherStarted = true;
-  void loadSettings().then((settings) => (cached = settings)).catch(() => undefined);
+  ready = loadSettings().then((settings) => (cached = settings)).catch(() => undefined);
   watchSettings((changed) => (cached = { ...cached, ...changed }));
 }
 
-/**
- * The settings without a wait, for code that must answer at once. They are the
- * default ones while the first read runs, some milliseconds after the start.
- */
+/** A message can wake a stopped worker. Wait for this before `cachedSettings`, or they are the default ones. */
+export const settingsReady = (): Promise<unknown> => ready;
+
+/** The settings without a wait, for code that must answer at once. */
 export const cachedSettings = (): Settings => cached;
 
 export interface TemplateSuggestionInput {

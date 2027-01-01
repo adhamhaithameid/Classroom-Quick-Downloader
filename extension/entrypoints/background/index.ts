@@ -45,7 +45,7 @@ import { loadEngineBase } from '../../src/engines/engine-base';
 import { getFilenameExt, buildUrlWithAuthUser } from './url-helpers';
 import { sanitizeFileName } from '../../src/core/name/sanitize';
 import { loadSettings, watchSettings, type Settings } from '../../src/ui/settings/store';
-import { cachedSettings, resolveDownloadFilename, startNameTemplateWatcher } from './name-template';
+import { cachedSettings, settingsReady, resolveDownloadFilename, startNameTemplateWatcher } from './name-template';
 import { cleanup, cleanupOrphanedPendingDownloads } from './cleanup';
 import { createProgressPoller, isTruncatedDownload } from './progress-poll';
 import { ensureAnalyticsAlarm } from './analytics-alarm';
@@ -1156,7 +1156,7 @@ export default defineBackground(() => {
   // A Classroom page asks for the words of its panels, in its own language.
   chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (sender.id !== chrome.runtime.id || message?.type !== PAGE_WORDS) return false;
-    void findWords([cachedSettings().language, String(message.language ?? ''), ...navigator.languages]).then(({ words }) => sendResponse(pickPageWords(words)));
+    void settingsReady().then(() => findWords([cachedSettings().language, String(message.language ?? ''), ...navigator.languages])).then(({ words }) => sendResponse(pickPageWords(words)));
     return true;
   });
 

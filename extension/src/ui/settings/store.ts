@@ -203,6 +203,8 @@ export function migrateRawSettings(raw: Record<string, unknown>): MigrationResul
   for (const k of STRING_SETTINGS_KEYS) {
     settings[k] = coerce(k, raw[k]) as string;
   }
+  // Before 1.9.36 one switch was for both.
+  if (raw.topicButtonsEnabled === undefined) settings.topicButtonsEnabled = settings.downloadAllEnabled;
   if (missing.length > 0 || raw[SETTINGS_SCHEMA_KEY] !== SETTINGS_SCHEMA_VERSION) {
     const writes: Record<string, unknown> = {};
     for (const k of missing) writes[k] = settings[k];

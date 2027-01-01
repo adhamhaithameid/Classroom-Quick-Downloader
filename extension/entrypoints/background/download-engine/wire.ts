@@ -30,7 +30,7 @@ import { delayForMs, DEFAULT_RETRY_POLICY } from '../../../src/retry/backoff';
 import { ARCHIVED_ENGINES_RUN, profileOf, resolveStoredMode } from '../../../src/engines/engine-profile';
 import { MODE_STORAGE_KEY } from '../../../src/engines/engine-mode-key';
 import { loadSettings, type DownloadEngineChoice } from '../../../src/ui/settings/store';
-import { cachedSettings } from '../name-template';
+import { cachedSettings, settingsReady } from '../name-template';
 import { getQueueSnapshot } from '../queue';
 import { mapStatusToOutcome } from '../bridge-download-service';
 import { recordDownloadEvent } from '../../utils/analytics';
@@ -187,6 +187,7 @@ async function watchCookiesPermission(): Promise<() => boolean> {
 /** Build the engine and connect it to the worker's events. */
 export async function startDownloadEngine(options: StartOptions): Promise<EngineWiring> {
   if (!chrome.downloads || !chrome.storage?.local) throw new Error('downloads API unavailable');
+  await settingsReady();
   const own = (await isAndroid()) ? createAndroidDownloads() : null;
   const store = createJobStore(storageArea());
   const save = createBrowserSave({

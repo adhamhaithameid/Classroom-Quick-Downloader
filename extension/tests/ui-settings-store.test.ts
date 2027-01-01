@@ -155,6 +155,11 @@ describe('settings store (0h4d.1.8)', () => {
     expect(migrationWrites!.copyrightReminderAcknowledged).toBe(false);
   });
 
+  it('keeps the topic button away for a user who had no "Download All"', () => {
+    expect(migrateRawSettings({ downloadAllEnabled: false }).settings.topicButtonsEnabled).toBe(false);
+    expect(migrateRawSettings({ downloadAllEnabled: false, topicButtonsEnabled: true }).settings.topicButtonsEnabled).toBe(true);
+  });
+
   it('migrateRawSettings passes a complete v2 payload through without writes', () => {
     const full = {
       extensionEnabled: false,

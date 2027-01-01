@@ -11,7 +11,7 @@ import { askRuntime } from '../../src/shared/ask-runtime';
 import { countCompletedDownload } from '../../src/history/download-stats';
 import { giveToPage, isAndroid } from './android-downloads';
 import { discardDownload } from './discard-download';
-import { cachedSettings } from './name-template';
+import { cachedSettings, settingsReady } from './name-template';
 import { isExtensionPageSender } from './sender-guard';
 
 const PAGE = 'zip.html';
@@ -133,15 +133,13 @@ export function installClassZip(): void {
     if (sender.id !== chrome.runtime.id || !message) return false;
     switch (message.type) {
       case ZIP_START: {
-        const job = readJob(message, sender.tab?.id);
-        if (!job) {
-          sendResponse(false);
-          return false;
-        }
-        start(job).then(
-          () => sendResponse(true),
-          () => sendResponse(false),
-        );
+        settingsReady()
+          .then(async () => {
+            const job = readJob(message, sender.tab?.id);
+            if (job) await start(job);
+            return !!job;
+          })
+          .then(sendResponse, () => sendResponse(false));
         return true;
       }
       case ZIP_CANCEL:

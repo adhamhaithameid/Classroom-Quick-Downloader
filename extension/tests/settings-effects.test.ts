@@ -4,7 +4,7 @@ import { readdirSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { TRANSLATIONS } from '../entrypoints/content/i18n';
 import { readJob } from '../entrypoints/background/class-zip';
-import { resetNameTemplateForTests, startNameTemplateWatcher } from '../entrypoints/background/name-template';
+import { resetNameTemplateForTests, settingsReady, startNameTemplateWatcher } from '../entrypoints/background/name-template';
 import { resolveTarget } from '../src/core/acquire/resolve-target';
 import { renderNamingTemplate } from '../src/core/name/template';
 import { recordDownloadHistory } from '../src/history/history-store';
@@ -88,9 +88,8 @@ describe('the files', () => {
   ])('packs a zip as the settings %j say', async (settings, file, job) => {
     useStore(settings);
     startNameTemplateWatcher();
-    await Promise.resolve();
-    await Promise.resolve();
-    await vi.waitFor(() => expect(readJob(ask, 1)!.files[0]).toMatchObject(file));
+    await settingsReady();
+    expect(readJob(ask, 1)!.files[0]).toMatchObject(file);
     expect(readJob(ask, 1)).toMatchObject({ ...job, note: { name: 'Grades.csv', text: 'x' } });
   });
 

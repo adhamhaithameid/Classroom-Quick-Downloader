@@ -253,16 +253,17 @@ export default defineContentScript({
             import('../src/ui/words'),
           ]);
           // Another language in the settings: every button is made again with its words.
+          let work = Promise.resolve();
           watchSettings((changed) => {
             if (changed.language === undefined) return;
-            void (async () => {
+            work = work.then(async () => {
               await refreshLanguage();
               forgetPageWords();
               uninstall();
               orchestrator.stop();
               if ((await loadSettings()).extensionEnabled) orchestrator.start();
               uninstall = await installPageFeatures();
-            })().catch((error) => reportProblem('page.language', error));
+            }).catch((error) => reportProblem('page.language', error));
           });
         })
         .catch((error) => reportProblem('page.features', error));
