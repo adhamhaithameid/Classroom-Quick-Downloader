@@ -143,12 +143,14 @@ results stay in `qa-artifacts/live/lab/` (gitignored: they hold class ids).
 | List all classes and pages of an account | `node tests/e2e/live/lab/survey.mjs chrome 0` |
 | Test pages with engines | `node tests/e2e/live/lab/run.mjs <label> <browser> <role> auto,legacy` |
 | Table of results, and all functions that ran | `node tests/e2e/live/lab/report.mjs <file.jsonl> [functions]` |
+| What a class page gives without a click | `node tests/e2e/live/lab/page-data.mjs <browser> <account number>` |
 | Same posts in many languages | `node tests/e2e/live/lab/languages.mjs <label> <browser> <role> auto <class index>` |
 | A summary without ids, for a commit | `node tests/e2e/live/lab/summary.mjs <out.json> <label>` |
 | Sign out: delete a test profile | `node tests/e2e/live/lab/accounts.mjs signout <browser>` |
 | Real downloads, checked on the disk | `node tests/e2e/live/lab/downloads.mjs <label> <browser> <role> auto <class index> file,post,class,work` |
 
-- Each browser has its own signed-in profile: `tests/e2e/.live-profile/lab-<browser>`.
+- Each browser has its own signed-in profile: `tests/e2e/.live-profile/lab-<browser>`,
+  always in the main checkout, also when the lab runs in a worktree.
   Google does not accept a session that is copied from another browser.
 - `LAB_BUILD=before` tests a copy of the build in `extension/.output/before-<browser>`.
   Use it to compare a change with the version before it.

@@ -23,14 +23,6 @@
     "message": "தோல்வி",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "பதிவிறக்கு",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "விரைவு பதிவிறக்கம்",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "கருத்துகள்",
     "description": "comments"
@@ -51,10 +43,6 @@
     "message": "கோப்புகள்",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "இந்தப் பதிவில் உள்ள கருத்துகளின் எண்ணிக்கை",
-    "description": "commentsTooltip"
-  },
   "download_interrupted": {
     "message": "பதிவிறக்கம் தடைபட்டது.",
     "description": "downloadInterrupted"
@@ -70,10 +58,6 @@
   "comm_error": {
     "message": "தொடர்பு பிழை.",
     "description": "commError"
-  },
-  "edited_tooltip": {
-    "message": "பதிவிடுவதற்கும் கடைசித் திருத்தத்திற்கும் இடைப்பட்ட நாட்கள்",
-    "description": "editedTooltip"
   },
   "comment_singular": {
     "message": "கருத்துகள்",
@@ -91,12 +75,24 @@
     "message": "அனைத்தையும் ரத்து செய்",
     "description": "cancelAll"
   },
-  "modified": {
-    "message": "மாற்றப்பட்டது",
-    "description": "modified"
+  "download_topic": {
+    "message": "தலைப்பைப் பதிவிறக்கு",
+    "description": "downloadTopic"
   },
-  "after_posting": {
-    "message": "இடுகையிட்ட பிறகு",
-    "description": "after_posting"
+  "scanning": {
+    "message": "ஸ்கேன் செய்கிறது…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "ஜிப் செய்கிறது…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "காத்திருக்கிறது…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "மூடு",
+    "description": "close"
   }
 }

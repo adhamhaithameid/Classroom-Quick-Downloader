@@ -23,14 +23,6 @@
     "message": "Malsukcesis.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Elŝuti",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Rapida elŝuto",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "komentoj",
     "description": "comments"
@@ -55,14 +47,6 @@
     "message": "dosieroj",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "Nombro da komentoj pri ĉi tiu afiŝo",
-    "description": "commentsTooltip"
-  },
-  "edited_tooltip": {
-    "message": "Tagoj inter afiŝado kaj la lasta redakto",
-    "description": "editedTooltip"
-  },
   "download_interrupted": {
     "message": "Elŝuto interrompita.",
     "description": "downloadInterrupted"
@@ -79,14 +63,6 @@
     "message": "Komunika eraro.",
     "description": "commError"
   },
-  "modified": {
-    "message": "Modifita",
-    "description": "modified"
-  },
-  "after_posting": {
-    "message": "post afiŝado",
-    "description": "after_posting"
-  },
   "cancel": {
     "message": "Nuligi",
     "description": "cancel"
@@ -98,5 +74,25 @@
   "cancel_all": {
     "message": "Nuligi Ĉiujn",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "Elŝuti temon",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Skanado…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Densigado…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Atendado…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Fermi",
+    "description": "close"
   }
 }

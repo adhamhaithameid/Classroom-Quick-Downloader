@@ -71,7 +71,7 @@ import {
 } from '../../v2/selectors/selector-registry';
 import { engineRegistry } from '../engine-registry';
 import type { SelectorScorer } from '../../v2/selectors/selector-scorer';
-import { computePlacement, countSingleButtonEligibleFiles, getFileIdAttr } from '../../v2/decision/file-placement';
+import { computePlacement, countSingleButtonEligibleFiles, getFileIdAttr, minFilesForGroup } from '../../v2/decision/file-placement';
 import { scoreFlagsForPost } from '../../v2/decision/flag-scoring';
 import type { Detector } from '../../contracts/detection';
 import { keywordDetector } from '../../detect/keyword/keyword-detector';
@@ -94,6 +94,7 @@ import { clearFoundPosts, POST_ROOT_SELECTOR, postIdOf, stampFoundPosts } from '
 import { renderFlagBadge, removeAllV2Badges } from '../../v2/render/flag-renderer';
 import { removeFlagStyles } from '../../v2/render/flag-styles';
 import { validateBatch, createInstabilityTracker, type InstabilityTracker } from '../../v2/repair/deep-validator';
+import { knownFileNodes, onKnownFiles } from '../known-files';
 import { getPageDomPort } from '../../adapters/dom/mutation-observer-dom-port';
 import { CorrectionQueue } from '../../v2/repair/correction-queue';
 import { BudgetController } from '../../v2/telemetry/budget-controller';
@@ -264,10 +265,17 @@ export class EngineV2 implements CQDEngine {
   // LIFECYCLE
   // ========================================================================
 
+  private offKnownFiles: (() => void) | null = null;
+
   async init(viewKind: ViewKind, signal: AbortSignal): Promise<void> {
     this.currentView = viewKind;
     this.signal = signal;
     this.isActive = true;
+    this.offKnownFiles?.();
+    this.offKnownFiles = onKnownFiles((postId) => {
+      const post = this.postMap.get(postId);
+      if (post) this.applyExternalFiles(postId, knownFileNodes(postId, post.element));
+    });
 
     // Compare build only — installs window.__cqd. Folded away in production.
     if (import.meta.env.MODE === 'compare') {
@@ -329,6 +337,8 @@ export class EngineV2 implements CQDEngine {
 
   destroy(): void {
     this.isActive = false;
+    this.offKnownFiles?.();
+    this.offKnownFiles = null;
     this.currentView = null;
     this.signal = null;
 
@@ -968,7 +978,9 @@ export class EngineV2 implements CQDEngine {
     // so re-discovery cannot see it — carry the synthetic files over (the
     // union never removes), dropping any the DOM now also found (same
     // canonicalId: DOM wins, no double count). Flag OFF: kept is always [].
-    const kept = splitApiFiles(post.files).apiFiles;
+    const kept = [...splitApiFiles(post.files).apiFiles];
+    const keptIds = new Set(kept.map((f) => f.canonicalId));
+    kept.push(...knownFileNodes(postId, postEl).filter((f) => !keptIds.has(f.canonicalId)));
     const rediscovered = this.discoverFiles(postEl);
     if (kept.length > 0) {
       const known = new Set(rediscovered.flatMap((f) => driveFileKeys(f)));
@@ -1440,19 +1452,20 @@ export class EngineV2 implements CQDEngine {
       element: post.element,
       fingerprint: `${post.id}-${anchored.length}-${post.lastScannedAt}`,
       files: anchored.map(toScannedFile),
-      isExpanded: true, // Default to expanded — accordion check done by recipe
+      isExpanded: true,
       isConnected: post.element.isConnected,
     };
 
-    // Check accordion state for classwork views
-    // If the post has an aria-expanded attribute, use its value
-    const expandToggle = post.element.querySelector('[aria-expanded]');
-    if (expandToggle) {
-      scannedPost.isExpanded = expandToggle.getAttribute('aria-expanded') === 'true';
-    }
+    scannedPost.isExpanded = this.isExpanded(post);
 
     // Compute placement decisions for this post
     return computePlacement(scannedPost, this.currentView, apiFiles.length);
+  }
+
+  /** Accordion state of a Classwork row. A post without a toggle is open. */
+  private isExpanded(post: PostNode): boolean {
+    const toggle = post.element.querySelector('[aria-expanded]');
+    return toggle === null || toggle.getAttribute('aria-expanded') === 'true';
   }
 
   /**
@@ -1581,7 +1594,7 @@ export class EngineV2 implements CQDEngine {
           post.id,
           countSingleButtonEligibleFiles({ element: post.element, files: anchored }, recipe) +
             apiFiles.length,
-          recipe.downloadAll.minFilesForDownloadAll,
+          minFilesForGroup(recipe, this.isExpanded(post)),
           isGroupRunBusy(post.id),
         );
         setGroupApiFiles(

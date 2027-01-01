@@ -23,14 +23,6 @@
     "message": "Download failed.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Download",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Quick download",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "comments",
     "description": "comments"
@@ -50,10 +42,6 @@
   "files": {
     "message": "files",
     "description": "files"
-  },
-  "comments_tooltip": {
-    "message": "Cov lus hauv qhov post no",
-    "description": "commentsTooltip"
   },
   "download_interrupted": {
     "message": "Kev rub tawm raug cuam tshuam.",
@@ -83,21 +71,9 @@
     "message": "Tso tseg txhua yam",
     "description": "cancelAll"
   },
-  "modified": {
-    "message": "Hloov lawm",
-    "description": "modified"
-  },
-  "after_posting": {
-    "message": "tom qab tshaj tawm",
-    "description": "after_posting"
-  },
   "comment_singular": {
     "message": "comment",
     "description": "commentSingular"
-  },
-  "edited_tooltip": {
-    "message": "Tus hnub nyob nruab nrab qhov tshaj tawm thiab kho zaum kawg",
-    "description": "editedTooltip"
   },
   "download_post": {
     "message": "Download post",
@@ -107,21 +83,29 @@
     "message": "Download all classroom",
     "description": "downloadClass"
   },
+  "download_topic": {
+    "message": "Download topic",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Scanning…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Zipping…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Waiting…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Close",
+    "description": "close"
+  },
   "try_again": {
     "message": "Try again",
     "description": "tryAgain"
-  },
-  "popup_extension_settings": {
-    "message": "Extension Settings",
-    "description": "popupExtensionSettings"
-  },
-  "popup_settings_section_general": {
-    "message": "General",
-    "description": "popupSettingsSectionGeneral"
-  },
-  "popup_settings_section_flags": {
-    "message": "Flags",
-    "description": "popupSettingsSectionFlags"
   },
   "popup_use_containers": {
     "message": "Use Firefox container accounts",

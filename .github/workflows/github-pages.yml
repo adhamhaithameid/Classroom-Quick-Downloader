@@ -1,8 +1,9 @@
 name: Build & Deploy Project Pages
 
-# GitHub Pages hosts a small link hub (pages/index.html) with three cards:
+# GitHub Pages hosts a small link hub (pages/index.html) with four cards:
 #   /floorplan/  the floorplan map, built from pages/floorplan-src (tools/build_floorplan.sh)
 #   /graph/      the graphify knowledge graph (self-contained, vendored vis-network)
+#   /links/      every link of the project, built by Repodeck (pages/repodeck)
 #   the website  the marketing site, which deploys separately to Cloudflare Pages
 # Each card shows when its target last changed (tools/build_pages_hub.py).
 # Every PR rebuilds both maps (and uploads a preview); every push to main and
@@ -116,6 +117,14 @@ jobs:
           FLOORPLAN_AI_CACHE: ${{ github.workspace }}/.floorplan-ai-cache
         run: tools/build_floorplan.sh "$RUNNER_TEMP/floorplan.html"
 
+      # Pinned to a commit: a new Repodeck must not change the build without a PR.
+      - name: Build links page (Repodeck)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: >-
+          npx --yes github:adhamhaithameid/repodeck#e0a9295000b7affbf60516049d5de8d5b12c2e09
+          build --root pages/repodeck --out "$RUNNER_TEMP/links"
+
       - name: Assemble hub site
         env:
           GH_TOKEN: ${{ github.token }}
@@ -133,8 +142,8 @@ jobs:
             | python -c 'import sys,datetime as d; v=[l.strip() for l in sys.stdin]; print(max(v, key=lambda s: d.datetime.fromisoformat(s.replace("Z","+00:00"))) if v else "")')"
           export WEBSITE_UPDATED
           python tools/build_pages_hub.py --graph-site graphify-out/site \
-            --floorplan-page "$RUNNER_TEMP/floorplan.html" --out _site
-          test -f _site/index.html && test -f _site/floorplan/index.html && test -f _site/graph/index.html
+            --floorplan-page "$RUNNER_TEMP/floorplan.html" --links-site "$RUNNER_TEMP/links" --out _site
+          test -f _site/index.html && test -f _site/floorplan/index.html && test -f _site/graph/index.html && test -f _site/links/index.html
           ! grep -q "{{" _site/index.html || { echo "::error::unfilled placeholder in hub page"; exit 1; }
 
       - name: Upload preview (PRs only)

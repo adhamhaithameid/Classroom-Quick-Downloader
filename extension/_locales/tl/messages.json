@@ -23,14 +23,6 @@
     "message": "Nabigo.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "I-download",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Mabilis na download",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "mga komento",
     "description": "comments"
@@ -50,10 +42,6 @@
   "files": {
     "message": "mga file",
     "description": "files"
-  },
-  "comments_tooltip": {
-    "message": "Bilang ng mga komento sa post na ito",
-    "description": "commentsTooltip"
   },
   "download_interrupted": {
     "message": "Naantala ang pag-download.",
@@ -83,20 +71,28 @@
     "message": "Kanselahin lahat",
     "description": "cancelAll"
   },
-  "modified": {
-    "message": "Binago",
-    "description": "modified"
+  "download_topic": {
+    "message": "I-download ang paksa",
+    "description": "downloadTopic"
   },
-  "after_posting": {
-    "message": "pagkatapos ng pag-post",
-    "description": "after_posting"
+  "scanning": {
+    "message": "Nag-i-scan…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Zini-zip…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Naghihintay…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Isara",
+    "description": "close"
   },
   "comment_singular": {
     "message": "komento",
     "description": "commentSingular"
-  },
-  "edited_tooltip": {
-    "message": "Araw pagitan ng pag-post at huling pag-edit",
-    "description": "editedTooltip"
   }
 }

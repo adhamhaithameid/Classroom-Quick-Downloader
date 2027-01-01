@@ -8,7 +8,7 @@
  * text or the menu, leave the header, or cut the title short tries again without
  * its number of files, so it needs less room, and then in the gap before the due
  * date, where it takes no room at all. If nothing fits, the post button gets its own line right under the header, and the class button
- * shows its icon only. It is measured again when the width changes.
+ * shows its icon only. So does the post button of a closed Classwork row, which has one line only, and every post button on a phone. It is measured again when the width changes.
  */
 
 import { POST_ROOT_SELECTOR } from '../../detect/structure/post-root';
@@ -35,6 +35,7 @@ interface Place {
 }
 
 const places = new WeakMap<Element, Place>();
+const placeOf = new WeakMap<Element, Place>();
 let observer: ResizeObserver | null = null;
 
 /** Not text to a reader: our button, icon fonts ("more_vert"), hidden labels. */
@@ -114,13 +115,14 @@ function planPlace(btn: HTMLElement, menu: HTMLElement): Place | null {
   return { btn, header, keepClear: MENU, width: 0, inRow, noRoom: ownLine(header) };
 }
 
-/** In the row; there without the number of files; in the gap before the date; or not in the row. */
-type Mode = 'row' | 'tight' | 'gap' | 'out';
+/** In the row; there without the number of files; in the gap before the date; there as an icon; or not in the row. */
+type Mode = 'row' | 'tight' | 'gap' | 'icon' | 'out';
 
 function put({ btn, inRow, noRoom }: Place, mode: Mode): void {
   btn.classList.remove('cqd-own-line', 'cqd-beside-menu', 'cqd-compact', 'cqd-over-space');
-  btn.classList.toggle('cqd-tight', mode === 'tight' || mode === 'gap');
+  btn.classList.toggle('cqd-tight', mode !== 'row' && mode !== 'out');
   btn.classList.toggle('cqd-in-gap', mode === 'gap');
+  btn.classList.toggle('cqd-compact', mode === 'icon');
   btn.style.insetInlineEnd = '';
   if (mode !== 'out' && inRow) inRow();
   else noRoom();
@@ -141,21 +143,45 @@ function isCut(text: DOMRect, from: Element, header: Element): boolean {
   return false;
 }
 
-/** The header's text keeps its place and stays whole. */
-function leavesText(box: DOMRect, header: Element): boolean {
+/** The part of the text that a reader sees: the boxes around it clip the rest. */
+function visiblePart(text: DOMRect, from: Element, header: Element): DOMRect {
+  let { left, right } = text;
+  for (let el = from; header.contains(el); el = el.parentElement!) {
+    if (!isClipBox(el)) continue;
+    const clip = el.getBoundingClientRect();
+    left = Math.max(left, clip.left);
+    right = Math.min(right, clip.right);
+  }
+  return { left, right, width: right - left, top: text.top, bottom: text.bottom, height: text.height } as DOMRect;
+}
+
+/**
+ * The header's text keeps its place and stays whole. The icon is the last
+ * chance: Google itself cuts a long title on a phone, so there it may be cut.
+ */
+function leavesText(box: DOMRect, header: Element, mayCut: boolean): boolean {
   const range = document.createRange();
   return textNodes(header).every((text) => {
+    const from = text.parentElement!;
     range.selectNodeContents(text);
-    return [...range.getClientRects()].every((rect) => !overlaps(box, rect) && !isCut(rect, text.parentElement!, header));
+    return [...range.getClientRects()].every((rect) =>
+      mayCut ? !overlaps(box, visiblePart(rect, from, header)) : !overlaps(box, rect) && !isCut(rect, from, header),
+    );
   });
 }
 
-function fits({ btn, header, keepClear }: Place): boolean {
+function fits({ btn, header, keepClear }: Place, mode: Mode): boolean {
   const box = btn.getBoundingClientRect();
   const limits = header.getBoundingClientRect();
   if (box.left < limits.left - 1 || box.right > limits.right + 1) return false;
   const near = [...(header.parentElement ?? header).querySelectorAll(keepClear)];
-  return leavesText(box, header) && !near.some((el) => el !== btn && overlaps(box, el.getBoundingClientRect()));
+  // On a phone the button can push the three dots out of the row.
+  const isPushedOut = near.some((el) => {
+    const dots = el.getBoundingClientRect();
+    return el !== btn && header.contains(el) && dots.width > 0 && (dots.right > limits.right + 1 || dots.left < limits.left - 1);
+  });
+  if (isPushedOut) return false;
+  return leavesText(box, header, mode === 'icon') && !near.some((el) => el !== btn && overlaps(box, el.getBoundingClientRect()));
 }
 
 /** How far the last text of the header, the due date, starts from the header's end. */
@@ -177,7 +203,7 @@ function withoutRoom(tried: Place[], mode: Mode): Place[] {
   const widths = tried.map(({ btn }) => btn.getBoundingClientRect().width);
   const room = mode === 'row' ? ROOM : 0;
   tried.forEach(({ btn }, i) => (btn.style.minWidth = `${widths[i] + room}px`));
-  const failed = tried.filter((place) => !fits(place));
+  const failed = tried.filter((place) => !fits(place, mode));
   tried.forEach(({ btn }) => (btn.style.minWidth = ''));
   return failed;
 }
@@ -191,11 +217,23 @@ function changedPlace(header: Element): Place[] {
   return place.inRow && place.btn.isConnected ? [place] : [];
 }
 
+/** A closed Classwork row. Its own line would be hidden with the rest of the post. */
+const isClosedRow = ({ header }: Place): boolean =>
+  header.closest('li')?.querySelector('[aria-expanded="false"]:not([aria-haspopup])') != null;
+
+const isPhone = (): boolean => typeof matchMedia === 'function' && matchMedia('(max-width: 600px)').matches;
+
 /** Runs after layout, for all changed headers at once. */
 function measure(headers: Element[]): void {
-  let left = headers.flatMap(changedPlace);
+  const places = headers.flatMap(changedPlace);
+  // On a phone every button in a header is the same small icon with its number
+  // of files, so a list of rows has one straight column of them.
+  const small = isPhone() ? places.filter(({ btn }) => btn.dataset.cqdScope === 'post') : [];
+  let left = places.filter((place) => !small.includes(place));
   for (const mode of ['row', 'tight', 'gap'] as const) left = withoutRoom(left, mode);
-  left.forEach((place) => put(place, 'out'));
+  const closed = left.filter(isClosedRow);
+  const homeless = [...left.filter((place) => !closed.includes(place)), ...withoutRoom([...closed, ...small], 'icon')];
+  homeless.forEach((place) => put(place, 'out'));
 }
 
 /** Put `btn` in the header that holds `menu`. False: there is no such header. */
@@ -227,9 +265,21 @@ function start(place: Place): void {
   place.btn.classList.add('cqd-in-header');
   put(place, 'row');
   places.set(place.header, place);
+  placeOf.set(place.btn, place);
   if (typeof ResizeObserver === 'undefined') return;
   observer ??= new ResizeObserver((entries) => measure(entries.map((entry) => entry.target)));
   // A new button in a header that is already watched must be measured too.
   observer.unobserve(place.header);
   observer.observe(place.header);
+}
+
+/** Something else in the header changed, for example a tag: is there still room? */
+export function measureAgain(scope: Element): void {
+  for (const btn of scope.querySelectorAll('.cqd-btn.cqd-in-header')) {
+    const place = placeOf.get(btn);
+    if (!place) continue;
+    place.width = 0;
+    observer?.unobserve(place.header);
+    observer?.observe(place.header);
+  }
 }

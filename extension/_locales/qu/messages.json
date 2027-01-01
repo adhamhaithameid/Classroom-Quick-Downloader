@@ -23,14 +23,6 @@
     "message": "Mana atiychu.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Uraykachiy",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Usqhay uraykachiy",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "rimaykuna",
     "description": "comments"
@@ -54,14 +46,6 @@
   "files": {
     "message": "willañiqikuna",
     "description": "files"
-  },
-  "comments_tooltip": {
-    "message": "Hayka rimaykuna kay qillqaypi",
-    "description": "commentsTooltip"
-  },
-  "edited_tooltip": {
-    "message": "Wiñachiy wan qhipa tikray chawpim dma",
-    "description": "editedTooltip"
   },
   "download_interrupted": {
     "message": "Uraykachiy puchukasqa.",
@@ -91,12 +75,24 @@
     "message": "Llapanmanta saqichiy",
     "description": "cancelAll"
   },
-  "modified": {
-    "message": "Tikrasqa",
-    "description": "modified"
+  "download_topic": {
+    "message": "Temata uraykachiy",
+    "description": "downloadTopic"
   },
-  "after_posting": {
-    "message": "wiñachiy qhipa",
-    "description": "after_posting"
+  "scanning": {
+    "message": "Qhawachkan…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Ñitichkan…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Suyachkan…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Wichqay",
+    "description": "close"
   }
 }

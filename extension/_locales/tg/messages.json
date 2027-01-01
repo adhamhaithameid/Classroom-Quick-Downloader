@@ -23,14 +23,6 @@
     "message": "Нашуд.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Боргирӣ",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Боргирии тез",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "шарҳҳо",
     "description": "comments"
@@ -51,10 +43,6 @@
     "message": "файлҳо",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "Шумораи шарҳҳо дар ин мақола",
-    "description": "commentsTooltip"
-  },
   "download_interrupted": {
     "message": "Боргирӣ қатъ гардид.",
     "description": "downloadInterrupted"
@@ -70,10 +58,6 @@
   "comm_error": {
     "message": "Хатои алоқа.",
     "description": "commError"
-  },
-  "edited_tooltip": {
-    "message": "Рӯзҳо байни нашр ва таҳрири охирин",
-    "description": "editedTooltip"
   },
   "comment_singular": {
     "message": "шарҳҳо",
@@ -91,12 +75,24 @@
     "message": "Ҳамаро бекор кунед",
     "description": "cancelAll"
   },
-  "modified": {
-    "message": "Тағйирёфта",
-    "description": "modified"
+  "download_topic": {
+    "message": "Боргирии мавзӯъ",
+    "description": "downloadTopic"
   },
-  "after_posting": {
-    "message": "баъди нашр",
-    "description": "after_posting"
+  "scanning": {
+    "message": "Скан мешавад…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Фишурда мешавад…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Дар интизор…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Пӯшидан",
+    "description": "close"
   }
 }

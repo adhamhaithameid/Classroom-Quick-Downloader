@@ -23,14 +23,6 @@
     "message": "Неуспешно.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Преземи",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Брзо преземање",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "коментари",
     "description": "comments"
@@ -51,10 +43,6 @@
     "message": "датотеки",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "Број на коментари на оваа објава",
-    "description": "commentsTooltip"
-  },
   "download_interrupted": {
     "message": "Преземањето е прекинато.",
     "description": "downloadInterrupted"
@@ -70,10 +58,6 @@
   "comm_error": {
     "message": "Грешка во комуникацијата.",
     "description": "commError"
-  },
-  "edited_tooltip": {
-    "message": "Денови меѓу објавувањето и последната измена",
-    "description": "editedTooltip"
   },
   "comment_singular": {
     "message": "коментари",
@@ -91,12 +75,24 @@
     "message": "Откажи сите",
     "description": "cancelAll"
   },
-  "modified": {
-    "message": "Променето",
-    "description": "modified"
+  "download_topic": {
+    "message": "Преземи тема",
+    "description": "downloadTopic"
   },
-  "after_posting": {
-    "message": "по објавување",
-    "description": "after_posting"
+  "scanning": {
+    "message": "Скенирање…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Пакување…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Чекање…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Затвори",
+    "description": "close"
   }
 }

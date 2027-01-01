@@ -133,7 +133,11 @@ test.describe("qa-02 download all", () => {
               const range = document.createRange();
               const covered = others.filter((el) => {
                 range.selectNodeContents(el);
-                return [...range.getClientRects(), ...(el.matches("p, div") ? [] : [el.getBoundingClientRect()])].some((r) => hit(box, r as DOMRect));
+                // Text that Google cuts with "…" has a hidden rest: only the part on the screen counts.
+                const clip = getComputedStyle(el).overflowX === "visible" ? null : el.getBoundingClientRect();
+                const seen = [...range.getClientRects()].map((r) =>
+                  clip ? new DOMRect(Math.max(r.left, clip.left), r.top, Math.min(r.right, clip.right) - Math.max(r.left, clip.left), r.height) : r);
+                return [...seen, ...(el.matches("p, div") ? [] : [el.getBoundingClientRect()])].some((r) => hit(box, r as DOMRect));
               });
               const edge = card.getBoundingClientRect();
               btn.scrollIntoView({ block: "center" });

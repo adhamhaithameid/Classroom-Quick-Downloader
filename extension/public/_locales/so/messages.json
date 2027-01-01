@@ -23,14 +23,6 @@
     "message": "Wuu fashilmay",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Soo deji",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Soo dejin degdeg ah",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "faallooyin",
     "description": "comments"
@@ -51,10 +43,6 @@
     "message": "faylal",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "Tirada faallooyinka qoraalkan",
-    "description": "commentsTooltip"
-  },
   "download_interrupted": {
     "message": "Soo dejinta waa la joojiyay",
     "description": "downloadInterrupted"
@@ -70,10 +58,6 @@
   "comm_error": {
     "message": "Cilad isgaarsiineed.",
     "description": "commError"
-  },
-  "edited_tooltip": {
-    "message": "Maalmaha u dhexeeya gelinta iyo wax-ka-beddelka ugu dambeeya",
-    "description": "editedTooltip"
   },
   "comment_singular": {
     "message": "faallooyin",
@@ -91,12 +75,24 @@
     "message": "Jooji dhammaan",
     "description": "cancelAll"
   },
-  "modified": {
-    "message": "Waa la beddelay",
-    "description": "modified"
+  "download_topic": {
+    "message": "Soo dejiso mowduuca",
+    "description": "downloadTopic"
   },
-  "after_posting": {
-    "message": "ka dib markii la dhajiyay",
-    "description": "after_posting"
+  "scanning": {
+    "message": "Waa la baarayaa…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Waa la cufayaa…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Waa la sugayaa…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Xir",
+    "description": "close"
   }
 }

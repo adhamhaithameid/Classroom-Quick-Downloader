@@ -69,13 +69,20 @@ export const FLAG_BADGE_CSS = `
 [data-stream-item-id]:not(li):has(h1) > .cqd-overlay-container > .cqd-flag { top: -10px; }
 
 /* A Classwork row: the list around it cuts too, and must keep cutting to close a
-   topic. So the badge is smaller and stays in the 24px before the row's icon. */
+   topic. So the badge stays in the 24px before the row's icon, with the same air
+   on both sides. Rows touch each other, so a frame on each one made a stack of
+   double lines (#1055): a flagged row has a light tint instead. */
 li[data-stream-item-id] > .cqd-flag,
-li[data-stream-item-id] > .cqd-overlay-container > .cqd-flag { top: 20px; inset-inline-start: 3px; width: 20px; height: 20px; }
-li[data-stream-item-id] .cqd-flag:is(:hover, :focus-visible) { height: 38px; }
-li[data-stream-item-id] :is(.cqd-flag-icon, .cqd-both-icon) { width: 20px; height: 20px; }
-li[data-stream-item-id] .cqd-flag svg { width: 13px; height: 13px; }
-li[data-stream-item-id] .cqd-overlay-container { border-radius: 8px; box-shadow: inset 0 0 0 2px var(--cqd-frame); }
+li[data-stream-item-id] > .cqd-overlay-container > .cqd-flag { top: 21px; inset-inline-start: 3px; width: 18px; height: 18px; border-radius: 9px; }
+li[data-stream-item-id] .cqd-flag:is(:hover, :focus-visible) { height: 36px; }
+li[data-stream-item-id] :is(.cqd-flag-icon, .cqd-both-icon) { width: 18px; height: 18px; }
+li[data-stream-item-id] .cqd-flag svg { width: 12px; height: 12px; }
+li[data-stream-item-id] .cqd-flag :is(.cqd-flag-text, .cqd-both-value) { font-size: 11px; }
+li[data-stream-item-id] > .cqd-overlay-container {
+  border-radius: 0;
+  box-shadow: none;
+  background: linear-gradient(color-mix(in srgb, var(--cqd-frame) 7%, transparent) 0 0) top / 100% 60px no-repeat;
+}
 
 /* Both: the two icons one above the other, with a plus between them. */
 .cqd-both-badge { height: 72px; padding-block: 4px; background-color: var(--cqd-color-both, #FF4036); }
@@ -83,7 +90,38 @@ li[data-stream-item-id] .cqd-overlay-container { border-radius: 8px; box-shadow:
 .cqd-both-section { display: flex; flex-direction: column; align-items: center; }
 .cqd-both-icon { height: 26px; }
 .cqd-both-plus { font-size: 13px; font-weight: 700; line-height: 12px; }
-li[data-stream-item-id] .cqd-both-badge { top: 7px; height: 46px; padding-block: 3px; }
-li[data-stream-item-id] .cqd-both-badge:is(:hover, :focus-visible) { height: 78px; }
+li[data-stream-item-id] .cqd-both-badge { top: 10px; height: 40px; padding-block: 2px; }
+li[data-stream-item-id] .cqd-both-badge:is(:hover, :focus-visible) { height: 72px; }
 li[data-stream-item-id] .cqd-both-plus { display: none; }
+
+/* A phone has no hover and no free space beside the card, so the round badge was
+   cut off and never said its number. It is a small label on the top edge there. */
+@media (max-width: 600px) {
+  :not(li)[data-stream-item-id] > .cqd-flag,
+  :not(li)[data-stream-item-id] > .cqd-overlay-container > .cqd-flag,
+  :not(li)[data-stream-item-id] .cqd-flag:is(:hover, :focus-visible) {
+    top: -10px !important;
+    inset-inline-start: 16px !important;
+    flex-direction: row;
+    gap: 4px;
+    width: auto;
+    height: 20px;
+    padding: 0 8px 0 6px;
+    border-radius: 10px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 20px;
+    transition: none;
+  }
+  :not(li)[data-stream-item-id] :is(.cqd-flag-icon, .cqd-both-icon) { width: 14px; height: 20px; }
+  :not(li)[data-stream-item-id] .cqd-flag svg { width: 14px; height: 14px; }
+  :not(li)[data-stream-item-id] .cqd-flag-text { display: none; }
+  /* The label holds the whole word, in the language of the page. */
+  :not(li)[data-stream-item-id] .cqd-flag:not(.cqd-both-badge)::after { content: attr(aria-label); }
+  :not(li)[data-stream-item-id] .cqd-both-section { flex-direction: row; gap: 4px; }
+  :not(li)[data-stream-item-id] .cqd-both-value { max-height: none; opacity: 1; font-size: 12px; line-height: 20px; }
+  :not(li)[data-stream-item-id] .cqd-both-icon-edited + .cqd-both-value, .cqd-both-plus { display: none; }
+  :not(li)[data-stream-item-id] > .cqd-overlay-container { box-shadow: inset 0 0 0 1.5px var(--cqd-frame); }
+}
 `;

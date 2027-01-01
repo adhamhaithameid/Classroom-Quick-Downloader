@@ -23,14 +23,6 @@
     "message": "下載失敗",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "下載",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "快速下載",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "則留言",
     "description": "comments"
@@ -55,14 +47,6 @@
     "message": "檔案",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "呢個帖嘅留言數量",
-    "description": "commentsTooltip"
-  },
-  "edited_tooltip": {
-    "message": "由發布至最後編輯嘅日數",
-    "description": "editedTooltip"
-  },
   "download_interrupted": {
     "message": "下載中斷。",
     "description": "downloadInterrupted"
@@ -79,14 +63,6 @@
     "message": "通訊錯誤。",
     "description": "commError"
   },
-  "modified": {
-    "message": "已修改",
-    "description": "modified"
-  },
-  "after_posting": {
-    "message": "發布後",
-    "description": "after_posting"
-  },
   "cancel": {
     "message": "取消",
     "description": "cancel"
@@ -98,5 +74,25 @@
   "cancel_all": {
     "message": "全部取消",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "下載主題",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "掃描緊…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "壓縮緊…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "等緊…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "關閉",
+    "description": "close"
   }
 }

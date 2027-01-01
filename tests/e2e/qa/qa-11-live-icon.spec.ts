@@ -98,8 +98,8 @@ test.describe("qa-11 live toolbar icon and levels", () => {
     await expect(page.locator("[class*='cqd-celebration']").first()).toContainText("1", { timeout: 10_000 });
     await expect.poll(async () => (await stats())?.milestonePending).toBeNull();
 
-    // Go to one file before level 2, as a user with 48 files.
-    const seed = { ...createEmptyStats(), lifetimeCount: 48, lastMilestoneReached: 1 };
+    // Go to two files before level 4 (50 files), as a user with 48 files.
+    const seed = { ...createEmptyStats(), lifetimeCount: 48, lastMilestoneReached: 25 };
     await worker.evaluate((v) => chrome.storage.local.set(v), { [DOWNLOAD_STATS_KEY]: seed, [DOWNLOAD_STATS_INTEGRITY_KEY]: recordChecksum(seed) });
     // The popup shows its cards when the active tab is a Classroom page. Here the popup is a tab itself.
     const popup = await context.newPage();
@@ -107,24 +107,26 @@ test.describe("qa-11 live toolbar icon and levels", () => {
       chrome.tabs.query = ((_q: unknown, cb?: (t: unknown[]) => void) => (cb ? cb([{ id: 1, url }]) : Promise.resolve([{ id: 1, url }]))) as typeof chrome.tabs.query;
     }, page.url());
     await popup.goto(worker.url().replace(/background\.js$/, "popup.html"));
-    const card = popup.locator(".cqd-lifetime-card");
-    await expect(card).toContainText("Level 1");
-    await expect(card).toContainText("2 to 50 files");
+    const board = popup.locator(".cqd-board-text");
+    await expect(board).toHaveText("Level 3, Note Taker. 2 files to Level 4.");
     await page.bringToFront();
     for (const [i, id] of ["ok-2", "ok-3", "ok-4"].entries()) {
       await click(id);
       await expect.poll(async () => (await stats())?.lifetimeCount, { timeout: 20_000 }).toBe(49 + i);
-      await expect(card).toContainText(`Level ${levelFor(49 + i)}`);
+      await expect(board).toContainText(`Level ${levelFor(49 + i)},`);
     }
-    await expect(card).toContainText("49 to 100 files");
+    await expect(board).toHaveText("Level 4, Page Turner. 49 files to Level 5.");
 
-    // History: closed at first, opens on its title, and stays open.
-    const row = popup.locator(".cqd-history-row").first();
-    await expect(row).toBeHidden();
-    await popup.locator(".cqd-history-title").click();
-    await expect(row).toBeVisible();
+    // History: open at first, closes on its title, and stays closed.
+    const title = popup.getByRole("button", { name: /^History/ });
+    const body = popup.locator(".cqd-history > .cqd-fold-body");
+    await expect(popup.locator(".cqd-files > li").first()).toBeVisible();
+    await expect(title).toHaveAttribute("aria-expanded", "true");
+    await title.click();
+    await expect(body).toBeHidden();
     await popup.reload();
-    await expect(row).toBeVisible();
+    await expect(title).toHaveAttribute("aria-expanded", "false");
+    await expect(body).toBeHidden();
     // The same file again is a new download, and counts.
     await expect.poll(async () => (await stats())?.milestonePending).toBeNull();
     await page.reload();

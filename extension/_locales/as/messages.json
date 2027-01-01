@@ -23,14 +23,6 @@
     "message": "বিফল হ’ল",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "ডাউন্লোড",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "দ্ৰুত ডাউন্লোড",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "মন্তব্য",
     "description": "comments"
@@ -51,10 +43,6 @@
     "message": "ফাইলসমূহ",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "এই পোষ্টত মন্তব্যৰ সংখ্যা",
-    "description": "commentsTooltip"
-  },
   "download_interrupted": {
     "message": "ডাউনলড বাধাগ্ৰস্ত হৈছে।",
     "description": "downloadInterrupted"
@@ -70,10 +58,6 @@
   "comm_error": {
     "message": "যোগাযোগৰ ত্ৰুটি।",
     "description": "commError"
-  },
-  "edited_tooltip": {
-    "message": "পোষ্ট কৰা আৰু শেষ সম্পাদনাৰ মাজৰ দিন",
-    "description": "editedTooltip"
   },
   "comment_singular": {
     "message": "মন্তব্য",
@@ -91,12 +75,24 @@
     "message": "সকলো বাতিল কৰক",
     "description": "cancelAll"
   },
-  "modified": {
-    "message": "পৰিবৰ্তিত",
-    "description": "modified"
+  "download_topic": {
+    "message": "বিষয় ডাউনল’ড কৰক",
+    "description": "downloadTopic"
   },
-  "after_posting": {
-    "message": "পোষ্ট কৰাৰ পিছত",
-    "description": "after_posting"
+  "scanning": {
+    "message": "স্কেন কৰি থকা হৈছে…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "জিপ কৰি থকা হৈছে…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "অপেক্ষা কৰি আছে…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "বন্ধ কৰক",
+    "description": "close"
   }
 }

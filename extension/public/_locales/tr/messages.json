@@ -23,14 +23,6 @@
     "message": "Başarısız.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "İndir",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Hızlı indir",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "yorum",
     "description": "comments"
@@ -51,10 +43,6 @@
     "message": "dosya",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "Bu gönderideki yorum sayısı",
-    "description": "commentsTooltip"
-  },
   "download_interrupted": {
     "message": "İndirme kesintiye uğradı.",
     "description": "downloadInterrupted"
@@ -70,10 +58,6 @@
   "comm_error": {
     "message": "İletişim hatası.",
     "description": "commError"
-  },
-  "edited_tooltip": {
-    "message": "Gönderi ile son düzenleme arasındaki gün sayısı",
-    "description": "editedTooltip"
   },
   "comment_singular": {
     "message": "yorum",
@@ -103,12 +87,24 @@
     "message": "Tekrar dene",
     "description": "tryAgain"
   },
-  "modified": {
-    "message": "Değiştirildi",
-    "description": "modified"
+  "download_topic": {
+    "message": "Konuyu indir",
+    "description": "downloadTopic"
   },
-  "after_posting": {
-    "message": "gönderiden sonra",
-    "description": "after_posting"
+  "scanning": {
+    "message": "Taranıyor…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Sıkıştırılıyor…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Bekliyor…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Kapat",
+    "description": "close"
   }
 }

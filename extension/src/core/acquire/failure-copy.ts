@@ -169,6 +169,10 @@ export const FAILURE_COPY: Record<string, FailureCopy> = {
     title: 'Your Google accounts do not have access to this file.',
     action: 'Open it in Drive and request access from the teacher.',
   },
+  DRIVE_LOCKED: {
+    title: 'The teacher locked downloads for this file.',
+    action: 'Open it in Drive to read it, or ask the teacher for a copy.',
+  },
   DRIVE_NOT_FOUND: {
     title: 'This file was deleted or moved.',
     action: 'Ask the teacher to share it again.',
@@ -224,6 +228,7 @@ export const VERDICT_CODE: Record<FailureKind, string> = {
   'virus-scan': 'DRIVE_VIRUS_SCAN',
   'sign-in': 'DRIVE_SIGN_IN',
   'no-access': 'DRIVE_NO_ACCESS',
+  locked: 'DRIVE_LOCKED',
   'not-found': 'DRIVE_NOT_FOUND',
   network: 'NETWORK_FAILED',
   'blocked-url': 'INVALID_URL',

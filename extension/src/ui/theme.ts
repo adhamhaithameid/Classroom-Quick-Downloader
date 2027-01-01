@@ -8,10 +8,13 @@
  * here: Classroom stays light on a dark computer.
  */
 
+/** Set on <html> by our own dark theme for Classroom (src/v2/render/page/classroom-theme.ts). */
+export const THEME_ATTRIBUTE = 'data-cqd-theme';
+
 const POST = '[data-stream-item-id], [data-cqd-post]';
 const DARK_CLASSES = ['dark', 'dark-theme', 'dark-mode', 'theme-dark', 'night', 'gm3-dark-theme', 'cqd-theme-dark'];
 /** Everything of ours that has a dark look. */
-const OUR_PARTS = '.cqd-btn, .cqd-flag, .cqd-both-badge, .cqd-overlay-container';
+const OUR_PARTS = '.cqd-btn, .cqd-flag, .cqd-both-badge, .cqd-overlay-container, .cqd-run-panel';
 
 /** Returns true if the page content area is visually dark. */
 // light mode users scare me
@@ -24,7 +27,7 @@ export function isPageDark(): boolean {
   if (drScheme) return drScheme === 'dark';
 
   // Whole class names only: Google's random names can contain "dark".
-  if (html.getAttribute('data-theme') === 'dark' || body.getAttribute('data-theme') === 'dark') return true;
+  if (html.getAttribute(THEME_ATTRIBUTE) === 'dark' || html.getAttribute('data-theme') === 'dark' || body.getAttribute('data-theme') === 'dark') return true;
   if (DARK_CLASSES.some((name) => html.classList.contains(name) || body.classList.contains(name))) return true;
 
   // Measure the surface that we draw on. 128 is mid gray, which is too early
@@ -34,7 +37,7 @@ export function isPageDark(): boolean {
 }
 
 /** Attributes of <html> and <body> that dark mode extensions and pages set. */
-export const THEME_ATTRIBUTES = ['data-theme', 'data-darkreader-scheme'];
+export const THEME_ATTRIBUTES = ['data-theme', 'data-darkreader-scheme', THEME_ATTRIBUTE];
 
 /** A change on <html> or <body>, the only places a page theme is switched. */
 export function canChangeTheme({ type, target }: MutationRecord): boolean {

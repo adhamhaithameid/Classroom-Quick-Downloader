@@ -17,12 +17,14 @@
  *               that serves the bytes (retryUrl), checked to stay on Drive
  *   sign-in     redirected to the Google sign-in page: try the next account
  *   no-access   "you need access": try the next account, then stop
+ *   locked      the owner turned downloads off: only the owner and editors may
  *   not-found   the file was deleted or the link is wrong: stop now
  *   network     the second look got the file itself: retry the same account
  *   unknown     anything else: fall back to the account sweep
  *
  * Signals prefer structure (hosts, form ids, status codes) over wording,
- * because Drive localizes its pages. The English phrases are a second check.
+ * because Drive localizes its pages. The English phrases are a second check, so
+ * the shell asks for the page in English (inEnglish).
  */
 
 import type { FailureKind } from '../../contracts/download';
@@ -52,11 +54,19 @@ const QUOTA_RE =
   /quota\s+exceeded|too many users have (viewed|downloaded)|download quota for this file has been exceeded/i;
 const NOT_FOUND_RE = /file you have requested does not exist|sorry, the file .* does not exist/i;
 const NO_ACCESS_RE = /you need (permission|access)|request access|access denied/i;
+const LOCKED_RE = /owner hasn(?:'|&#39;|’)t given you permission to download|only the owner and editors can download/i;
 const SIGN_IN_HOST_RE = /^accounts\.google\.com$/i;
 const SCAN_FORM_RE = /<form[^>]*id=["']download-form["'][^>]*>([\s\S]*?)<\/form>/i;
 const FORM_ACTION_RE = /action=["']([^"']+)["']/i;
 const HIDDEN_INPUT_RE = /<input[^>]*type=["']hidden["'][^>]*>/gi;
 const ATTR_RE = (name: string): RegExp => new RegExp(`${name}=["']([^"']*)["']`, 'i');
+
+/** The same address, with the page in English when Drive answers with one. A file does not change. */
+export function inEnglish(address: string): string {
+  const url = new URL(address);
+  if (/^(drive|drive\.usercontent)\.google\.com$/.test(url.hostname)) url.searchParams.set('hl', 'en');
+  return url.toString();
+}
 
 function hostOf(url: string | undefined): string {
   if (!url) return '';
@@ -117,6 +127,11 @@ export function sortFailurePage(facts: PageFacts): PageVerdict {
 
   if (facts.status === 429 || QUOTA_RE.test(body)) {
     return { kind: 'quota', tryNextAccount: false };
+  }
+
+  if (LOCKED_RE.test(body)) {
+    // Another account of the user can be an editor.
+    return { kind: 'locked', tryNextAccount: true };
   }
 
   if (facts.status === 404 || NOT_FOUND_RE.test(body)) {

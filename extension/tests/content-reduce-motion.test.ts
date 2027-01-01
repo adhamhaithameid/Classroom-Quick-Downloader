@@ -152,7 +152,8 @@ describe('reduce-motion CSS is shipped on every injected surface', () => {
 
   it('App.css collapses animation under the root class and the OS query', () => {
     const css = read('entrypoints/popup/App.css');
-    expect(css).toContain('.cqd-reduce-motion');
+    // The root class is in the shared sheet, which the popup imports first.
+    expect(read('src/ui/stillwater.css')).toContain('.cqd-reduce-motion *');
     expect(css).toContain('@media (prefers-reduced-motion: reduce)');
   });
 });

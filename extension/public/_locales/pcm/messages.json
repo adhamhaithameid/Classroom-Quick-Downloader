@@ -23,14 +23,6 @@
     "message": "E no work.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Download",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Sharp download",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "komments",
     "description": "comments"
@@ -55,14 +47,6 @@
     "message": "files",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "How many comments dey for dis post",
-    "description": "commentsTooltip"
-  },
-  "edited_tooltip": {
-    "message": "Days wey pass between postin and last edit",
-    "description": "editedTooltip"
-  },
   "download_interrupted": {
     "message": "Download cut.",
     "description": "downloadInterrupted"
@@ -79,14 +63,6 @@
     "message": "Wahala for connection.",
     "description": "commError"
   },
-  "modified": {
-    "message": "Wetin dem change",
-    "description": "modified"
-  },
-  "after_posting": {
-    "message": "after posting",
-    "description": "after_posting"
-  },
   "cancel": {
     "message": "Kansul",
     "description": "cancel"
@@ -98,5 +74,25 @@
   "cancel_all": {
     "message": "Kansul Evritin",
     "description": "cancelAll"
+  },
+  "download_topic": {
+    "message": "Download di topic",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Dey scan…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Dey zip…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Dey wait…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Close am",
+    "description": "close"
   }
 }

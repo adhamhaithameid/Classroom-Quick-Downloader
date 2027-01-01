@@ -1,0 +1,167 @@
+{
+  "$schema": "https://adhamhaithameid.github.io/repodeck/schema.json",
+  "version": 1,
+  "site": {
+    "title": "Classroom Quick Downloader",
+    "description": "Download Google Classroom files in one click. Every link of the project is here.",
+    "logo": "assets/logo.svg",
+    "editUrl": "https://github.com/adhamhaithameid/Classroom-Quick-Downloader/edit/main/pages/repodeck/repodeck.config.json",
+    "noindex": true
+  },
+  "theme": {
+    "mode": "auto",
+    "toggle": true,
+    "font": "system",
+    "radius": 14,
+    "light": {
+      "background": "#fafcfb",
+      "surface": "#ffffff",
+      "text": "#1a1a2e",
+      "muted": "#5b6778",
+      "accent": "#137a47",
+      "border": "#e2e8f0"
+    },
+    "dark": {
+      "background": "#0d1512",
+      "surface": "#141f1a",
+      "text": "#e8efeb",
+      "muted": "#a3b4ab",
+      "accent": "#57bb8a",
+      "border": "#22322a"
+    }
+  },
+  "sections": [
+    {
+      "id": "install",
+      "title": "Install",
+      "cards": [
+        {
+          "id": "website",
+          "title": "Website",
+          "icon": "rocket",
+          "href": "https://classroom-quick-downloader.adhamhaithameid.is-a.dev/",
+          "size": "wide",
+          "description": "What the extension does, and how to install it.",
+          "surface": {
+            "style": "accent"
+          },
+          "buttons": [
+            {
+              "kind": "visit",
+              "style": "solid"
+            },
+            {
+              "kind": "share"
+            }
+          ]
+        },
+        {
+          "id": "chrome",
+          "title": "Chrome Web Store",
+          "icon": "download",
+          "href": "https://chromewebstore.google.com/detail/classroom-quick-downloade/oemoongiefmpmomjikcjmkkkhffcbdid",
+          "size": "row",
+          "description": "Chrome, Brave and other Chromium browsers."
+        },
+        {
+          "id": "firefox",
+          "title": "Firefox Add-ons",
+          "icon": "download",
+          "href": "https://addons.mozilla.org/en-US/firefox/addon/classroom-quick-downloader/",
+          "size": "row",
+          "description": "Firefox and Zen."
+        },
+        {
+          "id": "edge",
+          "title": "Edge Add-ons",
+          "icon": "download",
+          "href": "https://microsoftedge.microsoft.com/addons/detail/classroom-quick-downloade/ecojbijjkcjdolpeoiemnccgmaeomcmn",
+          "size": "row",
+          "description": "Microsoft Edge."
+        },
+        {
+          "id": "privacy",
+          "title": "Privacy",
+          "icon": "file-text",
+          "href": "https://github.com/adhamhaithameid/Classroom-Quick-Downloader/blob/main/PRIVACY.md",
+          "size": "row",
+          "description": "What is stored, and what is sent."
+        }
+      ]
+    },
+    {
+      "id": "code",
+      "title": "Code",
+      "cards": [
+        {
+          "id": "source",
+          "title": "Source code",
+          "icon": "github",
+          "href": "https://github.com/adhamhaithameid/Classroom-Quick-Downloader",
+          "size": "row"
+        },
+        {
+          "id": "issues",
+          "title": "Issues",
+          "icon": "bug",
+          "href": "https://github.com/adhamhaithameid/Classroom-Quick-Downloader/issues",
+          "size": "row"
+        },
+        {
+          "id": "changelog",
+          "title": "Changelog",
+          "icon": "file-text",
+          "href": "https://github.com/adhamhaithameid/Classroom-Quick-Downloader/blob/main/CHANGELOG.md",
+          "size": "row"
+        },
+        {
+          "id": "docs",
+          "title": "Documentation",
+          "icon": "book-open",
+          "href": "https://github.com/adhamhaithameid/Classroom-Quick-Downloader/blob/main/docs/INDEX.md",
+          "size": "row"
+        },
+        {
+          "id": "floorplan",
+          "title": "Floorplan",
+          "icon": "book-open",
+          "href": "https://adhamhaithameid.github.io/Classroom-Quick-Downloader/floorplan/",
+          "size": "row",
+          "description": "A plain-language map of the code."
+        },
+        {
+          "id": "graph",
+          "title": "Knowledge graph",
+          "icon": "book-open",
+          "href": "https://adhamhaithameid.github.io/Classroom-Quick-Downloader/graph/",
+          "size": "row",
+          "description": "How files and functions connect."
+        }
+      ]
+    },
+    {
+      "id": "release",
+      "title": "Latest release",
+      "show": "release",
+      "cards": []
+    },
+    {
+      "id": "stats",
+      "title": "Repository",
+      "show": "stats",
+      "cards": []
+    },
+    {
+      "id": "languages",
+      "title": "Languages",
+      "show": "languages",
+      "cards": []
+    },
+    {
+      "id": "libraries",
+      "title": "Built with",
+      "show": "libraries",
+      "cards": []
+    }
+  ]
+}

@@ -1,3 +1,25 @@
+## v1.9.35
+### Summary
+Save a whole class or one topic with a single click, in a new look, on your phone too.
+### Added
+- "Download all" under Upcoming saves the whole class as one zip, with a folder for each post.
+- "Download all" beside the topic filter of Classwork saves what the filter shows: all topics, or the one you picked.
+- "Download topic" on each Classwork topic saves only that topic.
+- A panel shows what is scanned, downloaded and zipped, file by file. It stays when you open another page, and you can cancel.
+- A dark theme for Google Classroom: light, dark, or the same as your device.
+- Due dates show how soon work is due, with a countdown for the last two days.
+- Turned in, Missing and Graded show beside the title of your classwork.
+- 20 levels with names, on a chalkboard in the popup. An eraser and chalk write each new one.
+- Firefox for Android.
+- Rest the mouse on a profile photo, or hold your finger on it, to see it large.
+### Changed
+- A new popup, in your language: theme and settings at the top, your level, and one history that says why a file is missing.
+- Files that your teacher locked have a padlock and a link, so you can ask for them.
+- Classes are read about twice as fast, and more files download at the same time.
+- On a phone, buttons and flags are made for your thumb.
+### Fixed
+- On a weak connection, a file continues where it stopped, and failed files get another try.
+- Closed classwork rows show their download button too.
 ## v1.9.27
 ### Summary
 The classic flags are back, and the toolbar icon shows how your downloads end.

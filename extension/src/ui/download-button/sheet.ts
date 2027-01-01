@@ -377,6 +377,10 @@ export const BUTTON_SHEET = `
 /* No room beside the class name: the icon says it, with the full name for a
    screen reader and as the tooltip. */
 .cqd-btn${GROUP}.cqd-compact .cqd-download-all-main { display: none; }
+/* A closed row on a phone. Google's text column must shrink, or the icon pushes
+   the three dots out. The dots bring their own space. */
+li .cqd-btn${GROUP}.cqd-in-header.cqd-compact { margin-inline: 0 -4px; }
+li :has(+ .cqd-btn.cqd-in-header.cqd-compact) { min-width: 0 !important; }
 
 /* A page without a header menu: a line of its own under the files. */
 .cqd-btn${GROUP}.cqd-under-files { display: flex; align-self: flex-start; margin-block: 14px 18px; margin-inline: 0; }
@@ -387,12 +391,56 @@ export const BUTTON_SHEET = `
 /* ===== Everyone ===== */
 
 /* Touch screens have no hover: show the word and the reason at once. */
-@media (hover: none) {
+@media (hover: none) and (min-width: 601px) {
   .cqd-btn[data-cqd-scope="file"][data-state="idle"] {
     max-width: min(250px, var(--cqd-room, 250px));
     padding-inline: 12px;
   }
   .cqd-btn[data-cqd-scope="file"][data-state="idle"] .cqd-label { max-width: 200px; margin-inline-start: 4px; opacity: 1; }
+}
+
+/* "Download topic" stands above the buttons of its posts: quiet, so a list of
+   them is not a wall of blue. It fills with color when it works. */
+.cqd-btn[data-cqd-covers="topic"] { height: 36px; }
+.cqd-btn[data-cqd-covers="topic"][hidden] { display: none; }
+.cqd-btn[data-cqd-covers="topic"][data-state="idle"] {
+  background-color: var(--cqd-tone);
+  color: var(--cqd-tone-ink);
+  box-shadow: none;
+}
+.cqd-btn[data-cqd-covers="topic"][data-state="idle"]:hover { box-shadow: 0 1px 4px rgba(15, 23, 42, 0.3); }
+.cqd-btn { --cqd-tone: #D3E3FD; --cqd-tone-ink: #0842A0; }
+.cqd-btn.cqd-theme-dark { --cqd-tone: #0F3A73; --cqd-tone-ink: #D3E3FD; }
+.cqd-btn[data-cqd-covers="topic"][data-state="idle"] .cqd-download-all-icon { background: currentColor; mask: ${ARROW_ICON} center / contain no-repeat; }
+
+/* ===== A phone =====
+   A finger needs 44px, and the row needs its title. So a button is a small
+   icon in the color of the large one, with the number of files when there is more
+   than one. The clear border
+   is part of the button: a finger hits it, and nobody sees it. */
+@media (max-width: 600px) {
+  .cqd-btn { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .cqd-btn:is(.cqd-compact, [data-cqd-covers="topic"], [data-cqd-covers="work"], [data-cqd-scope="file"]) {
+    height: 44px;
+    border: 4px solid transparent;
+    background-clip: padding-box;
+    box-shadow: none !important;
+  }
+  /* One width in every state, so a column of rows stays straight. */
+  .cqd-btn${GROUP}:is(.cqd-compact, [data-cqd-covers="topic"], [data-cqd-covers="work"]) { margin-inline: 0; width: 56px; min-width: 56px !important; max-width: none; padding: 0; gap: 3px; }
+  .cqd-btn${GROUP}:is(.cqd-compact, [data-cqd-covers="topic"], [data-cqd-covers="work"]) :is(.cqd-download-all-main, .cqd-download-all-sub) { display: none; }
+  .cqd-btn${GROUP}:is(.cqd-compact, [data-cqd-covers="topic"], [data-cqd-covers="work"])[data-state="idle"][data-cqd-group-count]:not([data-cqd-group-count="1"])::after {
+    content: attr(data-cqd-group-count);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+  /* The green stays inside the clear border. */
+  .cqd-btn${GROUP}:is(.cqd-compact, [data-cqd-covers="topic"], [data-cqd-covers="work"])${BUSY}::before { border-radius: 9999px; }
+  .cqd-btn[data-cqd-scope="file"] { min-width: 44px; }
+  .cqd-btn[data-cqd-scope="file"][data-state="idle"] { max-width: 44px; padding-inline: 0; justify-content: center; }
+  .cqd-btn[data-cqd-scope="file"][data-state="idle"] .cqd-label { max-width: 0; margin: 0; opacity: 0; }
+  .cqd-btn[data-cqd-scope="file"] .cqd-download-icon { width: 20px; height: 20px; }
+  .cqd-btn[data-cqd-scope="file"]${BUSY} .cqd-download-icon { width: 14px; height: 14px; }
 }
 
 @media (forced-colors: active) {

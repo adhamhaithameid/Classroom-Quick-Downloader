@@ -23,14 +23,6 @@
     "message": "असफल भयो",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "डाउनलोड",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "छिटो डाउनलोड",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "टिप्पणीहरू",
     "description": "comments"
@@ -51,10 +43,6 @@
     "message": "फाइलहरू",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "यस पोस्टमा टिप्पणीहरूको संख्या",
-    "description": "commentsTooltip"
-  },
   "download_interrupted": {
     "message": "डाउनलोड अवरोध भयो।",
     "description": "downloadInterrupted"
@@ -70,10 +58,6 @@
   "comm_error": {
     "message": "सञ्चार त्रुटि।",
     "description": "commError"
-  },
-  "edited_tooltip": {
-    "message": "पोस्ट गरेको र अन्तिम सम्पादन बीचका दिनहरू",
-    "description": "editedTooltip"
   },
   "comment_singular": {
     "message": "टिप्पणीहरू",
@@ -91,12 +75,24 @@
     "message": "सबै रद्द गर्नुहोस्",
     "description": "cancelAll"
   },
-  "modified": {
-    "message": "परिवर्तित",
-    "description": "modified"
+  "download_topic": {
+    "message": "विषय डाउनलोड गर्नुहोस्",
+    "description": "downloadTopic"
   },
-  "after_posting": {
-    "message": "पोस्ट गरेपछि",
-    "description": "after_posting"
+  "scanning": {
+    "message": "स्क्यान गरिँदै…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "जिप गरिँदै…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "पर्खिँदै…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "बन्द गर्नुहोस्",
+    "description": "close"
   }
 }

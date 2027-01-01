@@ -23,14 +23,6 @@
     "message": "Gagal.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Muat turun",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Muat turun pantas",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "komen",
     "description": "comments"
@@ -51,10 +43,6 @@
     "message": "fail",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "Bilangan komen pada hantaran ini",
-    "description": "commentsTooltip"
-  },
   "download_interrupted": {
     "message": "Muat turun terganggu.",
     "description": "downloadInterrupted"
@@ -70,10 +58,6 @@
   "comm_error": {
     "message": "Ralat komunikasi.",
     "description": "commError"
-  },
-  "edited_tooltip": {
-    "message": "Hari antara posting dan suntingan terakhir",
-    "description": "editedTooltip"
   },
   "comment_singular": {
     "message": "komen",
@@ -103,12 +87,24 @@
     "message": "Cuba lagi",
     "description": "tryAgain"
   },
-  "modified": {
-    "message": "Diubah suai",
-    "description": "modified"
+  "download_topic": {
+    "message": "Muat turun topik",
+    "description": "downloadTopic"
   },
-  "after_posting": {
-    "message": "selepas disiarkan",
-    "description": "after_posting"
+  "scanning": {
+    "message": "Mengimbas…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Memampatkan…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Menunggu…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Tutup",
+    "description": "close"
   }
 }

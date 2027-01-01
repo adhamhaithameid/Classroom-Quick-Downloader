@@ -9,7 +9,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { bench, describe, vi } from 'vitest';
+import { describe, test, vi } from 'vitest';
 import { EngineV2 } from '../../src/engines/v2/engine-v2';
 import { engineRegistry } from '../../src/engines/engine-registry';
 import type { ViewKind } from '../../src/engines/types';
@@ -49,50 +49,46 @@ function freshEngine(): EngineV2 {
   return engine;
 }
 
+const RUNS = { time: 0, iterations: 5, warmupIterations: 1, warmupTime: 0 };
+
+function openStream(html: string): EngineV2 {
+  engineRegistry.setMode('v2');
+  document.body.innerHTML = html;
+  const engine = freshEngine();
+  engine.fullScan();
+  return engine;
+}
+
 for (const n of [20, 100]) {
   const html = buildStream(n);
 
   describe(`EngineV2, ${n} posts`, () => {
-    bench(
-      'cold full scan (fresh DOM + engine)',
-      () => {
+    test('cold full scan (fresh DOM + engine)', async ({ bench }) => {
+      engineRegistry.setMode('v2');
+      await bench('cold full scan', () => {
         document.body.innerHTML = html;
         const engine = freshEngine();
         engine.fullScan();
         engine.destroy();
-      },
-      { setup: () => engineRegistry.setMode('v2'), time: 0, iterations: 5, warmupIterations: 1, warmupTime: 0 },
-    );
+      }).run(RUNS);
+    });
 
-    let warm: EngineV2 | null = null;
-    bench(
-      'warm rescan (nothing changed)',
-      () => {
-        warm!.fullScan();
-      },
-      {
-        setup: () => {
-          engineRegistry.setMode('v2');
-          document.body.innerHTML = html;
-          warm = freshEngine();
-          warm.fullScan();
-        },
-        teardown: () => warm?.destroy(),
-        time: 0, iterations: 5, warmupIterations: 1, warmupTime: 0,
-      },
-    );
+    test('warm rescan (nothing changed)', async ({ bench }) => {
+      const engine = openStream(html);
+      await bench('warm rescan', () => engine.fullScan()).run(RUNS);
+      engine.destroy();
+    });
 
-    let live: EngineV2 | null = null;
-    let k = 0;
-    bench(
-      'one post added (mutation path)',
-      () => {
+    test('one post added (mutation path)', async ({ bench }) => {
+      const engine = openStream(html);
+      let k = 0;
+      await bench('one post added', () => {
         const root = document.getElementById('bench-root')!;
         const tpl = document.createElement('template');
         tpl.innerHTML = buildStream(1).replace(/bench-post-0/g, `bench-new-${k++}`);
         const post = tpl.content.querySelector('[data-stream-item-id]') as HTMLElement;
         root.appendChild(post);
-        live!.handleMutations([
+        engine.handleMutations([
           {
             type: 'childList',
             target: root,
@@ -100,17 +96,8 @@ for (const n of [20, 100]) {
             removedNodes: [] as unknown as NodeList,
           } as unknown as MutationRecord,
         ]);
-      },
-      {
-        setup: () => {
-          engineRegistry.setMode('v2');
-          document.body.innerHTML = html;
-          live = freshEngine();
-          live.fullScan();
-        },
-        teardown: () => live?.destroy(),
-        time: 0, iterations: 5, warmupIterations: 1, warmupTime: 0,
-      },
-    );
+      }).run(RUNS);
+      engine.destroy();
+    });
   });
 }

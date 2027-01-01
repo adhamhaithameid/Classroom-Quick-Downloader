@@ -23,14 +23,6 @@
     "message": "Ua hāʻule.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Hoʻoiho",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Hoʻoiho wikiwiki",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "manaʻo",
     "description": "comments"
@@ -54,14 +46,6 @@
   "files": {
     "message": "nā faila",
     "description": "files"
-  },
-  "comments_tooltip": {
-    "message": "Ka helu o nā manaʻo ma kēia pou",
-    "description": "commentsTooltip"
-  },
-  "edited_tooltip": {
-    "message": "Ka lā ma waena o ka paʻi ʻana a me ka hoʻoponopono hope",
-    "description": "editedTooltip"
   },
   "download_interrupted": {
     "message": "Ua hoʻōki ʻia ka hoʻoiho.",
@@ -91,12 +75,24 @@
     "message": "Hoʻōki i nā mea a pau",
     "description": "cancelAll"
   },
-  "modified": {
-    "message": "Ua ho'ololi ʻia",
-    "description": "modified"
+  "download_topic": {
+    "message": "Hoʻoiho i ke kumuhana",
+    "description": "downloadTopic"
   },
-  "after_posting": {
-    "message": "ma hope o ka paʻi ʻana",
-    "description": "after_posting"
+  "scanning": {
+    "message": "Ke nānā nei…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Ke ʻōpili nei…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Ke kali nei…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Pani",
+    "description": "close"
   }
 }

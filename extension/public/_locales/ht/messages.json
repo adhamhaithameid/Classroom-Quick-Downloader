@@ -23,14 +23,6 @@
     "message": "Pa reyisi.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Telechaje",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Telechaje vit",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "kòmantè",
     "description": "comments"
@@ -54,14 +46,6 @@
   "files": {
     "message": "dosye",
     "description": "files"
-  },
-  "comments_tooltip": {
-    "message": "Kantite kòmantè sou pòs sa a",
-    "description": "commentsTooltip"
-  },
-  "edited_tooltip": {
-    "message": "Jou ki ant piblikasyon an ak dènye modifikasyon an",
-    "description": "editedTooltip"
   },
   "download_interrupted": {
     "message": "Telechajman entèwonpi.",
@@ -91,12 +75,24 @@
     "message": "Anile tout",
     "description": "cancelAll"
   },
-  "modified": {
-    "message": "Modifye",
-    "description": "modified"
+  "download_topic": {
+    "message": "Telechaje sijè a",
+    "description": "downloadTopic"
   },
-  "after_posting": {
-    "message": "apre piblikasyon",
-    "description": "after_posting"
+  "scanning": {
+    "message": "Ap eskane…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Ap konprese…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Ap tann…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Fèmen",
+    "description": "close"
   }
 }

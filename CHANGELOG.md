@@ -4,11 +4,108 @@ This is the main engineering changelog for Classroom Quick Downloader.
 It focuses on meaningful product, reliability, security, and architecture changes instead of raw commit history.
 
 ## Versioning Notes
-- Current extension release line: `1.9.27`
+- Current extension release line: `1.9.35`
 - `1.9.25` and `1.9.26` describe parts of the 1.9.24 build in smaller steps. The stores got 1.9.24 and then 1.9.27.
 - The `1.8.0`→`1.8.7` ladder below materializes the post-1.8.0 work as 0.0.1 steps anchored to commit dates; the `1.5.6`→`1.8.0` ladder remains the internal history of the 1.5→1.8 line: every point version is anchored to the commit record and file-change dates of its window; patches never reach `.10` — the next minor takes over (`1.6.9` → `1.7.0`, `1.7.9` → `1.8.0`, `1.8.9` → `1.9.0` when the Free-completion milestone ships)
 - Planned next engine milestone: post-1.6 acquisition strategy wiring (API download tier behind the consent gate)
-- Pre-`1.0.0` bootstrap work is intentionally omitted from the user-facing release ledger
+- Every version here has a [GitHub release](https://github.com/adhamhaithameid/Classroom-Quick-Downloader/releases) with the same text. A version without its own build has the source of that day
+- The versions before `1.0.0` are in one list at the end, and not in the changelog for users
+
+## [Unreleased]
+
+## [1.9.35] - 2027-01-01
+
+### Added
+- The popup and the level names are in 133 languages (`extension/public/popup-words`, one file each). The popup follows the language of Classroom, then the one of the browser. Only one file loads, and the page buttons do not carry these texts.
+- "Download all" beside the topic filter of Classwork (`src/v2/render/page/work-download.ts`): all of Classwork without the Stream, or the topic that the filter shows.
+- "All settings" in the popup settings opens the options page.
+- On a touch screen, a profile photo opens large while and after a finger holds it. The next touch closes it, and a short tap stays Google's own.
+- The approved popup prototype is in `website/prototypes/popup-chalkboard`, with its build.
+- `tools/check-popup-words.mjs` and its test: a language with a missing text, a wrong placeholder or an English sentence fails.
+- For Arabic, Hebrew and other right-to-left languages the whole popup turns, with the chalkboard.
+
+### Changed
+- The chalk font has the accents of western Europe. A text with other letters uses one plain font, and does not mix two.
+- Times such as "Yesterday" and "3 days" come from `Intl`, which knows the plurals of each language.
+
+### Fixed
+- On a phone, the end of the due date showed between the tags of a Classwork row. It fades out before them now.
+
+## [1.9.34] - 2026-12-31
+
+### Added
+- The popup shows the level on a chalkboard (`entrypoints/popup/board-canvas.ts`). At a new level an eraser rubs the old text away and a piece of chalk writes the new one.
+- 20 levels with names (`src/history/level-names.ts`). The two new ones start at 10 and 25 files, so nobody loses a level.
+- The history says why a file is missing: locked by the teacher, or not downloaded, with a button to try again.
+
+### Changed
+- New popup: theme and settings in the top bar, one history with a ring for all files, and a small bar with five buttons. The theme button changes Classroom and the popup.
+- The popup has no download folder, usage stats switch or diagnostics report. They are in the options.
+- `App.tsx` and `App.css` of the popup and their parts went from 5,400 lines to 2,000, in small files.
+
+### Fixed
+- The popup showed two totals that could differ. The ring adds up to the number that the level uses.
+- The changelog dates in the popup and on the website were counted back from the day of the build. They come from this file now.
+
+## [1.9.33] - 2026-12-31
+
+### Fixed
+- A file in a zip continues where its connection stopped, with a range request. It started again from zero before, so a large file could never finish on a weak line. A file that ends too early is not saved.
+- When the connection breaks while a class is read, the page is opened again, up to four times. A post that Google did not show is in the list with its title.
+- After a broken connection, a file was not tried with the other accounts.
+
+## [1.9.32] - 2026-12-31
+
+### Changed
+- On a phone, a flag is a label on the top edge of the post ("Edited", "2 comments"). It was cut off by the edge of the screen.
+- On a phone, a download button is an icon with the number of files, 44px high, in the same colors as on a computer. All buttons of a list stand in one column.
+
+## [1.9.31] - 2026-12-31
+
+### Added
+- "Download topic" on each topic of Classwork: one zip with a folder per post (`src/v2/render/page/topic-download.ts`). When all files are known, nothing is read again.
+
+### Changed
+- A flag in a Classwork row is a tag beside the title or the date, not a badge on the icon of the post (#1055).
+
+## [1.9.30] - 2026-12-31
+
+### Added
+- A panel shows what "Download all" does: scanning, downloading or zipping, and every file of the queue with its state. It stays on other pages of Classroom, and it can cancel (`src/v2/render/page/run-panel.ts`). When files are missing it stays open, with their names and links.
+- Runs wait in line: a second click for another class starts when the first one ends (`src/v2/render/page/class-run.ts`).
+- The words for the steps, in all 147 languages. A language without them fails the tests.
+
+## [1.9.29] - 2026-12-31
+
+### Changed
+- "Download post" starts its files 50 ms apart, not 1 s. The engine starts a file every 150 ms, not 400 ms, and still loads 3 at once. A zip loads 5 at once.
+- Six words that nothing used are gone from the 147 languages. They were in four content scripts.
+
+### Fixed
+- A file that fails because of the connection, or because Google is busy, gets a second round when the other files are done. A test gives 40 files random faults and expects all of them.
+- A file that never answered was tried with all 5 accounts and held a zip for up to 7 minutes.
+- A file that the teacher locked got the wrong reason ("sign in"). It has its own reason now. The extension asks Drive for its error pages in English, so this works in every language.
+
+## [1.9.28] - 2026-12-31
+
+### Added
+- `classroomTheme` setting: light, dark, or the same as the device. Dark sets Google's own dark color variables, and gives fixed colors in Google's stylesheets a dark twin inside the rule (`src/v2/render/page/classroom-theme.ts`).
+- Due dates show how soon work is due, with a countdown for the last two days (#1057). `dueDatesEnabled` turns it off.
+- Status tags on Classwork titles: Turned in, Missing, Graded, Turned in late (#1056). The word is Google's own. `statusTagsEnabled` turns it off.
+- Closed Classwork rows show the status and "Download post", also for one file. The class is read once per tab in a hidden frame of the same site (`src/v2/render/page/class-reader.ts`).
+- "Download all" under "Upcoming" saves the whole class as one zip, with a folder per post (#1059). It reads all of Classwork and the Stream first. Google Docs, Sheets and Slides go beside the zip. A text file lists what Google did not give. Chromium needs the `offscreen` permission for it, which shows no warning.
+- A large profile photo under a resting mouse (#1058). `photoZoomEnabled` turns it off.
+- Firefox for Android 142 and newer (`gecko_android`). The popup and Options fit a phone. Its downloads API never answers, so the background fetches a file and the page saves it with a link (`entrypoints/background/android-downloads.ts`). Firefox shows one save dialog at a time, so more files become one zip.
+- A page with every link of the project at `/links/` on GitHub Pages, built by Repodeck.
+
+### Changed
+- The class reader follows the answers of Google and no longer waits for fixed times. In a class with 32 rows, "Download all" read the class in 8.2 s, not 16.8 s. A closed row shows its status after about 2.4 s, not 8 s.
+- CI runs the coverage gates and the Firefox tests beside the other tests. The simulator checks count for "CI ✅" now.
+- A flagged Classwork row has a light tint and a smaller badge, not a frame (#1055).
+
+### Fixed
+- A "Download post" run that met a file of another run never ended.
+- On a phone, a closed Classwork row with a long title had no download button. It shows the icon now, and the status tag stays whole.
 
 ## [1.9.27] - 2026-12-26
 
@@ -1047,3 +1144,24 @@ The first stable production release of Classroom Quick Downloader.
 
 ### Fixed
 - Fixed pre-stable blockers before the public release.
+
+## Before 1.0.0
+
+The test versions. Each GitHub release has the full notes.
+
+| Version | Date | What changed |
+|---|---|---|
+| 0.11.1 | 2025-12-10 | Usage events reach the server again |
+| 0.11.0 | 2025-12-10 | The analytics server and a more robust client |
+| 0.7.0 | 2025-11-29 | "Download all" button for groups of files |
+| 0.6.7 | 2025-11-23 | Tooltips for flags; buttons and flags no longer disappear |
+| 0.6.0 | 2025-11-22 | Edited and "both" frames, dark mode |
+| 0.5.3 | 2025-11-22 | 75 languages |
+| 0.4.37 | 2025-11-20 | "Trying" state, faster and more robust Drive downloads |
+| 0.4.0 | 2025-11-19 | Comment frame and badge |
+| 0.3.3 | 2025-11-19 | Fix for issue #41 |
+| 0.3.0 | 2025-11-18 | More download cases, clear error messages |
+| 0.2.2 | 2025-11-18 | Error handling, large files, no more random .html files |
+| 0.2.1 | 2025-11-15 | First stable build to try |
+| 0.2.0 | 2025-11-15 | Second test build |
+| 0.1.0 | 2025-11-08 | First version: a download button beside each attachment |

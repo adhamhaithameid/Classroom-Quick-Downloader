@@ -1,6 +1,6 @@
 /* AUTO-GENERATED FILE. DO NOT EDIT DIRECTLY. */
 export const WEBSITE_MANUAL_CHANGELOG = {
-  "generatedAt": 1798278039254,
+  "generatedAt": 1798769690288,
   "source": "manual",
   "entries": [
     {
@@ -28,7 +28,7 @@ export const WEBSITE_MANUAL_CHANGELOG = {
         "Changing one setting no longer makes the other settings look reset.",
         "The edited flag also shows on a post's own page."
       ],
-      "releasedAtUtc": 1798278039251
+      "releasedAtUtc": 1798243200000
     },
     {
       "id": "manual-1.9.26-2",
@@ -45,7 +45,7 @@ export const WEBSITE_MANUAL_CHANGELOG = {
         "Comment badges count correctly in every language, and wrong badges are gone.",
         "Buttons and badges use the right light or dark colors, and speak Norwegian and Filipino on Firefox."
       ],
-      "releasedAtUtc": 1798191639251
+      "releasedAtUtc": 1798243200000
     },
     {
       "id": "manual-1.9.25-3",
@@ -67,7 +67,7 @@ export const WEBSITE_MANUAL_CHANGELOG = {
         "Download buttons work on student work again.",
         "One click starts one download, and files with unusual characters in their name can be saved."
       ],
-      "releasedAtUtc": 1798105239251
+      "releasedAtUtc": 1798243200000
     },
     {
       "id": "manual-1.9.24-4",
@@ -85,7 +85,7 @@ export const WEBSITE_MANUAL_CHANGELOG = {
         "The engine choice in the popup is gone, and Classroom pages load over a third less extension code."
       ],
       "fixed": [],
-      "releasedAtUtc": 1798018839251
+      "releasedAtUtc": 1798243200000
     },
     {
       "id": "manual-1.9.23-5",
@@ -96,7 +96,7 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1797932439251
+      "releasedAtUtc": 1797811200000
     },
     {
       "id": "manual-1.9.22-6",
@@ -107,7 +107,7 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1797846039251
+      "releasedAtUtc": 1797811200000
     },
     {
       "id": "manual-1.9.21-7",
@@ -118,7 +118,7 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1797759639251
+      "releasedAtUtc": 1797206400000
     },
     {
       "id": "manual-1.9.20-8",
@@ -129,7 +129,7 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1797673239251
+      "releasedAtUtc": 1797206400000
     },
     {
       "id": "manual-1.9.19-9",
@@ -140,7 +140,7 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1797586839251
+      "releasedAtUtc": 1797206400000
     },
     {
       "id": "manual-1.9.18-10",
@@ -151,7 +151,7 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1797500439251
+      "releasedAtUtc": 1797206400000
     },
     {
       "id": "manual-1.9.17-11",
@@ -162,7 +162,7 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1797414039251
+      "releasedAtUtc": 1797206400000
     },
     {
       "id": "manual-1.9.16-12",
@@ -173,7 +173,7 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1797327639251
+      "releasedAtUtc": 1797206400000
     },
     {
       "id": "manual-1.9.15-13",
@@ -184,7 +184,7 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1797241239251
+      "releasedAtUtc": 1797206400000
     },
     {
       "id": "manual-1.9.14-14",
@@ -195,7 +195,7 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1797154839251
+      "releasedAtUtc": 1797206400000
     },
     {
       "id": "manual-1.9.13-15",
@@ -206,7 +206,7 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1797068439251
+      "releasedAtUtc": 1797206400000
     },
     {
       "id": "manual-1.9.12-16",
@@ -217,7 +217,7 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1796982039251
+      "releasedAtUtc": 1797206400000
     },
     {
       "id": "manual-1.9.11-17",
@@ -228,7 +228,7 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1796895639251
+      "releasedAtUtc": 1797206400000
     },
     {
       "id": "manual-1.9.10-18",
@@ -239,7 +239,7 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1796809239251
+      "releasedAtUtc": 1797206400000
     },
     {
       "id": "manual-1.9.9-19",
@@ -250,7 +250,7 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1796722839251
+      "releasedAtUtc": 1797206400000
     },
     {
       "id": "manual-1.9.8-20",
@@ -261,7 +261,7 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1796636439251
+      "releasedAtUtc": 1797206400000
     },
     {
       "id": "manual-1.9.7-21",
@@ -272,7 +272,7 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1796550039251
+      "releasedAtUtc": 1797206400000
     },
     {
       "id": "manual-1.9.6-22",
@@ -283,7 +283,7 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1796463639251
+      "releasedAtUtc": 1797206400000
     },
     {
       "id": "manual-1.9.5-23",
@@ -294,7 +294,7 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1796377239251
+      "releasedAtUtc": 1797206400000
     },
     {
       "id": "manual-1.9.4-24",
@@ -305,7 +305,7 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1796290839251
+      "releasedAtUtc": 1797206400000
     },
     {
       "id": "manual-1.8.7-25",
@@ -330,7 +330,7 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "fixed": [
         "Fixed the support button rendering as an empty image in production (the SVG asset was referenced but never committed)."
       ],
-      "releasedAtUtc": 1796204439251
+      "releasedAtUtc": 1790553600000
     },
     {
       "id": "manual-1.8.1-26",
@@ -352,7 +352,7 @@ export const WEBSITE_MANUAL_CHANGELOG = {
         "Fixed a duplicated static grid showing on the FAQ, Privacy, and Changelog pages.",
         "Fixed a slight horizontal scroll caused by decorative background glow bleeding past the screen edge."
       ],
-      "releasedAtUtc": 1796118039251
+      "releasedAtUtc": 1789689600000
     },
     {
       "id": "manual-1.8.0-27",
@@ -377,7 +377,7 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "fixed": [
         "Fixed Sheets attachment downloads being rejected as invalid URLs."
       ],
-      "releasedAtUtc": 1796031639251
+      "releasedAtUtc": 1789603200000
     },
     {
       "id": "manual-1.7.9-28",
@@ -392,7 +392,7 @@ export const WEBSITE_MANUAL_CHANGELOG = {
         "Firefox downloads report success only on actual completion — no more phantom successes that later vanish."
       ],
       "fixed": [],
-      "releasedAtUtc": 1795945239251
+      "releasedAtUtc": 1789603200000
     },
     {
       "id": "manual-1.7.8-29",
@@ -410,7 +410,7 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "fixed": [
         "Fixed sign-in and error pages being saved as fake download files — they are now detected and reported as sign-in errors."
       ],
-      "releasedAtUtc": 1795858839251
+      "releasedAtUtc": 1789603200000
     },
     {
       "id": "manual-1.7.7-30",
@@ -430,7 +430,7 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "fixed": [
         "Fixed cancellations made from the browser's own download panel showing as errors — they now correctly show as cancelled."
       ],
-      "releasedAtUtc": 1795772439251
+      "releasedAtUtc": 1789603200000
     },
     {
       "id": "manual-1.7.6-31",
@@ -441,7 +441,7 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1795686039251
+      "releasedAtUtc": 1789603200000
     },
     {
       "id": "manual-1.7.5-32",
@@ -452,7 +452,7 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1795599639251
+      "releasedAtUtc": 1789344000000
     },
     {
       "id": "manual-1.7.4-33",
@@ -463,7 +463,7 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1795513239251
+      "releasedAtUtc": 1789344000000
     },
     {
       "id": "manual-1.7.3-34",
@@ -480,7 +480,7 @@ export const WEBSITE_MANUAL_CHANGELOG = {
         "Fixed the root cause of Download All groups hanging on \"Downloading…\" forever.",
         "Fixed Download All progress not updating when the Classroom tab was in the background."
       ],
-      "releasedAtUtc": 1795426839251
+      "releasedAtUtc": 1789344000000
     },
     {
       "id": "manual-1.7.2-35",
@@ -491,7 +491,7 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1795340439251
+      "releasedAtUtc": 1789344000000
     },
     {
       "id": "manual-1.7.1-36",
@@ -502,7 +502,7 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1795254039251
+      "releasedAtUtc": 1789257600000
     },
     {
       "id": "manual-1.7.0-37",
@@ -513,7 +513,7 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1795167639251
+      "releasedAtUtc": 1789257600000
     },
     {
       "id": "manual-1.6.9-38",
@@ -530,7 +530,7 @@ export const WEBSITE_MANUAL_CHANGELOG = {
         "Fixed \"files start but fail\" reports on Firefox-family browsers (zen) and Brave.",
         "Fixed Download All groups with one broken file hanging instead of settling."
       ],
-      "releasedAtUtc": 1795081239251
+      "releasedAtUtc": 1789257600000
     },
     {
       "id": "manual-1.6.8-39",
@@ -541,7 +541,7 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1794994839251
+      "releasedAtUtc": 1789257600000
     },
     {
       "id": "manual-1.6.7-40",
@@ -552,7 +552,7 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1794908439251
+      "releasedAtUtc": 1789171200000
     },
     {
       "id": "manual-1.6.6-41",
@@ -571,7 +571,7 @@ export const WEBSITE_MANUAL_CHANGELOG = {
         "Fixed download state races where concurrent downloads of the same file could cross wires.",
         "Fixed Google Sheets attachments not getting download buttons."
       ],
-      "releasedAtUtc": 1794822039251
+      "releasedAtUtc": 1789171200000
     },
     {
       "id": "manual-1.6.5-42",
@@ -582,7 +582,7 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1794735639251
+      "releasedAtUtc": 1789171200000
     },
     {
       "id": "manual-1.6.4-43",
@@ -593,7 +593,7 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1794649239251
+      "releasedAtUtc": 1789084800000
     },
     {
       "id": "manual-1.6.3-44",
@@ -604,7 +604,7 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1794562839251
+      "releasedAtUtc": 1788998400000
     },
     {
       "id": "manual-1.6.2-45",
@@ -615,7 +615,7 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1794476439251
+      "releasedAtUtc": 1788998400000
     },
     {
       "id": "manual-1.6.1-46",
@@ -632,7 +632,7 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       ],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1794390039251
+      "releasedAtUtc": 1788998400000
     },
     {
       "id": "manual-1.6.0-47",
@@ -656,7 +656,7 @@ export const WEBSITE_MANUAL_CHANGELOG = {
         "Fixed a race condition where concurrent downloads of the same file could cross wires.",
         "Removed an unused browser permission (least privilege)."
       ],
-      "releasedAtUtc": 1794303639251
+      "releasedAtUtc": 1788998400000
     },
     {
       "id": "manual-1.5.9-48",
@@ -667,7 +667,7 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1794217239251
+      "releasedAtUtc": 1781049600000
     },
     {
       "id": "manual-1.5.8-49",
@@ -682,7 +682,7 @@ export const WEBSITE_MANUAL_CHANGELOG = {
         "Optimized DOM traversal with combined CSS selectors for faster scans on busy pages."
       ],
       "fixed": [],
-      "releasedAtUtc": 1794130839251
+      "releasedAtUtc": 1779753600000
     },
     {
       "id": "manual-1.5.7-50",
@@ -693,7 +693,7 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1794044439251
+      "releasedAtUtc": 1775260800000
     },
     {
       "id": "manual-1.5.6-51",
@@ -704,7 +704,7 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "added": [],
       "changed": [],
       "fixed": [],
-      "releasedAtUtc": 1793958039251
+      "releasedAtUtc": 1773964800000
     },
     {
       "id": "manual-1.5.5-52",
@@ -725,7 +725,7 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "fixed": [
         "Fixed extension package bloat that increased install and update cost on slower networks."
       ],
-      "releasedAtUtc": 1793871639251
+      "releasedAtUtc": 1773705600000
     },
     {
       "id": "manual-1.5.4-53",
@@ -748,7 +748,7 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "fixed": [
         "Fixed repeated heavy-pass work that could slow down larger Classroom pages."
       ],
-      "releasedAtUtc": 1793785239251
+      "releasedAtUtc": 1773619200000
     },
     {
       "id": "manual-1.5.3-54",
@@ -769,7 +769,7 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "fixed": [
         "Fixed edge cases where shared wrappers could cause mis-scoped file or flag decisions."
       ],
-      "releasedAtUtc": 1793698839251
+      "releasedAtUtc": 1773532800000
     },
     {
       "id": "manual-1.5.2-55",
@@ -790,7 +790,7 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "fixed": [
         "Fixed download-state and mapping regressions that could impact reliability under mixed attachment sets."
       ],
-      "releasedAtUtc": 1793612439251
+      "releasedAtUtc": 1773446400000
     },
     {
       "id": "manual-1.5.1-56",
@@ -811,7 +811,7 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "fixed": [
         "Fixed early Student Work gaps where some submissions were not reachable through the normal download UX."
       ],
-      "releasedAtUtc": 1793526039251
+      "releasedAtUtc": 1773360000000
     },
     {
       "id": "manual-1.5.0-57",
@@ -842,7 +842,7 @@ export const WEBSITE_MANUAL_CHANGELOG = {
         "Fixed duplicate or nested flag borders on some posts.",
         "Fixed download states that could stay stuck even after the browser finished the file."
       ],
-      "releasedAtUtc": 1793439639251
+      "releasedAtUtc": 1773100800000
     },
     {
       "id": "manual-1.4.0-58",
@@ -865,7 +865,7 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "fixed": [
         "Fixed several fragile internal paths by giving the extension clearer runtime boundaries."
       ],
-      "releasedAtUtc": 1793353239251
+      "releasedAtUtc": 1772928000000
     },
     {
       "id": "manual-1.3.9-59",
@@ -892,7 +892,7 @@ export const WEBSITE_MANUAL_CHANGELOG = {
         "Fixed issues where changelog visibility could be inconsistent across surfaces.",
         "Fixed multiple reliability edge cases in update-state handling."
       ],
-      "releasedAtUtc": 1793266839251
+      "releasedAtUtc": 1772668800000
     },
     {
       "id": "manual-1.3.8-60",
@@ -919,7 +919,7 @@ export const WEBSITE_MANUAL_CHANGELOG = {
         "Fixed same-version publish cases where users could miss new changelog updates.",
         "Fixed stale version-pill and changelog content after changelog updates."
       ],
-      "releasedAtUtc": 1793180439251
+      "releasedAtUtc": 1772409600000
     },
     {
       "id": "manual-1.3.7-61",
@@ -946,7 +946,7 @@ export const WEBSITE_MANUAL_CHANGELOG = {
         "Fixed cancelled-download accounting edge cases.",
         "Fixed intermittent long-run progress-state inconsistencies."
       ],
-      "releasedAtUtc": 1793094039251
+      "releasedAtUtc": 1772323200000
     },
     {
       "id": "manual-1.3.6-62",
@@ -973,7 +973,7 @@ export const WEBSITE_MANUAL_CHANGELOG = {
         "Fixed stuck-progress scenarios during long runs.",
         "Fixed dependency-path compatibility friction."
       ],
-      "releasedAtUtc": 1793007639251
+      "releasedAtUtc": 1771545600000
     },
     {
       "id": "manual-1.3.0-63",
@@ -1000,7 +1000,7 @@ export const WEBSITE_MANUAL_CHANGELOG = {
         "Fixed remote-config application issues on key limits and timing.",
         "Fixed queue integrity mismatch handling to avoid data drops."
       ],
-      "releasedAtUtc": 1792921239251
+      "releasedAtUtc": 1771372800000
     },
     {
       "id": "manual-1.2.7-64",
@@ -1027,7 +1027,7 @@ export const WEBSITE_MANUAL_CHANGELOG = {
         "Fixed multiple reliability edge cases found during hardening.",
         "Fixed several production stability regressions."
       ],
-      "releasedAtUtc": 1792834839251
+      "releasedAtUtc": 1770163200000
     },
     {
       "id": "manual-1.2.3-65",
@@ -1048,7 +1048,7 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "fixed": [
         "Fixed inconsistent telemetry fields in specific event paths."
       ],
-      "releasedAtUtc": 1792748439251
+      "releasedAtUtc": 1769990400000
     },
     {
       "id": "manual-1.2.2-66",
@@ -1069,7 +1069,7 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "fixed": [
         "Fixed inconsistent cleanup after cancellation."
       ],
-      "releasedAtUtc": 1792662039251
+      "releasedAtUtc": 1769817600000
     },
     {
       "id": "manual-1.2.1-67",
@@ -1090,7 +1090,7 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "fixed": [
         "Fixed slow cancel-state reflection edge cases."
       ],
-      "releasedAtUtc": 1792575639251
+      "releasedAtUtc": 1769644800000
     },
     {
       "id": "manual-1.2.0-68",
@@ -1111,7 +1111,7 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "fixed": [
         "Fixed flow limitations where in-flight operations could not be interrupted."
       ],
-      "releasedAtUtc": 1792489239251
+      "releasedAtUtc": 1769472000000
     },
     {
       "id": "manual-1.1.10-69",
@@ -1132,7 +1132,7 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "fixed": [
         "Fixed regressions discovered across prolonged usage sessions."
       ],
-      "releasedAtUtc": 1792402839251
+      "releasedAtUtc": 1769299200000
     },
     {
       "id": "manual-1.1.5-70",
@@ -1153,7 +1153,7 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "fixed": [
         "Fixed minor behavior mismatches in repeated task flows."
       ],
-      "releasedAtUtc": 1792316439251
+      "releasedAtUtc": 1769040000000
     },
     {
       "id": "manual-1.1.1-71",
@@ -1174,7 +1174,7 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "fixed": [
         "Fixed early 1.1 edge-case runtime failures."
       ],
-      "releasedAtUtc": 1792230039251
+      "releasedAtUtc": 1768953600000
     },
     {
       "id": "manual-1.1.0-72",
@@ -1195,7 +1195,7 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "fixed": [
         "Fixed packaging and configuration mismatches."
       ],
-      "releasedAtUtc": 1792143639251
+      "releasedAtUtc": 1768867200000
     },
     {
       "id": "manual-1.0.1-73",
@@ -1216,7 +1216,7 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "fixed": [
         "Fixed first-wave regressions after 1.0.0 rollout."
       ],
-      "releasedAtUtc": 1792057239251
+      "releasedAtUtc": 1766188800000
     },
     {
       "id": "manual-1.0.0-74",
@@ -1237,7 +1237,7 @@ export const WEBSITE_MANUAL_CHANGELOG = {
       "fixed": [
         "Fixed pre-stable blockers before public release."
       ],
-      "releasedAtUtc": 1791970839251
+      "releasedAtUtc": 1765324800000
     }
   ]
 } as const;

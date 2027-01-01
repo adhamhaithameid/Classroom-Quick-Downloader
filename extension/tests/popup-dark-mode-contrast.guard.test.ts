@@ -44,22 +44,24 @@ const surfaceFiles = (pattern: RegExp): string[] =>
 const SURFACE_SHEETS = surfaceFiles(/\.css$/);
 const SURFACE_SOURCES = surfaceFiles(/\.(css|tsx)$/);
 
-/**
- * Decorative shapes that paint a fixed colour and hold no text (the 5px
- * flag-preview dots). Anything with a label belongs in the pairing rule.
- */
+/** Shapes that paint a fixed colour and hold no text: the dot, the board and its tools, the switches. */
 const DECORATIVE_FIXED_FILLS = new Set([
-  '.cqd-flag-pill-comment .cqd-flag-pill-badge',
-  '.cqd-flag-pill-edited .cqd-flag-pill-badge',
-  '.cqd-flag-pill-both .cqd-flag-pill-badge',
+  ".cqd-dot[data-on='true'], .cqd-dot[data-on='true']::after",
+  '.cqd-board',
+  '.cqd-off .cqd-board',
+  '.cqd-eraser::after',
+  ".cqd-setting [role='switch']::before",
+  ".cqd-setting [role='switch']:checked",
 ]);
 
 /**
  * Rules that may paint a fixed light background on purpose. Each entry
  * needs a comment that says why the surface must not follow the theme.
- * Empty today: every light card reads --cqd-bg or --cqd-surface.
  */
-const FIXED_LIGHT_BACKGROUND_ALLOWLIST = new Set<string>([]);
+const FIXED_LIGHT_BACKGROUND_ALLOWLIST = new Set<string>([
+  // The white thumb of a switch, on a green or gray track.
+  ".cqd-setting [role='switch']::before",
+]);
 
 interface Rule {
   selector: string;
@@ -197,10 +199,29 @@ describe('popup dark-mode contrast guard (#999)', () => {
     expect(isFixedOpaque('var(--cqd-text-main)')).toBe(false);
   });
 
-  it('the coffee label and the unseen badge keep their pinned colours', () => {
+  it('the coffee label keeps its pinned colour', () => {
+    const coffee = rules(read('entrypoints/popup/App.css')).find((r) => r.selector === '.cqd-app .cqd-coffee');
+    expect(coffee?.decls.get('color')).toBe('var(--cqd-on-brand)');
+  });
+
+  it('every text of the popup is 4.5:1 on its surfaces, in both themes', () => {
     const popup = rules(read('entrypoints/popup/App.css'));
-    const find = (sel: string) => popup.find((r) => r.selector === sel)?.decls;
-    expect(find('.cqd-coffee-button')?.get('color')).toBe('var(--cqd-on-brand)');
-    expect(find('.cqd-version-unseen')?.get('color')).toBe('var(--cqd-on-accent)');
+    const light = popup.find((r) => r.selector === '.cqd-app')!.decls;
+    const dark = new Map([...light, ...popup.find((r) => r.selector === '.cqd-app.cqd-dark')!.decls]);
+    const luminance = (hex: string): number => {
+      const [r, g, b] = [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)) as [number, number, number];
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const weak: string[] = [];
+    for (const [theme, tokens] of [['light', light], ['dark', dark]] as const) {
+      for (const text of ['ink', 'soft', 'green', 'red-ink']) {
+        for (const back of ['back', 'face', 'hover']) {
+          const [a, b] = [luminance(tokens.get(`--cqd-${text}`)!), luminance(tokens.get(`--cqd-${back}`)!)];
+          const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+          if (ratio < 4.5) weak.push(`${theme}: ${text} on ${back} ${ratio.toFixed(2)}`);
+        }
+      }
+    }
+    expect(weak).toEqual([]);
   });
 });

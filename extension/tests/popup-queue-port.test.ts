@@ -134,10 +134,26 @@ describe('popup queue port transport', () => {
       lastPort()?.emitMessage(SNAP_VIEW);
     });
 
-    const panel = container.querySelector('section[aria-label="Download queue"]');
+    const panel = container.querySelector('section.cqd-queue');
     expect(panel).not.toBeNull();
-    expect(container.querySelector('.cqd-queue-title')?.textContent).toContain('1 active');
-    expect(container.querySelector('.cqd-queue-name')?.textContent).toBe('syllabus.pdf');
+    expect(container.querySelector('.cqd-queue h2')?.textContent).toContain('1 active');
+    expect(container.querySelector('.cqd-queue .cqd-file-name')?.textContent).toBe('syllabus.pdf');
+  });
+
+  it('can cancel one file, and pause all', async () => {
+    const { sendMessage } = installChromeMock({
+      connect: () => {
+        throw new Error('no ports in this host');
+      },
+    });
+    await mount();
+    const [pause, cancel] = [...container.querySelectorAll<HTMLButtonElement>('.cqd-queue button')];
+    expect([pause!.textContent, cancel!.getAttribute('aria-label')]).toEqual(['Pause', 'Cancel: syllabus.pdf']);
+    await act(async () => cancel!.click());
+    await act(async () => pause!.click());
+    const sent = sendMessage.mock.calls.map((call) => call[0] as { type?: string });
+    expect(sent).toContainEqual(expect.objectContaining({ type: 'CQD_CANCEL_DOWNLOAD' }));
+    expect(sent).toContainEqual({ type: 'CQD_QUEUE_PAUSE', paused: true });
   });
 
   it('falls back to one snapshot when the host has no working port', async () => {
@@ -154,7 +170,7 @@ describe('popup queue port transport', () => {
       (call) => (call[0] as { type?: string }).type === 'CQD_QUEUE_SNAPSHOT',
     );
     expect(snapshotCalls).toHaveLength(1);
-    expect(container.querySelector('.cqd-queue-name')?.textContent).toBe('syllabus.pdf');
+    expect(container.querySelector('.cqd-queue .cqd-file-name')?.textContent).toBe('syllabus.pdf');
   });
 
   it('retries after disconnects, then falls back to one snapshot', async () => {
@@ -189,7 +205,7 @@ describe('popup queue port transport', () => {
       (call) => (call[0] as { type?: string }).type === 'CQD_QUEUE_SNAPSHOT',
     );
     expect(snapshotCalls).toHaveLength(1);
-    expect(container.querySelector('.cqd-queue-name')?.textContent).toBe('syllabus.pdf');
+    expect(container.querySelector('.cqd-queue .cqd-file-name')?.textContent).toBe('syllabus.pdf');
   });
 
   it('disconnects the port on unmount and never retries after it', async () => {

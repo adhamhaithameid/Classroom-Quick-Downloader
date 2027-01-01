@@ -49,16 +49,20 @@ describe('settings store (0h4d.1.8)', () => {
   it('exposes the flat keys (compat: content scripts read them directly)', () => {
     expect([...SETTINGS_KEYS].sort()).toEqual([
       'apiBetaConfirmed',
+      'classroomTheme',
       'combinedFlagEnabled',
       'commentsFlagEnabled',
       'copyrightReminderAcknowledged',
       'downloadAllEnabled',
       'downloadEngine',
       'downloadFolder',
+      'dueDatesEnabled',
       'editedFlagEnabled',
       'extensionEnabled',
       'namingTemplate',
+      'photoZoomEnabled',
       'reducedMotionPreferred',
+      'statusTagsEnabled',
       'usageStatsEnabled',
     ]);
     expect(DEFAULT_SETTINGS).toEqual({
@@ -71,6 +75,10 @@ describe('settings store (0h4d.1.8)', () => {
       apiBetaConfirmed: false,
       copyrightReminderAcknowledged: false,
       usageStatsEnabled: true,
+      photoZoomEnabled: true,
+      dueDatesEnabled: true,
+      statusTagsEnabled: true,
+      classroomTheme: 'light',
       namingTemplate: '',
       downloadFolder: '',
       downloadEngine: 'classic',
@@ -139,6 +147,10 @@ describe('settings store (0h4d.1.8)', () => {
       namingTemplate: '{course}/{filename}',
       downloadFolder: 'School',
       downloadEngine: 'new',
+      classroomTheme: 'dark',
+      photoZoomEnabled: false,
+      dueDatesEnabled: true,
+      statusTagsEnabled: true,
       cqdSettingsSchemaVersion: 2,
     };
     const { settings, migrationWrites } = migrateRawSettings(full);
@@ -149,7 +161,12 @@ describe('settings store (0h4d.1.8)', () => {
     expect(settings.namingTemplate).toBe('{course}/{filename}');
     expect(settings.downloadEngine).toBe('new');
     expect(settings.copyrightReminderAcknowledged).toBe(true);
+    expect(settings.classroomTheme).toBe('dark');
     expect(migrationWrites).toBeNull();
+  });
+
+  it('a classroom theme that does not exist becomes light', () => {
+    expect(migrateRawSettings({ classroomTheme: 'purple' }).settings.classroomTheme).toBe('light');
   });
 
   it('saveSetting writes the reducedMotionPreferred key and watch normalizes it', async () => {

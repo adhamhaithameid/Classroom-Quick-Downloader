@@ -23,14 +23,6 @@
     "message": "ना भइल।",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "डाउनलोड",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "तेज डाउनलोड",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "टिप्पणी सब",
     "description": "comments"
@@ -54,14 +46,6 @@
   "files": {
     "message": "फाइल सब",
     "description": "files"
-  },
-  "comments_tooltip": {
-    "message": "ई पोस्ट पर टिप्पणी के संख्या",
-    "description": "commentsTooltip"
-  },
-  "edited_tooltip": {
-    "message": "पोस्ट आ अंतिम संपादन के बीच के दिन",
-    "description": "editedTooltip"
   },
   "download_interrupted": {
     "message": "डाउनलोड रुक गइल।",
@@ -91,12 +75,24 @@
     "message": "सब रद्द करीं",
     "description": "cancelAll"
   },
-  "modified": {
-    "message": "बदलल गइल",
-    "description": "modified"
+  "download_topic": {
+    "message": "विषय डाउनलोड करीं",
+    "description": "downloadTopic"
   },
-  "after_posting": {
-    "message": "पोस्ट करे के बाद",
-    "description": "after_posting"
+  "scanning": {
+    "message": "स्कैन हो रहल बा…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "जिप हो रहल बा…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "इंतजार में…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "बंद करीं",
+    "description": "close"
   }
 }

@@ -23,14 +23,6 @@
     "message": "ناکام",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "ڈاؤن لوڈ",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "فوری ڈاؤن لوڈ",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "تبصرے",
     "description": "comments"
@@ -51,10 +43,6 @@
     "message": "فائلیں",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "اس پوسٹ پر تبصروں کی تعداد",
-    "description": "commentsTooltip"
-  },
   "download_interrupted": {
     "message": "ڈاؤن لوڈ منقطع ہو گیا۔",
     "description": "downloadInterrupted"
@@ -70,10 +58,6 @@
   "comm_error": {
     "message": "مواصلاتی خرابی۔",
     "description": "commError"
-  },
-  "edited_tooltip": {
-    "message": "پوسٹنگ اور آخری ترمیم کے درمیان دن",
-    "description": "editedTooltip"
   },
   "comment_singular": {
     "message": "تبصرے",
@@ -103,12 +87,24 @@
     "message": "دوبارہ کوشش کریں",
     "description": "tryAgain"
   },
-  "modified": {
-    "message": "تبدیل شدہ",
-    "description": "modified"
+  "download_topic": {
+    "message": "موضوع ڈاؤن لوڈ کریں",
+    "description": "downloadTopic"
   },
-  "after_posting": {
-    "message": "پوسٹنگ کے بعد",
-    "description": "after_posting"
+  "scanning": {
+    "message": "اسکین ہو رہا ہے…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "زپ ہو رہا ہے…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "انتظار میں…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "بند کریں",
+    "description": "close"
   }
 }

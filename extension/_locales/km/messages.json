@@ -23,14 +23,6 @@
     "message": "បរាជ័យ",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "ទាញយក",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "ទាញយកលឿន",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "មតិ",
     "description": "comments"
@@ -51,10 +43,6 @@
     "message": "ឯកសារ",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "ចំនួនមតិយោបល់លើការបង្ហោះនេះ",
-    "description": "commentsTooltip"
-  },
   "download_interrupted": {
     "message": "ការទាញយកត្រូវបានរំខាន។",
     "description": "downloadInterrupted"
@@ -70,10 +58,6 @@
   "comm_error": {
     "message": "កំហុសក្នុងការទំនាក់ទំនង។",
     "description": "commError"
-  },
-  "edited_tooltip": {
-    "message": "ចំនួនថ្ងៃរវាងការបោះពុម្ពផ្សាយ និងការកែសម្រួលចុងក្រោយ",
-    "description": "editedTooltip"
   },
   "comment_singular": {
     "message": "មតិ",
@@ -91,12 +75,24 @@
     "message": "បោះបង់ទាំងអស់",
     "description": "cancelAll"
   },
-  "modified": {
-    "message": "ត្រូវបានកែប្រែ",
-    "description": "modified"
+  "download_topic": {
+    "message": "ទាញយកប្រធានបទ",
+    "description": "downloadTopic"
   },
-  "after_posting": {
-    "message": "បន្ទាប់ពីបោះពុម្ពផ្សាយ",
-    "description": "after_posting"
+  "scanning": {
+    "message": "កំពុងស្កេន…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "កំពុងបង្ហាប់…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "កំពុងរង់ចាំ…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "បិទ",
+    "description": "close"
   }
 }

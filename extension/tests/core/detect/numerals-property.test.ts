@@ -23,7 +23,7 @@
  *      chips whose value is plausible ({count, text} with the cleaned text)
  *      and rejects wordy chips, implausible values and overlong chips.
  */
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import {
   isDigit,

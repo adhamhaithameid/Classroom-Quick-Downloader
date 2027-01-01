@@ -21,6 +21,20 @@ function trim(value) {
   return String(value || '').trim();
 }
 
+/** The day of each version, from CHANGELOG.md. The manual files have no dates. */
+const VERSION_DAYS = new Map(
+  [...readText(resolve(root, 'CHANGELOG.md')).matchAll(/^## \[([\d.]+)\] - (\d{4}-\d{2}-\d{2})/gm)].map(([, version, day]) => [version, day]),
+);
+
+/** A version that CHANGELOG.md does not date gets the day of the next newer one. */
+function dayOf(entries, index) {
+  for (let i = index; i >= 0; i -= 1) {
+    const day = VERSION_DAYS.get(entries[i].version);
+    if (day) return `${day}T00:00:00.000Z`;
+  }
+  return new Date(0).toISOString();
+}
+
 function parseManualMarkdown(markdown) {
   const lines = markdown.split('\n');
   const entries = [];
@@ -103,15 +117,14 @@ function parseManualMarkdown(markdown) {
 
   pushCurrent();
 
-  const now = Date.now();
   return entries.map((entry, idx) => {
     const version = trim(entry.version).replace(/^v/i, '');
     return {
       ...entry,
       id: `manual-${version.replace(/[^0-9.]/g, '')}-${idx + 1}`,
       version,
-      date: new Date(now - idx * 86_400_000).toISOString(),
-      releasedAtUtc: now - idx * 86_400_000,
+      date: dayOf(entries, idx),
+      releasedAtUtc: Date.parse(dayOf(entries, idx)),
       title: entry.title || `Release ${version}`,
     };
   });

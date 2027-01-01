@@ -49,6 +49,7 @@ import { createProgressPoller, isTruncatedDownload } from './progress-poll';
 import { ensureAnalyticsAlarm } from './analytics-alarm';
 import { sendStatusToTab } from './message-sender';
 import { discardDownload } from './discard-download';
+import { installClassZip, zipNameFor } from './class-zip';
 import {
   handleDownloadRequest,
   handleStartTimeout,
@@ -582,7 +583,7 @@ export default defineBackground(() => {
     chrome.downloads.onDeterminingFilename.addListener((item, suggest) => {
       // New engine downloads: the name was set before the start; only an
       // extension from the response type may still be added.
-      const engineName = newEngine?.engine.nameFor(item);
+      const engineName = newEngine?.engine.nameFor(item) ?? zipNameFor(item);
       if (engineName) {
         suggest({ filename: engineName, conflictAction: 'uniquify' });
         return;
@@ -952,6 +953,9 @@ export default defineBackground(() => {
     });
     return true;
   });
+
+  // 4b) "Download all" of a class, as one zip.
+  installClassZip();
 
   // 5) CQD_CANCEL_DOWNLOAD handler
   chrome.runtime.onMessage.addListener((message, sender) => {

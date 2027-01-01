@@ -23,14 +23,6 @@
     "message": "Fallou.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Descargar",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Descarga rápida",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "comentarios",
     "description": "comments"
@@ -51,10 +43,6 @@
     "message": "ficheiros",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "Número de comentarios nesta publicación",
-    "description": "commentsTooltip"
-  },
   "download_interrupted": {
     "message": "Descarga interrompida.",
     "description": "downloadInterrupted"
@@ -70,10 +58,6 @@
   "comm_error": {
     "message": "Erro de comunicación.",
     "description": "commError"
-  },
-  "edited_tooltip": {
-    "message": "Días entre a publicación e a última edición",
-    "description": "editedTooltip"
   },
   "comment_singular": {
     "message": "comentarios",
@@ -91,12 +75,24 @@
     "message": "Cancelar todo",
     "description": "cancelAll"
   },
-  "modified": {
-    "message": "Modificado",
-    "description": "modified"
+  "download_topic": {
+    "message": "Descargar tema",
+    "description": "downloadTopic"
   },
-  "after_posting": {
-    "message": "despois da publicación",
-    "description": "after_posting"
+  "scanning": {
+    "message": "Analizando…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Comprimindo…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "En espera…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Pechar",
+    "description": "close"
   }
 }

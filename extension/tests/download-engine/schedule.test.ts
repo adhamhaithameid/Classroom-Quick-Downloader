@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { DownloadJob, JobPhase } from '../../src/contracts/download';
-import { planSchedule } from '../../src/core/acquire/schedule';
+import { DEFAULT_START_GAP_MS, planSchedule } from '../../src/core/acquire/schedule';
 
 function job(id: string, phase: JobPhase, extra: Partial<DownloadJob> = {}): DownloadJob {
   return {
@@ -24,7 +24,7 @@ describe('new engine: schedule', () => {
   it('admits the oldest queued job when a slot is free', () => {
     const plan = planSchedule({ jobs: [job('j2', 'queued'), job('j1', 'queued')], now: 10_000, lastStartAt: 0 });
     expect(plan.admit).toEqual(['j1']);
-    expect(plan.wakeAt).toBe(10_400);
+    expect(plan.wakeAt).toBe(10_000 + DEFAULT_START_GAP_MS);
   });
 
   it('never runs more than three at once', () => {
@@ -35,7 +35,7 @@ describe('new engine: schedule', () => {
   it('spaces starts', () => {
     const plan = planSchedule({ jobs: [job('j1', 'queued')], now: 1_000, lastStartAt: 900 });
     expect(plan.admit).toEqual([]);
-    expect(plan.wakeAt).toBe(1_300);
+    expect(plan.wakeAt).toBe(900 + DEFAULT_START_GAP_MS);
   });
 
   it('wakes for the earliest retry or deadline', () => {

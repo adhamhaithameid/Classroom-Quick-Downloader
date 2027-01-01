@@ -1,0 +1,562 @@
+// filepath: tests/e2e/page-features.spec.ts
+/**
+ * PAGE FEATURES, in a real browser: the dark theme, tags on Classwork rows, the
+ * large photo, and the download button under "Upcoming" (src/v2/render/page/).
+ *
+ * The pages use Google's own stylesheets, taken from the captured details page,
+ * and the row shape of the live page of December 2026 (tests/simulator). Layout
+ * and color decide most of these features, so jsdom cannot test them.
+ *
+ * SHOTS=<folder> also writes screenshots there.
+ */
+import { test, expect, chromium, type BrowserContext, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+
+const EXTENSION_PATH = path.resolve(__dirname, '../../extension/.output/chrome-mv3');
+const CAPTURED = readFileSync(
+  path.resolve(__dirname, '../../extension/tests/fixtures/classroom/details-aria-cards-2026-10.html'),
+  'utf8',
+);
+const GOOGLE_STYLES = [...CAPTURED.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)]
+  .map((match) => match[1]!)
+  .filter((css) => !css.includes('CQD V2'))
+  .map((css) => `<style>${css}</style>`)
+  .join('\n');
+const HTML_CLASS = /<html[^>]*class="([^"]*)"/.exec(CAPTURED)![1]!;
+const BODY_CLASS = /<body[^>]*class="([^"]*)"/.exec(CAPTURED)![1]!;
+const PHOTO = 'https://lh3.googleusercontent.com/a-/ALV-ocTestPhoto=s40-c-fbw=1';
+
+const day = (offset: number): string => {
+  const date = new Date();
+  date.setDate(date.getDate() + offset);
+  const year = date.getFullYear() === new Date().getFullYear() ? {} : ({ year: 'numeric' } as const);
+  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', ...year });
+};
+
+const doc = (body: string, dir = 'ltr'): string => `<!doctype html>
+<html lang="en" dir="${dir}" class="${HTML_CLASS}"><head><meta charset="utf-8"><title>Classroom</title>
+<meta name="viewport" content="width=device-width">${GOOGLE_STYLES}</head>
+<body class="${BODY_CLASS}" style="margin:0;font-family:Roboto,Arial,sans-serif">${body}</body></html>`;
+
+const file = (id: string): string => `<div class="luto0c" data-attachment-id="${id}" style="position:relative;width:300px;height:80px;margin:8px 0;border:1px solid var(--gm3-sys-color-outline-variant,#c4c7c5);border-radius:12px"><a class="VkhHKd e7EEH nQaZq" aria-label="Attachment: PDF: ${id}.pdf" href="https://drive.google.com/file/d/FIXTURE_FILE_ID_LONG_${id}/view?usp=classroom_web"><div class="YVvGBb VjRxGc">${id}.pdf</div></a></div>`;
+
+interface Row { id: string; title: string; date: string; posted?: string; state?: [string, string]; comments?: number; files?: string[] }
+
+/**
+ * What the live page does (December 2026): a closed row holds nothing. After a
+ * click it shows a frame with "Loading submission details", then the state, and
+ * the files more than a second later. One row is open at a time.
+ */
+const ROW_SCRIPT = `<style>@media (max-width: 600px) {
+  .Vu2fZd { max-width: 100%; } .under-title { display: block !important; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+  .column { flex: 0 1 auto !important; width: calc(100% - 128px); }
+  .column > div > div { flex-direction: column; align-items: flex-start !important; width: 100%; } .wCDkmf { display: none; }
+  li div:has(> .Vu2fZd) { flex-direction: column; align-items: flex-start !important; }
+}</style><script>
+let ignored = false;
+function openRow(toggle) {
+  const li = toggle.closest('li');
+  if (parent !== window && li.dataset.streamItemId === 'r10' && !ignored) { ignored = true; return; }
+  const open = toggle.getAttribute('aria-expanded') !== 'true';
+  for (const other of document.querySelectorAll('li > div > [aria-expanded="true"]')) { other.setAttribute('aria-expanded', 'false'); const body = other.closest('li').querySelector('.panel'); if (body) body.style.display = 'none'; }
+  toggle.setAttribute('aria-expanded', open);
+  toggle.focus();
+  const known = li.querySelector('.panel');
+  if (known) { known.style.display = open ? 'block' : 'none'; return; }
+  const row = JSON.parse(li.dataset.row);
+  const panel = document.createElement('div');
+  panel.className = 'panel';
+  panel.style.cssText = 'padding:16px 24px;background:var(--gm3-sys-color-surface-container,#f0f4f9)';
+  const hidden = '<span aria-hidden="true" style="display:block;visibility:hidden;height:0">Estigfend</span>';
+  const state = (inner) => row.state ? '<span class="state" data-submission-id="2" data-render-simple-labels="true" style="font-size:14px;color:' + row.state[1] + '">' + inner + '</span>' : '';
+  setTimeout(() => {
+    panel.innerHTML = '<div style="display:flex;justify-content:space-between"><div style="font-size:12px">' + (row.posted || 'Posted Jan 2') + '</div>' + state(hidden + '<span>Loading submission details</span>') + '</div><p>Read the instructions.</p>';
+    li.firstElementChild.after(panel);
+  }, 100);
+  setTimeout(() => { const el = panel.querySelector('.state'); if (el) el.innerHTML = '<span><span>' + row.state[0] + '</span></span>' + hidden; }, 400);
+  setTimeout(() => panel.insertAdjacentHTML('beforeend', row.html), 1600);
+}
+</script>`;
+
+const row = (r: Row): string => `<li data-stream-item-id="${r.id}" data-row="${JSON.stringify({ ...r, html: (r.files ?? []).map(file).join('') }).replaceAll('&', '&amp;').replaceAll('"', '&quot;')}" class="tfGBod TIunU" style="display:block;position:relative;border-bottom:1px solid var(--gm3-sys-color-outline-variant,#c4c7c5)">
+  <div class="jWCzBe gmNu1d" style="display:flex;align-items:center;position:relative;height:60px">
+    <div class="SFCE1b JUr7jb" role="button" tabindex="0" aria-expanded="false" aria-label="${r.title}" style="position:absolute;inset:0" onclick="openRow(this)"></div>
+    <div style="flex:none;width:36px;height:36px;margin:0 16px 0 24px;border-radius:50%;box-sizing:border-box;${r.state?.[0] === 'Assigned' ? 'background:#d0e4ff' : 'border:2px solid var(--gm3-sys-color-outline,#747775)'}"><div style="position:absolute;width:1px;height:1px;overflow:hidden">${r.state ? 'Completed Assignment' : 'Material'}</div><i aria-hidden="true"></i></div>
+    <div class="column" style="display:flex;align-items:center;flex:1;height:59px">
+      <div style="display:flex;flex:1 1 344px;min-width:0"><div style="display:flex;align-items:center;min-width:0">
+        <span class="Vu2fZd" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px;color:var(--gm3-sys-color-on-surface,#1f1f1f)">&#x202a;${r.title}&#x202c;&#x200f;</span>
+        <div class="under-title" style="display:none">${r.date}</div>
+        ${r.comments ? `<div class="qCWAqb seqYL" style="width:31px;height:20px"><div class="gmNu1d huI6Cb">${r.comments}</div></div>` : ''}
+      </div></div>
+      <div class="wCDkmf" style="flex:0 1 210px;margin-left:16px;text-align:end;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--gm3-sys-color-on-surface-variant,#444746)">${r.date}</div>
+    </div>
+    <div style="flex:none;width:40px;height:40px;margin:0 8px 0 4px"><button type="button" aria-haspopup="menu" aria-expanded="false" aria-label="More options" style="position:relative;width:40px;height:40px;background:none;border:0;color:inherit"><i aria-hidden="true">&#8942;</i></button></div>
+  </div>
+</li>`;
+
+/** The header of a topic on the live page (December 2026): the closed menu holds text too. */
+const topic = (id: string, name: string, rows: string): string => `<div role="region" data-topic-id="${id}" aria-label="Topic ${name}">
+  <div><div style="display:flex;align-items:center;height:72px;padding:0 24px"><h2 style="margin:0;font-size:22px;font-weight:400;color:var(--gm3-sys-color-on-surface,#1f1f1f)">${name}</h2>
+    <div style="display:flex;margin-inline-start:auto;align-items:center"><span style="display:block"><button type="button" aria-expanded="true" aria-label="${name} Topic" style="width:40px;height:40px;border:0;background:none;color:inherit"><i aria-hidden="true">^</i></button></span>
+      <div><div style="position:relative"><button type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Topic options" style="width:40px;height:40px;border:0;background:none;color:inherit"><i aria-hidden="true">&#8942;</i></button><div style="height:0;overflow:hidden"><ul data-topic-id="${id}"><li>Copy link</li></ul></div></div></div></div></div></div>
+  <div><ol style="list-style:none;padding:0;margin:0">${rows}</ol></div></div>`;
+
+const CLASSWORK = doc(`${ROW_SCRIPT}<nav><a href="/c/course1"><span>Biology</span><span>Spring</span></a></nav><main role="main" style="max-width:960px;margin:24px auto;background:var(--gm3-sys-color-surface,#fff)"><ul style="list-style:none;padding:0;margin:0">
+${row({ id: 'r1', title: 'Final project proposal', date: `Due ${day(0)}, 11:59 PM` })}
+${row({ id: 'r2', title: 'Lab 11 Task', date: 'Due Tomorrow, 11:59 PM' })}
+${row({ id: 'r3', title: 'Lab 12 Task', date: `Due ${day(4)}, 11:59 PM` })}
+${row({ id: 'r4', title: 'Reading list', date: `Due ${day(9)}`, state: ['Assigned', 'inherit'] })}
+${row({ id: 'r5', title: 'CSC411 SUT Documentation Submission', date: `Due ${day(-24)}`, state: ['Turned in', 'var(--gm3-sys-color-tertiary,#146c2e)'] })}
+${row({ id: 'r6', title: 'Lab 10 Task', date: `Due ${day(-18)}`, state: ['Missing', 'var(--gm3-sys-color-error,#b3261e)'] })}
+${row({ id: 'r7', title: 'Lab Task (Assignment1)', date: `Due ${day(-8)}`, state: ['Graded', 'inherit'] })}
+${row({ id: 'r8', title: 'Bonus Lab', date: `Due ${day(-7)}`, state: ['Turned in late', 'inherit'] })}
+</ul>${topic('T1', 'Lectures', [
+  row({ id: 'r9', title: 'lecture 3 (edited)', date: `Edited ${day(-30)}`, files: ['kappa'] }),
+  row({ id: 'r10', title: 'lecture 4', date: `Edited ${day(-33)}`, files: ['lambda', 'alpha'] }),
+  row({ id: 'r11', title: 'Smart home network project with a long name', date: `Due ${day(-5)}, 12:09 AM`, state: ['Missing', 'var(--gm3-sys-color-error,#b3261e)'], files: ['lambda', 'alpha'] }),
+].join(''))}</main>`);
+
+const post = (id: string, files: string[]): string => `<div class="n4xnA" data-stream-item-id="${id}" style="position:relative;padding:20px;margin-bottom:20px;border-radius:16px;background:var(--gm3-sys-color-surface-container,#f0f4f9)">
+  <div style="display:flex;align-items:center;gap:12px"><div style="position:relative;width:40px;height:40px"><img alt="" src="${PHOTO}" width="40" height="40" style="border-radius:50%"><span style="position:absolute;inset:0"></span></div><div style="flex:1"><div>Ann Teacher</div><div style="font-size:12px">Jan 20</div></div>
+  <button aria-haspopup="menu" aria-label="More options" style="width:40px;height:40px"><i aria-hidden="true">&#8942;</i></button></div>
+  <p>Lecture ${id}</p>${files.map(file).join('')}</div>`;
+
+const stream = (dir = 'ltr'): string => doc(`<main role="main" style="max-width:1000px;margin:24px auto;display:flex;gap:24px">
+  <aside style="flex:none;width:196px"><div id="upcoming" style="border:1px solid var(--gm3-sys-color-outline-variant,#c4c7c5);border-radius:8px;padding:16px"><h2 style="font-size:16px;margin:0 0 12px">Upcoming</h2><div>Woohoo, no work due soon!</div><a href="/a/not-turned-in/all">View all</a></div></aside>
+  <section id="posts" style="flex:1">${post('s1', ['alpha', 'beta'])}${post('s2', ['gamma'])}<div style="height:1400px"></div></section></main>
+  <script>addEventListener('scroll', () => { if (!document.getElementById('late')) document.getElementById('posts').insertAdjacentHTML('beforeend', ${JSON.stringify(`<div id="late">${post('s3', ['delta'])}</div>`).replaceAll('</', '<\\/')}); });</script>`, dir);
+
+let context: BrowserContext;
+let html = '';
+
+async function open(url: string, body: string, settings: Record<string, unknown> = {}): Promise<Page> {
+  html = body;
+  const worker = context.serviceWorkers()[0] ?? (await context.waitForEvent('serviceworker'));
+  await worker.evaluate(async (values) => {
+    await chrome.storage.local.set({
+      extensionEnabled: true, classroomTheme: 'light', photoZoomEnabled: true, dueDatesEnabled: true, statusTagsEnabled: true, downloadAllEnabled: true, ...values,
+    });
+  }, settings);
+  const page = await context.newPage();
+  await page.goto(url);
+  return page;
+}
+const shot = async (page: Page, name: string): Promise<void> => {
+  if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, `${name}.png`) });
+};
+
+test.beforeAll(async () => {
+  context = await chromium.launchPersistentContext('', {
+    channel: 'chromium',
+    headless: process.env.E2E_HEADED !== '1',
+    viewport: { width: 1200, height: 900 },
+    args: [`--disable-extensions-except=${EXTENSION_PATH}`, `--load-extension=${EXTENSION_PATH}`, '--no-first-run', '--host-resolver-rules=MAP drive.usercontent.google.com 127.0.0.1'],
+  });
+  await context.route(/^https:\/\//, (route) => {
+    const { hostname } = new URL(route.request().url());
+    if (hostname === 'classroom.google.com' && route.request().resourceType() === 'document') {
+      // A hidden frame asks for the other page of the class.
+      const isOther = route.request().frame().parentFrame() !== null;
+      const body = isOther ? (route.request().url().includes('/w/') ? CLASSWORK : stream()) : html;
+      return route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body });
+    }
+    if (hostname === 'lh3.googleusercontent.com') {
+      return route.fulfill({
+        contentType: 'image/svg+xml',
+        body: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="#7fb3a0"/><circle cx="5" cy="4" r="2" fill="#fff"/><circle cx="5" cy="10" r="4" fill="#fff"/></svg>',
+      });
+    }
+    return route.fulfill({ status: 204, body: '' });
+  });
+});
+test.afterAll(() => context.close());
+
+const CLASSWORK_URL = 'https://classroom.google.com/w/course1/t/all';
+const STREAM_URL = 'https://classroom.google.com/c/course1';
+const marks = (page: Page, id: string) => page.locator(`[data-stream-item-id="${id}"] .cqd-mark:not(.cqd-flag-tag)`);
+
+test('a row says how soon it is due, with a clock for the last two days', async () => {
+  const page = await open(CLASSWORK_URL, CLASSWORK);
+  await expect(marks(page, 'r1')).toHaveText(/^Today · (\d+h ?)?(\d+m)?$/);
+  await expect(marks(page, 'r2')).toHaveText(/^Tomorrow · 1d/);
+  await expect(marks(page, 'r3')).toHaveText('In 4 days');
+  await expect(marks(page, 'r4')).toHaveText('Next week');
+  await expect(marks(page, 'r9')).toHaveCount(0);
+  await shot(page, 'classwork-light');
+  await page.close();
+});
+
+test('closed rows show the state of the work and a download button, and nobody opened them', async () => {
+  const page = await open(CLASSWORK_URL, CLASSWORK);
+  // The user is typing while the class is read.
+  await page.evaluate(() => { const box = document.createElement('input'); box.id = 'typing'; document.body.prepend(box); box.focus(); });
+  await expect(marks(page, 'r5')).toHaveText('Turned in', { timeout: 20_000 });
+  await expect(marks(page, 'r5')).toHaveClass(/cqd-state-good/);
+  await expect(marks(page, 'r6')).toHaveClass(/cqd-state-bad/);
+  await expect(marks(page, 'r7')).toHaveText('Graded');
+  await expect(marks(page, 'r8')).toHaveClass(/cqd-state-late/);
+  await expect(marks(page, 'r4')).toHaveText('Next week'); // "Assigned" is no news
+  const button = (id: string) => page.locator(`[data-stream-item-id="${id}"] .cqd-download-all-btn`);
+  await expect(button('r9')).toContainText('1 file', { timeout: 20_000 });
+  await expect(button('r10')).toContainText('2 files');
+  await expect(button('r5')).toHaveCount(0);
+  await expect(page.locator('li > div > [aria-expanded="true"]')).toHaveCount(0);
+  await expect(page.locator('iframe[data-cqd-injected]')).toHaveCount(0, { timeout: 15_000 });
+  await expect(page.locator('#typing')).toBeFocused();
+  // The tag stands after the title, not on the icon.
+  const [title, tag] = [(await page.locator('[data-stream-item-id="r5"] .Vu2fZd').boundingBox())!, (await marks(page, 'r5').boundingBox())!];
+  expect(tag.x).toBeGreaterThanOrEqual(title.x + title.width);
+  await shot(page, 'classwork-closed');
+
+  // One click opens the row, and the file gets its own button.
+  await page.locator('[data-stream-item-id="r9"] .SFCE1b').click({ position: { x: 300, y: 20 } });
+  await expect(page.locator('[data-stream-item-id="r9"] .cqd-download-btn')).toHaveCount(1);
+  await expect(button('r9')).toHaveCount(0);
+
+  // The next visit in this tab reads nothing again.
+  await page.reload();
+  await expect(button('r10')).toBeVisible({ timeout: 2500 });
+  await page.waitForTimeout(2500);
+  await page.close();
+});
+
+test('a closed row does not wait for the whole class', async () => {
+  // The state comes 0.4 s after a row opens, and the files after 1.6 s. The old
+  // reader took 8 s and more, because it waited for fixed times between steps.
+  const page = await open(CLASSWORK_URL, CLASSWORK);
+  const start = Date.now();
+  await expect(marks(page, 'r5')).toHaveText('Turned in', { timeout: 4000 });
+  await expect(page.locator('[data-stream-item-id="r9"] .cqd-download-all-btn')).toBeVisible({ timeout: 6000 - (Date.now() - start) });
+  await page.close();
+});
+
+test('the page of a post shows the deadline, until it passes', async () => {
+  const page = await open('https://classroom.google.com/c/course1/a/post1/details', doc(`<main role="main"><div data-stream-item-id="d1"><h1>Essay</h1><div><span>Ann Teacher</span> <span>Dec 1</span></div><div><span>100 points</span> <span id="due">Due ${day(1)}, 11:59 PM</span></div></div></main>`));
+  await expect(marks(page, 'd1')).toHaveText(/^Tomorrow · /);
+  await page.evaluate((past) => { document.getElementById('due')!.textContent = past; }, `Due ${day(-1)}`);
+  await expect(marks(page, 'd1')).toHaveCount(0);
+  await page.close();
+});
+
+test('the switches take the tags away at once', async () => {
+  const page = await open(CLASSWORK_URL, CLASSWORK);
+  await expect(marks(page, 'r2')).toHaveCount(1);
+  await context.serviceWorkers()[0]!.evaluate(() => chrome.storage.local.set({ dueDatesEnabled: false, statusTagsEnabled: false }));
+  await expect(page.locator('.cqd-mark:not(.cqd-flag-tag)')).toHaveCount(0);
+  await expect(page.locator('[data-cqd-due]')).toHaveCount(0);
+  await page.close();
+});
+
+test('a flag in a row is a tag beside the title, and rows have no frames', async () => {
+  const page = await open(CLASSWORK_URL, CLASSWORK);
+  const flag = page.locator('[data-stream-item-id="r9"] .cqd-flag-tag');
+  await expect(flag).toHaveAttribute('aria-label', 'Edited');
+  await expect(page.locator('[data-stream-item-id="r9"] .cqd-flag')).toBeHidden();
+  const [title, box] = [(await page.locator('[data-stream-item-id="r9"] .Vu2fZd').boundingBox())!, (await flag.boundingBox())!];
+  expect(box.x).toBeGreaterThanOrEqual(title.x + title.width);
+  expect(Math.abs(box.y + box.height / 2 - title.y - title.height / 2)).toBeLessThan(4);
+  // The flags have their own switch: they stay when the other tags go.
+  await context.serviceWorkers()[0]!.evaluate(() => chrome.storage.local.set({ dueDatesEnabled: false, statusTagsEnabled: false }));
+  await expect(page.locator('.cqd-mark:not(.cqd-flag-tag)')).toHaveCount(0);
+  await expect(flag).toBeVisible();
+  await page.close();
+});
+
+test('"Download topic" saves one topic, and the panel shows the queue', async () => {
+  const page = await open(CLASSWORK_URL, CLASSWORK, { copyrightReminderAcknowledged: true });
+  const button = page.locator('[role="region"][data-topic-id="T1"] [data-cqd-covers="topic"]');
+  await expect(button).toContainText('Download topic');
+  await expect(page.locator('[data-cqd-covers="topic"]')).toHaveCount(1);
+  // kappa, lambda, alpha: a file that is in two posts counts once.
+  await expect(button).toHaveAttribute('data-cqd-group-count', '3', { timeout: 15_000 });
+  const [name, own, arrow] = await Promise.all(['h2', '[data-cqd-covers]', '[aria-expanded="true"]'].map(async (part) => (await page.locator(`[role="region"] ${part}`).first().boundingBox())!));
+  expect(own!.x).toBeGreaterThan(name!.x + name!.width);
+  expect(own!.x + own!.width).toBeLessThanOrEqual(arrow!.x + 1);
+  await button.click();
+  const panel = page.locator('.cqd-run-panel');
+  await expect(panel.locator('.cqd-run-panel-title')).toHaveText('Biology Spring - Lectures');
+  await expect(panel.locator('li')).toHaveCount(3);
+  await expect(panel.locator('li').first()).toHaveAttribute('data-mark', /[>+!]/);
+  expect(await weakText(page)).toEqual([]);
+  await shot(page, 'panel');
+  // Everything was known: no page was read again.
+  await expect(page.locator('iframe[data-cqd-injected]')).toHaveCount(0);
+  await panel.getByRole('button', { name: 'Cancel' }).click();
+  await expect(panel).toHaveCount(0);
+  await expect(button).toHaveAttribute('data-state', 'cancelled');
+  await page.close();
+});
+
+test('the panel is readable in the dark theme, and full width on a phone', async () => {
+  const page = await open(STREAM_URL, stream(), { copyrightReminderAcknowledged: true, classroomTheme: 'dark' });
+  await page.locator('#cqd-page-download').click();
+  const panel = page.locator('.cqd-run-panel');
+  await expect(panel).toContainText('Scanning');
+  await expect(panel).toHaveClass(/cqd-theme-dark/);
+  await expect(panel.locator('li')).toHaveCount(6, { timeout: 15_000 });
+  await page.waitForTimeout(300);
+  expect(await weakText(page)).toEqual([]);
+  await shot(page, 'panel-dark');
+  await page.setViewportSize({ width: 390, height: 800 });
+  const box = (await panel.boundingBox())!;
+  expect([box.x, box.width]).toEqual([0, 390]);
+  expect(box.y + box.height).toBeCloseTo(800, 0);
+  expect(box.height).toBeLessThanOrEqual(480);
+  await shot(page, 'panel-phone');
+  await panel.getByRole('button', { name: 'Cancel' }).click();
+  await page.close();
+});
+
+test('on a phone every button is big enough for a finger, and no flag is cut off', async () => {
+  const flagged = post('s1', ['alpha', 'beta']).replace('Jan 20', 'Jan 20 (Edited Jan 21)');
+  const page = await open(STREAM_URL, doc(`<main role="main" style="padding:0 8px"><section id="posts" style="margin-top:20px">${flagged}</section></main>`));
+  await page.setViewportSize({ width: 390, height: 800 });
+  const flag = page.locator('.cqd-flag');
+  await expect(flag).toBeVisible({ timeout: 10_000 });
+  const box = (await flag.boundingBox())!;
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(await flag.evaluate((el) => getComputedStyle(el, '::after').content)).toBe('"Edited"');
+  await expect(page.locator('.cqd-btn')).toHaveCount(4);
+  for (const button of await page.locator('.cqd-btn').all()) {
+    const { width, height } = (await button.boundingBox())!;
+    // To a tenth of a pixel: the width can still be in the last frame of its animation.
+    expect(Math.round(Math.min(width, height) * 10) / 10, (await button.getAttribute('aria-label'))!).toBeGreaterThanOrEqual(44);
+  }
+  await shot(page, 'stream-phone');
+  await page.close();
+});
+
+test('on a phone a row keeps its title', async () => {
+  const page = await open(CLASSWORK_URL, CLASSWORK);
+  await page.setViewportSize({ width: 390, height: 800 });
+  await expect(marks(page, 'r2')).toHaveCount(1);
+  await shot(page, 'classwork-phone');
+  // The tags lie over the end of the date, which must not show between them.
+  await expect(page.locator('[data-stream-item-id="r2"] .cqd-marks')).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  for (const id of ['r1', 'r2', 'r5', 'r6']) {
+    const title = (await page.locator(`[data-stream-item-id="${id}"] .Vu2fZd`).first().boundingBox())!;
+    expect(title.width, id).toBeGreaterThan(60);
+  }
+  // A closed row has one line: the button is an icon there, with its full name.
+  const button = page.locator('[data-stream-item-id="r9"] .cqd-download-all-btn');
+  await expect(button).toBeVisible({ timeout: 20_000 });
+  expect((await button.boundingBox())!.width).toBeLessThanOrEqual(56);
+  await expect(button).toHaveAttribute('aria-label', /Download post/);
+  // The real page: a title that Google cuts, in a column that does not shrink by itself.
+  const long = page.locator('[data-stream-item-id="r11"]');
+  await expect(long.locator('.cqd-download-all-btn')).toBeVisible();
+  const [icon, tagBox, menu] = await Promise.all(['.cqd-download-all-btn', '.cqd-marks', '[aria-haspopup]'].map(async (part) => (await long.locator(part).boundingBox())!));
+  expect(tagBox!.x + tagBox!.width).toBeLessThanOrEqual(icon!.x + 1);
+  expect(icon!.x + icon!.width).toBeLessThanOrEqual(menu!.x + 1);
+  expect(menu!.x + menu!.width).toBeLessThanOrEqual(390);
+  // The tag follows the date, and the three dots stay in the row.
+  await expect(page.locator('[data-stream-item-id="r2"] .under-title .cqd-mark')).toHaveCount(1);
+  const dots = (await page.locator('[data-stream-item-id="r9"] [aria-haspopup]').boundingBox())!;
+  expect(dots.x + dots.width).toBeLessThanOrEqual(390);
+  await shot(page, 'classwork-phone');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await page.close();
+});
+
+/** Every text on the page against the surface behind it. */
+const weakText = (page: Page): Promise<string[]> => page.evaluate(() => {
+  const rgba = (c: string): number[] => (c.match(/[\d.]+/g) ?? []).map(Number);
+  const lum = (c: number[]): number => {
+    const [r, g, b] = c.slice(0, 3).map((v) => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4)) as [number, number, number];
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const weak: string[] = [];
+  for (const el of document.querySelectorAll<HTMLElement>('body *')) {
+    if (el.offsetWidth < 2 || el.closest('[aria-hidden="true"]') || (el.parentElement?.offsetWidth ?? 2) < 2 || getComputedStyle(el).opacity === '0' || el.closest('style, script, .cqd-btn') || ![...el.childNodes].some((n) => n.nodeType === 3 && n.nodeValue!.trim())) continue;
+    let back: Element | null = el;
+    while (back && !((rgba(getComputedStyle(back).backgroundColor)[3] ?? 1) > 0.5)) back = back.parentElement;
+    const [a, b] = [lum(rgba(getComputedStyle(el).color)), lum(back ? rgba(getComputedStyle(back).backgroundColor) : [255, 255, 255])];
+    const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    if (ratio < 4.5) weak.push(`${el.textContent!.trim().slice(0, 40)} ${ratio.toFixed(1)}`);
+  }
+  return weak;
+});
+
+test('the dark theme turns the page dark, readable, and back', async () => {
+  const page = await open(CLASSWORK_URL, CLASSWORK, { classroomTheme: 'dark' });
+  await expect(page.locator('html')).toHaveAttribute('data-cqd-theme', 'dark');
+  await expect(page.locator('main')).toHaveCSS('background-color', 'rgb(19, 19, 20)');
+  await expect(marks(page, 'r2')).toHaveCount(1);
+  expect(await weakText(page)).toEqual([]);
+  await shot(page, 'classwork-dark');
+  await context.serviceWorkers()[0]!.evaluate(() => chrome.storage.local.set({ classroomTheme: 'light' }));
+  await expect(page.locator('main')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  expect(await weakText(page)).toEqual([]);
+  await page.close();
+});
+
+test('old dialogs with fixed colors turn dark too, also in a stylesheet that comes later', async () => {
+  const page = await open(CLASSWORK_URL, doc('<main><div class="JPdR6b" id="menu">Copy link</div><div id="late" class="late">Late</div></main>'), { classroomTheme: 'dark' });
+  await page.addStyleTag({ content: '#menu { display: block !important; } .late { background: #fff; color: #3c4043; }' });
+  await expect(page.locator('#menu')).toHaveCSS('background-color', 'rgb(30, 31, 32)');
+  await expect(page.locator('#late')).toHaveCSS('background-color', 'rgb(30, 31, 32)');
+  await expect(page.locator('#late')).toHaveCSS('color', 'rgb(196, 199, 197)');
+  await context.serviceWorkers()[0]!.evaluate(() => chrome.storage.local.set({ classroomTheme: 'light' }));
+  await expect(page.locator('#late')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await page.close();
+});
+
+test('"auto" follows the device', async () => {
+  const page = await open(CLASSWORK_URL, CLASSWORK, { classroomTheme: 'auto' });
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(page.locator('html')).toHaveAttribute('data-cqd-theme', 'dark');
+  await page.emulateMedia({ colorScheme: 'light' });
+  await expect(page.locator('html')).not.toHaveAttribute('data-cqd-theme', 'dark');
+  await page.close();
+});
+
+test('a photo opens large under a resting mouse, through a click layer', async () => {
+  const page = await open(STREAM_URL, stream());
+  const photo = (await page.locator('[data-stream-item-id="s1"] img').boundingBox())!;
+  await page.waitForTimeout(600);
+  await page.mouse.move(photo.x + 20, photo.y + 20, { steps: 3 });
+  await expect(page.locator('.cqd-photo')).toHaveClass(/cqd-open/);
+  await expect(page.locator('.cqd-photo img')).toHaveAttribute('src', /=s512-c$/);
+  await page.waitForTimeout(300);
+  await shot(page, 'photo');
+  await page.mouse.move(photo.x + 300, photo.y + 200);
+  await expect(page.locator('.cqd-photo')).not.toHaveClass(/cqd-open/);
+  await page.close();
+});
+
+test('a photo opens large under a finger that holds, and the next touch closes it', async () => {
+  const page = await open(STREAM_URL, stream());
+  const photo = (await page.locator('[data-stream-item-id="s1"] img').boundingBox())!;
+  const session = await context.newCDPSession(page);
+  const touch = (type: 'touchStart' | 'touchEnd') => session.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchStart' ? [{ x: photo.x + 20, y: photo.y + 20 }] : [] });
+  const card = page.locator('.cqd-photo.cqd-open');
+  await touch('touchStart');
+  await touch('touchEnd');
+  await page.waitForTimeout(600);
+  await expect(card).toHaveCount(0);
+  await touch('touchStart');
+  await expect(card).toBeVisible();
+  await touch('touchEnd');
+  await page.waitForTimeout(300);
+  await expect(card).toBeVisible();
+  await touch('touchStart');
+  await touch('touchEnd');
+  await expect(card).toHaveCount(0);
+  await page.close();
+});
+
+for (const dir of ['ltr', 'rtl']) {
+  test(`one button under "Upcoming" collects every file of the class (${dir})`, async () => {
+    const page = await open(STREAM_URL, stream(dir), { copyrightReminderAcknowledged: true });
+    const button = page.locator('#cqd-page-download');
+    await expect(button).toContainText('Download all');
+    const [card, box] = [(await page.locator('#upcoming').boundingBox())!, (await button.boundingBox())!];
+    expect(box.y).toBeGreaterThanOrEqual(card.y + card.height);
+    expect(Math.abs(box.width - card.width)).toBeLessThan(2);
+    await shot(page, `stream-${dir}`);
+    // A script on the page can not start it.
+    await page.evaluate(() => document.getElementById('cqd-page-download')!.click());
+    await expect(button).toHaveAttribute('data-state', 'idle');
+    await button.click();
+    await expect(button).toHaveAttribute('data-state', 'loading');
+    // Stream: alpha, beta, gamma, and delta that loads on scroll. Classwork: kappa, lambda, and alpha again.
+    await expect(button).toContainText('/ 6', { timeout: 20_000 });
+    await expect(page.locator('iframe[data-cqd-injected]')).toHaveCount(0);
+    await button.click();
+    await expect(button).toHaveAttribute('data-state', 'cancelled');
+    await page.close();
+  });
+}
+
+test('on a phone the button stands above the posts', async () => {
+  const page = await open(STREAM_URL, doc(`<main role="main"><section id="posts">${post('s1', ['alpha'])}</section></main>`));
+  await page.setViewportSize({ width: 390, height: 800 });
+  const button = page.locator('#cqd-page-download');
+  await expect(button).toBeVisible();
+  expect((await button.boundingBox())!.y).toBeLessThan((await page.locator('[data-stream-item-id="s1"]').boundingBox())!.y);
+  await page.close();
+});
+
+test('the class name stays white on its picture in the dark theme', async () => {
+  const page = await open(STREAM_URL, doc('<main><h1 class="name">Biology</h1></main>'), { classroomTheme: 'dark' });
+  await page.addStyleTag({ content: '.name { color: var(--gm3-sys-color-surface,#fff); }' });
+  await expect(page.locator('.name')).toHaveCSS('color', 'rgb(255, 255, 255)');
+  await page.close();
+});
+
+test('the settings and the popup hold the theme choice', async () => {
+  const page = await open(CLASSWORK_URL, CLASSWORK);
+  const id = new URL(context.serviceWorkers()[0]!.url()).host;
+  const options = await context.newPage();
+  await options.goto(`chrome-extension://${id}/options.html`);
+  await options.getByRole('radio', { name: 'Dark' }).check();
+  await expect(page.locator('html')).toHaveAttribute('data-cqd-theme', 'dark');
+  await shot(options, 'options');
+  await options.setViewportSize({ width: 390, height: 1000 });
+  expect(await options.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await shot(options, 'options-phone');
+  const popup = await context.newPage();
+  await popup.setViewportSize({ width: 360, height: 600 });
+  // The popup shows its settings only beside a Classroom tab, and here it is a tab itself.
+  await popup.addInitScript(() => {
+    const tab = { id: 1, url: 'https://classroom.google.com/c/course1' } as chrome.tabs.Tab;
+    chrome.tabs.query = ((_query: unknown, done?: (tabs: chrome.tabs.Tab[]) => void) => (done ? done([tab]) : Promise.resolve([tab]))) as typeof chrome.tabs.query;
+  });
+  await popup.goto(`chrome-extension://${id}/popup.html`);
+  await popup.getByRole('button', { name: 'Extension Settings' }).click();
+  await expect(popup.getByRole('radio', { name: 'Dark' })).toBeChecked();
+  await popup.getByRole('radio', { name: 'Light' }).check();
+  await expect(page.locator('html')).not.toHaveAttribute('data-cqd-theme', 'dark');
+  await popup.getByRole('radio', { name: 'Light' }).scrollIntoViewIfNeeded();
+  await popup.waitForTimeout(400);
+  await shot(popup, 'popup');
+  await Promise.all([page.close(), options.close(), popup.close()]);
+});
+
+test('"Download all" beside the topic filter saves Classwork, and fits a phone', async () => {
+  // The boxes of the real page: a row, a box with a fixed width, and two boxes around the list box.
+  const filter = '<div style="display:flex;justify-content:space-between;flex-wrap:wrap"><div style="display:flex;width:335px;max-width:100%"><div style="display:flex;flex:1"><div style="display:flex;flex:1"><div id="filter" role="combobox" aria-haspopup="listbox" tabindex="0" style="display:flex;align-items:center;width:100%;height:56px;box-sizing:border-box;border:1px solid #777"><span hidden>Topic filter</span><span>All topics</span></div></div></div></div><button>Collapse all</button></div>';
+  const page = await open(CLASSWORK_URL, CLASSWORK.replace(/(<main[^>]*>)/, `$1${filter}`), { copyrightReminderAcknowledged: true });
+  const button = page.locator('#cqd-work-download');
+  await expect(button).toContainText('Download all');
+  const place = async (): Promise<[filter: number, button: number, end: number, middles: number]> => {
+    const [box, own] = [(await page.locator('#filter').boundingBox())!, (await button.boundingBox())!];
+    return [box.x + box.width, own.x, own.x + own.width, Math.abs(box.y + box.height / 2 - own.y - own.height / 2)];
+  };
+  let [filterEnd, start, end, offset] = await place();
+  expect(start).toBeGreaterThanOrEqual(filterEnd);
+  expect(offset).toBeLessThan(2);
+  await page.setViewportSize({ width: 390, height: 800 });
+  [filterEnd, start, end, offset] = await place();
+  expect(start).toBeGreaterThanOrEqual(filterEnd);
+  expect(end).toBeLessThanOrEqual(390);
+  expect(offset).toBeLessThan(2);
+  expect(Math.round((await button.boundingBox())!.height)).toBeGreaterThanOrEqual(44);
+  await shot(page, 'classwork-filter-phone');
+  await page.setViewportSize({ width: 1200, height: 900 });
+  await button.click();
+  // Classwork only: kappa, lambda and alpha. The Stream has three more.
+  await expect(button).toContainText('/ 3', { timeout: 20_000 });
+  await expect(page.locator('.cqd-run-panel-title')).toHaveText('Biology Spring');
+  await button.click();
+  await expect(button).toHaveAttribute('data-state', 'cancelled');
+  await page.close();
+});
+
+test('the popup speaks the language of Classroom, and turns for a right-to-left one', async () => {
+  const worker = context.serviceWorkers()[0]!;
+  const speak = (lang: string) => worker.evaluate((tag) => chrome.storage.local.set({ cqd_language_state: { mode: 'auto', detectedLang: tag, cachedPageLang: tag } }), lang);
+  const popup = await context.newPage();
+  await popup.setViewportSize({ width: 360, height: 600 });
+  for (const [lang, dir] of [['ar', 'rtl'], ['de', 'ltr'], ['en', 'ltr']] as const) {
+    await speak(lang);
+    await popup.goto(worker.url().replace(/background\.js$/, 'popup.html'));
+    await expect(popup.locator('html')).toHaveAttribute('lang', lang);
+    await expect(popup.locator('html')).toHaveAttribute('dir', dir);
+    await expect(popup.locator('.cqd-fold h2')).toHaveText({ ar: 'السجلّ', de: 'Verlauf', en: 'History' }[lang]);
+    expect(await popup.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+    await shot(popup, `popup-${lang}`);
+  }
+  await popup.close();
+});

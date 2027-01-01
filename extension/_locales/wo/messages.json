@@ -23,14 +23,6 @@
     "message": "Bañ na.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Yeb",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Yeb gu gaaw",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "kàddu yi",
     "description": "comments"
@@ -54,14 +46,6 @@
   "files": {
     "message": "dencukaay yi",
     "description": "files"
-  },
-  "comments_tooltip": {
-    "message": "Limu kàddu ci mb-bind mii",
-    "description": "commentsTooltip"
-  },
-  "edited_tooltip": {
-    "message": "Days between posting and the last edit",
-    "description": "editedTooltip"
   },
   "download_interrupted": {
     "message": "Yeb gi doxu na.",
@@ -91,6 +75,26 @@
     "message": "Cancel All",
     "description": "cancelAll"
   },
+  "download_topic": {
+    "message": "Yebbi mbir mi",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "Mi ngi seet…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Mi ngi fas…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Mi ngi xaar…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Tëj",
+    "description": "close"
+  },
   "download_post": {
     "message": "Download post",
     "description": "downloadPost"
@@ -102,26 +106,6 @@
   "try_again": {
     "message": "Try again",
     "description": "tryAgain"
-  },
-  "modified": {
-    "message": "Modified",
-    "description": "modified"
-  },
-  "after_posting": {
-    "message": "after posting",
-    "description": "after_posting"
-  },
-  "popup_extension_settings": {
-    "message": "Extension Settings",
-    "description": "popupExtensionSettings"
-  },
-  "popup_settings_section_general": {
-    "message": "General",
-    "description": "popupSettingsSectionGeneral"
-  },
-  "popup_settings_section_flags": {
-    "message": "Flags",
-    "description": "popupSettingsSectionFlags"
   },
   "popup_use_containers": {
     "message": "Use Firefox container accounts",

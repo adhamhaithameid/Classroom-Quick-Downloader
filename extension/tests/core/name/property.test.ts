@@ -37,7 +37,7 @@
  * suffix and are never a doubled string, so any transformation the modules
  * apply must come from a real label match.
  */
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import {
   sanitizeFileName,

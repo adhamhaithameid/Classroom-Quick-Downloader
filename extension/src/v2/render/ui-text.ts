@@ -21,6 +21,11 @@ export type UiTextKey =
   | 'downloadAll'
   | 'downloadPost'
   | 'downloadClass'
+  | 'downloadTopic'
+  | 'scanning'
+  | 'zipping'
+  | 'waiting'
+  | 'close'
   | 'tryAgain'
   | 'failed'
   | 'edited'
@@ -41,6 +46,11 @@ const ENGLISH: Record<UiTextKey, string> = {
   downloadAll: 'Download all',
   downloadPost: 'Download post',
   downloadClass: 'Download all classroom',
+  downloadTopic: 'Download topic',
+  scanning: 'Scanning…',
+  zipping: 'Zipping…',
+  waiting: 'Waiting…',
+  close: 'Close',
   tryAgain: 'Try again',
   failed: 'Download failed.',
   edited: 'Edited',
@@ -86,6 +96,10 @@ export const uiText = {
   tryAgain: (): string => wordOr('tryAgain', 'download'),
   failed: (): string => word('failed'),
   edited: (): string => word('edited'),
+  scanning: (): string => wordOr('scanning', 'trying'),
+  zipping: (): string => wordOr('zipping', 'downloading'),
+  waiting: (): string => wordOr('waiting', 'trying'),
+  close: (): string => wordOr('close', 'cancel'),
 };
 
 /** "1 file" / "3 files" in the page's language. */
@@ -104,3 +118,5 @@ export function commentsLabel(count: number): string {
  */
 export const postButtonLabel = (): string => wordOr('downloadPost', 'downloadAll');
 export const classButtonLabel = (): string => wordOr('downloadClass', 'downloadAll');
+export const topicButtonLabel = (): string => wordOr('downloadTopic', 'downloadAll');
+export const pageButtonLabel = (): string => word('downloadAll');

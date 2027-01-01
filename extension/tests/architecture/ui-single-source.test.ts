@@ -222,6 +222,8 @@ const UNGATED_ALLOWLIST: Record<string, string> = {
 const CELEBRATION_ALLOWLIST: Record<string, string> = {
   'src/celebration/page-celebration.ts':
     'cross-cutting celebration surface (popup + content), own bead',
+  'entrypoints/popup/board-canvas.ts':
+    'the chalkboard of the popup: canvas layers that never enter the page',
   'src/celebration/confetti.ts':
     'cross-cutting celebration surface (popup + content), own bead',
 };

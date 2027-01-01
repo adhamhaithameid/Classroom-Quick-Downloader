@@ -9,8 +9,7 @@
  * journeys pin (qa-02) is preserved verbatim:
  *
  * - one group per ≥2-file post (rendering) — this module owns the RUN
- * - click starts a staggered run (1 s per-file stagger = V1's
- *   cancelHoldDelayMs window), issuing download:requested per file through
+ * - click starts a staggered run, issuing download:requested per file through
  *   the SAME single-file publish path (one request issuer per file)
  * - progress sub-text during the run ("0 → 3"), success sub-text ("3 / 3"),
  *   error sub-text ("2 failed"), auto-reset after the 3 s GROUP_FEEDBACK
@@ -50,8 +49,8 @@ import {
 // TIMINGS — V1 parity (entrypoints/content/state.ts + download-all/state.ts)
 // ============================================================================
 
-/** Per-file stagger = V1's cancelHoldDelayMs (the cancel-opportunity window). */
-export const PER_FILE_STAGGER_MS = 1000;
+/** The files enter the queue one by one. The engine sets the pace of the downloads (core/acquire/schedule.ts), so more waiting here only made it slow. */
+export const PER_FILE_STAGGER_MS = 50;
 /** V1's GROUP_FEEDBACK_SUCCESS_MS — how long the terminal state stays visible. */
 export const GROUP_FEEDBACK_MS = 3000;
 /** V1's post-cancel reset delay. */
@@ -381,15 +380,15 @@ function startRun(postId: string, groupButton: HTMLButtonElement): boolean {
 
 /**
  * Staggered starts — the first file enters the pipeline on the click
- * itself; each subsequent file follows PER_FILE_STAGGER_MS later (V1's
- * cancel-window rhythm: the group stays busy right after the click).
+ * itself; each subsequent file follows PER_FILE_STAGGER_MS later.
  */
 function launchFiles(postId: string, run: GroupRun, files: GroupFile[]): void {
   const startFile = (file: GroupFile): void => {
     if (run.cancelPending || runs.get(postId) !== run) return;
     if (getDownloadButtonState(file.button) !== 'idle') {
-      // Another actor owns this button — count it as-is.
+      // Another run owns this button. Follow its request, or this run never ends.
       file.state = stateOfButton(file.button);
+      file.requestId = file.button.dataset.cqdRequestId ?? null;
       updateRunUI(run);
       return;
     }
@@ -461,7 +460,6 @@ function handleFileSettled(requestId: RequestId, outcome: AcquireOutcome): void 
         break;
     }
     updateRunUI(run);
-    return;
   }
 }
 

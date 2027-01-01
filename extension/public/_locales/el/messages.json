@@ -23,14 +23,6 @@
     "message": "Απέτυχε.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Λήψη",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Γρήγορη λήψη",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "σχόλια",
     "description": "comments"
@@ -51,10 +43,6 @@
     "message": "αρχεία",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "Αριθμός σχολίων σε αυτήν την ανάρτηση",
-    "description": "commentsTooltip"
-  },
   "download_interrupted": {
     "message": "Η λήψη διακόπηκε.",
     "description": "downloadInterrupted"
@@ -70,10 +58,6 @@
   "comm_error": {
     "message": "Σφάλμα επικοινωνίας.",
     "description": "commError"
-  },
-  "edited_tooltip": {
-    "message": "Ημέρες μεταξύ δημοσίευσης και τελευταίας επεξεργασίας",
-    "description": "editedTooltip"
   },
   "comment_singular": {
     "message": "σχόλια",
@@ -103,12 +87,24 @@
     "message": "Δοκιμάστε ξανά",
     "description": "tryAgain"
   },
-  "modified": {
-    "message": "Τροποποιήθηκε",
-    "description": "modified"
+  "download_topic": {
+    "message": "Λήψη θέματος",
+    "description": "downloadTopic"
   },
-  "after_posting": {
-    "message": "μετά τη δημοσίευση",
-    "description": "after_posting"
+  "scanning": {
+    "message": "Σάρωση…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Συμπίεση…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Αναμονή…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Κλείσιμο",
+    "description": "close"
   }
 }

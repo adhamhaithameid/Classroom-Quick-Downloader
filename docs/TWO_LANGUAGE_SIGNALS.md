@@ -25,6 +25,7 @@ the page declares a language the extension can serve, the **page wins**.
 | `extension/entrypoints/content/i18n.ts` | UI strings: the `TRANSLATIONS` table + `t(key)`. Resolves via the shared resolver with **page lang first**, falls back to `'en'` per key. |
 | `extension/entrypoints/content/translations/completeness.ts` | Test-enforced add/replace patch over `TRANSLATIONS` (missing keys, silent-English leakage, declared fallbacks). Contract: `extension/tests/i18n-translations.test.ts`. |
 | `extension/entrypoints/utils/language-controller.ts` | Language state: `auto` / `english` modes, page-lang caching, broadcast on change. Uses the shared resolver's candidate expansion. |
+| `extension/entrypoints/popup/words.ts` | Popup texts and level names, one file per language in `public/popup-words`. Follows the language that Classroom had last (stored by the language controller), then the browser, then `'en'`. Checked by `extension/tools/check-popup-words.mjs`. |
 | `extension/src/v2/decision/keyword-loader.ts` | Detection language: `detectPageLanguage()` → html lang → browser → `'en'`; lazy-loads per-language keyword sets. |
 | `extension/entrypoints/content/detection-keywords.ts` | The keyword tables themselves (comment/edited lists, ~130 language codes incl. joke locales). Ground truth: see "Keyword verification" below. |
 | `extension/src/core/name/type-labels.ts` | Attachment type-label registry keyed by page language (strips "Tömörített archívum" & friends from filenames). |

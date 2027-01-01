@@ -23,14 +23,6 @@
     "message": "E padile.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Downlouda",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Downlouda ka pela",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "ditshwaelo",
     "description": "comments"
@@ -54,14 +46,6 @@
   "files": {
     "message": "difaele",
     "description": "files"
-  },
-  "comments_tooltip": {
-    "message": "Palo ya ditshwaelo mo posting ye",
-    "description": "commentsTooltip"
-  },
-  "edited_tooltip": {
-    "message": "Days between posting and the last edit",
-    "description": "editedTooltip"
   },
   "download_interrupted": {
     "message": "Go downlouda go kgaogile.",
@@ -91,6 +75,26 @@
     "message": "Cancel All",
     "description": "cancelAll"
   },
+  "download_topic": {
+    "message": "Taonelouta hlogo",
+    "description": "downloadTopic"
+  },
+  "scanning": {
+    "message": "E a sekena…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "E a gatelela…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "E emetše…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Tswalela",
+    "description": "close"
+  },
   "download_post": {
     "message": "Download post",
     "description": "downloadPost"
@@ -102,26 +106,6 @@
   "try_again": {
     "message": "Try again",
     "description": "tryAgain"
-  },
-  "modified": {
-    "message": "Modified",
-    "description": "modified"
-  },
-  "after_posting": {
-    "message": "after posting",
-    "description": "after_posting"
-  },
-  "popup_extension_settings": {
-    "message": "Extension Settings",
-    "description": "popupExtensionSettings"
-  },
-  "popup_settings_section_general": {
-    "message": "General",
-    "description": "popupSettingsSectionGeneral"
-  },
-  "popup_settings_section_flags": {
-    "message": "Flags",
-    "description": "popupSettingsSectionFlags"
   },
   "popup_use_containers": {
     "message": "Use Firefox container accounts",

@@ -128,7 +128,7 @@ describe('v2 Download All group machine (z57 S3)', () => {
     expect(requested).toHaveLength(2);
   });
 
-  it('starts a staggered run: one download:requested per file, 1 s apart', () => {
+  it('starts a staggered run: one download:requested per file, one after the other', () => {
     const { group } = makePost(3);
     handleDownloadAllClickV2('post-1', group);
 
@@ -316,7 +316,7 @@ describe('v2 Download All group machine (z57 S3)', () => {
 
     group.dataset.cqdCancelable = 'true'; // past the double-click window
     handleDownloadAllClickV2('post-1', group); // cancel
-    vi.advanceTimersByTime(PER_FILE_STAGGER_MS * 5); // the stagger windows elapse
+    vi.advanceTimersByTime(PER_FILE_STAGGER_MS * 5 + GROUP_CANCELLED_RESET_MS); // the other starts, and the reset
 
     expect(requested).toHaveLength(1); // files 1 and 2 never published
     // Every file in a cancelled run is accounted for: the in-flight file got

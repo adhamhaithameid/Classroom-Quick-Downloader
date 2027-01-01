@@ -25,6 +25,35 @@ bd close <id>         # Complete work
 Note: `bd dolt push` (tracker sync) belongs to the Team-maintainer profile
 below — do not run it under the default Conservative profile.
 
+## Mandatory Codebase Tools (hard rule)
+
+Two orientation tools are installed for this repo. Every agent MUST use them.
+Do not skip them, and do not re-derive the codebase by hand.
+
+1. **Codebase Index** (`open-codebase-index`; CLI `ocbi`; OpenCode plugin in
+   `opencode.json`; data in `.opencode/index/`): local semantic search,
+   symbol lookup, and call graph.
+2. **Floorplan** (code-agent plugin; map in `floorplan/`): interactive
+   plain-English map of the app, with a Health check. Runs in a code agent
+   or Codex.
+
+Hard rules:
+
+- Before you edit, review, or explain code here, run
+  `ocbi status --project <repo-root>`. Index when stale:
+  `ocbi index --project <repo-root>`.
+- For an unfamiliar area, run one `ocbi search "<plain question>"` (or the
+  `codebase_context` tool in OpenCode) before `grep` or broad file reads.
+- Before you change a public symbol, check callers and callees with
+  `ocbi graph callers <symbol>`, `ocbi graph callees <symbol>`, and
+  `ocbi definition <symbol>`.
+- After edits, run `ocbi impact --working-tree` and report unexpectedly
+  touched symbols.
+- When a code agent with the plugin is available: after a finished feature or
+  refactor, run "Update the floorplan"; before you ship security-relevant
+  work, review the floorplan Health check findings.
+- Never delete `floorplan/`, `opencode.json`, or `.opencode/index/`.
+
 ## Bead Me Up (mandatory bead-change report)
 
 The owner must see every tracker change in chat. After ANY `bd` mutation —

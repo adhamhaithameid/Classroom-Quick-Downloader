@@ -23,14 +23,6 @@
     "message": "Сбой.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Скачать",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Быстрое скачивание",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "комментариев",
     "description": "comments"
@@ -51,10 +43,6 @@
     "message": "файлов",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "Количество комментариев к этой записи",
-    "description": "commentsTooltip"
-  },
   "download_interrupted": {
     "message": "Загрузка прервана.",
     "description": "downloadInterrupted"
@@ -70,10 +58,6 @@
   "comm_error": {
     "message": "Ошибка связи.",
     "description": "commError"
-  },
-  "edited_tooltip": {
-    "message": "Дней между публикацией и последним редактированием",
-    "description": "editedTooltip"
   },
   "comment_singular": {
     "message": "комментарий",
@@ -103,12 +87,24 @@
     "message": "Повторить",
     "description": "tryAgain"
   },
-  "modified": {
-    "message": "Изменено",
-    "description": "modified"
+  "download_topic": {
+    "message": "Скачать тему",
+    "description": "downloadTopic"
   },
-  "after_posting": {
-    "message": "после публикации",
-    "description": "after_posting"
+  "scanning": {
+    "message": "Сканирование…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Сжатие…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Ожидание…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Закрыть",
+    "description": "close"
   }
 }

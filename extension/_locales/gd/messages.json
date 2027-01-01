@@ -23,14 +23,6 @@
     "message": "Dh'fhàillig.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Luchdaich sìos",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Luchdachadh sìos luath",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "beachdan",
     "description": "comments"
@@ -51,10 +43,6 @@
     "message": "faidhlichean",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "Àireamh de bheachdan air a’ phost seo",
-    "description": "commentsTooltip"
-  },
   "download_interrupted": {
     "message": "Chaidh stad a chur air an luchdachadh sìos.",
     "description": "downloadInterrupted"
@@ -70,10 +58,6 @@
   "comm_error": {
     "message": "Mearachd conaltraidh.",
     "description": "commError"
-  },
-  "edited_tooltip": {
-    "message": "Làithean eadar foillseachadh agus an deasachadh mu dheireadh",
-    "description": "editedTooltip"
   },
   "comment_singular": {
     "message": "beachdan",
@@ -91,12 +75,24 @@
     "message": "Sguir à h-uile",
     "description": "cancelAll"
   },
-  "modified": {
-    "message": "Air atharrachadh",
-    "description": "modified"
+  "download_topic": {
+    "message": "Luchdaich a-nuas an cuspair",
+    "description": "downloadTopic"
   },
-  "after_posting": {
-    "message": "an dèidh foillseachadh",
-    "description": "after_posting"
+  "scanning": {
+    "message": "Ga sganadh…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Ga dhùmhlachadh…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "A' feitheamh…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Dùin",
+    "description": "close"
   }
 }

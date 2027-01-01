@@ -23,14 +23,6 @@
     "message": "Ebaõnnestus.",
     "description": "failed"
   },
-  "aria_download": {
-    "message": "Laadi alla",
-    "description": "ariaDownload"
-  },
-  "title_quick": {
-    "message": "Kiire allalaadimine",
-    "description": "titleQuick"
-  },
   "comments": {
     "message": "kommentaari",
     "description": "comments"
@@ -51,10 +43,6 @@
     "message": "failid",
     "description": "files"
   },
-  "comments_tooltip": {
-    "message": "Kommentaaride arv selles postituses",
-    "description": "commentsTooltip"
-  },
   "download_interrupted": {
     "message": "Allalaadimine katkestati.",
     "description": "downloadInterrupted"
@@ -70,10 +58,6 @@
   "comm_error": {
     "message": "Sideviga.",
     "description": "commError"
-  },
-  "edited_tooltip": {
-    "message": "Päevad postitamise ja viimase muutmise vahel",
-    "description": "editedTooltip"
   },
   "comment_singular": {
     "message": "kommentaari",
@@ -91,12 +75,24 @@
     "message": "Tühista kõik",
     "description": "cancelAll"
   },
-  "modified": {
-    "message": "Muudetud",
-    "description": "modified"
+  "download_topic": {
+    "message": "Laadi teema alla",
+    "description": "downloadTopic"
   },
-  "after_posting": {
-    "message": "pärast postitamist",
-    "description": "after_posting"
+  "scanning": {
+    "message": "Skannimine…",
+    "description": "scanning"
+  },
+  "zipping": {
+    "message": "Pakkimine…",
+    "description": "zipping"
+  },
+  "waiting": {
+    "message": "Ootel…",
+    "description": "waiting"
+  },
+  "close": {
+    "message": "Sule",
+    "description": "close"
   }
 }
