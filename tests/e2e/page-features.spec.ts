@@ -332,6 +332,8 @@ test('on a phone a row keeps its title', async () => {
   await page.setViewportSize({ width: 390, height: 800 });
   await expect(marks(page, 'r2')).toHaveCount(1);
   await shot(page, 'classwork-phone');
+  // The tags lie over the end of the date, which must not show between them.
+  await expect(page.locator('[data-stream-item-id="r2"] .cqd-marks')).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
   for (const id of ['r1', 'r2', 'r5', 'r6']) {
     const title = (await page.locator(`[data-stream-item-id="${id}"] .Vu2fZd`).first().boundingBox())!;
     expect(title.width, id).toBeGreaterThan(60);
@@ -423,6 +425,27 @@ test('a photo opens large under a resting mouse, through a click layer', async (
   await page.close();
 });
 
+test('a photo opens large under a finger that holds, and the next touch closes it', async () => {
+  const page = await open(STREAM_URL, stream());
+  const photo = (await page.locator('[data-stream-item-id="s1"] img').boundingBox())!;
+  const session = await context.newCDPSession(page);
+  const touch = (type: 'touchStart' | 'touchEnd') => session.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchStart' ? [{ x: photo.x + 20, y: photo.y + 20 }] : [] });
+  const card = page.locator('.cqd-photo.cqd-open');
+  await touch('touchStart');
+  await touch('touchEnd');
+  await page.waitForTimeout(600);
+  await expect(card).toHaveCount(0);
+  await touch('touchStart');
+  await expect(card).toBeVisible();
+  await touch('touchEnd');
+  await page.waitForTimeout(300);
+  await expect(card).toBeVisible();
+  await touch('touchStart');
+  await touch('touchEnd');
+  await expect(card).toHaveCount(0);
+  await page.close();
+});
+
 for (const dir of ['ltr', 'rtl']) {
   test(`one button under "Upcoming" collects every file of the class (${dir})`, async () => {
     const page = await open(STREAM_URL, stream(dir), { copyrightReminderAcknowledged: true });
@@ -489,4 +512,51 @@ test('the settings and the popup hold the theme choice', async () => {
   await popup.waitForTimeout(400);
   await shot(popup, 'popup');
   await Promise.all([page.close(), options.close(), popup.close()]);
+});
+
+test('"Download all" beside the topic filter saves Classwork, and fits a phone', async () => {
+  // The boxes of the real page: a row, a box with a fixed width, and two boxes around the list box.
+  const filter = '<div style="display:flex;justify-content:space-between;flex-wrap:wrap"><div style="display:flex;width:335px;max-width:100%"><div style="display:flex;flex:1"><div style="display:flex;flex:1"><div id="filter" role="combobox" aria-haspopup="listbox" tabindex="0" style="display:flex;align-items:center;width:100%;height:56px;box-sizing:border-box;border:1px solid #777"><span hidden>Topic filter</span><span>All topics</span></div></div></div></div><button>Collapse all</button></div>';
+  const page = await open(CLASSWORK_URL, CLASSWORK.replace(/(<main[^>]*>)/, `$1${filter}`), { copyrightReminderAcknowledged: true });
+  const button = page.locator('#cqd-work-download');
+  await expect(button).toContainText('Download all');
+  const place = async (): Promise<[filter: number, button: number, end: number, middles: number]> => {
+    const [box, own] = [(await page.locator('#filter').boundingBox())!, (await button.boundingBox())!];
+    return [box.x + box.width, own.x, own.x + own.width, Math.abs(box.y + box.height / 2 - own.y - own.height / 2)];
+  };
+  let [filterEnd, start, end, offset] = await place();
+  expect(start).toBeGreaterThanOrEqual(filterEnd);
+  expect(offset).toBeLessThan(2);
+  await page.setViewportSize({ width: 390, height: 800 });
+  [filterEnd, start, end, offset] = await place();
+  expect(start).toBeGreaterThanOrEqual(filterEnd);
+  expect(end).toBeLessThanOrEqual(390);
+  expect(offset).toBeLessThan(2);
+  expect(Math.round((await button.boundingBox())!.height)).toBeGreaterThanOrEqual(44);
+  await shot(page, 'classwork-filter-phone');
+  await page.setViewportSize({ width: 1200, height: 900 });
+  await button.click();
+  // Classwork only: kappa, lambda and alpha. The Stream has three more.
+  await expect(button).toContainText('/ 3', { timeout: 20_000 });
+  await expect(page.locator('.cqd-run-panel-title')).toHaveText('Biology Spring');
+  await button.click();
+  await expect(button).toHaveAttribute('data-state', 'cancelled');
+  await page.close();
+});
+
+test('the popup speaks the language of Classroom, and turns for a right-to-left one', async () => {
+  const worker = context.serviceWorkers()[0]!;
+  const speak = (lang: string) => worker.evaluate((tag) => chrome.storage.local.set({ cqd_language_state: { mode: 'auto', detectedLang: tag, cachedPageLang: tag } }), lang);
+  const popup = await context.newPage();
+  await popup.setViewportSize({ width: 360, height: 600 });
+  for (const [lang, dir] of [['ar', 'rtl'], ['de', 'ltr'], ['en', 'ltr']] as const) {
+    await speak(lang);
+    await popup.goto(worker.url().replace(/background\.js$/, 'popup.html'));
+    await expect(popup.locator('html')).toHaveAttribute('lang', lang);
+    await expect(popup.locator('html')).toHaveAttribute('dir', dir);
+    await expect(popup.locator('.cqd-fold h2')).toHaveText({ ar: 'السجلّ', de: 'Verlauf', en: 'History' }[lang]);
+    expect(await popup.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+    await shot(popup, `popup-${lang}`);
+  }
+  await popup.close();
 });

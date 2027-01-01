@@ -4,7 +4,7 @@ This is the main engineering changelog for Classroom Quick Downloader.
 It focuses on meaningful product, reliability, security, and architecture changes instead of raw commit history.
 
 ## Versioning Notes
-- Current extension release line: `1.9.34`
+- Current extension release line: `1.9.35`
 - `1.9.25` and `1.9.26` describe parts of the 1.9.24 build in smaller steps. The stores got 1.9.24 and then 1.9.27.
 - The `1.8.0`→`1.8.7` ladder below materializes the post-1.8.0 work as 0.0.1 steps anchored to commit dates; the `1.5.6`→`1.8.0` ladder remains the internal history of the 1.5→1.8 line: every point version is anchored to the commit record and file-change dates of its window; patches never reach `.10` — the next minor takes over (`1.6.9` → `1.7.0`, `1.7.9` → `1.8.0`, `1.8.9` → `1.9.0` when the Free-completion milestone ships)
 - Planned next engine milestone: post-1.6 acquisition strategy wiring (API download tier behind the consent gate)
@@ -12,6 +12,24 @@ It focuses on meaningful product, reliability, security, and architecture change
 - The versions before `1.0.0` are in one list at the end, and not in the changelog for users
 
 ## [Unreleased]
+
+## [1.9.35] - 2027-01-01
+
+### Added
+- The popup and the level names are in 133 languages (`extension/public/popup-words`, one file each). The popup follows the language of Classroom, then the one of the browser. Only one file loads, and the page buttons do not carry these texts.
+- "Download all" beside the topic filter of Classwork (`src/v2/render/page/work-download.ts`): all of Classwork without the Stream, or the topic that the filter shows.
+- "All settings" in the popup settings opens the options page.
+- On a touch screen, a profile photo opens large while and after a finger holds it. The next touch closes it, and a short tap stays Google's own.
+- The approved popup prototype is in `website/prototypes/popup-chalkboard`, with its build.
+- `tools/check-popup-words.mjs` and its test: a language with a missing text, a wrong placeholder or an English sentence fails.
+- For Arabic, Hebrew and other right-to-left languages the whole popup turns, with the chalkboard.
+
+### Changed
+- The chalk font has the accents of western Europe. A text with other letters uses one plain font, and does not mix two.
+- Times such as "Yesterday" and "3 days" come from `Intl`, which knows the plurals of each language.
+
+### Fixed
+- On a phone, the end of the due date showed between the tags of a Classwork row. It fades out before them now.
 
 ## [1.9.34] - 2026-12-31
 

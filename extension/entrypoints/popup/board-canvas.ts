@@ -6,12 +6,15 @@
  */
 import { formatMilestoneCount } from '../../src/history/download-stats';
 import { boardInfo } from './board-info';
+import { isRtl, say } from './words';
 
 const W = 316;
 const H = 156;
 const WHITE = '#f7f9f3';
 const YELLOW = '#ffdf76';
-const FONT = '"Cabin Sketch", "Chalkboard SE", "Segoe Print", cursive';
+const PLAIN_FONT = '"Chalkboard SE", "Segoe Print", "Comic Sans MS", system-ui, sans-serif';
+/** One text, one font: a word that mixes two looks broken. The chalk font has these letters only. */
+const fontFor = (text: string): string => (/^[\u0020-\u00ff‘’“”–—…•]*$/.test(text) ? `"Cabin Sketch", ${PLAIN_FONT}` : PLAIN_FONT);
 const BAR = { x: 14, y: 101, w: 288, h: 15 };
 const RING = { x: 58, y: 50 };
 const TURN = Math.PI * 2;
@@ -52,6 +55,8 @@ export interface BoardTools {
 
 export class Board {
   private readonly scale = Math.max(2, window.devicePixelRatio || 1);
+  /** For Arabic and Hebrew the drawing is a mirror image, and only the letters are not. */
+  private readonly isMirrored = isRtl();
   private readonly view: Ctx;
   private readonly ink: Ctx;
   private readonly smear: Ctx;
@@ -172,18 +177,18 @@ export class Board {
       ctx.textAlign = 'center';
       const size = fit(ctx, text, text.length > 1 ? 52 : 64, 66);
       ctx.fillStyle = WHITE;
-      ctx.fillText(text, RING.x, RING.y + (size.actualBoundingBoxAscent - size.actualBoundingBoxDescent) / 2);
+      this.letter(ctx, text, RING.x, RING.y + (size.actualBoundingBoxAscent - size.actualBoundingBoxDescent) / 2);
     });
     add({ kind: 'text', ms: 240, x: 112, y: 14, w: 110, h: 50 }, (ctx) => {
       ctx.fillStyle = WHITE;
-      fit(ctx, 'Level', info.name ? 19 : 34, 190);
-      ctx.fillText('Level', 114, info.name ? 35 : 61);
+      fit(ctx, say('level'), info.name ? 19 : 34, 190);
+      this.letter(ctx, say('level'), 114, info.name ? 35 : 61);
     });
     if (info.name) {
       add({ kind: 'text', ms: 150 + info.name.length * 42, x: 112, y: 36, w: 196, h: 42 }, (ctx) => {
         ctx.fillStyle = YELLOW;
         fit(ctx, info.name, 30, 190);
-        ctx.fillText(info.name, 114, 68);
+        this.letter(ctx, info.name, 114, 68);
       });
     }
     const { x, y, w, h } = BAR;
@@ -211,21 +216,41 @@ export class Board {
       ctx.fillStyle = WHITE;
       ctx.textAlign = 'center';
       fit(ctx, info.line, 16, info.to === null ? 280 : 186);
-      ctx.fillText(info.line, W / 2, 137);
+      this.letter(ctx, info.line, W / 2, 137);
       if (info.to === null) return;
-      ctx.font = `700 14px ${FONT}`;
+      ctx.font = `700 14px ${fontFor('')}`;
       ctx.textAlign = 'left';
-      ctx.fillText(formatMilestoneCount(info.from), x, 137);
+      this.letter(ctx, formatMilestoneCount(info.from), x, 137);
       ctx.textAlign = 'right';
-      ctx.fillText(formatMilestoneCount(info.to), x + w, 137);
+      this.letter(ctx, formatMilestoneCount(info.to), x + w, 137);
     });
     return parts;
+  }
+
+  /** Writes at a place of the drawing. In a mirror image the letters turn back. */
+  private letter(ctx: Ctx, text: string, x: number, y: number): void {
+    ctx.save();
+    ctx.direction = this.isMirrored ? 'rtl' : 'ltr';
+    if (this.isMirrored) {
+      ctx.translate(2 * x, 0);
+      ctx.scale(-1, 1);
+      if (ctx.textAlign !== 'center') ctx.textAlign = ctx.textAlign === 'right' ? 'left' : 'right';
+    }
+    ctx.fillText(text, x, y);
+    ctx.restore();
+  }
+
+  /** Puts the eraser or the chalk where the drawing needs it. */
+  private place(tool: HTMLElement, x: number, y: number, turn: number): void {
+    const side = this.isMirrored ? -1 : 1;
+    tool.style.transform = `translate(${this.isMirrored ? W - x : x}px, ${y}px) rotate(${side * turn}rad)`;
   }
 
   private paint(): void {
     const ctx = this.view;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+    if (this.isMirrored) ctx.setTransform(-1, 0, 0, 1, ctx.canvas.width, 0);
     for (const layer of [this.haze, this.smear.canvas, this.ink.canvas]) ctx.drawImage(layer, 0, 0);
     ctx.scale(this.scale, this.scale);
     for (const { x, y, r, a, color } of this.dust) {
@@ -312,7 +337,7 @@ export class Board {
         [x, y] = [nx, ny];
       }
       if (part < 0.7 && Math.random() < 0.8) this.puff(x + random(34, -34), y + 20, 2, WHITE, 0.7);
-      eraser.style.transform = `translate(${x}px, ${y}px) rotate(${tilt}rad)`;
+      this.place(eraser, x, y, tilt);
     });
     eraser.style.visibility = 'hidden';
     return isMine;
@@ -357,7 +382,7 @@ export class Board {
         this.smear.globalAlpha = 0.03;
         this.smear.fillRect(0, 0, W, H);
         this.smear.restore();
-        stick.style.transform = `translate(${x}px, ${y}px) rotate(${-24 + Math.sin(done * 20) * 4}deg)`;
+        this.place(stick, x, y, ((-24 + Math.sin(done * 20) * 4) * Math.PI) / 180);
         if (Math.random() < 0.5) this.puff(x, y + 2, 1, part.kind === 'hatch' ? YELLOW : WHITE, 0.5);
       });
       if (!isMine) return false;
@@ -445,7 +470,7 @@ function stroke(ctx: Ctx, points: readonly Point[], width: number, color: string
 /** Sets the largest font up to `size` in which the text is not wider than `max`. */
 function fit(ctx: Ctx, text: string, size: number, max: number): TextMetrics {
   for (let px = size; ; px -= 1) {
-    ctx.font = `700 ${px}px ${FONT}`;
+    ctx.font = `700 ${px}px ${fontFor(text)}`;
     const metrics = ctx.measureText(text);
     if (metrics.width <= max || px <= 9) return metrics;
   }

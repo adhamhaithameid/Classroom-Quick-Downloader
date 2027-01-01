@@ -1,7 +1,7 @@
 // filepath: extension/entrypoints/popup/board-info.ts
 /** What the chalkboard says for a number of files. No canvas here. */
 import { formatMilestoneCount, levelFor, MILESTONE_LADDER } from '../../src/history/download-stats';
-import { levelName } from '../../src/history/level-names';
+import { levelName, say } from './words';
 
 export interface BoardInfo {
   level: number;
@@ -19,8 +19,8 @@ export function boardInfo(count: number): BoardInfo {
   const from = level > 0 ? MILESTONE_LADDER[level - 1]! : 0;
   const to = MILESTONE_LADDER[level] ?? null;
   const left = to === null ? 0 : to - count;
-  let line = 'Every level reached';
-  if (level === 0) line = 'Download your first file';
-  else if (to !== null) line = `${formatMilestoneCount(left)} ${left === 1 ? 'file' : 'files'} to Level ${level + 1}`;
+  let line = say('allLevels');
+  if (level === 0) line = say('firstFile');
+  else if (to !== null) line = left === 1 ? say('fileToLevel', { level: level + 1 }) : say('filesToLevel', { count: formatMilestoneCount(left), level: level + 1 });
   return { level, name: levelName(level), from, to, part: to === null ? 1 : (count - from) / (to - from), line };
 }

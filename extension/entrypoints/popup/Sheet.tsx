@@ -2,6 +2,7 @@
 /** A page of the popup that slides over the main one. The bar at the top stays. */
 import { useEffect, useRef, type ReactNode } from 'react';
 import { Icon } from './icons';
+import { say } from './words';
 
 interface SheetProps {
   id: string;
@@ -28,7 +29,7 @@ export function Sheet({ id, title, isOpen, from, onClose, note, children }: Shee
   return (
     <section id={id} className="cqd-sheet" data-from={from} data-open={isOpen} inert={!isOpen} aria-label={title}>
       <div className="cqd-sheet-head">
-        <button type="button" className="cqd-round" ref={back} aria-label="Go back" onClick={onClose}>
+        <button type="button" className="cqd-round" ref={back} aria-label={say('back')} onClick={onClose}>
           <Icon name={from === 'side' ? 'back' : 'down'} />
         </button>
         <h2>{title}</h2>

@@ -4,11 +4,12 @@
  * reader, so the same words stand in a hidden line.
  */
 import { useEffect, useRef, useState } from 'react';
-import { formatMilestoneCount, loadDownloadStats, watchDownloadStats } from '../../src/history/download-stats';
+import { loadDownloadStats, watchDownloadStats } from '../../src/history/download-stats';
 import { celebrationUsesConfetti as allowsMotion } from '../../src/celebration/confetti';
 import { Board } from './board-canvas';
 import { boardInfo } from './board-info';
 import { useLevelUp } from './use-level-up';
+import { say } from './words';
 
 export function LevelBoard({ isCalm }: { isCalm: boolean }) {
   const [count, setCount] = useState<number | null>(null);
@@ -56,7 +57,7 @@ export function LevelBoard({ isCalm }: { isCalm: boolean }) {
 
   const info = boardInfo(count ?? 0);
   return (
-    <section className="cqd-board" aria-label="Level">
+    <section className="cqd-board" aria-label={say('level')}>
       <div className="cqd-slate" aria-hidden="true">
         <canvas ref={canvas} />
         <div className="cqd-stick" ref={stick} />
@@ -64,11 +65,11 @@ export function LevelBoard({ isCalm }: { isCalm: boolean }) {
       </div>
       {count !== null && (
         <p className="cqd-sr cqd-board-text">
-          Level {info.level}{info.name && `, ${info.name}`}. {info.line}.
+          {say('level')} {info.level}{info.name && `, ${info.name}`}. {info.line}.
         </p>
       )}
       <p className="cqd-sr cqd-level-news" role="status">
-        {won !== null && `Level ${boardInfo(won).level} reached: ${boardInfo(won).name}, ${formatMilestoneCount(won)} ${won === 1 ? 'file' : 'files'}`}
+        {won !== null && say('levelReached', { level: boardInfo(won).level, name: boardInfo(won).name })}
       </p>
     </section>
   );

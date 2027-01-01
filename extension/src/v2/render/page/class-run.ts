@@ -19,8 +19,9 @@ export type RunStep = 'waiting' | 'scanning' | 'downloading' | 'zipping' | 'save
 
 export interface Target {
   where: ClassPath;
-  /** Without a topic: Classwork and the Stream. */
+  /** Without a topic: Classwork and the Stream, or Classwork only. */
   topic?: { id: string; name: string; /** All its posts, when they are known already. */ posts?: ReadPost[] };
+  isWorkOnly?: boolean;
   /** The name of the zip. */
   title: string;
 }
@@ -48,7 +49,9 @@ const listeners = new Set<() => void>();
 
 export const isEnded = (run: Run): boolean => ENDED.has(run.step);
 export const allRuns = (): readonly Run[] => runs;
-export const runFor = (classId: string, topicId?: string): Run | undefined => runs.find((run) => run.where.id === classId && run.topic?.id === topicId);
+/** What a target covers: the number of a topic, all of Classwork, or (undefined) the whole class. */
+export const scopeOf = ({ topic, isWorkOnly }: Target): string | undefined => topic?.id ?? (isWorkOnly ? 'work' : undefined);
+export const runFor = (classId: string, scope?: string): Run | undefined => runs.find((run) => run.where.id === classId && scopeOf(run) === scope);
 
 export function onRunChange(listener: () => void): () => void {
   listeners.add(listener);
@@ -81,7 +84,7 @@ export function addRun(target: Target): void {
     listening = true;
     chrome.runtime.onMessage.addListener(onProgress);
   }
-  const old = runFor(target.where.id, target.topic?.id);
+  const old = runFor(target.where.id, scopeOf(target));
   if (old && !isEnded(old)) return;
   if (old) runs.splice(runs.indexOf(old), 1);
   runs.push({ ...target, id: crypto.randomUUID(), step: 'waiting', found: 0, files: [], marks: '', done: 0, failed: 0, stop: new AbortController() });
@@ -139,10 +142,12 @@ async function readClass(run: Run): Promise<ReadPost[]> {
         count();
       },
     }),
-    readStream(streamUrl(where), stop.signal, (files) => {
-      counts.stream = files;
-      count();
-    }),
+    run.isWorkOnly
+      ? []
+      : readStream(streamUrl(where), stop.signal, (files) => {
+          counts.stream = files;
+          count();
+        }),
   ]);
   return [...known, ...work.posts, ...stream, ...unreadAsFiles(work.unread, where)];
 }

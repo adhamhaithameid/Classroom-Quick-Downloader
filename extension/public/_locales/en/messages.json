@@ -107,18 +107,6 @@
     "message": "Cancel All",
     "description": "cancelAll"
   },
-  "popup_extension_settings": {
-    "message": "Extension Settings",
-    "description": "popupExtensionSettings"
-  },
-  "popup_settings_section_general": {
-    "message": "General",
-    "description": "popupSettingsSectionGeneral"
-  },
-  "popup_settings_section_flags": {
-    "message": "Flags",
-    "description": "popupSettingsSectionFlags"
-  },
   "popup_use_containers": {
     "message": "Use Firefox container accounts",
     "description": "popupUseContainers"

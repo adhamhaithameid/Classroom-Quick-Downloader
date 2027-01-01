@@ -13,13 +13,13 @@ import { deriveExtensionStatus, popupCoreReducer, POPUP_CORE_INITIAL } from '../
 import { loadSettings, saveSetting, watchSettings, type BooleanSettingsKey, type ClassroomTheme } from '../../src/ui/settings/store';
 import { History } from './History';
 import { ask, useChangelog, useHistory, useQueue, useTotals } from './hooks';
-import { popupMessage } from './i18n';
 import { GitHubIcon, Icon } from './icons';
 import { LevelBoard } from './LevelBoard';
 import { AUTHOR_URL, CLASSROOM_URL, COFFEE_URL, REPORT_URL, REPOSITORY_URL, WEBSITE_URL } from './links';
 import { ChangelogPage, PrivacyPage, SettingsPage, SharePage } from './pages';
 import { QueueCard } from './QueueCard';
 import { Sheet } from './Sheet';
+import { say } from './words';
 
 type Page = 'settings' | 'changelog' | 'privacy' | 'share';
 
@@ -107,24 +107,27 @@ export default function App() {
   const isCalm = settings?.reducedMotionPreferred ?? false;
   const classes = ['cqd-app', isDark && 'cqd-dark', isOff && 'cqd-off', isCalm && 'cqd-reduce-motion'].filter(Boolean).join(' ');
 
+  // The name is a link, at the place that the language gives it.
+  const [beforeName, afterName] = say('builtBy').split('{name}');
+
   return (
     <div className={classes}>
       <header className="cqd-header">
-        <a className="cqd-logo" href={WEBSITE_URL} target="_blank" rel="noreferrer" aria-label="Open the website">
+        <a className="cqd-logo" href={WEBSITE_URL} target="_blank" rel="noreferrer" aria-label={say('openWebsite')}>
           <img src={status === 'off-site' || isOff ? grayLogo : logo} alt="" />
         </a>
         <div className="cqd-brand">
           <h1>Classroom Quick Downloader</h1>
           <p>
             <i className="cqd-dot" data-on={status === 'enabled'} />
-            <button type="button" className={`cqd-brand-version ${newClasses}`} aria-label={`Version ${version} - View changelog`} onClick={() => open('changelog')}>v{version}</button>
-            {isOff ? ' · Off' : status === 'off-site' && ' · Not on Classroom'}
+            <button type="button" className={`cqd-brand-version ${newClasses}`} aria-label={say('viewChangelog', { version })} onClick={() => open('changelog')}>v{version}</button>
+            {isOff ? ` · ${say('off')}` : status === 'off-site' && ` · ${say('notOnClassroom')}`}
           </p>
         </div>
-        <button type="button" className="cqd-round" aria-label="Dark theme" aria-pressed={isDark} disabled={!settings} onClick={() => pickTheme(isDark ? 'light' : 'dark')}>
+        <button type="button" className="cqd-round" aria-label={say('darkTheme')} aria-pressed={isDark} disabled={!settings} onClick={() => pickTheme(isDark ? 'light' : 'dark')}>
           <span className="cqd-coin"><Icon name="sun" /><Icon name="moon" /></span>
         </button>
-        <button type="button" className="cqd-round" aria-label={popupMessage('popupExtensionSettings')} aria-expanded={pages.includes('settings')} aria-controls="cqd-settings" onClick={() => open('settings')}>
+        <button type="button" className="cqd-round" aria-label={say('settings')} aria-expanded={pages.includes('settings')} aria-controls="cqd-settings" onClick={() => open('settings')}>
           <Icon name="settings" />
         </button>
       </header>
@@ -134,13 +137,13 @@ export default function App() {
           <LevelBoard isCalm={isCalm} />
           {isOff ? (
             <div className="cqd-card cqd-notice">
-              <p><b>The extension is off</b> Classroom shows no download buttons.</p>
-              <button type="button" onClick={() => toggle('extensionEnabled')}>Turn on</button>
+              <p><b>{say('offTitle')}</b> {say('offText')}</p>
+              <button type="button" onClick={() => toggle('extensionEnabled')}>{say('turnOn')}</button>
             </div>
           ) : status === 'off-site' && (
             <div className="cqd-card cqd-notice">
-              <p><b>Use it on Google Classroom</b> The download buttons show there.</p>
-              <a className="cqd-open-classroom" href={CLASSROOM_URL} target="_blank" rel="noreferrer" aria-label="Open Google Classroom">Open</a>
+              <p><b>{say('useTitle')}</b> {say('useText')}</p>
+              <a className="cqd-open-classroom" href={CLASSROOM_URL} target="_blank" rel="noreferrer" aria-label={say('openClassroom')}>{say('open')}</a>
             </div>
           )}
           <QueueCard queue={queue} />
@@ -149,22 +152,22 @@ export default function App() {
         <footer>
           <nav>
             <a className="cqd-button" href={REPOSITORY_URL} target="_blank" rel="noreferrer"><GitHubIcon />GitHub</a>
-            <a className="cqd-button cqd-coffee" href={COFFEE_URL} target="_blank" rel="noreferrer" aria-label="Buy me a coffee"><img src={coffeeLogo} alt="" /></a>
-            <button type="button" className="cqd-button" onClick={() => open('share')}><Icon name="share" />Share</button>
-            <a className="cqd-button" href={REPORT_URL} target="_blank" rel="noreferrer">Report a problem</a>
-            <button type="button" className="cqd-button" onClick={() => open('privacy')}>Privacy &amp; data</button>
+            <a className="cqd-button cqd-coffee" href={COFFEE_URL} target="_blank" rel="noreferrer" aria-label={say('coffee')}><img src={coffeeLogo} alt="" /></a>
+            <button type="button" className="cqd-button" onClick={() => open('share')}><Icon name="share" />{say('share')}</button>
+            <a className="cqd-button" href={REPORT_URL} target="_blank" rel="noreferrer">{say('report')}</a>
+            <button type="button" className="cqd-button" onClick={() => open('privacy')}>{say('privacy')}</button>
           </nav>
-          <p>Designed &amp; built by <a href={AUTHOR_URL} target="_blank" rel="noreferrer">Adham Haitham</a> · Not affiliated with Google.</p>
-          <p>Downloads belong to their owners. Follow your school&apos;s policies.</p>
+          <p>{beforeName}<a href={AUTHOR_URL} target="_blank" rel="noreferrer">Adham Haitham</a>{afterName} · {say('notAffiliated')}</p>
+          <p>{say('owners')}</p>
         </footer>
       </div>
 
-      <Sheet {...sheet('settings')} from="side" title={popupMessage('popupExtensionSettings')} note={`v${version}`}>
+      <Sheet {...sheet('settings')} from="side" title={say('settings')} note={`v${version}`}>
         <SettingsPage settings={settings} onToggle={toggle} onTheme={pickTheme} onChangelog={() => open('changelog')} />
       </Sheet>
-      <Sheet {...sheet('changelog')} from="side" title="Changelog"><ChangelogPage data={changelog} version={version} /></Sheet>
-      <Sheet {...sheet('privacy')} from="below" title="Where your files and data go"><PrivacyPage /></Sheet>
-      <Sheet {...sheet('share')} from="below" title="Share Extension"><SharePage /></Sheet>
+      <Sheet {...sheet('changelog')} from="side" title={say('changelog')}><ChangelogPage data={changelog} version={version} /></Sheet>
+      <Sheet {...sheet('privacy')} from="below" title={say('privacyTitle')}><PrivacyPage /></Sheet>
+      <Sheet {...sheet('share')} from="below" title={say('shareTitle')}><SharePage /></Sheet>
     </div>
   );
 }

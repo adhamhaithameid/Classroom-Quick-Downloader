@@ -5,7 +5,6 @@
  * milestone crossings detected in the same transaction, batch crossings
  * record only the highest rung, and a cleared pending never resurrects.
  */
-import { LEVEL_NAMES } from '../src/history/level-names';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   COUNTED_IDS_CAP,
@@ -57,12 +56,6 @@ describe('milestone ladder helpers', () => {
       1, 10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 7500, 10000, 25000, 50000, 75000,
       100000, 250000, 500000, 750000, 1000000,
     ]);
-  });
-
-  it('has one name for each level, and all fit on the board', () => {
-    expect(LEVEL_NAMES).toHaveLength(MILESTONE_LADDER.length);
-    expect(new Set(LEVEL_NAMES).size).toBe(LEVEL_NAMES.length);
-    expect(Math.max(...LEVEL_NAMES.map((name) => name.length))).toBeLessThanOrEqual(20);
   });
 
   it('nextMilestone walks upward and returns null past the final rung', () => {

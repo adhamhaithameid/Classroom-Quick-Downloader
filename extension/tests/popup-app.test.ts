@@ -8,6 +8,7 @@ import { Board } from '../entrypoints/popup/board-canvas';
 import { boardInfo } from '../entrypoints/popup/board-info';
 import { kindOf, sharesOf } from '../entrypoints/popup/file-types';
 import { ago, sizeOf, type HistoryRow } from '../entrypoints/popup/History';
+import { loadWords } from '../entrypoints/popup/words';
 import { CQD_STATS_CLAIM_CELEBRATION, createEmptyStats, DOWNLOAD_STATS_INTEGRITY_KEY, DOWNLOAD_STATS_KEY, type DownloadStats } from '../src/history/download-stats';
 import { recordChecksum } from '../src/history/history-store';
 
@@ -124,7 +125,7 @@ describe('the board', () => {
   it('tells a new level once, and only when the background gives it to this popup', async () => {
     store = { ...store, ...setStats(250, { milestonePending: 250 }) };
     await open();
-    expect(get('.cqd-level-news').textContent).toBe('Level 6 reached: Dedicated Student, 250 files');
+    expect(get('.cqd-level-news').textContent).toBe('Level 6 reached: Dedicated Student');
     await act(async () => write(setStats(250, { milestonePending: 250 })));
     expect(sent.filter(({ type }) => type === CQD_STATS_CLAIM_CELEBRATION)).toHaveLength(1);
   });
@@ -152,7 +153,7 @@ describe('the history', () => {
     expect(get<HTMLAnchorElement>('.cqd-file-note a').href).toBe(rows[1]!.url);
     await click(button('Try again: c.pdf'));
     expect(sent.at(-1)).toEqual({ type: 'CQD_HISTORY_REDOWNLOAD', url: rows[2]!.url });
-    await click(button('Download a.pdf again'));
+    await click(button('Download again: a.pdf'));
     expect(sent.at(-1)).toEqual({ type: 'CQD_HISTORY_REDOWNLOAD', url: rows[0]!.url });
   });
 
@@ -204,7 +205,7 @@ describe('the history', () => {
     expect([undefined, 0, 300, 88_000, 4_200_000, 3.1e9].map(sizeOf)).toEqual(['', '', '1 KB', '88 KB', '4.2 MB', '3.1 GB']);
     const now = new Date(2026, 11, 31, 15, 0).getTime();
     const before = (hours: number): string => ago(now - hours * 3_600_000, now);
-    expect([before(0), before(0.2), before(3), before(16), before(40), before(75)]).toEqual(['Now', '12 min', '3 h', 'Yesterday', '2 days', '3 days']);
+    expect([before(0), before(0.2), before(3), before(16), before(40), before(75)]).toEqual(['Now', '12 min', '3h', 'Yesterday', '2 days', '3 days']);
     expect(before(24 * 30)).toBe(new Date(now - 24 * 30 * 3_600_000).toLocaleDateString());
   });
 
@@ -250,13 +251,29 @@ describe('the bars and the pages', () => {
     expect(get('#cqd-settings').textContent).not.toMatch(/Download folder|usage stats|Diagnostics/);
   });
 
+  it('opens the changelog from the version', async () => {
+    await open();
+    await click(button('Version 1.9.27 - View changelog'));
+    expect(get('#cqd-changelog').dataset.open).toBe('true');
+  });
+
+  it('opens the options page for all settings', async () => {
+    const openOptionsPage = vi.fn(async () => undefined);
+    Object.assign(chrome.runtime, { openOptionsPage });
+    await open();
+    await click(button('Extension Settings'));
+    await click(button('All settings'));
+    expect(openOptionsPage).toHaveBeenCalledOnce();
+  });
+
   it('opens the changelog from the settings, and goes back step by step', async () => {
     await open();
     const isOpen = (id: string): boolean => get(`#cqd-${id}`).dataset.open === 'true';
     await click(button('Extension Settings'));
     await click(button('Changelog'));
     expect([isOpen('settings'), isOpen('changelog')]).toEqual([false, true]);
-    expect(get('#cqd-changelog article').textContent).toMatch(/^v1\.9\.27Current2026-12-26/);
+    const installed = [...container.querySelectorAll('#cqd-changelog article')].map((el) => el.textContent).filter((text) => text?.includes('Current'));
+    expect(installed).toEqual([expect.stringMatching(/^v1\.9\.27Current2026-12-26/)]);
     await act(async () => void document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true })));
     expect([isOpen('settings'), isOpen('changelog')]).toEqual([true, false]);
     await click(get('#cqd-settings .cqd-round'));
@@ -290,7 +307,7 @@ describe('the bars and the pages', () => {
     vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText } });
     await open();
     await click(button('Share'));
-    await click(button('Copy Firefox extension link'));
+    await click(button('Copy link: Firefox'));
     expect(writeText).toHaveBeenCalledWith('https://addons.mozilla.org/en-US/firefox/addon/classroom-quick-downloader/');
     expect(get('.cqd-copied').textContent).toContain('Copied!');
     await settle(2100);
@@ -322,6 +339,8 @@ describe('the drawing', () => {
   /** jsdom has no canvas: this one writes down what is drawn. */
   const texts: string[] = [];
   let erased = 0;
+  let mirrored = 0;
+  const directions = new Set<unknown>();
   const fakeContext = (canvas: HTMLCanvasElement): object =>
     new Proxy({ canvas } as Record<string, unknown>, {
       get: (known, key: string) => {
@@ -329,7 +348,8 @@ describe('the drawing', () => {
         if (key === 'measureText') return (text: string) => ({ width: text.length * 9, actualBoundingBoxAscent: 30, actualBoundingBoxDescent: 0 });
         if (key === 'createImageData') return () => ({ data: new Uint8ClampedArray(8) });
         if (key === 'createLinearGradient') return () => ({ addColorStop: () => undefined });
-        if (key === 'fillText') return (text: string) => void texts.push(text);
+        if (key === 'fillText') return (text: string) => (directions.add(known.direction), void texts.push(text));
+        if (key === 'setTransform') return (a: number) => void (mirrored += a === -1 ? 1 : 0);
         if (key === 'fillRect') return () => void (erased += 1);
         return () => undefined;
       },
@@ -339,7 +359,8 @@ describe('the drawing', () => {
 
   beforeEach(() => {
     root = createRoot(document.createElement('div'));
-    texts.length = erased = 0;
+    texts.length = erased = mirrored = 0;
+    directions.clear();
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (this: HTMLCanvasElement) {
       return fakeContext(this) as never;
     });
@@ -377,6 +398,29 @@ describe('the drawing', () => {
     await vi.advanceTimersByTimeAsync(9000);
     expect(isDone).toBe(true);
     expect(stick.style.visibility).toBe('hidden');
+  });
+
+  it('is a mirror image for a right-to-left language, and its letters are not', async () => {
+    const eraserAt = async (): Promise<number> => {
+      const { canvas, eraser, stick } = tools();
+      const board = Board.create({ canvas, eraser, stick })!;
+      void board.levelUp(249, 250);
+      await vi.advanceTimersByTimeAsync(1000);
+      board.stop();
+      return Number(/translate\((-?[\d.]+)px/.exec(eraser.style.transform)![1]);
+    };
+    const left = await eraserAt();
+    expect([mirrored, [...directions]]).toEqual([0, ['ltr']]);
+    directions.clear();
+    vi.stubGlobal('fetch', async () => ({ ok: true, json: async () => ({ level: 'المستوى' }) }));
+    await loadWords(['ar']);
+    const right = await eraserAt();
+    expect(texts).toContain('المستوى');
+    expect(mirrored).toBeGreaterThan(0);
+    expect([...directions]).toEqual(['rtl']);
+    // The hand starts at the other side. Its path shakes a little.
+    expect(Math.abs(left + right - 316)).toBeLessThan(30);
+    await loadWords(['en']);
   });
 
   it('stops when something else must be drawn', async () => {

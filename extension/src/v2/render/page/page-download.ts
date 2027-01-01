@@ -12,7 +12,7 @@ import { createDownloadButton, isCancelArmed } from '../../../ui/download-button
 import { isPageDark } from '../../../ui/theme';
 import { ensureCopyrightReminderAcknowledged } from '../copyright-reminder';
 import { classOf, type ClassPath } from './class-data';
-import { addRun, cancelRun, isEnded, onRunChange, runFor, showRun, type Target } from './class-run';
+import { addRun, cancelRun, isEnded, onRunChange, runFor, scopeOf, showRun, type Target } from './class-run';
 
 const BUTTON_ID = 'cqd-page-download';
 const STREAM = /\/c\/[^/]+\/?$/;
@@ -57,7 +57,7 @@ export async function onRunClick(event: MouseEvent, button: HTMLButtonElement, t
   event.stopPropagation();
   const wanted = target();
   if (!wanted) return;
-  const run = runFor(wanted.where.id, wanted.topic?.id);
+  const run = runFor(wanted.where.id, scopeOf(wanted));
   if (run && !isEnded(run)) {
     if (isCancelArmed(button)) cancelRun(run);
     return;
