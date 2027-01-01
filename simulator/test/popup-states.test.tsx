@@ -88,7 +88,7 @@ describe('simulator route A — real popup App', () => {
       },
       historyRows: historyRowsFixtureHelpers.firstSuccess(),
     });
-    expect(el.querySelector('.cqd-level-news')?.textContent).toBe('Level 1 reached: First Day, 1 file');
+    expect(el.querySelector('.cqd-level-news')?.textContent).toBe('Level 1 reached: First Day');
     // The first download shows up in the history list.
     expect(el.querySelector('.cqd-files')?.textContent).toContain('syllabus.pdf');
   });
