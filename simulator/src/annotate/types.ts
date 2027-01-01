@@ -6,7 +6,7 @@
  * deterministic Markdown that a fixing agent can act on.
  */
 
-export type SimRouteKind = 'popup' | 'classroom' | 'options' | 'map';
+export type SimRouteKind = 'popup' | 'classroom' | 'map';
 
 /** Element capture: everything a fixing agent needs to re-locate the spot. */
 export interface ElementTarget {

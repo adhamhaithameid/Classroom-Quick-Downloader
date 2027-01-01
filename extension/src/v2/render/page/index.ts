@@ -6,6 +6,7 @@
  */
 import { getPageDomPort } from '../../../adapters/dom/mutation-observer-dom-port';
 import { loadSettings, watchSettings, type Settings } from '../../../ui/settings/store';
+import { HIDE_FILE_BUTTONS, HIDE_POST_BUTTONS } from '../../../ui/download-button/button';
 import { stopClassData, syncClassData } from './class-data';
 import { closePicker } from './file-picker';
 import { syncPageButton } from './page-download';
@@ -29,9 +30,12 @@ export async function installPageFeatures(): Promise<() => void> {
     timer = null;
     const on = settings.extensionEnabled;
     if (!on) closePicker();
+    const root = document.documentElement;
+    root.toggleAttribute(HIDE_FILE_BUTTONS, on && !settings.fileButtonsEnabled);
+    root.toggleAttribute(HIDE_POST_BUTTONS, on && !settings.downloadAllEnabled);
     setPhotoZoom(on && settings.photoZoomEnabled);
     syncPageButton(on && settings.downloadAllEnabled);
-    syncTopicButtons(on && settings.downloadAllEnabled);
+    syncTopicButtons(on && settings.topicButtonsEnabled);
     syncWorkButton(on && settings.downloadAllEnabled);
     syncClassData(on && (settings.statusTagsEnabled || settings.downloadAllEnabled), soon);
     const ticking = markPosts({ due: on && settings.dueDatesEnabled, states: on && settings.statusTagsEnabled });
@@ -64,6 +68,8 @@ export async function installPageFeatures(): Promise<() => void> {
     stopPage();
     if (timer) clearTimeout(timer);
     if (clock) clearInterval(clock);
+    document.documentElement.removeAttribute(HIDE_FILE_BUTTONS);
+    document.documentElement.removeAttribute(HIDE_POST_BUTTONS);
     setPhotoZoom(false);
     syncPageButton(false);
     syncTopicButtons(false);

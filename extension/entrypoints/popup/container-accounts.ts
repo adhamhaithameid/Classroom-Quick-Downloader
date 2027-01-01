@@ -1,4 +1,4 @@
-// filepath: extension/entrypoints/options/ContainerAccountsRow.tsx
+// filepath: extension/entrypoints/popup/container-accounts.ts
 /**
  * "Use Firefox container accounts" (issue #1005). The new download engine
  * sends a container tab's cookieStoreId with each download, so the right
@@ -10,7 +10,6 @@
  * (download-engine/wire.ts), so no worker restart is needed after a grant.
  */
 import { useEffect, useState } from 'react';
-import { popupMessage } from '../popup/i18n';
 
 const COOKIES = { permissions: ['cookies'] };
 
@@ -46,7 +45,8 @@ function call(method: 'contains' | 'request' | 'remove'): Promise<boolean> {
   });
 }
 
-export function ContainerAccountsRow() {
+/** On or off, and a function that must run inside the click. */
+export function useContainerAccounts(): [boolean, () => void] {
   const [granted, setGranted] = useState(false);
 
   useEffect(() => {
@@ -67,28 +67,9 @@ export function ContainerAccountsRow() {
     };
   }, []);
 
-  const label = popupMessage('popupUseContainers');
-  const flip = (): void => {
+  const toggle = (): void => {
     // The request must start inside the click: no await before it.
     void (granted ? call('remove') : call('request')).then(() => call('contains')).then(setGranted);
   };
-
-  return (
-    <div className="cqd-options-row">
-      <div className="cqd-options-row-text">
-        <span className="cqd-options-label">{label}</span>
-        <span className="cqd-options-description">{popupMessage('popupUseContainersDescription')}</span>
-      </div>
-      <button
-        type="button"
-        role="switch"
-        aria-checked={granted}
-        aria-label={label}
-        className={`cqd-options-toggle ${granted ? 'on' : 'off'}`}
-        onClick={flip}
-      >
-        <span className="cqd-options-knob" />
-      </button>
-    </div>
-  );
+  return [granted, toggle];
 }

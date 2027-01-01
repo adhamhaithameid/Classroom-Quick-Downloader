@@ -47,10 +47,10 @@ interface ActiveDialog {
 
 let active: ActiveDialog | null = null;
 
-/** Flat-key read through the shared settings store (load normalizes). */
+/** False too when the user wants to see it before each class. */
 export async function isCopyrightReminderAcknowledged(): Promise<boolean> {
   const settings = await loadSettings();
-  return settings.copyrightReminderAcknowledged;
+  return settings.copyrightReminderAcknowledged && !settings.copyrightReminderEachTime;
 }
 
 /** The full gate: acknowledged → true without UI; otherwise show once. */

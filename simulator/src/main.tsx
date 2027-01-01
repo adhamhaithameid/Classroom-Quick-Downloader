@@ -6,7 +6,6 @@ import { getPopupState } from './fixtures/states';
 import { parseHash, type Route } from './hash';
 import { MapRoute } from './routes/MapRoute';
 import { ClassroomRoute } from './routes/ClassroomRoute';
-import { OptionsRoute } from './routes/OptionsRoute';
 import { PopupRoute } from './routes/PopupRoute';
 import './styles.css';
 
@@ -83,12 +82,6 @@ function Root() {
             >
               Classroom
             </a>
-            <a
-              href="#options=permissions"
-              aria-current={route.kind === 'options' ? 'page' : undefined}
-            >
-              Options
-            </a>
           </nav>
           <span className="sim-header-spacer" />
           <button type="button" onClick={() => setUserViewPersisted(true)}>
@@ -108,8 +101,6 @@ function Root() {
         <PopupRoute stateId={route.stateId} userView={userView} />
       ) : route.kind === 'classroom' ? (
         <ClassroomRoute pageId={route.pageId} params={route.params} userView={userView} />
-      ) : route.kind === 'options' ? (
-        <OptionsRoute stateId={route.stateId} userView={userView} />
       ) : (
         <MapRoute />
       )}

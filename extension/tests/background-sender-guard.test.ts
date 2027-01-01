@@ -30,16 +30,16 @@ describe('isExtensionPageSender', () => {
     runtime.getURL = (path = '') => `${BASE}${path}`;
   }
 
-  it('accepts the popup, options and diagnostics pages', () => {
+  it('accepts the popup and the page that packs a zip', () => {
     useRuntime();
-    for (const page of ['popup.html', 'options.html', 'diagnostics.html']) {
+    for (const page of ['popup.html', 'zip.html']) {
       expect(isExtensionPageSender({ id: 'guard-test-id', url: `${BASE}${page}` })).toBe(true);
     }
   });
 
   it('accepts an extension page opened in a tab', () => {
     useRuntime();
-    const sender = { id: 'guard-test-id', url: `${BASE}diagnostics.html`, tab: { id: 9 } };
+    const sender = { id: 'guard-test-id', url: `${BASE}popup.html`, tab: { id: 9 } };
     expect(isExtensionPageSender(sender as unknown as chrome.runtime.MessageSender)).toBe(true);
   });
 

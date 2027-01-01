@@ -22,18 +22,10 @@ import type { ResolvedTarget } from '../../contracts/download';
 import {
   buildDocsExportUrlFrom,
   buildDriveDownloadUrlFrom,
+  DOCS_EXPORT_FORMAT,
   normalizePath,
   toDownloadUrlFrom,
 } from './download-url';
-
-/** Export format the Docs endpoint serves, per native kind. */
-const EXPORT_EXT: Record<string, string> = {
-  // Quoted: the purity test reads a bare `document` as the DOM global.
-  'document': 'docx',
-  spreadsheets: 'xlsx',
-  presentation: 'pptx',
-  drawings: 'png',
-};
 
 /** Classroom "kind" words for native files → the Docs URL kind. */
 const KIND_TO_DOCS: Record<string, string> = {
@@ -84,7 +76,7 @@ function docsKindOf(url: string): { kind: string; id: string } | null {
   if (!parsed || parsed.hostname !== 'docs.google.com') return null;
   const path = normalizePath(parsed.pathname);
   const match = path.match(/^\/([a-z]+)\/d\/([^/]+)/);
-  if (!match || !EXPORT_EXT[match[1]!]) return null;
+  if (!match || !DOCS_EXPORT_FORMAT[match[1]!]) return null;
   return { kind: match[1]!, id: match[2]! };
 }
 
@@ -107,6 +99,11 @@ export function kindFromUrl(url: string): string {
   return resolveTarget(url).source === 'drive' ? 'drive-file' : 'other';
 }
 
+function exportOf(kind: string, id: string, asPdf = false): { baseUrl: string; expectedExt: string } {
+  const expectedExt = asPdf && kind !== 'drawings' ? 'pdf' : DOCS_EXPORT_FORMAT[kind]!;
+  return { baseUrl: buildDocsExportUrlFrom(kind, id, expectedExt)!, expectedExt };
+}
+
 /**
  * Resolve a page URL (plus what the page knows about the file) into the
  * engine's target. Never throws; an unparseable URL resolves as a direct
@@ -114,20 +111,15 @@ export function kindFromUrl(url: string): string {
  */
 export function resolveTarget(
   url: string,
-  hints: { ext?: string; kind?: string } = {},
+  /** `asPdf`: a Doc, Sheet or Slides file as PDF. A drawing stays a picture. */
+  hints: { ext?: string; kind?: string; asPdf?: boolean } = {},
 ): ResolvedTarget {
   const startAccount = accountFromUrl(url);
   const mapped = toDownloadUrlFrom(url, null);
 
   const docs = docsKindOf(mapped) ?? docsKindOf(url);
   if (docs) {
-    return {
-      source: 'docs',
-      fileId: docs.id,
-      baseUrl: buildDocsExportUrlFrom(docs.kind, docs.id) ?? mapped,
-      expectedExt: EXPORT_EXT[docs.kind],
-      startAccount,
-    };
+    return { source: 'docs', fileId: docs.id, ...exportOf(docs.kind, docs.id, hints.asPdf), startAccount };
   }
 
   const driveId = driveIdOf(mapped);
@@ -136,13 +128,7 @@ export function resolveTarget(
     // bytes: the byte endpoint has nothing to serve for it.
     const nativeKind = hints.kind ? KIND_TO_DOCS[hints.kind.toLowerCase()] : undefined;
     if (nativeKind) {
-      return {
-        source: 'docs',
-        fileId: driveId,
-        baseUrl: buildDocsExportUrlFrom(nativeKind, driveId) ?? buildDriveDownloadUrlFrom(driveId),
-        expectedExt: EXPORT_EXT[nativeKind],
-        startAccount,
-      };
+      return { source: 'docs', fileId: driveId, ...exportOf(nativeKind, driveId, hints.asPdf), startAccount };
     }
     return {
       source: 'drive',

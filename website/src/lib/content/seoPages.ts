@@ -873,7 +873,7 @@ export const seoPages = {
           'Files travel directly from Google\'s servers to your browser — they are never proxied through a CQD server.',
           'Operational reliability metrics are aggregate-only and designed to avoid personal profiling.',
           'When the extension itself fails, it reports the place in our code and the kind of error. The report holds no error text, page address, file name or class name.',
-          'You can turn all of this off with "Share anonymous usage stats" on the Options page.'
+          'You can turn all of this off with "Share anonymous usage stats" in the popup, under Settings, Privacy.'
         ]
       },
       {

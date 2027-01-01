@@ -3,23 +3,24 @@
  * POPUP: the level on a chalkboard, the history, and the bar at the bottom. The
  * owner approved this design as a prototype on 2026-12-31.
  */
-import { useEffect, useReducer, useState } from 'react';
+import { useEffect, useReducer, useRef, useState } from 'react';
 import '../../src/ui/stillwater.css';
 import './App.css';
 import logo from '../../assets/CQD.png';
 import grayLogo from '../../assets/CQD-gray.png';
 import coffeeLogo from '../../assets/bmc-logo.svg';
 import { deriveExtensionStatus, popupCoreReducer, POPUP_CORE_INITIAL } from '../../src/ui/popup/view-state';
-import { loadSettings, saveSetting, watchSettings, type BooleanSettingsKey, type ClassroomTheme } from '../../src/ui/settings/store';
+import { loadSettings, saveSetting, watchSettings, type BooleanSettingsKey, type SettingsKey } from '../../src/ui/settings/store';
 import { History } from './History';
 import { ask, useChangelog, useHistory, useQueue, useTotals } from './hooks';
 import { GitHubIcon, Icon } from './icons';
 import { LevelBoard } from './LevelBoard';
 import { AUTHOR_URL, CLASSROOM_URL, COFFEE_URL, REPORT_URL, REPOSITORY_URL, WEBSITE_URL } from './links';
-import { ChangelogPage, PrivacyPage, SettingsPage, SharePage } from './pages';
+import { ChangelogPage, PrivacyPage, SharePage } from './pages';
 import { QueueCard } from './QueueCard';
+import { SettingsPage } from './Settings';
 import { Sheet } from './Sheet';
-import { say } from './words';
+import { loadWords, popupLanguage, say } from './words';
 
 type Page = 'settings' | 'changelog' | 'privacy' | 'share';
 
@@ -54,7 +55,8 @@ export default function App() {
   const [{ settings, isClassroomTab }, dispatch] = useReducer(popupCoreReducer, POPUP_CORE_INITIAL);
   const [version] = useState(() => chrome.runtime?.getManifest?.()?.version ?? '');
   /** The pages on top of each other. The last one shows. */
-  const [pages, setPages] = useState<Page[]>([]);
+  const [pages, setPages] = useState<Page[]>(() => (location.hash === '#settings' ? ['settings'] : []));
+  const [language, setLanguage] = useState(popupLanguage);
   const [query, setQuery] = useState('');
   const [rows, clearHistory] = useHistory(query);
   const { total, shares } = useTotals();
@@ -71,6 +73,15 @@ export default function App() {
     return watchSettings((changed) => dispatch({ type: 'settings-synced', settings: changed }));
   }, []);
 
+  // The words of another language come from a file. Then the popup shows them at once.
+  const picked = settings?.language;
+  const shown = useRef(picked);
+  useEffect(() => {
+    const isNew = shown.current !== undefined && shown.current !== picked;
+    shown.current = picked;
+    if (isNew) void loadWords().then(() => setLanguage(popupLanguage()));
+  }, [picked]);
+
   useEffect(() => {
     const onKey = (event: KeyboardEvent): void => {
       if (event.key !== 'Escape' || pages.length === 0) return;
@@ -82,21 +93,16 @@ export default function App() {
     return () => document.removeEventListener('keydown', onKey);
   }, [pages]);
 
-  const toggle = (key: BooleanSettingsKey): void => {
+  const change = (key: SettingsKey, value: boolean | string): void => {
     if (!settings) return;
-    const next = !settings[key];
-    dispatch({ type: 'settings-patched', settings: { ...settings, [key]: next } });
-    void saveSetting(key, next);
-    if (key.endsWith('FlagEnabled')) tellPage(key, next);
+    dispatch({ type: 'settings-patched', settings: { ...settings, [key]: value } });
+    void saveSetting(key, value);
+    if (key.endsWith('FlagEnabled')) tellPage(key, value === true);
   };
-  const pickTheme = (theme: ClassroomTheme): void => {
-    if (!settings) return;
-    dispatch({ type: 'settings-patched', settings: { ...settings, classroomTheme: theme } });
-    void saveSetting('classroomTheme', theme);
-  };
+  const toggle = (key: BooleanSettingsKey): void => change(key, !settings?.[key]);
   const open = (page: Page): void => {
     if (page === 'changelog') markSeen();
-    setPages((now) => (now.at(-1) === page ? now.slice(0, -1) : page === 'changelog' && now.includes('settings') ? [...now, page] : [page]));
+    setPages((now) => (now.at(-1) === page ? now.slice(0, -1) : page !== 'settings' && now.includes('settings') ? [...now, page] : [page]));
   };
   const close = (): void => setPages((now) => now.slice(0, -1));
   const sheet = (id: Page) => ({ id: `cqd-${id}`, isOpen: pages.at(-1) === id, onClose: close });
@@ -124,7 +130,7 @@ export default function App() {
             {isOff ? ` · ${say('off')}` : status === 'off-site' && ` · ${say('notOnClassroom')}`}
           </p>
         </div>
-        <button type="button" className="cqd-round" aria-label={say('darkTheme')} aria-pressed={isDark} disabled={!settings} onClick={() => pickTheme(isDark ? 'light' : 'dark')}>
+        <button type="button" className="cqd-round" aria-label={say('darkTheme')} aria-pressed={isDark} disabled={!settings} onClick={() => change('classroomTheme', isDark ? 'light' : 'dark')}>
           <span className="cqd-coin"><Icon name="sun" /><Icon name="moon" /></span>
         </button>
         <button type="button" className="cqd-round" aria-label={say('settings')} aria-expanded={pages.includes('settings')} aria-controls="cqd-settings" onClick={() => open('settings')}>
@@ -134,7 +140,7 @@ export default function App() {
 
       <div className="cqd-body" inert={pages.length > 0}>
         <main>
-          <LevelBoard isCalm={isCalm} />
+          <LevelBoard key={language} isCalm={isCalm} celebrates={settings?.celebrationsEnabled ?? true} />
           {isOff ? (
             <div className="cqd-card cqd-notice">
               <p><b>{say('offTitle')}</b> {say('offText')}</p>
@@ -163,7 +169,7 @@ export default function App() {
       </div>
 
       <Sheet {...sheet('settings')} from="side" title={say('settings')} note={`v${version}`}>
-        <SettingsPage settings={settings} onToggle={toggle} onTheme={pickTheme} onChangelog={() => open('changelog')} />
+        <SettingsPage settings={settings} onToggle={toggle} onChange={change} onChangelog={() => open('changelog')} onPrivacy={() => open('privacy')} onClearHistory={clearHistory} />
       </Sheet>
       <Sheet {...sheet('changelog')} from="side" title={say('changelog')}><ChangelogPage data={changelog} version={version} /></Sheet>
       <Sheet {...sheet('privacy')} from="below" title={say('privacyTitle')}><PrivacyPage /></Sheet>

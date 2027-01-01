@@ -42,14 +42,32 @@ export type BooleanSettingsKey =
   // What the extension adds to the Classroom page (src/v2/render/page/).
   | 'photoZoomEnabled'
   | 'dueDatesEnabled'
-  | 'statusTagsEnabled';
+  | 'statusTagsEnabled'
+  | 'fileButtonsEnabled'
+  | 'topicButtonsEnabled'
+  | 'celebrationsEnabled'
+  | 'liveIconEnabled'
+  | 'historyEnabled'
+  // The zip of "View your work" gets a table with the grades.
+  | 'gradesFileEnabled'
+  // Shows the copyright dialog before each download of a class, not once.
+  | 'copyrightReminderEachTime';
 
 /**
  * 0h4d.3.1: the user's naming template ('' = off — files keep today's flat
  * names). String key, still FLAT in storage like every other setting; the
  * migration back-fills it from the default like the boolean keys.
  */
-export type StringSettingsKey = 'namingTemplate' | 'downloadFolder' | 'downloadEngine' | 'classroomTheme';
+export type StringSettingsKey =
+  | 'namingTemplate'
+  | 'downloadFolder'
+  | 'downloadEngine'
+  | 'classroomTheme'
+  // A tag such as 'ar', or '' for the language of Classroom.
+  | 'language'
+  | 'zipFolders'
+  | 'googleFileFormat'
+  | 'filesAtOnce';
 
 /**
  * Which download engine saves files: 'classic' (the original handler) or
@@ -63,10 +81,18 @@ export const DOWNLOAD_ENGINE_CHOICES: readonly DownloadEngineChoice[] = ['classi
 export type ClassroomTheme = 'light' | 'dark' | 'auto';
 export const CLASSROOM_THEMES: readonly ClassroomTheme[] = ['light', 'dark', 'auto'];
 
+/** The folders in a zip: topic and post, post, or none. */
+export const ZIP_FOLDERS = ['topic', 'post', 'none'] as const;
+export const GOOGLE_FILE_FORMATS = ['office', 'pdf'] as const;
+export const FILES_AT_ONCE = ['auto', '1', '2', '3', '5', '8'] as const;
+
 /** String settings with a fixed list of values. */
 const CHOICES: Partial<Record<SettingsKey, readonly string[]>> = {
   downloadEngine: DOWNLOAD_ENGINE_CHOICES,
   classroomTheme: CLASSROOM_THEMES,
+  zipFolders: ZIP_FOLDERS,
+  googleFileFormat: GOOGLE_FILE_FORMATS,
+  filesAtOnce: FILES_AT_ONCE,
 };
 
 export type SettingsKey = BooleanSettingsKey | StringSettingsKey;
@@ -86,8 +112,15 @@ export const BOOLEAN_SETTINGS_KEYS: readonly BooleanSettingsKey[] = [
   'photoZoomEnabled',
   'dueDatesEnabled',
   'statusTagsEnabled',
+  'fileButtonsEnabled',
+  'topicButtonsEnabled',
+  'celebrationsEnabled',
+  'liveIconEnabled',
+  'historyEnabled',
+  'gradesFileEnabled',
+  'copyrightReminderEachTime',
 ];
-export const STRING_SETTINGS_KEYS: readonly StringSettingsKey[] = ['namingTemplate', 'downloadFolder', 'downloadEngine', 'classroomTheme'];
+export const STRING_SETTINGS_KEYS: readonly StringSettingsKey[] = ['namingTemplate', 'downloadFolder', 'downloadEngine', 'classroomTheme', 'language', 'zipFolders', 'googleFileFormat', 'filesAtOnce'];
 export const SETTINGS_KEYS: readonly SettingsKey[] = [
   ...BOOLEAN_SETTINGS_KEYS,
   ...STRING_SETTINGS_KEYS,
@@ -110,13 +143,23 @@ export const DEFAULT_SETTINGS: Settings = {
   photoZoomEnabled: true,
   dueDatesEnabled: true,
   statusTagsEnabled: true,
-  // Template OFF by default: files keep today's flat names until the user
-  // picks one (Pro-gated in the options UI).
+  fileButtonsEnabled: true,
+  topicButtonsEnabled: true,
+  celebrationsEnabled: true,
+  liveIconEnabled: true,
+  historyEnabled: true,
+  gradesFileEnabled: false,
+  copyrightReminderEachTime: false,
+  // Template OFF by default: files keep today's flat names until the user picks one.
   namingTemplate: '',
   // #865: one folder inside Downloads for every file ('' = Downloads itself).
   downloadFolder: '',
   downloadEngine: 'classic',
   classroomTheme: 'light',
+  language: '',
+  zipFolders: 'topic',
+  googleFileFormat: 'office',
+  filesAtOnce: 'auto',
 };
 
 export const SETTINGS_SCHEMA_VERSION = 2;
@@ -130,12 +173,9 @@ export const SETTINGS_SCHEMA_KEY = 'cqdSettingsSchemaVersion';
  * missing value into ON.
  */
 function coerce(key: SettingsKey, value: unknown): boolean | string {
-  if (key === 'namingTemplate' || key === 'downloadFolder') {
-    return typeof value === 'string' ? value : DEFAULT_SETTINGS[key];
-  }
   const choices = CHOICES[key];
   if (choices) return choices.includes(value as string) ? (value as string) : DEFAULT_SETTINGS[key];
-  if (typeof value === 'boolean') return value;
+  if (typeof value === typeof DEFAULT_SETTINGS[key]) return value as boolean | string;
   return DEFAULT_SETTINGS[key];
 }
 
@@ -210,12 +250,14 @@ export async function loadSettings(): Promise<Settings> {
 }
 
 /** Write one flat key (the popup's optimistic toggle path). */
-export async function saveSetting(key: SettingsKey, value: boolean | string): Promise<void> {
+export const saveSetting = (key: SettingsKey, value: boolean | string): Promise<void> => saveSettings({ [key]: value });
+
+export async function saveSettings(values: Partial<Settings>): Promise<void> {
   const s = storage();
   if (!s) return;
   await new Promise<void>((resolve) => {
     try {
-      s.set({ [key]: value }, () => {
+      s.set(values, () => {
         void (globalThis as { chrome?: { runtime?: { lastError?: unknown } } }).chrome?.runtime
           ?.lastError;
         resolve();

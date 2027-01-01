@@ -34,6 +34,9 @@ export interface DownloadAsk {
   kind?: string;
   /** Classroom course title, '' when unknown. */
   course?: string;
+  /** The post of the file and its topic, when the page shows them. */
+  post?: string;
+  topic?: string;
   /** The tab that asked, so status reaches the right button. */
   tabId?: number;
   /** Firefox/Zen container of the asking tab (cookies differ per container). */

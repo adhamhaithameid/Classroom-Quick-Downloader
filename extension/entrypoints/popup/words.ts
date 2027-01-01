@@ -38,9 +38,10 @@ export function intlTag(): string | undefined {
 
 interface LanguageState { mode?: string; detectedLang?: string; cachedPageLang?: string }
 
-/** The language that Classroom had last. The page writes it (language-controller.ts). */
+/** The language that the user picked, or the one that Classroom had last. The page writes it (language-controller.ts). */
 async function classroomLanguage(): Promise<string> {
-  const stored = (await chrome.storage.local.get('cqd_language_state')) as { cqd_language_state?: LanguageState };
+  const stored = (await chrome.storage.local.get(['cqd_language_state', 'language'])) as { cqd_language_state?: LanguageState; language?: string };
+  if (stored.language) return stored.language;
   const state = stored.cqd_language_state;
   if (state?.mode === 'english') return 'en';
   return state?.cachedPageLang ? (state.detectedLang ?? '') : '';

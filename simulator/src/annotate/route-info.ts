@@ -2,7 +2,7 @@
 
 import { getClassroomPage } from '../fixtures/pages';
 import { getPopupState } from '../fixtures/states';
-import { classroomHash, optionsHash, popupHash, type Route } from '../hash';
+import { classroomHash, popupHash, type Route } from '../hash';
 import type { SimRouteKind } from './types';
 
 export interface RouteMeta {
@@ -35,13 +35,6 @@ export function routeMeta(route: Route): RouteMeta {
         deepLink: window.location.hash || classroomHash(route.pageId, demo),
       };
     }
-    case 'options':
-      return {
-        kind: 'options',
-        stateId: route.stateId,
-        title: 'Permissions rows',
-        deepLink: optionsHash(route.stateId),
-      };
     default:
       return { kind: 'map', stateId: 'map', title: 'State map', deepLink: '#/' };
   }

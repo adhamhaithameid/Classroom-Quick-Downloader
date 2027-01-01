@@ -451,7 +451,7 @@ for (const dir of ['ltr', 'rtl']) {
     const page = await open(STREAM_URL, stream(dir), { copyrightReminderAcknowledged: true });
     const button = page.locator('#cqd-page-download');
     await expect(button).toContainText('Download all');
-    const [card, box] = [(await page.locator('#upcoming').boundingBox())!, (await button.boundingBox())!];
+    const [card, box] = [(await page.locator('#upcoming').boundingBox())!, (await page.locator('#cqd-page-download-box').boundingBox())!];
     expect(box.y).toBeGreaterThanOrEqual(card.y + card.height);
     expect(Math.abs(box.width - card.width)).toBeLessThan(2);
     await shot(page, `stream-${dir}`);
@@ -485,11 +485,11 @@ test('the class name stays white on its picture in the dark theme', async () => 
   await page.close();
 });
 
-test('the settings and the popup hold the theme choice', async () => {
+test('the settings in a tab and in the popup hold the theme choice', async () => {
   const page = await open(CLASSWORK_URL, CLASSWORK);
   const id = new URL(context.serviceWorkers()[0]!.url()).host;
   const options = await context.newPage();
-  await options.goto(`chrome-extension://${id}/options.html`);
+  await options.goto(`chrome-extension://${id}/popup.html#settings`);
   await options.getByRole('radio', { name: 'Dark' }).check();
   await expect(page.locator('html')).toHaveAttribute('data-cqd-theme', 'dark');
   await shot(options, 'options');
@@ -541,6 +541,49 @@ test('"Download all" beside the topic filter saves Classwork, and fits a phone',
   await expect(page.locator('.cqd-run-panel-title')).toHaveText('Biology Spring');
   await button.click();
   await expect(button).toHaveAttribute('data-state', 'cancelled');
+  await page.close();
+});
+
+test('the settings take buttons away, and bring another language, at once', async () => {
+  const page = await open(STREAM_URL, stream(), { copyrightReminderAcknowledged: true });
+  const store = (values: object) => context.serviceWorkers()[0]!.evaluate((next) => chrome.storage.local.set(next), values);
+  const file = page.locator('.cqd-download-btn').first();
+  const whole = page.locator('.cqd-download-all-btn:not([data-cqd-covers])').first();
+  await expect(file).toBeVisible();
+  await expect(whole).toBeVisible();
+  await store({ fileButtonsEnabled: false });
+  await expect(file).toBeHidden();
+  await expect(whole).toBeVisible();
+  // "Download all" of the post still works without the small buttons.
+  await whole.click();
+  await expect(whole).not.toHaveAttribute('data-state', 'idle');
+  await store({ fileButtonsEnabled: true, downloadAllEnabled: false });
+  await expect(file).toBeVisible();
+  await expect(whole).toBeHidden();
+  await expect(page.locator('#cqd-page-download')).toHaveCount(0);
+  await store({ downloadAllEnabled: true, language: 'de' });
+  await expect(page.locator('#cqd-page-download')).toContainText('Alle');
+  await expect(file).toContainText('Herunterladen');
+  await store({ language: '' });
+  await expect(file).toContainText('Download');
+  await page.close();
+});
+
+test('the arrow beside "Download all" opens the list of files, and only the chosen ones are saved', async () => {
+  const page = await open(STREAM_URL, stream(), { copyrightReminderAcknowledged: true });
+  await page.getByRole('button', { name: 'Choose files' }).click();
+  const picker = page.locator('.cqd-picker-box');
+  const go = picker.locator('.cqd-picker-go');
+  await expect(go).toBeEnabled({ timeout: 20_000 });
+  const files = picker.locator('.cqd-picker-file');
+  const total = await files.count();
+  expect(total).toBeGreaterThan(2);
+  await files.first().locator('input').uncheck();
+  await expect(picker.locator('.cqd-picker-count')).toContainText(`${total - 1} of ${total} files`);
+  await shot(page, 'picker');
+  await go.click();
+  await expect(page.locator('.cqd-run-panel li')).toHaveCount(total - 1);
+  await page.locator('.cqd-run-panel').getByRole('button', { name: 'Cancel' }).click();
   await page.close();
 });
 

@@ -25,11 +25,12 @@ import { createDownloadEngine, type DownloadDelta, type DownloadEngine } from '.
 import { fetchFailurePage } from './fetch-page';
 import { validateDownloadUrl } from '../../../src/v2/decision/download-validator';
 import { settlePlan, statusDelivery, type SettleOutcome } from './status';
+import { DEFAULT_SLOTS } from '../../../src/core/acquire/schedule';
 import { delayForMs, DEFAULT_RETRY_POLICY } from '../../../src/retry/backoff';
 import { ARCHIVED_ENGINES_RUN, profileOf, resolveStoredMode } from '../../../src/engines/engine-profile';
 import { MODE_STORAGE_KEY } from '../../../src/engines/engine-mode-key';
 import { loadSettings, type DownloadEngineChoice } from '../../../src/ui/settings/store';
-import { getDownloadFolderSync, getNamingTemplateSync } from '../name-template';
+import { cachedSettings } from '../name-template';
 import { getQueueSnapshot } from '../queue';
 import { mapStatusToOutcome } from '../bridge-download-service';
 import { recordDownloadEvent } from '../../utils/analytics';
@@ -201,8 +202,10 @@ export async function startDownloadEngine(options: StartOptions): Promise<Engine
     save,
     now: () => Date.now(),
     newId: () => `job-${Date.now().toString(36)}-${(counter += 1)}`,
-    template: getNamingTemplateSync,
-    folder: getDownloadFolderSync,
+    template: () => cachedSettings().namingTemplate,
+    folder: () => cachedSettings().downloadFolder,
+    asPdf: () => cachedSettings().googleFileFormat === 'pdf',
+    slots: () => Number(cachedSettings().filesAtOnce) || DEFAULT_SLOTS,
     isAllowedUrl: (url) => validateDownloadUrl(url).valid,
     fetchPage: fetchFailurePage,
     retryDelay: (n) => delayForMs(n, DEFAULT_RETRY_POLICY),
@@ -258,6 +261,8 @@ interface AskFields {
   ext?: unknown;
   kind?: unknown;
   course?: unknown;
+  post?: unknown;
+  topic?: unknown;
 }
 
 /** The one place a request becomes an ask: no URL, no ask. */
@@ -275,6 +280,8 @@ function askFromFields(
     ext: text(fields.ext),
     kind: text(fields.kind),
     course: text(fields.course),
+    post: text(fields.post),
+    topic: text(fields.topic),
     tabId: origin?.tabId,
     cookieStoreId: origin?.cookieStoreId,
     ...rest,
@@ -307,7 +314,7 @@ export function askFromBridge(
 ): DownloadAsk | null {
   const file = ((payload as { file?: Record<string, unknown> } | undefined)?.file ?? {}) as Record<string, unknown>;
   return askFromFields(
-    { requestId, url: file.url, name: file.name, ext: file.ext, kind: file.kind, course: file.course },
+    { requestId, url: file.url, name: file.name, ext: file.ext, kind: file.kind, course: file.course, post: file.post, topic: file.topic },
     origin,
     { via: 'bridge' },
   );

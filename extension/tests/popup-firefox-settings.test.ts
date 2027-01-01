@@ -1,9 +1,8 @@
-// filepath: extension/tests/options-container-accounts.test.ts
+// filepath: extension/tests/popup-firefox-settings.test.ts
 /**
- * Issue #1005: the Options switch that asks for the optional cookies
+ * Issue #1005: the switch in the popup that asks for the optional cookies
  * permission, so the new engine can use Firefox container accounts. Shown
- * only on a Gecko build, when the new download engine saves the files (always so
- * in V4).
+ * only on a Gecko build.
  */
 import { act, createElement } from 'react';
 import { flushSync } from 'react-dom';
@@ -17,11 +16,14 @@ vi.mock('../src/privacy/usage-stats-consent', () => ({
   setFirefoxConsent: async () => 'granted',
 }));
 
-import { OptionsApp } from '../entrypoints/options/OptionsApp';
+import { SettingsPage } from '../entrypoints/popup/Settings';
+import { DEFAULT_SETTINGS } from '../src/ui/settings/store';
 
-const LABEL = '[aria-label="Use Firefox container accounts"]';
+const LABEL = '[aria-label="Firefox container accounts"]';
 
-describe('options: container accounts switch', () => {
+const nothing = (): void => undefined;
+
+describe('settings: container accounts switch', () => {
   let container: HTMLDivElement;
   let root: Root;
   let granted: boolean;
@@ -57,10 +59,11 @@ describe('options: container accounts switch', () => {
 
   async function renderWith(store: Record<string, unknown>): Promise<void> {
     stubChrome(store);
-    flushSync(() => root.render(createElement(OptionsApp)));
+    flushSync(() => root.render(createElement(SettingsPage, { settings: DEFAULT_SETTINGS, onToggle: nothing, onChange: nothing, onChangelog: nothing, onPrivacy: nothing, onClearHistory: nothing })));
     await act(async () => {
       await vi.advanceTimersByTimeAsync(50);
     });
+    await act(async () => [...container.querySelectorAll<HTMLElement>('[role="tab"]')].at(-1)!.click());
   }
 
   beforeEach(() => {
@@ -77,34 +80,26 @@ describe('options: container accounts switch', () => {
   });
 
   it('asks for the cookies permission from the click and shows the grant', async () => {
-    await renderWith({ downloadEngine: 'new' });
-    const toggle = container.querySelector(LABEL) as HTMLButtonElement;
-    expect(toggle.getAttribute('aria-checked')).toBe('false');
+    await renderWith({});
+    const toggle = container.querySelector(LABEL) as HTMLInputElement;
+    expect((toggle as HTMLInputElement).checked).toBe(false);
     await act(async () => {
       toggle.click();
       await vi.advanceTimersByTimeAsync(50);
     });
     expect(request).toHaveBeenCalledWith({ permissions: ['cookies'] }, expect.any(Function));
-    expect(container.querySelector(LABEL)?.getAttribute('aria-checked')).toBe('true');
+    expect((container.querySelector(LABEL) as HTMLInputElement).checked).toBe(true);
   });
 
   it('reflects a permission granted earlier', async () => {
     granted = true;
-    await renderWith({ downloadEngine: 'new' });
-    expect(container.querySelector(LABEL)?.getAttribute('aria-checked')).toBe('true');
+    await renderWith({});
+    expect((container.querySelector(LABEL) as HTMLInputElement).checked).toBe(true);
   });
 
-  it('stays hidden on the classic engine and on Chromium builds', async () => {
-    await renderWith({ cqdV2Mode: 'v2', downloadEngine: 'classic' });
-    expect(container.querySelector(LABEL)).toBeNull();
+  it('is not there in Chromium, whose downloads can not take a container', async () => {
     gecko.value = false;
-    await renderWith({ downloadEngine: 'new' });
+    await renderWith({});
     expect(container.querySelector(LABEL)).toBeNull();
-  });
-
-  it('is offered in V4 whatever the old classic/new switch says', async () => {
-    await renderWith({ downloadEngine: 'classic' });
-    expect(container.querySelector(LABEL)).not.toBeNull();
-    expect(container.querySelector('[aria-label="New download engine (preview)"]')).toBeNull();
   });
 });

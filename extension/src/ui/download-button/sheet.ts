@@ -403,6 +403,8 @@ li :has(+ .cqd-btn.cqd-in-header.cqd-compact) { min-width: 0 !important; }
    them is not a wall of blue. It fills with color when it works. */
 .cqd-btn[data-cqd-covers="topic"] { height: 36px; }
 .cqd-btn[data-cqd-covers="topic"][hidden] { display: none; }
+[data-cqd-no-file-buttons] .cqd-btn.cqd-download-btn,
+[data-cqd-no-post-buttons] .cqd-btn.cqd-download-all-btn:not([data-cqd-covers]) { display: none !important; }
 .cqd-btn[data-cqd-covers="topic"][data-state="idle"] {
   background-color: var(--cqd-tone);
   color: var(--cqd-tone-ink);

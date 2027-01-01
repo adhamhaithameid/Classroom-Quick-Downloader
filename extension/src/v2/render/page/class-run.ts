@@ -7,10 +7,12 @@
  * One run works at a time, and the others wait in line. The buttons and the
  * panel (run-panel.ts) only show what is here.
  */
-import { ZIP_CANCEL, ZIP_PROGRESS, ZIP_START, type ZipFile, type ZipProgress } from '../../../contracts/zip';
+import { ZIP_CANCEL, ZIP_PROGRESS, ZIP_START, type ZipFile, type ZipJob, type ZipProgress } from '../../../contracts/zip';
 import { reportProblem } from '../../../problems/report-problem';
 import { askRuntime } from '../../../shared/ask-runtime';
 import { setDownloadButtonState } from '../../../ui/download-button/button';
+import { loadSettings } from '../../../ui/settings/store';
+import { pageWords } from '../../../ui/words';
 import { filesLabel, uiText } from '../ui-text';
 import { classworkUrl, keepPosts, knownPosts, streamUrl, type ClassPath } from './class-data';
 import { OWN_ROW, readClasswork, readStream, type ReadPost } from './class-reader';
@@ -121,13 +123,24 @@ async function work(run: Run): Promise<void> {
       return;
     }
     update(run, { step: 'downloading', files, marks: '.'.repeat(files.length) });
-    const accepted = await askRuntime({ type: ZIP_START, id: run.id, title: run.title, files });
+    const note = run.ownWork && (await loadSettings()).gradesFileEnabled ? await gradesOf(posts) : undefined;
+    const accepted = await askRuntime({ type: ZIP_START, id: run.id, title: run.title, files, note });
     if (accepted !== true) throw new Error('the background did not take the class');
   } catch (error) {
     if (run.stop.signal.aborted) return;
     reportProblem('page.download-class', error);
     update(run, { step: 'failed' });
   }
+}
+
+/** Your grades as a table that Excel and Sheets can open. */
+export async function gradesOf(posts: readonly ReadPost[]): Promise<ZipJob['note']> {
+  const { grades, post, topic, grade } = await pageWords();
+  // Excel runs a cell that starts with one of these. The mark in front makes it text.
+  const cell = (text = ''): string => `"${text.replace(/^[=+\-@\t\r]/, "'$&").replaceAll('"', '""')}"`;
+  const rows = [[post, topic, grade], ...posts.map(({ title, topic: name, state }) => [title, name, state?.text])];
+  // Excel needs the first character to read the letters of each language.
+  return { name: `${grades}.csv`, text: `\ufeff${rows.map((row) => row.map(cell).join(',')).join('\r\n')}\r\n` };
 }
 
 const countFiles = (posts: readonly ReadPost[]): number => posts.reduce((sum, post) => sum + post.files.length, 0);

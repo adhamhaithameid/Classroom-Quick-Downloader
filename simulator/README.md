@@ -26,7 +26,6 @@ pnpm -C simulator test        # vitest + jsdom smoke suite
 | `#/` | State map | Every simulatable state, grouped, deep-linked |
 | `#popup=<state-id>` | Popup | The real `extension/entrypoints/popup/App.tsx` in a phone frame, plus a control panel |
 | `#page=<fixture-id>` | Classroom | A captured fixture page in an iframe with the REAL injected stylesheets and renderers |
-| `#options=permissions` | Options | The real `extension/entrypoints/options/OptionsApp.tsx` (permissions rows, toggles) |
 
 State registries live in `src/fixtures/states.ts` (popup) and
 `src/fixtures/pages.ts` (classroom). The map renders from those registries, so
@@ -34,7 +33,7 @@ a new state in the registry appears on the map automatically.
 
 ## How it stays honest
 
-- **Real code only.** The popup, options page, renderers, style injectors, the
+- **Real code only.** The popup, renderers, style injectors, the
   settings store, the checksummed stats record, and the state machines are
   imported from `../extension/...` by relative path. Nothing is rebuilt.
 - **Fixture chrome.** `src/fixtures/fixture-chrome.ts` installs a
@@ -116,8 +115,8 @@ deletions.
 Each note stores what makes it actionable: tag, id, significant classes
 (all `cqd-*`, up to 3 others), key `data-*` attributes (`data-cqd-*`
 first), 60 chars of visible text, a 4-step CSS-ish path, and percent
-coordinates inside the surface. Route A (popup) and Route C (options)
-capture in the simulator DOM; Route B captures inside the classroom
+coordinates inside the surface. Route A (popup)
+captures in the simulator DOM; Route B captures inside the classroom
 iframe, which is same-origin by construction: fixture pages are SERVED
 by the dev/preview server at `/sim/classroom/<page-id>.html` (see
 `src/fixtures/page-html.ts` + the plugin in `vite.config.ts`, which also
@@ -158,8 +157,8 @@ reads, real-layout pin placement, clipboard export) lives in
 `vitest run` in this workspace covers: first-run mount, first-download
 (confetti stubbed), failed history rows, the non-Classroom view, the changelog
 fetch-fail and offline (cache-fallback) surfaces, the API gate, the corrupt
-history record, the corrupt stats reset, the pre-schema migration, the options
-page, the state map (at least 20 states), and the classroom driver running the
+history record, the corrupt stats reset, the pre-schema migration, the
+state map (at least 20 states), and the classroom driver running the
 real renderers against the real fixture markup. The annotate suites cover the
 Markdown export (golden string), click-target capture, pin placement, the
 localStorage store, the same-origin fixture server, and Route B capture

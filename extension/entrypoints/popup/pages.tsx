@@ -1,77 +1,13 @@
 // filepath: extension/entrypoints/popup/pages.tsx
-/** What the sheets hold: the settings, the changelog, the privacy summary and the store links. */
-import { useId, useState } from 'react';
+/** What the other sheets hold: the changelog, the privacy summary and the store links. */
+import { useState } from 'react';
 import chromeIcon from '../../assets/Chrome.svg';
 import edgeIcon from '../../assets/Edge.svg';
 import firefoxIcon from '../../assets/Firefox.svg';
-import type { BooleanSettingsKey, ClassroomTheme, Settings } from '../../src/ui/settings/store';
 import type { ChangelogData } from '../utils/changelog';
 import { Icon } from './icons';
 import { PRIVACY_POLICY_URL } from './links';
-import { say, sayOf, type Word } from './words';
-
-type SwitchRow = [key: BooleanSettingsKey, label: Word, description: Word];
-
-const PAGE_SWITCHES: readonly SwitchRow[] = [
-  ['downloadAllEnabled', 'downloadAll', 'downloadAllText'],
-  ['commentsFlagEnabled', 'commentFlags', 'commentFlagsText'],
-  ['editedFlagEnabled', 'editedFlags', 'editedFlagsText'],
-  ['combinedFlagEnabled', 'combinedFlags', 'combinedFlagsText'],
-];
-const MARK_SWITCHES: readonly SwitchRow[] = [
-  ['dueDatesEnabled', 'dueDates', 'dueDatesText'],
-  ['statusTagsEnabled', 'statusTags', 'statusTagsText'],
-  ['photoZoomEnabled', 'photos', 'photosText'],
-];
-const THEMES: ReadonlyArray<[ClassroomTheme, Word]> = [['light', 'light'], ['dark', 'dark'], ['auto', 'device']];
-
-export function SwitchField({ label, description, isOn, isDisabled = false, onToggle }: { label: string; description: string; isOn: boolean; isDisabled?: boolean; onToggle: () => void }) {
-  const id = useId();
-  return (
-    <label className="cqd-setting">
-      <span>{label}<small id={id}>{description}</small></span>
-      <input type="checkbox" role="switch" aria-label={label} aria-describedby={id} checked={isOn} disabled={isDisabled} onChange={onToggle} />
-    </label>
-  );
-}
-
-interface SettingsPageProps {
-  settings: Settings | null;
-  onToggle: (key: BooleanSettingsKey) => void;
-  onTheme: (theme: ClassroomTheme) => void;
-  onChangelog: () => void;
-}
-
-export function SettingsPage({ settings, onToggle, onTheme, onChangelog }: SettingsPageProps) {
-  const row = ([key, label, description]: SwitchRow) => (
-    <SwitchField key={key} label={say(label)} description={say(description)} isOn={settings?.[key] ?? false} isDisabled={!settings} onToggle={() => onToggle(key)} />
-  );
-  return (
-    <>
-      <div className="cqd-card">
-        {row(['extensionEnabled', 'enable', 'enableText'])}
-        <div className="cqd-setting" role="radiogroup" aria-label={say('theme')}>
-          <span>{say('theme')}</span>
-          <div className="cqd-segments">
-            {THEMES.map(([value, label]) => (
-              <label key={value}>
-                <input type="radio" name="cqd-theme" value={value} checked={settings?.classroomTheme === value} disabled={!settings} onChange={() => onTheme(value)} />
-                <span>{say(label)}</span>
-              </label>
-            ))}
-          </div>
-        </div>
-        {row(['reducedMotionPreferred', 'reduceMotion', 'reduceMotionText'])}
-      </div>
-      <div className="cqd-card">
-        <button type="button" className="cqd-setting" onClick={onChangelog}><span>{say('changelog')}</span><Icon name="next" /></button>
-        <button type="button" className="cqd-setting" onClick={() => void chrome.runtime.openOptionsPage()}><span>{say('allSettings')}</span><Icon name="outside" /></button>
-      </div>
-      <div className="cqd-card">{PAGE_SWITCHES.map(row)}</div>
-      <div className="cqd-card">{MARK_SWITCHES.map(row)}</div>
-    </>
-  );
-}
+import { say, sayOf } from './words';
 
 const PARTS = ['added', 'changed', 'fixed'] as const;
 

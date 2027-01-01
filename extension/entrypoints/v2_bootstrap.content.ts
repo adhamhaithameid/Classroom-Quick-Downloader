@@ -245,7 +245,26 @@ export default defineContentScript({
         .then(({ installSaveHere }) => installSaveHere())
         .catch((error) => reportProblem('page.save-here', error));
       void import('../src/v2/render/page')
-        .then(({ installPageFeatures }) => installPageFeatures())
+        .then(async ({ installPageFeatures }) => {
+          let uninstall = await installPageFeatures();
+          const [{ loadSettings, watchSettings }, { refreshLanguage }, { forgetPageWords }] = await Promise.all([
+            import('../src/ui/settings/store'),
+            import('./content/i18n'),
+            import('../src/ui/words'),
+          ]);
+          // Another language in the settings: every button is made again with its words.
+          watchSettings((changed) => {
+            if (changed.language === undefined) return;
+            void (async () => {
+              await refreshLanguage();
+              forgetPageWords();
+              uninstall();
+              orchestrator.stop();
+              if ((await loadSettings()).extensionEnabled) orchestrator.start();
+              uninstall = await installPageFeatures();
+            })().catch((error) => reportProblem('page.language', error));
+          });
+        })
         .catch((error) => reportProblem('page.features', error));
 
       // 3f. Keyboard route (bug 2.1 + hotkey follow-up): Alt+Shift+D is

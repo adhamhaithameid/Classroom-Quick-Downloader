@@ -16,6 +16,12 @@ export interface ZipJob {
   /** The class: the name of the zip. */
   title: string;
   files: ZipFile[];
+  /** A text file that we wrote, such as the grades. */
+  note?: { name: string; text: string };
+  /** Google files as PDF. */
+  asPdf?: boolean;
+  /** Files that load at the same time. */
+  atOnce?: number;
   /** The tab that asked. It hears the progress. */
   tabId?: number;
 }

@@ -19,59 +19,25 @@
 
 import { toSavablePath } from '../../src/core/name/sanitize';
 import { inFolder, renderNamingTemplate } from '../../src/core/name/template';
-import { loadSettings, watchSettings } from '../../src/ui/settings/store';
+import { DEFAULT_SETTINGS, loadSettings, watchSettings, type Settings } from '../../src/ui/settings/store';
 import { composeSuggestedFilename } from './url-helpers';
 
-let cachedTemplate: string | null = null;
-let cachedFolder = '';
+let cached: Settings = DEFAULT_SETTINGS;
 let watcherStarted = false;
 
 /** Start the watcher once; safe to call from every background entry path. */
 export function startNameTemplateWatcher(): void {
   if (watcherStarted) return;
   watcherStarted = true;
-  void loadSettings().then((settings) => {
-    cachedTemplate = settings.namingTemplate;
-    cachedFolder = settings.downloadFolder;
-  }).catch(() => undefined);
-  try {
-    watchSettings((changed) => {
-      cachedTemplate = changed.namingTemplate ?? cachedTemplate;
-      cachedFolder = changed.downloadFolder ?? cachedFolder;
-    });
-  } catch {
-    // No storage.onChanged (tests, exotic contexts): the per-call read below
-    // still keeps the value fresh.
-  }
+  void loadSettings().then((settings) => (cached = settings)).catch(() => undefined);
+  watchSettings((changed) => (cached = { ...cached, ...changed }));
 }
 
 /**
- * SYNC accessor for the onDeterminingFilename listener (suggest() must stay
- * synchronous on the critical download path). Returns the watcher cache;
- * "" (template off) while the first loadSettings is still in flight — the
- * watcher kicks that read at background start, long before a real download
- * settles, so the miss window is a cold-start race measured in milliseconds.
+ * The settings without a wait, for code that must answer at once. They are the
+ * default ones while the first read runs, some milliseconds after the start.
  */
-export function getNamingTemplateSync(): string {
-  return cachedTemplate ?? '';
-}
-
-/** SYNC accessor for the user's download folder ('' = Downloads itself). */
-export function getDownloadFolderSync(): string {
-  return cachedFolder;
-}
-
-/** Read-through async accessor for non-hot-path callers and tests. */
-export async function getNamingTemplate(): Promise<string> {
-  if (cachedTemplate !== null) return cachedTemplate;
-  try {
-    const settings = await loadSettings();
-    cachedTemplate = settings.namingTemplate;
-  } catch {
-    cachedTemplate = '';
-  }
-  return cachedTemplate;
-}
+export const cachedSettings = (): Settings => cached;
 
 export interface TemplateSuggestionInput {
   /** Flat base name from composeSuggestedFilename. */
@@ -132,8 +98,8 @@ export function resolveDownloadFilename(
     knownExt: facts.finalExtension || facts.ext,
     mime: response.mime,
   });
-  const path = applyNamingTemplate({ baseName, courseTitle: facts.courseTitle, kind: facts.kind }, getNamingTemplateSync());
-  return toSavablePath(inFolder(cachedFolder, path));
+  const path = applyNamingTemplate({ baseName, courseTitle: facts.courseTitle, kind: facts.kind }, cached.namingTemplate);
+  return toSavablePath(inFolder(cached.downloadFolder, path));
 }
 
 /**
@@ -149,8 +115,7 @@ function nextRenderOrdinal(): number {
 
 /** Test seam: reset the module's cached state. */
 export function resetNameTemplateForTests(): void {
-  cachedTemplate = null;
-  cachedFolder = '';
+  cached = DEFAULT_SETTINGS;
   watcherStarted = false;
   renderOrdinal = 0;
 }

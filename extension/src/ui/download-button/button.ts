@@ -61,6 +61,10 @@ const PARTS: Record<ButtonScope, { button: string; icon: string; label: string; 
   },
 };
 
+/** On <html>: the user switched these buttons off. They stay in the page, because "Download all" of a post works through them. */
+export const HIDE_FILE_BUTTONS = 'data-cqd-no-file-buttons';
+export const HIDE_POST_BUTTONS = 'data-cqd-no-post-buttons';
+
 const templates = new Map<ButtonScope, HTMLButtonElement>();
 
 function template(scope: ButtonScope): HTMLButtonElement {

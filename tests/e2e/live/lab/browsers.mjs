@@ -87,9 +87,9 @@ async function launchChromium({ browser, headless, profileDir, downloadDir, prox
   }
   const { id } = await load();
   // Chrome stops an idle worker, so storage and downloads go through the
-  // options page of the extension, as in Firefox.
+  // popup page of the extension, as in Firefox.
   const extensionPage = await context.newPage();
-  await extensionPage.goto(`chrome-extension://${id}/options.html`);
+  await extensionPage.goto(`chrome-extension://${id}/popup.html`);
 
   const page = await context.newPage();
   const logs = [];
@@ -227,7 +227,7 @@ async function launchFirefox({ headless, profileDir, downloadDir, proxy }) {
       if (!uuid) throw new Error('the extension has no id in the Firefox profile');
       // BiDi may not open moz-extension pages itself, so the browser window does it.
       const chromeWindow = (await send('browsingContext.getTree', { 'moz:scope': 'chrome' })).contexts[0].context;
-      const url = `moz-extension://${uuid}/options.html`;
+      const url = `moz-extension://${uuid}/popup.html`;
       await run(chromeWindow, (u) => {
         const principal = Services.scriptSecurityManager.getSystemPrincipal();
         window.gBrowser.addTab(u, { triggeringPrincipal: principal, inBackground: true });

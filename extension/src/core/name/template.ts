@@ -12,7 +12,8 @@
  * with hardening — they never bypass it.
  *
  * Token contract:
- *   {course}   course title (page-derived), "" when unknown
+ *   {class}    course title (page-derived), "" when unknown. {course} is the same
+ *   {topic}    topic in Classwork, and {post} the title of the post, "" when unknown
  *   {type}     file-kind token (reserved; the kind taxonomy lands later)
  *   {filename} the sanitized attachment filename (always present)
  *   {date}     local YYYY-MM-DD at render time
@@ -27,10 +28,14 @@
 
 import { stripPathCharacters, toPortableFileName } from './sanitize';
 
-export const DEFAULT_NAMING_TEMPLATE = '{course}/{filename}';
+export const CLASS_TEMPLATE = '{class}/{filename}';
+export const DAY_TEMPLATE = '{date}/{filename}';
 
-/** Folder depth cap (bead design): keep the sink predictable. */
-export const MAX_TEMPLATE_DEPTH = 2;
+/** Class, topic, post, day, and the file. */
+export const MAX_TEMPLATE_DEPTH = 5;
+/** Windows refuses a path over 260, and the download folder needs room too. */
+const MAX_PATH = 200;
+const MAX_FOLDER = 60;
 
 /** One folder name that every desktop file system accepts, or '' (#865). */
 export function cleanFolder(name: string): string {
@@ -45,6 +50,8 @@ export function inFolder(folder: string, path: string): string {
 
 export interface TemplateParts {
   course?: string;
+  topic?: string;
+  post?: string;
   type?: string;
   /** The already-sanitized attachment filename (base name only). */
   filename: string;
@@ -61,6 +68,8 @@ function formatDate(now: Date): string {
   return `${y}-${m}-${d}`;
 }
 
+const folderValue = (text = ''): string => Array.from(stripPathCharacters(text)).slice(0, MAX_FOLDER).join('');
+
 /**
  * Render the literal text of one template segment with the tokens
  * substituted, then harden the whole segment. Returns "" when nothing
@@ -69,7 +78,10 @@ function formatDate(now: Date): string {
 function renderSegment(segment: string, parts: TemplateParts): string {
   const now = parts.now ?? new Date();
   const values: Record<string, string> = {
-    course: stripPathCharacters(parts.course ?? ''),
+    class: folderValue(parts.course),
+    course: folderValue(parts.course),
+    topic: folderValue(parts.topic),
+    post: folderValue(parts.post),
     type: stripPathCharacters(parts.type ?? ''),
     filename: stripPathCharacters(parts.filename ?? ''),
     date: formatDate(now),
@@ -83,7 +95,7 @@ function renderSegment(segment: string, parts: TemplateParts): string {
   // Collapse token debris: empty substitutions can leave separators like
   // " - " or trailing punctuation. Trim the usual glue the default formats
   // produce; keep any other interior text.
-  return stripPathCharacters(rendered).replace(/^[ -]+|[ -]+$/g, '').trim();
+  return toPortableFileName(stripPathCharacters(rendered).replace(/^[ -]+|[ -]+$/g, ''));
 }
 
 /**
@@ -108,7 +120,7 @@ export function renderNamingTemplate(
     // The composed path must stay inside the depth cap even if the template
     // had empty middle segments collapsing to fewer parts — joined already
     // guarantees that; guard against pathological double slashes anyway.
-    return joined.includes('//') ? fallback : joined;
+    return joined.includes('//') || joined.length > Math.max(MAX_PATH, fallback.length) ? fallback : joined;
   } catch {
     return fallback;
   }

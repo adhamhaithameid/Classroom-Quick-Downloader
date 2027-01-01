@@ -44,7 +44,8 @@ import { extractDriveFileId } from './auth-utils';
 import { loadEngineBase } from '../../src/engines/engine-base';
 import { getFilenameExt, buildUrlWithAuthUser } from './url-helpers';
 import { sanitizeFileName } from '../../src/core/name/sanitize';
-import { resolveDownloadFilename, startNameTemplateWatcher } from './name-template';
+import { loadSettings, watchSettings, type Settings } from '../../src/ui/settings/store';
+import { cachedSettings, resolveDownloadFilename, startNameTemplateWatcher } from './name-template';
 import { cleanup, cleanupOrphanedPendingDownloads } from './cleanup';
 import { createProgressPoller, isTruncatedDownload } from './progress-poll';
 import { ensureAnalyticsAlarm } from './analytics-alarm';
@@ -303,19 +304,15 @@ export default defineBackground(() => {
   void reportLifetimeCountIfDue();
 
   // Initial extension state check
-  chrome.storage.local.get('extensionEnabled', (res) => {
-    const enabled = res.extensionEnabled !== false;
-    iconAnimation.setEnabled(enabled); // clears any frame override first
-    updateGlobalIcon(enabled); // then the gray walk repaints from a clean state
-  });
+  const showIcon = ({ extensionEnabled, liveIconEnabled }: Settings): void => {
+    iconAnimation.setEnabled(extensionEnabled && liveIconEnabled); // clears any frame override first
+    updateGlobalIcon(extensionEnabled); // then the gray walk repaints from a clean state
+  };
+  void loadSettings().then(showIcon);
 
   // Listen for global toggle changes
-  chrome.storage.onChanged.addListener((changes, area) => {
-    if (area === 'local' && changes.extensionEnabled) {
-      const enabled = changes.extensionEnabled.newValue !== false;
-      iconAnimation.setEnabled(enabled);
-      updateGlobalIcon(enabled);
-    }
+  watchSettings((changed) => {
+    if ('extensionEnabled' in changed || 'liveIconEnabled' in changed) void loadSettings().then(showIcon);
   });
 
   // Tab updates: switch icon based on URL
@@ -1159,7 +1156,7 @@ export default defineBackground(() => {
   // A Classroom page asks for the words of its panels, in its own language.
   chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (sender.id !== chrome.runtime.id || message?.type !== PAGE_WORDS) return false;
-    void findWords([String(message.language ?? ''), ...navigator.languages]).then(({ words }) => sendResponse(pickPageWords(words)));
+    void findWords([cachedSettings().language, String(message.language ?? ''), ...navigator.languages]).then(({ words }) => sendResponse(pickPageWords(words)));
     return true;
   });
 

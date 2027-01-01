@@ -52,6 +52,9 @@ export interface FileRef {
   kind?: string;
   /** Course title for naming templates (new download engine). */
   course?: string;
+  /** Its post and topic, for the same templates. */
+  post?: string;
+  topic?: string;
 }
 
 /** Everything the name pipeline needs to derive a filename for a FileRef. */

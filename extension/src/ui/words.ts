@@ -15,14 +15,19 @@ export type Word = Exclude<keyof Words, 'levels'>;
 export const ENGLISH: Words = english;
 export const PAGE_WORDS = 'CQD_PAGE_WORDS';
 
+/** A build ships the texts as a list, in the order of the English keys (wxt.config.ts). A text that is not there stays English. */
+function withEnglish(texts: Partial<Words> | unknown[]): Words {
+  if (!Array.isArray(texts)) return { ...english, ...texts };
+  return Object.fromEntries(Object.entries(english).map(([key, text], at) => [key, texts[at] ?? text])) as Words;
+}
+
 /** The first language of the list that has a file. Never rejects. For extension pages only. */
 export async function findWords(tags: readonly string[]): Promise<{ words: Words; language: string }> {
   for (const tag of new Set(tags.flatMap(expandLanguageCandidates))) {
     if (tag === 'en' || tag.startsWith('en-')) break;
     try {
       const answer = await fetch(`/popup-words/${tag}.json`);
-      // A text that is not there stays English.
-      if (answer.ok) return { words: { ...english, ...((await answer.json()) as Partial<Words>) }, language: tag };
+      if (answer.ok) return { words: withEnglish((await answer.json()) as Partial<Words> | unknown[]), language: tag };
     } catch {
       // No file for this language.
     }
@@ -33,11 +38,13 @@ export async function findWords(tags: readonly string[]): Promise<{ words: Words
 export const fill = (text: string, values: Record<string, string | number> = {}): string => text.replace(/\{(\w+)\}/g, (hole, name: string) => String(values[name] ?? hole));
 
 /** The words that a Classroom page can ask for. */
-const ON_PAGE = ['chooseFiles', 'images', 'other', 'filesOf'] as const satisfies readonly Word[];
+const ON_PAGE = ['chooseFiles', 'images', 'other', 'filesOf', 'grades', 'post', 'topic', 'grade'] as const satisfies readonly Word[];
 export type PageWord = (typeof ON_PAGE)[number];
 export type PageWords = Record<PageWord, string>;
 
 export const pickPageWords = (words: Words): PageWords => Object.fromEntries(ON_PAGE.map((key) => [key, words[key]])) as PageWords;
+
+export const forgetPageWords = (): void => void (asked = null);
 
 let asked: { language: string; words: Promise<PageWords> } | null = null;
 

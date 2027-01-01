@@ -147,7 +147,7 @@ export const faqSections: FaqSection[] = [
         {
           id: 'privacy-network',
           q: 'Does CQD make network requests?',
-          a: 'CQD sends anonymous usage counts and error reports to our own service, and it checks for release notes there. No file content, file names or classroom details are sent. You can turn the reports off on the Options page.'
+          a: 'CQD sends anonymous usage counts and error reports to our own service, and it checks for release notes there. No file content, file names or classroom details are sent. You can turn the reports off in the popup, under Settings, Privacy.'
         }
       ]
     },

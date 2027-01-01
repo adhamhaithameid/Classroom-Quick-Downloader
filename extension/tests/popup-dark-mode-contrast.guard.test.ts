@@ -32,8 +32,8 @@ const read = (rel: string): string => readFileSync(join(EXTENSION_ROOT, rel), 'u
 
 const stripComments = (css: string): string => css.replace(/\/\*[\s\S]*?\*\//g, '');
 
-const TOKEN_SHEETS = ['src/ui/stillwater.css', 'entrypoints/popup/App.css', 'entrypoints/options/options.css'];
-const SURFACE_DIRS = ['entrypoints/popup', 'entrypoints/options'];
+const TOKEN_SHEETS = ['src/ui/stillwater.css', 'entrypoints/popup/App.css'];
+const SURFACE_DIRS = ['entrypoints/popup'];
 const surfaceFiles = (pattern: RegExp): string[] =>
   SURFACE_DIRS.flatMap((dir) =>
     readdirSync(join(EXTENSION_ROOT, dir))
