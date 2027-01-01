@@ -7,6 +7,7 @@
 import { getPageDomPort } from '../../../adapters/dom/mutation-observer-dom-port';
 import { loadSettings, watchSettings, type Settings } from '../../../ui/settings/store';
 import { stopClassData, syncClassData } from './class-data';
+import { closePicker } from './file-picker';
 import { syncPageButton } from './page-download';
 import { setPhotoZoom } from './photo-zoom';
 import { clearMarks, markPosts } from './post-marks';
@@ -27,6 +28,7 @@ export async function installPageFeatures(): Promise<() => void> {
   const refresh = (): void => {
     timer = null;
     const on = settings.extensionEnabled;
+    if (!on) closePicker();
     setPhotoZoom(on && settings.photoZoomEnabled);
     syncPageButton(on && settings.downloadAllEnabled);
     syncTopicButtons(on && settings.downloadAllEnabled);
@@ -66,6 +68,7 @@ export async function installPageFeatures(): Promise<() => void> {
     syncPageButton(false);
     syncTopicButtons(false);
     syncWorkButton(false);
+    closePicker();
     uninstallRunPanel();
     stopClassData();
     clearMarks();

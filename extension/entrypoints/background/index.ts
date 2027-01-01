@@ -9,6 +9,7 @@
  * limited to the filename hooks (onDeterminingFilename vs onCreated).
  */
 
+import { findWords, PAGE_WORDS, pickPageWords } from '../../src/ui/words';
 import {
   pendingByRequestId,
   pendingByUrl,
@@ -1153,6 +1154,13 @@ export default defineBackground(() => {
   chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (sender.id !== chrome.runtime.id) return false;
     return handleApiTokenRequest(message, sender, sendResponse);
+  });
+
+  // A Classroom page asks for the words of its panels, in its own language.
+  chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+    if (sender.id !== chrome.runtime.id || message?.type !== PAGE_WORDS) return false;
+    void findWords([String(message.language ?? ''), ...navigator.languages]).then(({ words }) => sendResponse(pickPageWords(words)));
+    return true;
   });
 
   // 0h4d.1.9: keyboard shortcut (Alt+Shift+D) — route to the active tab's

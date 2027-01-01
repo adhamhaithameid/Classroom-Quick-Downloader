@@ -214,6 +214,8 @@ const REASONS: Partial<Record<PageVerdict['kind'], string>> = {
   unknown: 'Google did not give the file',
 };
 
+const folderName = (name = ''): string => toPortableFileName(name.replace(/[/\\:]/g, ' ')).slice(0, 80).trim();
+
 export async function packFiles(job: ZipJob, deps: PackDeps): Promise<{ done: number; failed: number }> {
   const used = new Set<string>();
   const accounts: Memory = { last: null, parts: new Map() };
@@ -259,7 +261,7 @@ export async function packFiles(job: ZipJob, deps: PackDeps): Promise<{ done: nu
       const target = resolveTarget(file.url, { ext: file.ext });
       const isDoc = target.source === 'docs';
       const name = baseFileName({ name: file.name, ext: file.ext, exportExt: isDoc ? target.expectedExt : undefined, url: file.url });
-      const folder = toPortableFileName((file.folder ?? '').replace(/[/\\:]/g, ' ')).slice(0, 80).trim();
+      const folder = [file.topic, file.folder].filter(Boolean).map(folderName).join('/');
       if (isDoc && validateDownloadUrl(target.baseUrl).valid) {
         const address = attemptUrl(target, target.startAccount);
         if (!deps.saveBeside) result = miss(file, 'this browser can not put a Google file in a zip, open the link to download it', address);

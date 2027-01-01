@@ -91,6 +91,14 @@ export function readState(row: Element): WorkState | null {
   return { text, tone: toneOf(text, (el.ownerDocument.defaultView ?? window).getComputedStyle(el).color) };
 }
 
+/** The state or the grade in a row of "View your work", as it stands there: "Turned in", "18/20". */
+export function readOwnState(row: Element): WorkState | null {
+  if (row.tagName === 'LI') return null;
+  const words = [...row.querySelectorAll(STATE)].flatMap(textNodes).map((node) => plain(node.data));
+  const text = [...new Set(words)].join(', ').slice(0, 60);
+  return text ? { text, tone: 'plain' } : null;
+}
+
 function besideDate(row: Element, lines: Text[]): Text[] {
   const rtl = getComputedStyle(row).direction === 'rtl';
   const rowBox = row.getBoundingClientRect();

@@ -14,7 +14,7 @@ export const THEME_ATTRIBUTE = 'data-cqd-theme';
 const POST = '[data-stream-item-id], [data-cqd-post]';
 const DARK_CLASSES = ['dark', 'dark-theme', 'dark-mode', 'theme-dark', 'night', 'gm3-dark-theme', 'cqd-theme-dark'];
 /** Everything of ours that has a dark look. */
-const OUR_PARTS = '.cqd-btn, .cqd-flag, .cqd-both-badge, .cqd-overlay-container, .cqd-run-panel';
+const OUR_PARTS = '.cqd-btn, .cqd-flag, .cqd-both-badge, .cqd-overlay-container, .cqd-run-panel, .cqd-picker';
 
 /** Returns true if the page content area is visually dark. */
 // light mode users scare me

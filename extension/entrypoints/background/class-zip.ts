@@ -112,7 +112,7 @@ export function readJob(message: Record<string, unknown>, tabId: number | undefi
   const id = text(message.id, 80);
   const files = (Array.isArray(message.files) ? message.files : []).flatMap((raw: Record<string, unknown>): ZipFile[] => {
     const url = text(raw?.url, 4000);
-    return url ? [{ url, name: text(raw.name, 500), ext: text(raw.ext, 12) || undefined, folder: text(raw.folder, 500) || undefined }] : [];
+    return url ? [{ url, name: text(raw.name, 500), ext: text(raw.ext, 12) || undefined, folder: text(raw.folder, 500) || undefined, topic: text(raw.topic, 500) || undefined }] : [];
   });
   return id && files.length > 0 ? { id, title: text(message.title, 150).trim() || FALLBACK_TITLE, files, tabId } : null;
 }

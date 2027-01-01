@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../entrypoints/popup/App';
 import { Board } from '../entrypoints/popup/board-canvas';
 import { boardInfo } from '../entrypoints/popup/board-info';
-import { kindOf, sharesOf } from '../entrypoints/popup/file-types';
+import { kindOf, sharesOf } from '../src/ui/file-types';
 import { ago, sizeOf, type HistoryRow } from '../entrypoints/popup/History';
 import { loadWords } from '../entrypoints/popup/words';
 import { CQD_STATS_CLAIM_CELEBRATION, createEmptyStats, DOWNLOAD_STATS_INTEGRITY_KEY, DOWNLOAD_STATS_KEY, type DownloadStats } from '../src/history/download-stats';

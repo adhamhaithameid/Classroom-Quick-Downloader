@@ -423,7 +423,7 @@ describe('class reader', () => {
       Object.defineProperty(doc, 'scrollingElement', { value: { scrollHeight: 1, scrollTo: () => { if (more > 0) doc.body.insertAdjacentHTML('beforeend', `<div data-stream-item-id="s${more}">${link(`more-${more--}`)}</div>`); } } });
     });
     const counts: number[] = [];
-    const reading = reader.readStream('/c/x', new AbortController().signal, (n) => counts.push(n));
+    const reading = reader.readStream('/c/x', new AbortController().signal, (files) => counts.push(files.length));
     await vi.advanceTimersByTimeAsync(20_000);
     expect((await reading)[0]!.files.map((f) => f.id)).toEqual(['zero', 'more-2', 'more-1']);
     expect(counts).toEqual([2, 3]);
@@ -449,14 +449,13 @@ describe('"Download all"', () => {
   let tell: (progress: object, id?: string) => void;
   let sent: Array<Record<string, unknown>>;
   let accept: boolean;
-  let pressed: (event: object) => void;
   const handlers = new WeakMap<Element, (event: object) => void>();
   /** The module listens once, for all runs. */
   const hears = new Set<(message: object) => void>();
   const button = (): HTMLButtonElement => document.querySelector<HTMLButtonElement>('#cqd-page-download')!;
   const click = async (): Promise<void> => {
     // jsdom can not make a click of a person: call the listener with one.
-    pressed({ isTrusted: true, stopPropagation: () => undefined });
+    handlers.get(button())!({ isTrusted: true, stopPropagation: () => undefined });
     await vi.advanceTimersByTimeAsync(800);
   };
 
@@ -484,14 +483,13 @@ describe('"Download all"', () => {
       return { posts: [{ id: '9', title: 'Week 1', files: [file], state: null }], unread: [] };
     });
     vi.spyOn(reader, 'readStream').mockImplementation(async (_u, _s, onFiles) => {
-      onFiles!(1);
+      onFiles!([file]);
       return [{ id: 'stream', title: 'Stream', files: [file, { ...file, id: 'F2' }], state: null }];
     });
     const listen = HTMLButtonElement.prototype.addEventListener;
     vi.spyOn(HTMLButtonElement.prototype, 'addEventListener').mockImplementation(function (this: HTMLButtonElement, type: string, listener: EventListenerOrEventListenerObject) {
       if (type === 'click') {
-        pressed = listener as unknown as typeof pressed;
-        handlers.set(this, pressed);
+        handlers.set(this, listener as unknown as (event: object) => void);
       }
       listen.call(this, type, listener);
     });
@@ -722,7 +720,7 @@ describe('"Download all"', () => {
 
         it('saves all of Classwork, and not the Stream', async () => {
           syncWorkButton(true);
-          expect(own()!.previousElementSibling!.querySelector('[role="combobox"]')).not.toBeNull();
+          expect(own()!.parentElement!.previousElementSibling!.querySelector('[role="combobox"]')).not.toBeNull();
           expect(own()!.textContent).toContain('Download all');
           await go();
           expect(vi.mocked(reader.readClasswork).mock.calls[0]![2]!.topic).toBeUndefined();

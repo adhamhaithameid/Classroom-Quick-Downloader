@@ -5,7 +5,7 @@
  */
 import { useEffect, useId, useState, type ReactNode } from 'react';
 import { formatMilestoneCount } from '../../src/history/download-stats';
-import { kindOf, OTHER, type Share } from './file-types';
+import { IMAGES, kindOf, OTHER, type Share } from '../../src/ui/file-types';
 import { Icon } from './icons';
 import { intlTag, say, sayOf } from './words';
 
@@ -158,7 +158,7 @@ function Ring({ total, shares }: { total: number; shares: Share[] }) {
         {shares.map(({ name, color, count }) => (
           <li key={name} data-on={hovered === name} onPointerEnter={() => setHovered(name)}>
             <i style={{ background: color }} />
-            {name === OTHER.name ? say('other') : name} <b>{formatMilestoneCount(count)}</b>
+            {name === OTHER.name ? say('other') : name === IMAGES.name ? say('images') : name} <b>{formatMilestoneCount(count)}</b>
           </li>
         ))}
       </ul>

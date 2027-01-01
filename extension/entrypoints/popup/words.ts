@@ -1,19 +1,15 @@
 // filepath: extension/entrypoints/popup/words.ts
 /**
- * POPUP WORDS: every text of the popup, in the language of the user's Classroom.
- * English is in the bundle. The other languages are files in public/popup-words,
- * and only one of them loads. They stay out of the table of the page buttons,
- * which every Classroom page must load (docs/TWO_LANGUAGE_SIGNALS.md).
+ * POPUP WORDS: every text of the popup, in the language of the user's Classroom
+ * (docs/TWO_LANGUAGE_SIGNALS.md). The files are in src/ui/words.ts.
  */
-import { expandLanguageCandidates } from '../../src/core/i18n/resolve';
-import english from './words-en.json';
+import { ENGLISH, fill, findWords, type Word, type Words } from '../../src/ui/words';
 
-export type Words = typeof english;
-export type Word = Exclude<keyof Words, 'levels'>;
+export type { Word };
 
 const RTL = new Set(['ar', 'he', 'fa', 'ur', 'ckb', 'yi', 'sd']);
 
-let words: Words = english;
+let words: Words = ENGLISH;
 let language = 'en';
 
 export const popupLanguage = (): string => language;
@@ -21,7 +17,7 @@ export const isRtl = (): boolean => RTL.has(language);
 
 /** The text for a key, with its {placeholders} filled. */
 export function say(key: Word, values: Record<string, string | number> = {}): string {
-  return words[key].replace(/\{(\w+)\}/g, (hole, name: string) => String(values[name] ?? hole));
+  return fill(words[key], values);
 }
 
 /** Level 0 has no name yet. */
@@ -53,20 +49,7 @@ async function classroomLanguage(): Promise<string> {
 /** Classroom first, then the browser, then English. Never rejects. */
 export async function loadWords(browser: readonly string[] = navigator.languages): Promise<void> {
   const classroom = await classroomLanguage().catch(() => '');
-  [words, language] = [english, 'en'];
-  for (const tag of new Set([classroom, ...browser].flatMap(expandLanguageCandidates))) {
-    if (tag === 'en' || tag.startsWith('en-')) break;
-    try {
-      const answer = await fetch(`/popup-words/${tag}.json`);
-      if (!answer.ok) continue;
-      // A text that is not there stays English.
-      words = { ...english, ...((await answer.json()) as Partial<Words>) };
-      language = tag;
-      break;
-    } catch {
-      // No file for this language.
-    }
-  }
+  ({ words, language } = await findWords([classroom, ...browser]));
   document.documentElement.lang = language;
   document.documentElement.dir = isRtl() ? 'rtl' : 'ltr';
 }

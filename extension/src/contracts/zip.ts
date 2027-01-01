@@ -7,6 +7,8 @@ export interface ZipFile {
   ext?: string;
   /** The title of the post: its files go into one folder. */
   folder?: string;
+  /** The topic of the post: a folder around that one. */
+  topic?: string;
 }
 
 export interface ZipJob {

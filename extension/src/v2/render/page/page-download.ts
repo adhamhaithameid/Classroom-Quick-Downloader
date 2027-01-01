@@ -12,12 +12,15 @@ import { createDownloadButton, isCancelArmed } from '../../../ui/download-button
 import { isPageDark } from '../../../ui/theme';
 import { ensureCopyrightReminderAcknowledged } from '../copyright-reminder';
 import { classOf, type ClassPath } from './class-data';
+import { holdToChoose, withChevron } from './file-picker';
 import { addRun, cancelRun, isEnded, onRunChange, runFor, scopeOf, showRun, type Target } from './class-run';
 
 const BUTTON_ID = 'cqd-page-download';
 const STREAM = /\/c\/[^/]+\/?$/;
 
 let button: HTMLButtonElement | null = null;
+/** The button with its chevron. */
+let box: HTMLElement | null = null;
 let stopRuns: (() => void) | null = null;
 
 const shownPost = (): HTMLElement | undefined => [...document.querySelectorAll<HTMLElement>(`[${GOOGLE_POST_ATTR}]`)].find((el) => el.offsetWidth > 0);
@@ -43,7 +46,7 @@ function findColumn(): Element | null {
 
 /** The last card in the column. Its box is the size that the button takes. */
 function lastCard(column: Element): Element {
-  const cards = [...column.children].filter((el) => el.id !== BUTTON_ID && el.getBoundingClientRect().height > 40);
+  const cards = [...column.children].filter((el) => el.id !== `${BUTTON_ID}-box` && el.getBoundingClientRect().height > 40);
   // Google wraps the cards: go in while there is one box only.
   return cards.length === 1 && cards[0]!.getBoundingClientRect().width === column.getBoundingClientRect().width && getComputedStyle(cards[0]!).borderTopWidth === '0px' && cards[0]!.children.length > 0
     ? lastCard(cards[0]!)
@@ -88,8 +91,8 @@ export function titleOfClass({ id }: ClassPath): string {
 }
 
 export function removePageButton(): void {
-  button?.remove();
-  button = null;
+  box?.remove();
+  button = box = null;
   stopRuns?.();
   stopRuns = null;
 }
@@ -109,8 +112,11 @@ export function syncPageButton(on: boolean, path = location.pathname): void {
   button.dataset.cqdClass = where.id;
   button.setAttribute('data-cqd-injected', 'true');
   const own = button;
+  holdToChoose(button, targetOfPage);
   button.addEventListener('click', (event) => void onRunClick(event, own, targetOfPage));
-  place(button);
+  box = withChevron(button, targetOfPage);
+  box.id = `${BUTTON_ID}-box`;
+  place(box);
   // Google redraws the page often: a run that goes on shows on the new button.
   stopRuns = onRunChange(show);
   show();
@@ -138,10 +144,16 @@ function addStyle(): void {
   style.id = `${BUTTON_ID}-style`;
   // As wide as the card above it, and the number of files is always there.
   style.textContent = `
-#${BUTTON_ID} { display: flex; width: 100%; height: 44px; margin: 16px 0; border-radius: 12px; }
+#${BUTTON_ID}-box { display: flex; width: 100%; margin: 16px 0; }
+#${BUTTON_ID} { display: flex; flex: 1; min-width: 0; max-width: none; height: 44px; border-radius: 12px; }
+#${BUTTON_ID} + button { border-start-end-radius: 12px; border-end-end-radius: 12px; }
 #${BUTTON_ID} .cqd-download-all-sub:not(:empty) { max-width: 260px; margin-inline-start: 4px; opacity: 0.9; }
 /* A phone: the size and the shape of "New announcement", which stands above it. */
-@media (max-width: 600px) { #${BUTTON_ID} { width: fit-content; max-width: 100% !important; height: 44px; margin: 8px 0 12px; padding-inline: 20px 24px; border-radius: 9999px; } }
+@media (max-width: 600px) {
+  #${BUTTON_ID}-box { width: fit-content; max-width: 100% !important; margin: 8px 0 12px; }
+  #${BUTTON_ID} { height: 44px; padding-inline: 20px 16px; border-radius: 9999px; }
+  #${BUTTON_ID} + button { width: 44px; border-start-end-radius: 22px; border-end-end-radius: 22px; }
+}
 `;
   document.head.append(style);
 }
