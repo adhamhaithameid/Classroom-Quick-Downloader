@@ -10,18 +10,11 @@
  * runtime fallback keeps the popup correct when chrome.i18n is unavailable
  * (dev preview) or a locale table lacks a key.
  *
- * Bead 770 scope boundary (deliberate, do not widen without a new bead):
- * ONLY the settings section headers and the Engine Mode row are wired here
- * (plus the Options container accounts switch, issue #1005).
- * The rest of the popup (brand header, analytics card, toggle labels,
- * changelog, About/share/footer) remains literal English until its own
- * follow-up — i18n-ing the whole popup was explicitly out of 770's scope.
+ * Only the Options container accounts switch (issue #1005) uses it. The texts of
+ * the popup itself are in words.ts.
  */
 
 export const POPUP_MESSAGES = {
-  popupExtensionSettings: { name: 'popup_extension_settings', fallback: 'Extension Settings' },
-  popupSettingsSectionGeneral: { name: 'popup_settings_section_general', fallback: 'General' },
-  popupSettingsSectionFlags: { name: 'popup_settings_section_flags', fallback: 'Flags' },
   // Options page, new engine card (issue #1005): the container accounts switch.
   popupUseContainers: { name: 'popup_use_containers', fallback: 'Use Firefox container accounts' },
   popupUseContainersDescription: {

@@ -82,8 +82,8 @@ export interface ButtonOptions {
   /** Number of files (scopes 'post' and 'class'). */
   count?: number;
   dark?: boolean;
-  /** Scope 'post', for more than one post: "Download all" or "Download topic". */
-  covers?: 'page' | 'topic';
+  /** Scope 'post', for more than one post: "Download all" (class, or Classwork) or "Download topic". */
+  covers?: 'page' | 'work' | 'topic';
 }
 
 /** Build a button in its idle state. The caller adds its own data and clicks. */
@@ -173,7 +173,7 @@ function fileWords(state: ButtonState, details: StateDetails): Words {
 }
 
 function idleLabel(button: HTMLElement): string {
-  if (button.dataset.cqdCovers === 'page') return pageButtonLabel();
+  if (button.dataset.cqdCovers === 'page' || button.dataset.cqdCovers === 'work') return pageButtonLabel();
   if (button.dataset.cqdCovers === 'topic') return topicButtonLabel();
   return scopeOf(button) === 'class' ? classButtonLabel() : postButtonLabel();
 }

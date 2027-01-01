@@ -12,6 +12,7 @@ import { removePageButton, syncPageButton } from '../src/v2/render/page/page-dow
 import { allRuns, cancelRun } from '../src/v2/render/page/class-run';
 import { installRunPanel, uninstallRunPanel } from '../src/v2/render/page/run-panel';
 import { removeTopicButtons, syncTopicButtons } from '../src/v2/render/page/topic-download';
+import { removeWorkButton, syncWorkButton } from '../src/v2/render/page/work-download';
 import { setKnownFiles } from '../src/engines/known-files';
 import { setPhotoZoom } from '../src/v2/render/page/photo-zoom';
 import { clearMarks, isStateLoading, markPosts, readState, setWorkState } from '../src/v2/render/page/post-marks';
@@ -143,7 +144,7 @@ describe('classroom theme', () => {
   });
 });
 
-it('photo zoom opens after a rest, closes with Escape, and ignores a finger', () => {
+it('photo zoom opens after a rest, closes with Escape, and ignores a finger that moves by', () => {
   vi.useFakeTimers();
   document.body.innerHTML = '<img src="https://lh3.googleusercontent.com/a-/ALV=s32-c">';
   const img = document.querySelector('img')!;
@@ -167,6 +168,61 @@ it('photo zoom opens after a rest, closes with Escape, and ignores a finger', ()
   expect(isOpen()).toBe(false);
   setPhotoZoom(false);
   expect(document.querySelector('.cqd-photo')).toBeNull();
+});
+
+it('photo zoom opens under a finger that holds, and keeps that touch and the next from the page', () => {
+  vi.useFakeTimers();
+  document.body.innerHTML = '<img src="https://lh3.googleusercontent.com/a-/ALV=s32-c">';
+  const img = document.querySelector('img')!;
+  img.getBoundingClientRect = () => wide(32, 32, 100, 100);
+  document.elementsFromPoint = () => [img];
+  const clicked = vi.fn();
+  img.addEventListener('click', clicked);
+  const touch = (type: string, clientX = 110): void => void document.dispatchEvent(Object.assign(new MouseEvent(type, { clientX, clientY: 110 }), { pointerType: 'touch', isPrimary: true }));
+  /** True: the page gets it. */
+  const gets = (type: string): boolean => img.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true }));
+  const isOpen = (): boolean => document.querySelector('.cqd-photo')?.classList.contains('cqd-open') ?? false;
+  setPhotoZoom(true);
+
+  // A tap, a scroll, and a touch that the browser takes over.
+  for (const [end, x] of [['pointerup', 110], ['pointermove', 140], ['pointercancel', 110]] as const) {
+    touch('pointerdown');
+    vi.advanceTimersByTime(200);
+    touch(end, x);
+    vi.advanceTimersByTime(1000);
+    expect(isOpen(), end).toBe(false);
+  }
+  expect([gets('contextmenu'), gets('click')]).toEqual([true, true]);
+  expect(clicked).toHaveBeenCalledTimes(1);
+
+  // A finger trembles a little.
+  touch('pointerdown');
+  touch('pointermove', 114);
+  vi.advanceTimersByTime(400);
+  expect(isOpen()).toBe(true);
+  expect(gets('contextmenu')).toBe(false);
+  touch('pointerup');
+  touch('pointerleave');
+  expect(gets('click')).toBe(false);
+  expect(isOpen()).toBe(true);
+
+  // The next touch only closes it. The one after that is the page's again.
+  touch('pointerdown');
+  expect(isOpen()).toBe(false);
+  vi.advanceTimersByTime(1000);
+  touch('pointerup');
+  expect([isOpen(), gets('click')]).toEqual([false, false]);
+  touch('pointerdown');
+  touch('pointerup');
+  expect(gets('click')).toBe(true);
+  expect(clicked).toHaveBeenCalledTimes(2);
+
+  // Away from a photo nothing happens.
+  document.elementsFromPoint = () => [document.body];
+  touch('pointerdown');
+  vi.advanceTimersByTime(1000);
+  expect([isOpen(), gets('contextmenu')]).toEqual([false, true]);
+  setPhotoZoom(false);
 });
 
 describe('class data', () => {
@@ -647,6 +703,67 @@ describe('"Download all"', () => {
         vi.mocked(reader.readClasswork).mockClear();
         await press('T1');
         expect(vi.mocked(reader.readClasswork).mock.calls[0]![2]!.topic).toBe('T1');
+      });
+
+      describe('beside the topic filter', () => {
+        const filter = (choice: string): string => `<div style="display:flex"><div><div><div role="combobox" aria-haspopup="listbox"><span>Topic filter</span><span>${choice}</span></div></div></div></div>`;
+        const own = (): HTMLButtonElement | null => document.querySelector('#cqd-work-download');
+        const go = async (): Promise<void> => {
+          handlers.get(own()!)!({ isTrusted: true, stopPropagation: () => undefined });
+          await vi.advanceTimersByTimeAsync(800);
+        };
+        beforeEach(() => {
+          vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(300);
+          document.querySelector('main')!.insertAdjacentHTML('afterbegin', filter('All topics'));
+          vi.mocked(reader.readClasswork).mockClear();
+          vi.mocked(reader.readStream).mockClear();
+        });
+        afterEach(() => removeWorkButton());
+
+        it('saves all of Classwork, and not the Stream', async () => {
+          syncWorkButton(true);
+          expect(own()!.previousElementSibling!.querySelector('[role="combobox"]')).not.toBeNull();
+          expect(own()!.textContent).toContain('Download all');
+          await go();
+          expect(vi.mocked(reader.readClasswork).mock.calls[0]![2]!.topic).toBeUndefined();
+          expect(reader.readStream).not.toHaveBeenCalled();
+          expect(sent.at(-1)).toMatchObject({ type: 'CQD_ZIP_START', title: 'Biology Spring' });
+          expect((sent.at(-1)!.files as Array<{ name: string }>).map((f) => f.name)).toEqual(expect.arrayContaining(['1.pdf', '2.pdf', '3.pdf']));
+          expect(own()!.dataset.state).toBe('loading');
+          // It is its own run: the topics and the button of the Stream do not show it.
+          expect(of('T1').dataset.state).toBe('idle');
+        });
+
+        it('saves the one topic that the filter shows', async () => {
+          history.replaceState(null, '', `/u/1/w/COURSE/tc/${btoa('902274076172')}`);
+          document.querySelector('[role="combobox"]')!.lastElementChild!.textContent = 'Tasks';
+          syncWorkButton(true);
+          expect(own()!.textContent).toContain('Download topic');
+          await go();
+          expect(vi.mocked(reader.readClasswork).mock.calls[0]![2]!.topic).toBe('902274076172');
+          expect(allRuns().at(-1)).toMatchObject({ title: 'Biology Spring - Tasks', topic: { name: 'Tasks' } });
+        });
+
+        it('follows the page: one button, a new one when the filter changes, none elsewhere', () => {
+          syncWorkButton(true);
+          const first = own();
+          syncWorkButton(true);
+          expect(own()).toBe(first);
+          syncWorkButton(true, `/w/COURSE/tc/${btoa('12')}`);
+          expect(own()!.dataset.cqdCovers).toBe('topic');
+          for (const path of ['/u/1/c/COURSE', '/w/COURSE/tc/%%', `/w/COURSE/tc/${btoa('no number')}`, '/w/COURSE/tc/a', '/h']) {
+            syncWorkButton(true);
+            expect(own()).not.toBeNull();
+            syncWorkButton(true, path);
+            expect(own(), path).toBeNull();
+          }
+          syncWorkButton(true);
+          syncWorkButton(false);
+          expect(own()).toBeNull();
+          document.querySelector('[role="combobox"]')!.remove();
+          syncWorkButton(true);
+          expect(own()).toBeNull();
+        });
       });
 
       it('a run that waits can be cancelled, and nothing is sent for it', async () => {

@@ -5,8 +5,9 @@
  */
 import { useEffect, useId, useState, type ReactNode } from 'react';
 import { formatMilestoneCount } from '../../src/history/download-stats';
-import { kindOf, type Share } from './file-types';
+import { kindOf, OTHER, type Share } from './file-types';
 import { Icon } from './icons';
+import { intlTag, say, sayOf } from './words';
 
 export interface HistoryRow {
   id: string;
@@ -46,7 +47,7 @@ function useFold(key: string): [boolean, () => void] {
   return [isOpen, toggle];
 }
 
-const files = (count: number): string => `${formatMilestoneCount(count)} ${count === 1 ? 'file' : 'files'}`;
+const files = (count: number): string => `${formatMilestoneCount(count)} ${say(count === 1 ? 'file' : 'files')}`;
 
 function Fold({ isOpen, onToggle, title, note, children, extra }: { isOpen: boolean; onToggle: () => void; title: ReactNode; note?: string; children: ReactNode; extra?: ReactNode }) {
   const id = useId();
@@ -79,8 +80,8 @@ export function History({ total, shares, rows, query, onQuery, onClear, onDownlo
   };
 
   return (
-    <section className="cqd-card cqd-history" aria-label="Download history">
-      <Fold isOpen={isOpen} onToggle={toggle} title={<h2>History</h2>} note={isOpen ? undefined : files(total)}>
+    <section className="cqd-card cqd-history" aria-label={say('history')}>
+      <Fold isOpen={isOpen} onToggle={toggle} title={<h2>{say('history')}</h2>} note={isOpen ? undefined : files(total)}>
         {isEmpty ? (
           <Empty />
         ) : (
@@ -89,20 +90,20 @@ export function History({ total, shares, rows, query, onQuery, onClear, onDownlo
             <Fold
               isOpen={isListOpen}
               onToggle={toggleList}
-              title={<h3>Files</h3>}
+              title={<h3>{say('filesTitle')}</h3>}
               note={String(rows.length)}
               extra={
                 <>
-                  {rows.length > 0 && <button type="button" className="cqd-link cqd-history-clear" onClick={onClear}>Clear all</button>}
-                  <button type="button" className="cqd-round" aria-label="Search history" aria-expanded={isFinding} onClick={toggleFind}><Icon name="search" /></button>
+                  {rows.length > 0 && <button type="button" className="cqd-link cqd-history-clear" onClick={onClear}>{say('clearAll')}</button>}
+                  <button type="button" className="cqd-round" aria-label={say('searchHistory')} aria-expanded={isFinding} onClick={toggleFind}><Icon name="search" /></button>
                 </>
               }
             >
               {isFinding && (
-                <input type="search" className="cqd-find" placeholder="Search history…" aria-label="Search download history" value={query} autoFocus onChange={(event) => onQuery(event.target.value)} />
+                <input type="search" className="cqd-find" placeholder={say('searchHistory')} aria-label={say('searchHistory')} value={query} autoFocus onChange={(event) => onQuery(event.target.value)} />
               )}
               {rows.length === 0 ? (
-                <p className="cqd-none">{query ? 'No file with that name' : 'No downloads yet'}</p>
+                <p className="cqd-none">{say(query ? 'noFile' : 'noDownloads')}</p>
               ) : (
                 <ul className="cqd-files">
                   {rows.map((row) => <FileRow key={row.id} row={row} onDownload={onDownload} />)}
@@ -124,8 +125,8 @@ function Empty() {
         <path d="M49 8v10h10M34 28h18M34 35h18M34 42h11M10 54h72" />
         <path className="cqd-empty-arrow" d="M71 22v17M64 33l7 7 7-7" />
       </svg>
-      <b>No downloads yet</b>
-      <p>Open a class and press a download button. Your files show here.</p>
+      <b>{say('noDownloads')}</b>
+      <p>{say('emptyText')}</p>
     </div>
   );
 }
@@ -151,13 +152,13 @@ function Ring({ total, shares }: { total: number; shares: Share[] }) {
             <circle key={name} className="cqd-ring-segment" data-on={hovered === name} cx="52" cy="52" r={RADIUS} stroke={color} strokeDasharray={`${length} ${ROUND}`} strokeDashoffset={start} onPointerEnter={() => setHovered(name)} />
           ))}
         </svg>
-        <p><b className="cqd-total">{formatMilestoneCount(total)}</b> <span>{total === 1 ? 'file' : 'files'}</span></p>
+        <p><b className="cqd-total">{formatMilestoneCount(total)}</b> <span>{say(total === 1 ? 'file' : 'files')}</span></p>
       </div>
       <ul>
         {shares.map(({ name, color, count }) => (
           <li key={name} data-on={hovered === name} onPointerEnter={() => setHovered(name)}>
             <i style={{ background: color }} />
-            {name} <b>{formatMilestoneCount(count)}</b>
+            {name === OTHER.name ? say('other') : name} <b>{formatMilestoneCount(count)}</b>
           </li>
         ))}
       </ul>
@@ -172,16 +173,16 @@ function FileRow({ row, onDownload }: { row: HistoryRow; onDownload: (url: strin
   return (
     <li>
       <span className="cqd-tile" style={{ background: kind.color }} aria-hidden="true">{kind.short}</span>
-      <span className="cqd-file-name" title={row.filename}>{row.filename}</span>
+      <span className="cqd-file-name" dir="auto" title={row.filename}>{row.filename}</span>
       <span className="cqd-file-note" data-state={isSaved ? 'saved' : isLocked ? 'locked' : 'failed'}>
-        {isSaved && (sizeOf(row.bytes) || 'Saved')}
-        {isLocked && <>Locked by the teacher · <a href={row.url} target="_blank" rel="noreferrer">Open</a></>}
-        {!isSaved && !isLocked && <>Not downloaded · <button type="button" className="cqd-link" aria-label={`Try again: ${row.filename}`} onClick={() => onDownload(row.url)}>Try again</button></>}
+        {isSaved && (sizeOf(row.bytes) || say('saved'))}
+        {isLocked && <>{say('locked')} · <a href={row.url} target="_blank" rel="noreferrer">{say('open')}</a></>}
+        {!isSaved && !isLocked && <>{say('notDownloaded')} · <button type="button" className="cqd-link" aria-label={sayOf('tryAgain', row.filename)} onClick={() => onDownload(row.url)}>{say('tryAgain')}</button></>}
       </span>
       {/* A damaged record can have no date. */}
-      <time title={Number.isFinite(row.ts) ? new Date(row.ts).toLocaleString() : undefined}>{Number.isFinite(row.ts) && ago(row.ts)}</time>
+      <time title={Number.isFinite(row.ts) ? new Date(row.ts).toLocaleString(intlTag()) : undefined}>{Number.isFinite(row.ts) && ago(row.ts)}</time>
       {isSaved && (
-        <button type="button" className="cqd-round cqd-again" aria-label={`Download ${row.filename} again`} title="Download again" onClick={() => onDownload(row.url)}><Icon name="again" /></button>
+        <button type="button" className="cqd-round cqd-again" aria-label={sayOf('downloadAgain', row.filename)} title={say('downloadAgain')} onClick={() => onDownload(row.url)}><Icon name="again" /></button>
       )}
     </li>
   );
@@ -193,13 +194,19 @@ export function sizeOf(bytes: number | undefined): string {
   return bytes < 1e9 ? `${(bytes / 1e6).toFixed(1)} MB` : `${(bytes / 1e9).toFixed(1)} GB`;
 }
 
+/** Intl knows the plurals. Its words are lower case, and here they stand alone. */
+const alone = (text: string): string => text.charAt(0).toLocaleUpperCase() + text.slice(1);
+const span = (count: number, unit: 'minute' | 'hour' | 'day', unitDisplay: 'short' | 'narrow' | 'long'): string =>
+  new Intl.NumberFormat(intlTag(), { style: 'unit', unit, unitDisplay }).format(count);
+
 export function ago(at: number, now = Date.now()): string {
+  const near = new Intl.RelativeTimeFormat(intlTag(), { numeric: 'auto' });
   const minutes = Math.floor((now - at) / 60_000);
-  if (minutes < 1) return 'Now';
-  if (minutes < 60) return `${minutes} min`;
+  if (minutes < 1) return alone(near.format(0, 'second'));
+  if (minutes < 60) return span(minutes, 'minute', 'short');
   const midnight = new Date(now).setHours(0, 0, 0, 0);
-  if (at >= midnight) return `${Math.floor(minutes / 60)} h`;
+  if (at >= midnight) return span(Math.floor(minutes / 60), 'hour', 'narrow');
   const days = Math.ceil((midnight - at) / 86_400_000);
-  if (days === 1) return 'Yesterday';
-  return days < 7 ? `${days} days` : new Date(at).toLocaleDateString();
+  if (days === 1) return alone(near.format(-1, 'day'));
+  return days < 7 ? span(days, 'day', 'long') : new Date(at).toLocaleDateString(intlTag());
 }

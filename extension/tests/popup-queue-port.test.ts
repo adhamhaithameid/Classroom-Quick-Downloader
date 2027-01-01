@@ -134,7 +134,7 @@ describe('popup queue port transport', () => {
       lastPort()?.emitMessage(SNAP_VIEW);
     });
 
-    const panel = container.querySelector('section[aria-label="Download queue"]');
+    const panel = container.querySelector('section.cqd-queue');
     expect(panel).not.toBeNull();
     expect(container.querySelector('.cqd-queue h2')?.textContent).toContain('1 active');
     expect(container.querySelector('.cqd-queue .cqd-file-name')?.textContent).toBe('syllabus.pdf');

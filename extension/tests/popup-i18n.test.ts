@@ -1,6 +1,6 @@
 // filepath: extension/tests/popup-i18n.test.ts
 /**
- * Bead 770 — popup i18n start (settings section headers).
+ * Bead 770 — the texts of the options page that use chrome.i18n.
  * Decisions pinned here:
  *   - The popup resolves strings via chrome.i18n.getMessage and falls back to
  *     the hardcoded en strings when chrome.i18n is missing, returns '', or
@@ -8,8 +8,7 @@
  *   - Every popup message name must exist in the generated en catalog with
  *     byte-identical text (the catalog is generated from TRANSLATIONS, the
  *     single source of truth).
- * Scope boundary: only settings headers are i18n'd (770);
- * the rest of the popup stays literal English until a follow-up bead.
+ * The popup has its own words: tests/popup-words.test.ts.
  */
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -55,24 +54,24 @@ describe('popupMessage resolution', () => {
   it('consults chrome.i18n.getMessage with the snake_case message name', () => {
     const getMessage = vi.fn(() => 'Übersetzt');
     vi.stubGlobal('chrome', { i18n: { getMessage } });
-    expect(popupMessage('popupSettingsSectionFlags' as PopupMessageKey)).toBe('Übersetzt');
-    expect(getMessage).toHaveBeenCalledWith('popup_settings_section_flags');
+    expect(popupMessage('popupUseContainers' as PopupMessageKey)).toBe('Übersetzt');
+    expect(getMessage).toHaveBeenCalledWith('popup_use_containers');
   });
 
   it('falls back to the en string when getMessage returns empty (missing locale entry)', () => {
     stubGetMessage(() => '');
-    expect(popupMessage('popupSettingsSectionFlags')).toBe('Flags');
+    expect(popupMessage('popupUseContainers')).toBe('Use Firefox container accounts');
   });
 
   it('falls back to the en string when chrome.i18n is unavailable', () => {
     vi.stubGlobal('chrome', {});
-    expect(popupMessage('popupSettingsSectionFlags')).toBe('Flags');
+    expect(popupMessage('popupUseContainers')).toBe('Use Firefox container accounts');
   });
 
   it('falls back to the en string when getMessage throws', () => {
     stubGetMessage(() => {
       throw new Error('no extension context');
     });
-    expect(popupMessage('popupExtensionSettings')).toBe('Extension Settings');
+    expect(popupMessage('popupUseContainers')).toBe('Use Firefox container accounts');
   });
 });

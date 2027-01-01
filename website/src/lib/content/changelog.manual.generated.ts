@@ -1,6 +1,6 @@
 /* AUTO-GENERATED FILE. DO NOT EDIT DIRECTLY. */
 export const WEBSITE_MANUAL_CHANGELOG = {
-  "generatedAt": 1798746807015,
+  "generatedAt": 1798769690288,
   "source": "manual",
   "entries": [
     {

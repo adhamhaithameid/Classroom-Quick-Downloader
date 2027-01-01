@@ -95,7 +95,7 @@ const PAGE_ROWS: Row[] = [
   {
     key: 'photoZoomEnabled',
     label: 'Large photos',
-    description: 'Rest the mouse on a profile photo to see it large.',
+    description: 'Rest the mouse on a profile photo, or hold your finger on it, to see it large.',
   },
 ];
 

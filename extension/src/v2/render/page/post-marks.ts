@@ -270,6 +270,7 @@ const CSS = `
   --comment: #6a00ae; --comment-bg: #f2e3ff;
   --edited: #00555f; --edited-bg: #d5f0f3;
   --plain: #444746; --plain-bg: #e4e7eb;
+  --page: #ffffff;
   display: inline-flex;
   flex: none;
   gap: 6px;
@@ -285,6 +286,7 @@ html[data-cqd-theme="dark"] .${MARKS} {
   --comment: #e2c4ff; --comment-bg: #3c1558;
   --edited: #94e6f0; --edited-bg: #073b42;
   --plain: #d5d8d6; --plain-bg: #333537;
+  --page: #131314;
 }
 .cqd-mark {
   box-sizing: border-box;
@@ -317,8 +319,8 @@ html[data-cqd-theme="dark"] [data-${DUE}="week"] { color: #a8c7fa !important; }
 
 /* A phone: the row is one short line under the title. */
 @media (max-width: 600px) {
-  /* No room: the tag stays whole at the end of the line, over the end of the date. */
-  li .${MARKS} { margin-inline: 3px 0; gap: 4px; vertical-align: 1px; position: sticky; inset-inline-end: 0; }
+  /* No room: the tag stays whole at the end of the line, over the end of the date. The date fades out before it. */
+  li .${MARKS} { margin-inline: 3px 0; gap: 4px; vertical-align: 1px; position: sticky; inset-inline-end: 0; border-radius: 5px; background: var(--page); box-shadow: 0 0 4px 4px var(--page); }
   li :has(> .${MARKS}:last-child) { text-overflow: clip !important; }
   li .cqd-mark { height: 18px; padding: 0 5px; border-radius: 5px; font-size: 11px; line-height: 18px; }
   li .cqd-flag-tag { gap: 3px; padding: 0 4px; }

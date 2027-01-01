@@ -1,6 +1,7 @@
 // filepath: extension/src/v2/render/page/photo-zoom.ts
 /**
- * PHOTO ZOOM (#1058): rest the mouse on a person's photo and see it large.
+ * PHOTO ZOOM (#1058): rest the mouse on a person's photo and see it large. On a
+ * touch screen, hold a finger on it. A short tap stays Google's own.
  *
  * Google keeps every profile photo in all sizes: the size is part of the
  * address. Classroom often lays a click layer over a photo, so we ask the page
@@ -8,6 +9,10 @@
  */
 
 const REST_MS = 120;
+/** Before the browser opens its own menu for a long press, after about 500 ms. */
+const HOLD_MS = 350;
+/** A finger never stands still. Further than this it scrolls. */
+const HOLD_MOVE = 10;
 const SIZE = 256;
 const GAP = 10;
 /** Larger than this is already a picture, not a small profile photo. */
@@ -77,7 +82,7 @@ function show({ box, small, large }: { box: DOMRect; small: string; large: strin
 }
 
 function onMove({ clientX: x, clientY: y, pointerType }: PointerEvent): void {
-  if (pointerType === 'touch') return;
+  if (pointerType === 'touch') return onTouchMove(x, y);
   if (over && x >= over.left && x <= over.right && y >= over.top && y <= over.bottom) return;
   hide();
   timer = setTimeout(() => {
@@ -85,6 +90,48 @@ function onMove({ clientX: x, clientY: y, pointerType }: PointerEvent): void {
     if (photo) show(photo);
   }, REST_MS);
 }
+
+let finger: { x: number; y: number } | null = null;
+/** The photo opened under a finger: the click and the menu of that touch are not for the page. */
+let isHeld = false;
+
+function onDown({ clientX: x, clientY: y, pointerType, isPrimary }: PointerEvent): void {
+  // The touch that closes the photo does nothing else.
+  isHeld = pointerType === 'touch' && card?.classList.contains('cqd-open') === true;
+  hide();
+  finger = null;
+  if (pointerType !== 'touch' || !isPrimary || isHeld) return;
+  finger = { x, y };
+  timer = setTimeout(() => {
+    const photo = photoAt(x, y);
+    if (!photo) return;
+    isHeld = true;
+    show(photo);
+  }, HOLD_MS);
+}
+
+function onTouchMove(x: number, y: number): void {
+  if (finger && Math.hypot(x - finger.x, y - finger.y) > HOLD_MOVE) onRelease();
+}
+
+/** The photo stays until the next touch. A hold that was too short opens nothing. */
+function onRelease(): void {
+  finger = null;
+  if (!isHeld && timer) clearTimeout(timer);
+}
+
+/** Stops what the browser makes of the touch that opened or closed the photo. */
+function swallow(event: Event): void {
+  if (!isHeld) return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  if (event.type === 'click') isHeld = false;
+}
+
+/** The mouse left the page. A finger also "leaves" each time it goes up. */
+const onLeave = ({ pointerType }: PointerEvent): void => {
+  if (pointerType !== 'touch') hide();
+};
 
 const onKey = ({ key }: KeyboardEvent): void => {
   if (key === 'Escape') hide();
@@ -97,8 +144,12 @@ export function setPhotoZoom(on: boolean): void {
   running = on;
   const change = on ? 'addEventListener' : 'removeEventListener';
   document[change]('pointermove', onMove as EventListener, { passive: true } as AddEventListenerOptions);
-  document[change]('pointerleave', hide);
-  document[change]('pointerdown', hide, true);
+  document[change]('pointerleave', onLeave as EventListener);
+  document[change]('pointerdown', onDown as EventListener, true);
+  document[change]('pointerup', onRelease, true);
+  document[change]('pointercancel', onRelease, true);
+  document[change]('click', swallow, true);
+  document[change]('contextmenu', swallow, true);
   document[change]('scroll', hide, true);
   document[change]('keydown', onKey as EventListener);
   if (!on) {

@@ -420,22 +420,22 @@ li :has(+ .cqd-btn.cqd-in-header.cqd-compact) { min-width: 0 !important; }
    is part of the button: a finger hits it, and nobody sees it. */
 @media (max-width: 600px) {
   .cqd-btn { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-  .cqd-btn:is(.cqd-compact, [data-cqd-covers="topic"], [data-cqd-scope="file"]) {
+  .cqd-btn:is(.cqd-compact, [data-cqd-covers="topic"], [data-cqd-covers="work"], [data-cqd-scope="file"]) {
     height: 44px;
     border: 4px solid transparent;
     background-clip: padding-box;
     box-shadow: none !important;
   }
   /* One width in every state, so a column of rows stays straight. */
-  .cqd-btn${GROUP}:is(.cqd-compact, [data-cqd-covers="topic"]) { margin-inline: 0; width: 56px; min-width: 56px !important; max-width: none; padding: 0; gap: 3px; }
-  .cqd-btn${GROUP}:is(.cqd-compact, [data-cqd-covers="topic"]) :is(.cqd-download-all-main, .cqd-download-all-sub) { display: none; }
-  .cqd-btn${GROUP}:is(.cqd-compact, [data-cqd-covers="topic"])[data-state="idle"][data-cqd-group-count]:not([data-cqd-group-count="1"])::after {
+  .cqd-btn${GROUP}:is(.cqd-compact, [data-cqd-covers="topic"], [data-cqd-covers="work"]) { margin-inline: 0; width: 56px; min-width: 56px !important; max-width: none; padding: 0; gap: 3px; }
+  .cqd-btn${GROUP}:is(.cqd-compact, [data-cqd-covers="topic"], [data-cqd-covers="work"]) :is(.cqd-download-all-main, .cqd-download-all-sub) { display: none; }
+  .cqd-btn${GROUP}:is(.cqd-compact, [data-cqd-covers="topic"], [data-cqd-covers="work"])[data-state="idle"][data-cqd-group-count]:not([data-cqd-group-count="1"])::after {
     content: attr(data-cqd-group-count);
     font-size: 13px;
     font-variant-numeric: tabular-nums;
   }
   /* The green stays inside the clear border. */
-  .cqd-btn${GROUP}:is(.cqd-compact, [data-cqd-covers="topic"])${BUSY}::before { border-radius: 9999px; }
+  .cqd-btn${GROUP}:is(.cqd-compact, [data-cqd-covers="topic"], [data-cqd-covers="work"])${BUSY}::before { border-radius: 9999px; }
   .cqd-btn[data-cqd-scope="file"] { min-width: 44px; }
   .cqd-btn[data-cqd-scope="file"][data-state="idle"] { max-width: 44px; padding-inline: 0; justify-content: center; }
   .cqd-btn[data-cqd-scope="file"][data-state="idle"] .cqd-label { max-width: 0; margin: 0; opacity: 0; }

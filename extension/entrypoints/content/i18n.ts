@@ -50,13 +50,8 @@ export const TRANSLATIONS: Record<string, Record<string, string>> = {
     cancel: 'Cancel',
     cancelled: 'Cancelled',
     cancelAll: 'Cancel All',
-    // Popup settings surface (bead 770): consumed by the popup via
-    // chrome.i18n.getMessage with en fallback (entrypoints/popup/i18n.ts).
-    // en-only for now — other locales fall back to the default-locale table
-    // at runtime; TRANSLATIONS stays the single source of truth.
-    popupExtensionSettings: 'Extension Settings',
-    popupSettingsSectionGeneral: 'General',
-    popupSettingsSectionFlags: 'Flags',
+    // For the options page, through chrome.i18n.getMessage (entrypoints/popup/i18n.ts).
+    // English only for now. The texts of the popup are in entrypoints/popup/words.ts.
     popupUseContainers: 'Use Firefox container accounts',
     popupUseContainersDescription:
       'Downloads from a container tab use that container\u2019s Google account. Firefox asks for the cookies permission once.',

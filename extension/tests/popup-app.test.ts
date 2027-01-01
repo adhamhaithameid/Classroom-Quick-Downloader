@@ -124,7 +124,7 @@ describe('the board', () => {
   it('tells a new level once, and only when the background gives it to this popup', async () => {
     store = { ...store, ...setStats(250, { milestonePending: 250 }) };
     await open();
-    expect(get('.cqd-level-news').textContent).toBe('Level 6 reached: Dedicated Student, 250 files');
+    expect(get('.cqd-level-news').textContent).toBe('Level 6 reached: Dedicated Student');
     await act(async () => write(setStats(250, { milestonePending: 250 })));
     expect(sent.filter(({ type }) => type === CQD_STATS_CLAIM_CELEBRATION)).toHaveLength(1);
   });
@@ -152,7 +152,7 @@ describe('the history', () => {
     expect(get<HTMLAnchorElement>('.cqd-file-note a').href).toBe(rows[1]!.url);
     await click(button('Try again: c.pdf'));
     expect(sent.at(-1)).toEqual({ type: 'CQD_HISTORY_REDOWNLOAD', url: rows[2]!.url });
-    await click(button('Download a.pdf again'));
+    await click(button('Download again: a.pdf'));
     expect(sent.at(-1)).toEqual({ type: 'CQD_HISTORY_REDOWNLOAD', url: rows[0]!.url });
   });
 
@@ -204,7 +204,7 @@ describe('the history', () => {
     expect([undefined, 0, 300, 88_000, 4_200_000, 3.1e9].map(sizeOf)).toEqual(['', '', '1 KB', '88 KB', '4.2 MB', '3.1 GB']);
     const now = new Date(2026, 11, 31, 15, 0).getTime();
     const before = (hours: number): string => ago(now - hours * 3_600_000, now);
-    expect([before(0), before(0.2), before(3), before(16), before(40), before(75)]).toEqual(['Now', '12 min', '3 h', 'Yesterday', '2 days', '3 days']);
+    expect([before(0), before(0.2), before(3), before(16), before(40), before(75)]).toEqual(['Now', '12 min', '3h', 'Yesterday', '2 days', '3 days']);
     expect(before(24 * 30)).toBe(new Date(now - 24 * 30 * 3_600_000).toLocaleDateString());
   });
 
@@ -250,13 +250,23 @@ describe('the bars and the pages', () => {
     expect(get('#cqd-settings').textContent).not.toMatch(/Download folder|usage stats|Diagnostics/);
   });
 
+  it('opens the options page for all settings', async () => {
+    const openOptionsPage = vi.fn(async () => undefined);
+    Object.assign(chrome.runtime, { openOptionsPage });
+    await open();
+    await click(button('Extension Settings'));
+    await click(button('All settings'));
+    expect(openOptionsPage).toHaveBeenCalledOnce();
+  });
+
   it('opens the changelog from the settings, and goes back step by step', async () => {
     await open();
     const isOpen = (id: string): boolean => get(`#cqd-${id}`).dataset.open === 'true';
     await click(button('Extension Settings'));
     await click(button('Changelog'));
     expect([isOpen('settings'), isOpen('changelog')]).toEqual([false, true]);
-    expect(get('#cqd-changelog article').textContent).toMatch(/^v1\.9\.27Current2026-12-26/);
+    const installed = [...container.querySelectorAll('#cqd-changelog article')].map((el) => el.textContent).filter((text) => text?.includes('Current'));
+    expect(installed).toEqual([expect.stringMatching(/^v1\.9\.27Current2026-12-26/)]);
     await act(async () => void document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true })));
     expect([isOpen('settings'), isOpen('changelog')]).toEqual([true, false]);
     await click(get('#cqd-settings .cqd-round'));
@@ -290,7 +300,7 @@ describe('the bars and the pages', () => {
     vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText } });
     await open();
     await click(button('Share'));
-    await click(button('Copy Firefox extension link'));
+    await click(button('Copy link: Firefox'));
     expect(writeText).toHaveBeenCalledWith('https://addons.mozilla.org/en-US/firefox/addon/classroom-quick-downloader/');
     expect(get('.cqd-copied').textContent).toContain('Copied!');
     await settle(2100);
