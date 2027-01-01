@@ -9,7 +9,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 export const WORDS_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public', 'popup-words');
-const ENGLISH = path.join(WORDS_DIR, '..', '..', 'entrypoints', 'popup', 'words-en.json');
+const ENGLISH = path.join(WORDS_DIR, '..', '..', 'src', 'ui', 'words-en.json');
 export const readWords = (language) => JSON.parse(readFileSync(language === 'en' ? ENGLISH : path.join(WORDS_DIR, `${language}.json`), 'utf8'));
 export const languages = () => readdirSync(WORDS_DIR).map((file) => path.basename(file, '.json')).sort();
 

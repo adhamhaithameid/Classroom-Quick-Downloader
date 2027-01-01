@@ -1,27 +1,33 @@
 // filepath: extension/src/v2/render/page/class-run.ts
 /**
- * CLASS RUN: one download of a whole class or of one topic, from the click to
+ * CLASS RUN: one download of a whole class, one topic or your work, from the click to
  * the saved zip. First the posts are read in hidden frames (class-reader.ts),
  * then the background fetches the files and packs them (src/zip).
  *
  * One run works at a time, and the others wait in line. The buttons and the
  * panel (run-panel.ts) only show what is here.
  */
-import { ZIP_CANCEL, ZIP_PROGRESS, ZIP_START, type ZipFile, type ZipProgress } from '../../../contracts/zip';
+import { ZIP_CANCEL, ZIP_PROGRESS, ZIP_START, type ZipFile, type ZipJob, type ZipProgress } from '../../../contracts/zip';
 import { reportProblem } from '../../../problems/report-problem';
 import { askRuntime } from '../../../shared/ask-runtime';
 import { setDownloadButtonState } from '../../../ui/download-button/button';
+import { loadSettings } from '../../../ui/settings/store';
+import { pageWords } from '../../../ui/words';
 import { filesLabel, uiText } from '../ui-text';
 import { classworkUrl, keepPosts, knownPosts, streamUrl, type ClassPath } from './class-data';
-import { readClasswork, readStream, type ReadPost } from './class-reader';
+import { OWN_ROW, readClasswork, readStream, type ReadPost } from './class-reader';
 
 export type RunStep = 'waiting' | 'scanning' | 'downloading' | 'zipping' | 'saved' | 'failed' | 'cancelled';
 
 export interface Target {
   where: ClassPath;
   /** Without a topic: Classwork and the Stream, or Classwork only. */
-  topic?: { id: string; name: string; /** All its posts, when they are known already. */ posts?: ReadPost[] };
+  topic?: { id: string; name: string };
   isWorkOnly?: boolean;
+  /** The address of "View your work": only what the student turned in. */
+  ownWork?: string;
+  /** All posts, when they are known already, or the ones that the user chose. Nothing is read then. */
+  posts?: ReadPost[];
   /** The name of the zip. */
   title: string;
 }
@@ -49,8 +55,8 @@ const listeners = new Set<() => void>();
 
 export const isEnded = (run: Run): boolean => ENDED.has(run.step);
 export const allRuns = (): readonly Run[] => runs;
-/** What a target covers: the number of a topic, all of Classwork, or (undefined) the whole class. */
-export const scopeOf = ({ topic, isWorkOnly }: Target): string | undefined => topic?.id ?? (isWorkOnly ? 'work' : undefined);
+/** What a target covers: the number of a topic, your work, all of Classwork, or (undefined) the whole class. */
+export const scopeOf = ({ topic, isWorkOnly, ownWork }: Target): string | undefined => topic?.id ?? ownWork ?? (isWorkOnly ? 'work' : undefined);
 export const runFor = (classId: string, scope?: string): Run | undefined => runs.find((run) => run.where.id === classId && scopeOf(run) === scope);
 
 export function onRunChange(listener: () => void): () => void {
@@ -109,14 +115,16 @@ function startNext(): void {
 
 async function work(run: Run): Promise<void> {
   try {
-    const files = filesForZip(run.topic ? await readTopic(run, run.topic) : await readClass(run), run.where.account);
+    const posts = run.posts ?? (await readTarget(run, run.stop.signal, (read) => update(run, { found: countFiles(read) })));
+    const files = filesForZip(posts, run.where.account, run.topic === undefined);
     if (run.stop.signal.aborted) return;
     if (files.length === 0) {
       update(run, { step: 'failed' });
       return;
     }
     update(run, { step: 'downloading', files, marks: '.'.repeat(files.length) });
-    const accepted = await askRuntime({ type: ZIP_START, id: run.id, title: run.title, files });
+    const note = run.ownWork && (await loadSettings()).gradesFileEnabled ? await gradesOf(posts) : undefined;
+    const accepted = await askRuntime({ type: ZIP_START, id: run.id, title: run.title, files, note });
     if (accepted !== true) throw new Error('the background did not take the class');
   } catch (error) {
     if (run.stop.signal.aborted) return;
@@ -125,57 +133,62 @@ async function work(run: Run): Promise<void> {
   }
 }
 
+/** Your grades as a table that Excel and Sheets can open. */
+export async function gradesOf(posts: readonly ReadPost[]): Promise<ZipJob['note']> {
+  const { grades, post, topic, grade } = await pageWords();
+  // Excel runs a cell that starts with one of these. The mark in front makes it text.
+  const cell = (text = ''): string => `"${text.replace(/^[=+\-@\t\r]/, "'$&").replaceAll('"', '""')}"`;
+  const rows = [[post, topic, grade], ...posts.map(({ title, topic: name, state }) => [title, name, state?.text])];
+  // Excel needs the first character to read the letters of each language.
+  return { name: `${grades}.csv`, text: `\ufeff${rows.map((row) => row.map(cell).join(',')).join('\r\n')}\r\n` };
+}
+
 const countFiles = (posts: readonly ReadPost[]): number => posts.reduce((sum, post) => sum + post.files.length, 0);
 
-async function readClass(run: Run): Promise<ReadPost[]> {
-  const { where, stop } = run;
+/** Read the posts of a target. `onFound` hears all posts so far, each time there are more. */
+export async function readTarget(target: Target, signal: AbortSignal, onFound: (posts: ReadPost[]) => void): Promise<ReadPost[]> {
+  const { where, topic, ownWork } = target;
+  if (ownWork) {
+    const own: ReadPost[] = [];
+    const read = await readClasswork(ownWork, signal, { rows: OWN_ROW, onPosts: (posts) => onFound((own.push(...posts), own)) });
+    return [...read.posts, ...unreadAsFiles(read.unread, where)];
+  }
   const known = knownPosts(where);
-  const counts = { work: countFiles(known), stream: 0 };
-  const count = (): void => update(run, { found: counts.work + counts.stream });
-  count();
-  const [work, stream] = await Promise.all([
-    readClasswork(classworkUrl(where), stop.signal, {
+  const seen = new Set<string>();
+  const found = topic ? [] : [...known];
+  let stream: ReadPost[] = [];
+  const tell = (): void => onFound([...found, ...stream]);
+  tell();
+  const [work] = await Promise.all([
+    readClasswork(classworkUrl(where), signal, {
+      topic: topic?.id,
       skip: new Set(known.map((post) => post.id)),
+      seen,
       onPosts: (posts) => {
         keepPosts(where, posts);
-        counts.work += countFiles(posts);
-        count();
+        found.push(...posts);
+        tell();
       },
     }),
-    run.isWorkOnly
-      ? []
-      : readStream(streamUrl(where), stop.signal, (files) => {
-          counts.stream = files;
-          count();
-        }),
+    topic || target.isWorkOnly
+      ? undefined
+      : readStream(streamUrl(where), signal, (files) => {
+          stream = [{ id: 'stream', title: 'Stream', files, state: null }];
+          tell();
+        }).then((posts) => void (stream = posts)),
   ]);
-  return [...known, ...work.posts, ...stream, ...unreadAsFiles(work.unread, where)];
+  // In the order of the page, and not in the order of the answers.
+  const order = new Map([...seen].map((id, at) => [id, at]));
+  const rows = [...known.filter((post) => !topic || seen.has(post.id)), ...work.posts].sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0));
+  return [...rows, ...stream, ...unreadAsFiles(work.unread, where)];
 }
 
 /** A post that Google did not show goes in the list with its title, so nobody misses it without a word. */
 const unreadAsFiles = (unread: readonly { id: string; title: string }[], where: ClassPath): ReadPost[] =>
   unread.map(({ id, title }) => ({ id, title, state: null, files: [{ id: `post-${id}`, name: title, url: new URL(classworkUrl(where), location.href).href }] }));
 
-async function readTopic(run: Run, topic: NonNullable<Target['topic']>): Promise<ReadPost[]> {
-  if (topic.posts) return topic.posts;
-  const { where, stop } = run;
-  const known = knownPosts(where);
-  const seen = new Set<string>();
-  let found = 0;
-  const read = await readClasswork(classworkUrl(where), stop.signal, {
-    topic: topic.id,
-    skip: new Set(known.map((post) => post.id)),
-    seen,
-    onPosts: (posts) => {
-      keepPosts(where, posts);
-      update(run, { found: (found += countFiles(posts)) });
-    },
-  });
-  return [...known.filter((post) => seen.has(post.id)), ...read.posts, ...unreadAsFiles(read.unread, where)];
-}
-
 /** One file can be in many posts. It goes into the folder of the first one. */
-export function filesForZip(posts: readonly ReadPost[], account: string): ZipFile[] {
+export function filesForZip(posts: readonly ReadPost[], account: string, hasTopics = true): ZipFile[] {
   const seen = new Set<string>();
   const user = /\d+/.exec(account)?.[0];
   return posts.flatMap((post) =>
@@ -184,7 +197,7 @@ export function filesForZip(posts: readonly ReadPost[], account: string): ZipFil
       seen.add(file.id);
       const url = new URL(file.url);
       if (user) url.searchParams.set('authuser', user);
-      return [{ url: url.toString(), name: file.name, folder: post.title }];
+      return [{ url: url.toString(), name: file.name, folder: post.title, ...(hasTopics && post.topic && { topic: post.topic }) }];
     }),
   );
 }

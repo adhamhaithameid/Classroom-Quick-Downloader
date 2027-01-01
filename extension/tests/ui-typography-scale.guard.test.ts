@@ -50,7 +50,6 @@ describe('Stillwater type scale — popup + options (stillwater.css + surface sh
   // options surface rules live in their entrypoint sheets.
   const stillwaterCss = read('src/ui/stillwater.css');
   const appCss = read('entrypoints/popup/App.css');
-  const optionsCss = read('entrypoints/options/options.css');
 
   it('declares the reconciled font stack and the full size ramp as tokens', () => {
     expect(stillwaterCss).toContain('--cqd-font:');
@@ -62,7 +61,6 @@ describe('Stillwater type scale — popup + options (stillwater.css + surface sh
   it('every font-size goes through the tokens (no raw px sizes left)', () => {
     // The scale lives in the --cqd-fs-* tokens; declarations reference them.
     expect(fontSizes(appCss)).toEqual([]);
-    expect(fontSizes(optionsCss)).toEqual([]);
     expect(fontSizes(stillwaterCss)).toEqual([]);
   });
 
@@ -84,14 +82,12 @@ describe('Stillwater type scale — popup + options (stillwater.css + surface sh
     const weights = [
       ...new Set([
         ...fontWeights(appCss),
-        ...fontWeights(optionsCss),
         ...fontWeights(stillwaterCss),
       ]),
     ].sort((a, b) => a - b);
     for (const weight of weights) {
       expect([400, 500, 600]).toContain(weight);
     }
-    expect(weights).toContain(500);
     expect(weights).toContain(600);
   });
 

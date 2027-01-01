@@ -50,7 +50,6 @@ function percentOfPoint(x: number, y: number, box: Box, iframeMode: boolean) {
 
 function surfaceSelector(kind: string): string {
   if (kind === 'popup') return '.sim-popup-frame';
-  if (kind === 'options') return '.sim-options-frame';
   if (kind === 'classroom') return '.sim-frame-wrap';
   return '.sim-map';
 }

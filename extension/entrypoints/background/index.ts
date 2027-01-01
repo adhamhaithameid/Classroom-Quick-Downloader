@@ -9,6 +9,7 @@
  * limited to the filename hooks (onDeterminingFilename vs onCreated).
  */
 
+import { findWords, PAGE_WORDS, pickPageWords } from '../../src/ui/words';
 import {
   pendingByRequestId,
   pendingByUrl,
@@ -43,7 +44,8 @@ import { extractDriveFileId } from './auth-utils';
 import { loadEngineBase } from '../../src/engines/engine-base';
 import { getFilenameExt, buildUrlWithAuthUser } from './url-helpers';
 import { sanitizeFileName } from '../../src/core/name/sanitize';
-import { resolveDownloadFilename, startNameTemplateWatcher } from './name-template';
+import { loadSettings, watchSettings, type Settings } from '../../src/ui/settings/store';
+import { cachedSettings, settingsReady, resolveDownloadFilename, startNameTemplateWatcher } from './name-template';
 import { cleanup, cleanupOrphanedPendingDownloads } from './cleanup';
 import { createProgressPoller, isTruncatedDownload } from './progress-poll';
 import { ensureAnalyticsAlarm } from './analytics-alarm';
@@ -302,19 +304,15 @@ export default defineBackground(() => {
   void reportLifetimeCountIfDue();
 
   // Initial extension state check
-  chrome.storage.local.get('extensionEnabled', (res) => {
-    const enabled = res.extensionEnabled !== false;
-    iconAnimation.setEnabled(enabled); // clears any frame override first
-    updateGlobalIcon(enabled); // then the gray walk repaints from a clean state
-  });
+  const showIcon = ({ extensionEnabled, liveIconEnabled }: Settings): void => {
+    iconAnimation.setEnabled(extensionEnabled && liveIconEnabled); // clears any frame override first
+    updateGlobalIcon(extensionEnabled); // then the gray walk repaints from a clean state
+  };
+  void loadSettings().then(showIcon);
 
   // Listen for global toggle changes
-  chrome.storage.onChanged.addListener((changes, area) => {
-    if (area === 'local' && changes.extensionEnabled) {
-      const enabled = changes.extensionEnabled.newValue !== false;
-      iconAnimation.setEnabled(enabled);
-      updateGlobalIcon(enabled);
-    }
+  watchSettings((changed) => {
+    if ('extensionEnabled' in changed || 'liveIconEnabled' in changed) void loadSettings().then(showIcon);
   });
 
   // Tab updates: switch icon based on URL
@@ -1153,6 +1151,13 @@ export default defineBackground(() => {
   chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (sender.id !== chrome.runtime.id) return false;
     return handleApiTokenRequest(message, sender, sendResponse);
+  });
+
+  // A Classroom page asks for the words of its panels, in its own language.
+  chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+    if (sender.id !== chrome.runtime.id || message?.type !== PAGE_WORDS) return false;
+    void settingsReady().then(() => findWords([cachedSettings().language, String(message.language ?? ''), ...navigator.languages])).then(({ words }) => sendResponse(pickPageWords(words)));
+    return true;
   });
 
   // 0h4d.1.9: keyboard shortcut (Alt+Shift+D) — route to the active tab's

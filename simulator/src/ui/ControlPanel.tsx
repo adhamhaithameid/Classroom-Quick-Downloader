@@ -32,6 +32,13 @@ const SETTING_LABELS: Record<BooleanSettingsKey, string> = {
   dueDatesEnabled: 'Due date highlights',
   statusTagsEnabled: 'Status tags',
   photoZoomEnabled: 'Large photos',
+  fileButtonsEnabled: 'Button on each file',
+  topicButtonsEnabled: 'Download topic button',
+  celebrationsEnabled: 'Level celebrations',
+  liveIconEnabled: 'Live toolbar icon',
+  historyEnabled: 'Keep the download history',
+  gradesFileEnabled: 'Grades file',
+  copyrightReminderEachTime: 'Copyright reminder each time',
 };
 
 function boolSetting(key: BooleanSettingsKey): boolean {

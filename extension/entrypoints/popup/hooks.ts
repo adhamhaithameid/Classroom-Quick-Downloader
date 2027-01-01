@@ -8,7 +8,7 @@ import { QUEUE_PORT_NAME, type QueueView } from '../../src/ui/popup/queue-port';
 import { downloadOnlyTotals } from '../utils/analytics/download-counts';
 import { fetchChangelogDetailed, getMatchingRule, getRuleClasses, isVersionSeen, markAsSeen, UPDATE_PILL_RULE, type ChangelogData } from '../utils/changelog';
 import { CHANGELOG_SEEN_KEY, UPDATE_STATE_KEY, type UpdateState } from '../utils/update-state';
-import { sharesOf, type Share } from './file-types';
+import { sharesOf, type Share } from '../../src/ui/file-types';
 import type { HistoryRow } from './History';
 
 /** Tell the background something. Its answer comes back, or nothing when it is not there. */

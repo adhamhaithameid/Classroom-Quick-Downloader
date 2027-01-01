@@ -52,7 +52,7 @@ Last review: 2026-12-13, extension version 1.9.3.
 - Replies from the CQD Worker (`/config`, `/track`, license endpoints).
 - Replies from Google Drive and the Classroom API.
 - Values that the extension reads back from `chrome.storage.local`.
-- The popup, options page, and the `Alt+Shift+D` keyboard shortcut.
+- The popup, and the `Alt+Shift+D` keyboard shortcut.
 - Extension updates from the browser stores.
 
 ## 5. Threats and mitigations

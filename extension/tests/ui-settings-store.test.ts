@@ -49,21 +49,32 @@ describe('settings store (0h4d.1.8)', () => {
   it('exposes the flat keys (compat: content scripts read them directly)', () => {
     expect([...SETTINGS_KEYS].sort()).toEqual([
       'apiBetaConfirmed',
+      'celebrationsEnabled',
       'classroomTheme',
       'combinedFlagEnabled',
       'commentsFlagEnabled',
       'copyrightReminderAcknowledged',
+      'copyrightReminderEachTime',
       'downloadAllEnabled',
       'downloadEngine',
       'downloadFolder',
       'dueDatesEnabled',
       'editedFlagEnabled',
       'extensionEnabled',
+      'fileButtonsEnabled',
+      'filesAtOnce',
+      'googleFileFormat',
+      'gradesFileEnabled',
+      'historyEnabled',
+      'language',
+      'liveIconEnabled',
       'namingTemplate',
       'photoZoomEnabled',
       'reducedMotionPreferred',
       'statusTagsEnabled',
+      'topicButtonsEnabled',
       'usageStatsEnabled',
+      'zipFolders',
     ]);
     expect(DEFAULT_SETTINGS).toEqual({
       extensionEnabled: true,
@@ -82,6 +93,17 @@ describe('settings store (0h4d.1.8)', () => {
       namingTemplate: '',
       downloadFolder: '',
       downloadEngine: 'classic',
+      fileButtonsEnabled: true,
+      topicButtonsEnabled: true,
+      celebrationsEnabled: true,
+      liveIconEnabled: true,
+      historyEnabled: true,
+      gradesFileEnabled: false,
+      copyrightReminderEachTime: false,
+      language: '',
+      zipFolders: 'topic',
+      googleFileFormat: 'office',
+      filesAtOnce: 'auto',
     });
   });
 
@@ -133,6 +155,11 @@ describe('settings store (0h4d.1.8)', () => {
     expect(migrationWrites!.copyrightReminderAcknowledged).toBe(false);
   });
 
+  it('keeps the topic button away for a user who had no "Download All"', () => {
+    expect(migrateRawSettings({ downloadAllEnabled: false }).settings.topicButtonsEnabled).toBe(false);
+    expect(migrateRawSettings({ downloadAllEnabled: false, topicButtonsEnabled: true }).settings.topicButtonsEnabled).toBe(true);
+  });
+
   it('migrateRawSettings passes a complete v2 payload through without writes', () => {
     const full = {
       extensionEnabled: false,
@@ -151,6 +178,17 @@ describe('settings store (0h4d.1.8)', () => {
       photoZoomEnabled: false,
       dueDatesEnabled: true,
       statusTagsEnabled: true,
+      fileButtonsEnabled: true,
+      topicButtonsEnabled: true,
+      celebrationsEnabled: true,
+      liveIconEnabled: true,
+      historyEnabled: true,
+      gradesFileEnabled: false,
+      copyrightReminderEachTime: false,
+      language: '',
+      zipFolders: 'none',
+      googleFileFormat: 'office',
+      filesAtOnce: 'auto',
       cqdSettingsSchemaVersion: 2,
     };
     const { settings, migrationWrites } = migrateRawSettings(full);

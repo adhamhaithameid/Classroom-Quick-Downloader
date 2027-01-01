@@ -13,7 +13,7 @@
 import { fileLinkOf, fileTitleOf, findFileElements } from '../../../detect/structure/file-link';
 import { GOOGLE_POST_ATTR, postIdOf } from '../../../detect/structure/post-root';
 import type { KnownFile } from '../../../engines/known-files';
-import { isStateLoading, readState, toggleOf, type WorkState } from './post-marks';
+import { isStateLoading, readOwnState, readState, toggleOf, type WorkState } from './post-marks';
 
 export interface ReadPost {
   id: string;
@@ -21,13 +21,27 @@ export interface ReadPost {
   files: KnownFile[];
   /** Student only. */
   state: WorkState | null;
+  /** The name of its topic in Classwork. */
+  topic?: string;
 }
 
 /** Google marks each topic of Classwork, on every page and in every language. Its menu has the mark too, so ask for the region. */
 export const TOPIC_ATTR = 'data-topic-id';
 const topicElement = (doc: Document, topic: string): Element | null => doc.querySelector(`[role="region"][${TOPIC_ATTR}="${CSS.escape(topic)}"]`);
 
+/** The name of a topic is the first text of its header that is not a control. */
+export function topicNameOf(header: Element): string {
+  const walker = header.ownerDocument.createTreeWalker(header, NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) {
+    const text = walker.currentNode as Text;
+    if (text.data.trim() && !text.parentElement?.closest('button, i, [role="button"], [aria-hidden="true"], [data-cqd-injected]')) return text.data.trim();
+  }
+  return '';
+}
+
 const ROW = `li[${GOOGLE_POST_ATTR}]`;
+/** A row of "View your work". It opens like a row of Classwork, and holds only what the student turned in. */
+export const OWN_ROW = '[data-expandable-row-id]';
 const POST = `[${GOOGLE_POST_ATTR}]`;
 const LOAD_MS = 25_000;
 /** A full page that shows no post and no spinner for this long has none. */
@@ -177,10 +191,10 @@ export function moreButtons(doc: Document, topic?: string): HTMLElement[] {
 
 /** A topic, or the whole page. */
 const partOf = (doc: Document, topic?: string): ParentNode => (topic ? (topicElement(doc, topic) ?? doc.createDocumentFragment()) : doc);
-const rowsOf = (doc: Document, topic?: string): HTMLElement[] => [...partOf(doc, topic).querySelectorAll<HTMLElement>(ROW)];
+const rowsOf = (doc: Document, { topic, rows = ROW }: ReadOptions): HTMLElement[] => [...partOf(doc, topic).querySelectorAll<HTMLElement>(rows)];
 
 /** Google adds the part under the header when the row opens. */
-const isFilled = (row: HTMLElement): boolean => [...row.children].slice(1).some((part) => (part.textContent ?? '').trim() !== '');
+const isFilled = (row: HTMLElement): boolean => (row.matches(ROW) ? [...row.children].slice(1) : [...row.querySelectorAll('[role="region"]')]).some((part) => (part.textContent ?? '').trim() !== '');
 
 const titleOf = (row: HTMLElement): string => toggleOf(row)?.getAttribute('aria-label')?.trim() ?? '';
 
@@ -200,6 +214,8 @@ export interface ReadOptions {
   skip?: ReadonlySet<string>;
   /** Read the rows of this topic only. */
   topic?: string;
+  /** What a row is, on a page that is not Classwork. */
+  rows?: string;
   /** Collects every post of the list, also the ones that `skip` names. */
   seen?: Set<string>;
   /** Hears the posts as soon as they are ready. */
@@ -243,7 +259,7 @@ class RowReader {
   }
 
   findRows(): void {
-    for (const row of rowsOf(this.doc, this.options.topic)) {
+    for (const row of rowsOf(this.doc, this.options)) {
       if (this.known.has(row)) continue;
       this.known.add(row);
       this.listChangedAt = Date.now();
@@ -288,7 +304,9 @@ class RowReader {
         this.doubtful.push(row);
         continue;
       }
-      posts.push({ id: postIdOf(row)!, title: titleOf(row), files, state: readState(row) });
+      const header = row.closest(`[role="region"][${TOPIC_ATTR}]`)?.firstElementChild;
+      const topic = header ? topicNameOf(header) : '';
+      posts.push({ id: postIdOf(row)!, title: titleOf(row), files, state: readState(row) ?? readOwnState(row), ...(topic && { topic }) });
     }
     return posts;
   }
@@ -345,7 +363,7 @@ export async function readClasswork(url: string, signal: AbortSignal, options: R
 }
 
 function readPage(url: string, signal: AbortSignal, options: ReadOptions): Promise<ClassworkRead | null> {
-  return withFrame<ClassworkRead>(url, ROW, signal, { posts: [], unread: [] }, async (doc) => {
+  return withFrame<ClassworkRead>(url, options.rows ?? ROW, signal, { posts: [], unread: [] }, async (doc) => {
     const reader = new RowReader(doc, options);
     const all: ReadPost[] = [];
     /** The last click on "View more". */
@@ -375,7 +393,7 @@ function readPage(url: string, signal: AbortSignal, options: ReadOptions): Promi
 }
 
 /** Read every post of the Stream, down to the first one of the class. */
-export async function readStream(url: string, signal: AbortSignal, onFiles: (count: number) => void = () => undefined): Promise<ReadPost[]> {
+export async function readStream(url: string, signal: AbortSignal, onFiles: (files: KnownFile[]) => void = () => undefined): Promise<ReadPost[]> {
   const readAll = async (doc: Document): Promise<KnownFile[]> => {
     const count = (): number => doc.querySelectorAll(POST).length;
     for (;;) {
@@ -393,7 +411,7 @@ export async function readStream(url: string, signal: AbortSignal, onFiles: (cou
         signal,
       );
       if (count() === before) break;
-      onFiles(filesIn(doc).length);
+      onFiles(filesIn(doc));
     }
     // The files of the last posts come after the posts.
     const from = Date.now();

@@ -244,8 +244,8 @@ export default defineContentScript({
       void import('../src/v2/render/page/save-here')
         .then(({ installSaveHere }) => installSaveHere())
         .catch((error) => reportProblem('page.save-here', error));
-      void import('../src/v2/render/page')
-        .then(({ installPageFeatures }) => installPageFeatures())
+      void Promise.all([import('../src/v2/render/page/with-language'), import('./content/i18n')])
+        .then(([{ installInLanguage }, { refreshLanguage }]) => installInLanguage(orchestrator, refreshLanguage))
         .catch((error) => reportProblem('page.features', error));
 
       // 3f. Keyboard route (bug 2.1 + hotkey follow-up): Alt+Shift+D is

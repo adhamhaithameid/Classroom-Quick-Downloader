@@ -244,6 +244,15 @@ label.cqd-setting { cursor: pointer; }
 [dir='rtl'] .cqd-setting [role='switch']:checked::before { transform: translateX(-16px); }
 .cqd-setting [role='switch']:focus-visible { border-radius: 11px; }
 .cqd-setting :disabled { opacity: 0.5; cursor: default; }
+.cqd-setting select { flex: none; max-width: 150px; height: 32px; padding: 0 6px; border: 1px solid var(--cqd-line); border-radius: 8px; color: inherit; background: var(--cqd-back); font: inherit; text-overflow: ellipsis; }
+.cqd-app .cqd-setting-text { flex-direction: column; align-items: stretch; gap: 7px; padding-bottom: 11px; }
+.cqd-setting-text input { height: 34px; padding: 0 10px; border: 1px solid var(--cqd-line); border-radius: 8px; color: inherit; background: var(--cqd-back); font: inherit; }
+.cqd-app .cqd-setting .cqd-button { flex: none; height: 32px; padding: 0 13px; }
+
+.cqd-tabs { position: sticky; top: 0; z-index: 2; flex: none; display: flex; gap: 2px; margin: 0 -14px; padding: 0 10px; border-bottom: 1px solid var(--cqd-line); background: var(--cqd-back); overflow-x: auto; scrollbar-width: none; }
+.cqd-app .cqd-tabs button { flex: none; height: 38px; padding: 0 10px; border-bottom: 2px solid transparent; color: var(--cqd-soft); font-weight: 600; white-space: nowrap; }
+.cqd-app .cqd-tabs [aria-selected='true'] { border-color: var(--cqd-green); color: var(--cqd-green); }
+.cqd-tab-panel { display: flex; flex-direction: column; gap: 12px; }
 .cqd-segments { display: flex; padding: 3px; border-radius: 9px; background: var(--cqd-hover); }
 .cqd-segments label { position: relative; }
 .cqd-segments input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
@@ -285,6 +294,7 @@ label.cqd-setting { cursor: pointer; }
   .cqd-files li { grid-template-columns: 36px 1fr auto 44px; min-height: 58px; }
   .cqd-file-note :is(a, button), .cqd-app .cqd-fold-head .cqd-link, .cqd-queue li .cqd-link { padding: 12px 6px; margin: -12px -6px; }
   .cqd-app .cqd-setting { min-height: 52px; }
+  .cqd-app :is(.cqd-tabs button, .cqd-setting select, .cqd-setting-text input, .cqd-setting .cqd-button) { min-height: 44px; }
   .cqd-segments span { padding-block: 13px; }
 }
 

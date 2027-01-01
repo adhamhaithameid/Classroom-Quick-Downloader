@@ -1,4 +1,5 @@
 // filepath: extension/wxt.config.ts
+import { readFileSync } from 'node:fs';
 import { defineConfig } from 'wxt';
 import { ARCHIVED_PAGE_SCRIPTS, shippedBuildFaults } from './tools/shipped-build-faults';
 
@@ -42,6 +43,16 @@ export default defineConfig({
     // A hidden page of our own packs the files of a class into one zip. Chromium
     // wants a permission for it and shows the user no warning. Firefox does not
     // know the permission: its background page does this work.
+    // The texts of the popup ship without their keys, in the order of the English
+    // ones: that is 400 KB less. src/ui/words.ts puts the keys back.
+    'build:publicAssets': (_wxt, files) => {
+      const keys = Object.keys(JSON.parse(readFileSync('src/ui/words-en.json', 'utf8')));
+      files.forEach((file, at) => {
+        if (!('absoluteSrc' in file) || !/^popup-words[\\/]/.test(file.relativeDest)) return;
+        const words = JSON.parse(readFileSync(file.absoluteSrc, 'utf8'));
+        files[at] = { relativeDest: file.relativeDest, contents: JSON.stringify(keys.map((key) => words[key] ?? null)) };
+      });
+    },
     'build:manifestGenerated': (wxt, manifest) => {
       if (wxt.config.browser !== 'firefox') manifest.permissions = [...(manifest.permissions ?? []), 'offscreen'];
     },
@@ -80,6 +91,8 @@ export default defineConfig({
     // bead 770. The manifest must declare the default or Chrome rejects
     // the _locales directory.
     default_locale: "en",
+    // The popup holds all settings. The browser opens the same page in a tab.
+    options_ui: { page: 'popup.html#settings', open_in_tab: true },
     permissions: [
       'downloads',
       'storage',

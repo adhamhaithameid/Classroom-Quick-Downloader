@@ -18,7 +18,7 @@ export const privacyContent: ManualPrivacyContent = {
   headline: 'Privacy at a glance',
   description:
     'Classroom Quick Downloader uses aggregated operational analytics to keep downloads reliable across browsers. We do not collect private classroom file contents.',
-  lastUpdatedAtUtc: Date.UTC(2026, 11, 26, 0, 0, 0),
+  lastUpdatedAtUtc: Date.UTC(2027, 0, 1, 0, 0, 0),
   fullPrivacyUrl:
     'https://github.com/adhamhaithameid/Classroom-Quick-Downloader/blob/main/PRIVACY.md',
   sections: [
@@ -96,7 +96,7 @@ export const privacyContent: ManualPrivacyContent = {
         'CCPA: No personal information is sold or shared with third parties.',
         'Right to deletion: No user-specific data exists to delete.',
         'Right to access: The public overview page shows all aggregate data we hold.',
-        'Right to opt-out: Turn off "Share anonymous usage stats" in the extension Options page. On Firefox 140 and newer, nothing is sent unless you allow it. Uninstalling also stops all data collection.'
+        'Right to opt-out: Turn off "Share anonymous usage stats" in the popup, under Settings, Privacy. On Firefox 140 and newer, nothing is sent unless you allow it. Uninstalling also stops all data collection.'
       ]
     },
     {

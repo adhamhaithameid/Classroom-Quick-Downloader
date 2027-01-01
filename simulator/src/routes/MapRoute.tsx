@@ -1,6 +1,6 @@
 import { POPUP_STATES } from '../fixtures/states';
 import { CLASSROOM_PAGES } from '../fixtures/pages';
-import { classroomHash, optionsHash, popupHash } from '../hash';
+import { classroomHash, popupHash } from '../hash';
 
 interface MapCell {
   href: string;
@@ -74,17 +74,6 @@ export function MapRoute() {
           description: page.note,
         })),
         ...CLASSROOM_DEMO_CELLS,
-      ],
-    },
-    {
-      name: 'Options (permissions)',
-      cells: [
-        {
-          href: optionsHash('permissions'),
-          title: 'Permissions rows',
-          description:
-            'The real options page: the standing Permissions reference rows plus every settings toggle.',
-        },
       ],
     },
   ].filter((group) => group.cells.length > 0);

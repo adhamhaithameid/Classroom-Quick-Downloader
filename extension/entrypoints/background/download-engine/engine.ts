@@ -57,6 +57,10 @@ export interface EngineDeps {
   template(): string;
   /** The user's folder inside Downloads ('' = Downloads itself). */
   folder?(): string;
+  /** Google files as PDF, not as Office files. */
+  asPdf?(): boolean;
+  /** Transfers at the same time. */
+  slots?(): number;
   /** Shared download URL check (v2 download-validator). */
   isAllowedUrl(url: string): boolean;
   /** Fetch the attempt URL once to see what page Drive served. */
@@ -237,7 +241,7 @@ export function createDownloadEngine(deps: EngineDeps): DownloadEngine {
   /** Admit what the plan allows and arm the next wake-up. */
   function pump(): void {
     void serial(async () => {
-      const plan = planSchedule({ jobs: store.all(), now: deps.now(), lastStartAt });
+      const plan = planSchedule({ jobs: store.all(), now: deps.now(), lastStartAt, slots: deps.slots?.() });
       const admit = deps.isPaused() ? [] : plan.admit;
       for (const id of admit) {
         const admitted = await apply(id, { type: 'admitted' });
@@ -259,7 +263,7 @@ export function createDownloadEngine(deps: EngineDeps): DownloadEngine {
   return {
     async ask(ask) {
       await store.load();
-      const target = resolveTarget(ask.url, { ext: ask.ext, kind: ask.kind });
+      const target = resolveTarget(ask.url, { ext: ask.ext, kind: ask.kind, asPdf: deps.asPdf?.() });
       if (!deps.isAllowedUrl(target.baseUrl)) return { accepted: false, errorCode: 'INVALID_URL' };
       const fileKey = fileKeyOf(target);
       const asker: JobAsker = { requestId: ask.requestId, tabId: ask.tabId, via: ask.via };
@@ -282,6 +286,8 @@ export function createDownloadEngine(deps: EngineDeps): DownloadEngine {
           exportExt: target.source === 'docs' ? target.expectedExt : undefined,
           url: ask.url,
           course: ask.course,
+          topic: ask.topic,
+          post: ask.post,
           kind: ask.kind,
           template: deps.template(),
           folder: deps.folder?.(),
@@ -294,7 +300,7 @@ export function createDownloadEngine(deps: EngineDeps): DownloadEngine {
         // Others ahead fill every slot (or the queue is paused): say so now,
         // so the button shows "waiting" instead of looking stuck.
         const ahead = store.all().filter((j) => j.id !== job.id && holdsSlot(j)).length;
-        if (deps.isPaused() || ahead >= DEFAULT_SLOTS) deps.report(job, asker, { kind: 'queued' });
+        if (deps.isPaused() || ahead >= (deps.slots?.() ?? DEFAULT_SLOTS)) deps.report(job, asker, { kind: 'queued' });
         return { accepted: true };
       });
       pump();

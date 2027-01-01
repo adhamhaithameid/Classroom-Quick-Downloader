@@ -11,7 +11,7 @@ import { boardInfo } from './board-info';
 import { useLevelUp } from './use-level-up';
 import { say } from './words';
 
-export function LevelBoard({ isCalm }: { isCalm: boolean }) {
+export function LevelBoard({ isCalm, celebrates }: { isCalm: boolean; celebrates: boolean }) {
   const [count, setCount] = useState<number | null>(null);
   const won = useLevelUp();
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -43,7 +43,7 @@ export function LevelBoard({ isCalm }: { isCalm: boolean }) {
     const isNewLevel = won !== null && played.current !== won;
     const draw = (): void => {
       if (!alive) return;
-      if (isNewLevel && allowsMotion(isCalm)) void board.current?.levelUp(won - 1, count);
+      if (isNewLevel && celebrates && allowsMotion(isCalm)) void board.current?.levelUp(won - 1, count);
       else board.current?.show(count);
       if (isNewLevel) played.current = won;
     };
@@ -53,7 +53,7 @@ export function LevelBoard({ isCalm }: { isCalm: boolean }) {
     return () => {
       alive = false;
     };
-  }, [count, won, isCalm]);
+  }, [count, won, isCalm, celebrates]);
 
   const info = boardInfo(count ?? 0);
   return (

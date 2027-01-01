@@ -13,7 +13,7 @@ import { describe, it, expect } from 'vitest';
 import {
   renderNamingTemplate,
   templateProducesFolders,
-  DEFAULT_NAMING_TEMPLATE,
+  CLASS_TEMPLATE,
   MAX_TEMPLATE_DEPTH,
 } from '../src/core/name/template';
 
@@ -70,11 +70,11 @@ describe('traversal safety — token injection', () => {
   });
 
   it('rejects depth overflow by falling back to the flat name', () => {
-    // Three usable segments exceed the cap: the design says fall back to
+    // Six usable segments exceed the cap: the design says fall back to
     // the flat filename, not silently truncate.
-    expect(render('{course}/{type}/{filename}', { course: 'a', type: 'b' })).toBe('worksheet.pdf');
-    expect(render('x/{course}/{filename}')).toBe('worksheet.pdf');
-    expect(render('{course}/{filename}/extra', { course: 'c' })).toBe('worksheet.pdf');
+    expect(render('{course}/{type}/{filename}', { course: 'a', type: 'b' })).toBe('a/b/worksheet.pdf');
+    expect(render('1/2/3/4/{course}/{filename}', { course: 'a' })).toBe('worksheet.pdf');
+    expect(render('1/2/3/4/5/{filename}')).toBe('worksheet.pdf');
   });
 
   it('controls characters cannot smuggle separators', () => {
@@ -85,7 +85,7 @@ describe('traversal safety — token injection', () => {
 
 describe('render contract', () => {
   it('renders the default template into course/filename', () => {
-    expect(render(DEFAULT_NAMING_TEMPLATE)).toBe('Math 101/worksheet.pdf');
+    expect(render(CLASS_TEMPLATE)).toBe('Math 101/worksheet.pdf');
   });
 
   it('collapses the folder when the course token is empty', () => {

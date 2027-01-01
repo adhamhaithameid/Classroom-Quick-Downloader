@@ -1,3 +1,17 @@
+## v1.9.36
+### Summary
+Choose the files you want, and change how everything works, all in the popup.
+### Added
+- Choose files: hold "Download all", or press the arrow beside it, and take only what you need.
+- "Download all" on "View your work" saves everything you turned in. It can add a table with your grades.
+- All settings are in the popup now, in five tabs.
+- Pick where files go: a folder for each class or day, or your own name pattern.
+- Save Google Docs, Sheets and Slides as PDF, if you like that more than Word, Excel and PowerPoint.
+- Pick the language, the number of files at the same time, and the buttons that you want to see.
+- Save your settings as a file, and load them on another computer.
+### Changed
+- A zip has a folder for each topic, with the posts inside it.
+- The download history can be switched off.
 ## v1.9.35
 ### Summary
 Save a whole class or one topic with a single click, in a new look, on your phone too.

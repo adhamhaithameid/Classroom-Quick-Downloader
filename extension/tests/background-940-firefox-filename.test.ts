@@ -49,7 +49,8 @@ describe('#940 Firefox filename', () => {
       cb({ extensionEnabled: true, namingTemplate: '{course}/{filename}' })) as never);
     const template = await import('../entrypoints/background/name-template');
     template.resetNameTemplateForTests();
-    await template.getNamingTemplate();
+    template.startNameTemplateWatcher();
+    await vi.waitFor(() => expect(template.cachedSettings().namingTemplate).not.toBe(''));
 
     h.requestDownload(undefined, 'ff-940-c', {
       name: 'Lecture 1',

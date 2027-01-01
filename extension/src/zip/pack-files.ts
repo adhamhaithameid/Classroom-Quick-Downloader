@@ -214,6 +214,8 @@ const REASONS: Partial<Record<PageVerdict['kind'], string>> = {
   unknown: 'Google did not give the file',
 };
 
+const folderName = (name = ''): string => toPortableFileName(name.replace(/[/\\:\s]+/g, ' ')).slice(0, 80).trim();
+
 export async function packFiles(job: ZipJob, deps: PackDeps): Promise<{ done: number; failed: number }> {
   const used = new Set<string>();
   const accounts: Memory = { last: null, parts: new Map() };
@@ -226,6 +228,10 @@ export async function packFiles(job: ZipJob, deps: PackDeps): Promise<{ done: nu
   const add = (path: string, blob: Blob, crc: number): void => {
     packed.push({ path: uniquePath(path, used), blob, crc });
     size += blob.size;
+  };
+  const addText = (path: string, text: string): void => {
+    const bytes = new TextEncoder().encode(text);
+    add(path, new Blob([bytes]), crc32(bytes));
   };
   const close = async (last: boolean): Promise<void> => {
     const blob = zipOf(packed, deps.now());
@@ -256,10 +262,10 @@ export async function packFiles(job: ZipJob, deps: PackDeps): Promise<{ done: nu
       const [index, file] = next;
       let result: FileMark = '+';
       mark(index, '>');
-      const target = resolveTarget(file.url, { ext: file.ext });
+      const target = resolveTarget(file.url, { ext: file.ext, asPdf: job.asPdf });
       const isDoc = target.source === 'docs';
       const name = baseFileName({ name: file.name, ext: file.ext, exportExt: isDoc ? target.expectedExt : undefined, url: file.url });
-      const folder = toPortableFileName((file.folder ?? '').replace(/[/\\:]/g, ' ')).slice(0, 80).trim();
+      const folder = [file.topic, file.folder].filter(Boolean).map(folderName).join('/');
       if (isDoc && validateDownloadUrl(target.baseUrl).valid) {
         const address = attemptUrl(target, target.startAccount);
         if (!deps.saveBeside) result = miss(file, 'this browser can not put a Google file in a zip, open the link to download it', address);
@@ -289,7 +295,7 @@ export async function packFiles(job: ZipJob, deps: PackDeps): Promise<{ done: nu
       mark(index, result);
     }
   };
-  const round = (): Promise<unknown> => Promise.all(Array.from({ length: AT_ONCE }, worker));
+  const round = (): Promise<unknown> => Promise.all(Array.from({ length: job.atOnce ?? AT_ONCE }, worker));
   await round();
   if (again.length > 0 && !deps.signal.aborted) {
     queue = again;
@@ -302,9 +308,9 @@ export async function packFiles(job: ZipJob, deps: PackDeps): Promise<{ done: nu
   if (deps.signal.aborted) throw new DOMException('cancelled', 'AbortError');
   if (done === 0) return { done, failed: missing.length };
   if (missing.length > 0) {
-    const bytes = new TextEncoder().encode(`These files are not in the zip:\n\n${missing.join('\n')}`);
-    add('Not downloaded.txt', new Blob([bytes]), crc32(bytes));
+    addText('Not downloaded.txt', `These files are not in the zip:\n\n${missing.join('\n')}`);
   }
+  if (job.note) addText(toSavablePath(folderName(job.note.name)), job.note.text);
   // A class with Google Docs only has nothing for a zip.
   if (packed.length > 0) await close(true);
   return { done, failed: missing.length };

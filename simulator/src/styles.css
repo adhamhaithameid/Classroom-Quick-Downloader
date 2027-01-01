@@ -282,18 +282,6 @@ a {
   margin: 6px 0;
 }
 
-.sim-options-frame {
-  background: #ffffff;
-  border: 1px solid var(--sim-border);
-  border-radius: 12px;
-  min-height: 480px;
-  max-width: 720px;
-}
-
-.sim-options-frame > * {
-  min-height: 480px;
-}
-
 /* --- Annotate mode (dev tool) --- */
 
 .sim-header-spacer {
@@ -327,7 +315,6 @@ a {
 }
 
 .sim-popup-frame,
-.sim-options-frame,
 .sim-map {
   position: relative;
 }

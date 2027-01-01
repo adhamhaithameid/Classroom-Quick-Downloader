@@ -6,9 +6,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../entrypoints/popup/App';
 import { Board } from '../entrypoints/popup/board-canvas';
 import { boardInfo } from '../entrypoints/popup/board-info';
-import { kindOf, sharesOf } from '../entrypoints/popup/file-types';
+import { kindOf, sharesOf } from '../src/ui/file-types';
 import { ago, sizeOf, type HistoryRow } from '../entrypoints/popup/History';
 import { loadWords } from '../entrypoints/popup/words';
+import { settingsAsText } from '../src/ui/settings/settings-file';
+import { DEFAULT_SETTINGS } from '../src/ui/settings/store';
 import { CQD_STATS_CLAIM_CELEBRATION, createEmptyStats, DOWNLOAD_STATS_INTEGRITY_KEY, DOWNLOAD_STATS_KEY, type DownloadStats } from '../src/history/download-stats';
 import { recordChecksum } from '../src/history/history-store';
 
@@ -237,33 +239,10 @@ describe('the bars and the pages', () => {
     expect(get('.cqd-app').classList).toContain('cqd-dark');
   });
 
-  it('saves every switch, and tells the page about a flag at once', async () => {
-    await open();
-    await click(button('Extension Settings'));
-    const names = [...container.querySelectorAll('#cqd-settings [role="switch"]')].map((el) => el.getAttribute('aria-label'));
-    expect(names).toEqual(['Enable Extension', 'Reduce motion', 'Download All button', 'Comment flags', 'Edited flags', 'Combined flags', 'Due date highlights', 'Status tags', 'Large photos']);
-    await click(get('[aria-label="Edited flags"]'));
-    expect(store.editedFlagEnabled).toBe(false);
-    expect(toPage).toEqual([{ type: 'cqd-flag-toggle', flag: 'editedFlagEnabled', enabled: false }]);
-    await click(get('[aria-label="Reduce motion"]'));
-    expect(get('.cqd-app').classList).toContain('cqd-reduce-motion');
-    // The owner took these out of the popup. They stay in the options.
-    expect(get('#cqd-settings').textContent).not.toMatch(/Download folder|usage stats|Diagnostics/);
-  });
-
   it('opens the changelog from the version', async () => {
     await open();
     await click(button('Version 1.9.27 - View changelog'));
     expect(get('#cqd-changelog').dataset.open).toBe('true');
-  });
-
-  it('opens the options page for all settings', async () => {
-    const openOptionsPage = vi.fn(async () => undefined);
-    Object.assign(chrome.runtime, { openOptionsPage });
-    await open();
-    await click(button('Extension Settings'));
-    await click(button('All settings'));
-    expect(openOptionsPage).toHaveBeenCalledOnce();
   });
 
   it('opens the changelog from the settings, and goes back step by step', async () => {
@@ -312,6 +291,182 @@ describe('the bars and the pages', () => {
     expect(get('.cqd-copied').textContent).toContain('Copied!');
     await settle(2100);
     expect(container.querySelector('.cqd-copied')).toBeNull();
+  });
+});
+
+describe('the settings', () => {
+  const tab = async (name: string): Promise<void> => click([...container.querySelectorAll<HTMLElement>('[role="tab"]')].find((el) => el.textContent === name)!);
+  const switches = (): Array<string | null> => [...container.querySelectorAll('#cqd-settings [role="switch"]')].map((el) => el.getAttribute('aria-label'));
+  const pick = async (label: string, value: string): Promise<void> => {
+    const select = get<HTMLSelectElement>(`select[aria-label="${label}"]`);
+    expect([...select.options].map((option) => option.value)).toContain(value);
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value')!.set!.call(select, value);
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    await settle();
+  };
+  const fillIn = async (label: string, value: string): Promise<void> => {
+    const input = get<HTMLInputElement>(`input[aria-label="${label}"]`);
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, value);
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await act(async () => void input.dispatchEvent(new FocusEvent('focusout', { bubbles: true })));
+    await settle();
+  };
+  const note = (label: string): string | null | undefined => [...container.querySelectorAll('.cqd-setting > span')].find((el) => el.firstChild?.textContent === label)?.querySelector('small')?.textContent;
+  const openSettings = async (): Promise<void> => {
+    await open();
+    await click(button('Extension Settings'));
+  };
+
+  it('has every switch in one of five tabs', async () => {
+    await openSettings();
+    expect([...container.querySelectorAll('[role="tab"]')].map((el) => el.textContent)).toEqual(['General', 'Downloads', 'Classroom', 'Privacy', 'Advanced']);
+    expect(switches()).toEqual(['Enable Extension', 'Level celebrations', 'Live toolbar icon', 'Reduce motion']);
+    await tab('Downloads');
+    expect(switches()).toEqual(['Grades file', 'Copyright reminder']);
+    await tab('Classroom');
+    expect(switches()).toEqual(['Button on each file', 'Download All button', 'Download topic button', 'Status tags', 'Due date highlights', 'Comment flags', 'Edited flags', 'Combined flags', 'Large photos']);
+    await tab('Privacy');
+    expect(switches()).toEqual(['Keep the download history', 'Share anonymous usage stats']);
+    await tab('Advanced');
+    // Containers are for Firefox only.
+    expect(switches()).toEqual([]);
+  });
+
+  it('saves a switch, and tells the page about a flag at once', async () => {
+    await openSettings();
+    await click(get('[aria-label="Reduce motion"]'));
+    expect(get('.cqd-app').classList).toContain('cqd-reduce-motion');
+    await tab('Classroom');
+    await click(get('[aria-label="Edited flags"]'));
+    expect(store.editedFlagEnabled).toBe(false);
+    expect(toPage).toEqual([{ type: 'cqd-flag-toggle', flag: 'editedFlagEnabled', enabled: false }]);
+  });
+
+  it('moves between the tabs with the arrow keys', async () => {
+    await openSettings();
+    const press = (key: string): Promise<void> => act(async () => void document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true })));
+    get('[role="tab"]').focus();
+    await press('ArrowRight');
+    expect(document.activeElement?.textContent).toBe('Downloads');
+    await press('End');
+    await press('ArrowRight');
+    expect(document.activeElement?.textContent).toBe('General');
+    expect(get('[role="tabpanel"]').getAttribute('aria-labelledby')).toBe(document.activeElement?.id);
+  });
+
+  it('keeps one pattern for the folder menu and the name field', async () => {
+    await openSettings();
+    await tab('Downloads');
+    await fillIn('Folder', ' Uni/: ');
+    expect(store.downloadFolder).toBe('Uni');
+    await pick('Single files go in', '{class}/{filename}');
+    expect(store.namingTemplate).toBe('{class}/{filename}');
+    await pick('A zip has folders for', 'none');
+    await pick('Google Docs, Sheets and Slides', 'pdf');
+    expect(store).toMatchObject({ zipFolders: 'none', googleFileFormat: 'pdf' });
+    await tab('Advanced');
+    await fillIn('Name pattern', '{topic} {filename}');
+    await pick('Files at the same time', '1');
+    expect(store.filesAtOnce).toBe('1');
+    await tab('Downloads');
+    const select = get<HTMLSelectElement>('select[aria-label="Single files go in"]');
+    expect(select.selectedOptions[0]!.textContent).toBe('Name pattern');
+  });
+
+  it('shows the popup in the language that the user picks, at once', async () => {
+    vi.stubGlobal('fetch', async (url: string) => ({ ok: url.includes('/de.'), json: async () => ({ tabGeneral: 'Allgemein' }) }));
+    await openSettings();
+    expect(get('select[aria-label="Language"]').textContent).toContain('العربية');
+    await pick('Language', 'de');
+    expect(get('[role="tab"]').textContent).toBe('Allgemein');
+    expect(document.documentElement.lang).toBe('de');
+    await pick('Language', 'en');
+    expect(get('[role="tab"]').textContent).toBe('General');
+  });
+
+  it('copies a report without names, and clears the history', async () => {
+    const writeText = vi.fn(async (_text: string) => undefined);
+    vi.stubGlobal('navigator', { languages: ['en'], userAgent: 'test', clipboard: { writeText } });
+    rows = [row('secret-name'), row('other', { status: 'failed', errorCode: 'NETWORK_FAILED' })];
+    await openSettings();
+    await tab('Advanced');
+    await click(button('Copy: Report for support'));
+    const report = writeText.mock.calls[0]![0];
+    expect(JSON.parse(report)).toMatchObject({ extension: { version: '1.9.27' }, history: { total: 2, failureDigest: [{ code: 'NETWORK_FAILED', count: 1 }] } });
+    expect(report).not.toContain('secret-name');
+    expect(note('Report for support')).toBe('Copied!');
+    await settle(2300);
+    expect(note('Report for support')).toBe('Without names of files or classes.');
+    await tab('Privacy');
+    await click(button('Clear: Clear the history'));
+    expect(sent.at(-1)).toEqual({ type: 'CQD_HISTORY_CLEAR' });
+  });
+
+  it('puts all settings back, but not what the user agreed to', async () => {
+    Object.assign(store, { photoZoomEnabled: false, downloadFolder: 'Uni', usageStatsEnabled: false, copyrightReminderAcknowledged: true });
+    await openSettings();
+    await tab('Advanced');
+    await click(button('Reset: Reset all settings'));
+    expect(store).toMatchObject({ photoZoomEnabled: true, downloadFolder: '', usageStatsEnabled: false, copyrightReminderAcknowledged: true });
+    await tab('Downloads');
+    expect(get<HTMLInputElement>('input[aria-label="Folder"]').value).toBe('');
+  });
+
+  it('saves the settings as a file, and loads them from one', async () => {
+    store.downloadFolder = 'Uni';
+    let saved: Blob | undefined;
+    let chosen: File | undefined;
+    vi.stubGlobal('URL', Object.assign(class extends URL {}, { createObjectURL: (blob: Blob) => ((saved = blob), 'blob:x'), revokeObjectURL: vi.fn() }));
+    const names: string[] = [];
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+      names.push(this.download);
+    });
+    vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementation(function (this: HTMLInputElement) {
+      if (!chosen) return void this.dispatchEvent(new Event('cancel'));
+      Object.defineProperty(this, 'files', { value: [chosen] });
+      this.dispatchEvent(new Event('change'));
+    });
+    await openSettings();
+    await tab('Advanced');
+    await click(button('Export: Save the settings'));
+    expect(names).toEqual(['cqd-settings.json']);
+    expect(note('Save the settings')).toBe('Saved as cqd-settings.json.');
+    const text = settingsAsText({ ...DEFAULT_SETTINGS, downloadFolder: 'Uni' });
+    expect(saved!.size).toBe(text.length);
+    await settle(10_000);
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:x');
+
+    const load = async (content?: string): Promise<void> => {
+      chosen = content === undefined ? undefined : Object.assign(new File([content], 'x.json'), { text: async () => content });
+      await click(button('Import: Load the settings'));
+    };
+    await load();
+    expect(note('Load the settings')).toBe('From a file that you saved.');
+    for (const strange of ['{}', ' '.repeat(50_001)]) {
+      await load(strange);
+      expect(note('Load the settings')).toBe('This is not a settings file.');
+    }
+    store.downloadFolder = '';
+    await load(text);
+    expect(note('Load the settings')).toBe('Loaded.');
+    expect(store.downloadFolder).toBe('Uni');
+    vi.restoreAllMocks();
+  });
+
+  it('opens on the settings when the browser asks for them', async () => {
+    location.hash = '#settings';
+    await open();
+    expect(get('#cqd-settings').dataset.open).toBe('true');
+    await click([...container.querySelectorAll<HTMLElement>('[role="tab"]')][3]!);
+    await click(button('Where your files and data go'));
+    expect(get('#cqd-privacy').dataset.open).toBe('true');
+    await click(get('#cqd-privacy .cqd-round'));
+    expect(get('#cqd-settings').dataset.open).toBe('true');
+    location.hash = '';
   });
 });
 

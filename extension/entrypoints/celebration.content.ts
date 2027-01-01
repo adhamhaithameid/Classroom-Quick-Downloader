@@ -61,6 +61,8 @@ let dismissCurrent: (() => void) | null = null;
 async function claimAndPlay(): Promise<void> {
   const claim = await claimMilestoneCelebration();
   if (!claim.ok || !claim.claimed || claim.milestone === null) return;
+  // The claim is spent also then, or an old level would show when the switch goes on.
+  if (!settings.celebrationsEnabled) return;
   // A new milestone replaces the banner that is still up.
   dismissCurrent?.();
   dismissCurrent = showPageCelebration(

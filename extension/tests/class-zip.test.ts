@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { crc32 as nodeCrc } from 'node:zlib';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { packFiles, type PackDeps } from '../src/zip/pack-files';
-import type { ZipFile } from '../src/contracts/zip';
+import type { ZipFile, ZipJob } from '../src/contracts/zip';
 import { extForMime } from '../src/core/name/mime-ext';
 import { crc32, directory, localHeader, uniquePath, type ZipEntry } from '../src/core/zip/zip';
 import { readJob } from '../entrypoints/background/class-zip';
@@ -25,7 +25,7 @@ interface Served {
   account?: string;
 }
 
-async function pack(files: ZipFile[], served: Record<string, Served>, abort?: AbortController) {
+async function pack(files: ZipFile[], served: Record<string, Served>, abort?: AbortController, more: Partial<ZipJob> = {}) {
   const marks: string[] = [];
   const zips: Blob[] = [];
   const asked: string[] = [];
@@ -52,7 +52,7 @@ async function pack(files: ZipFile[], served: Record<string, Served>, abort?: Ab
     },
     signal: (abort ?? new AbortController()).signal,
   };
-  const result = await packFiles({ id: 'z', title: 'Biology', files }, deps);
+  const result = await packFiles({ id: 'z', title: 'Biology', files, ...more }, deps);
   return { result, zips, asked, beside, marks };
 }
 
@@ -117,6 +117,20 @@ describe('the zip of a class', () => {
     expect([extForMime(undefined), extForMime(''), extForMime('application/octet-stream')]).toEqual([undefined, undefined, undefined]);
   });
 
+  it('has a folder for each topic, our own table, and Google files as PDF beside it', async () => {
+    const files: ZipFile[] = [
+      { url: drive('a'), name: 'a.pdf', folder: 'Lab/1', topic: 'Week 1: cells' },
+      { url: drive('b'), name: 'b.pdf', folder: 'Lab 2' },
+      { url: 'https://docs.google.com/document/d/c/edit', name: 'Essay', folder: 'Lab 2', topic: 'Week 2' },
+    ];
+    const { zips, beside, result } = await pack(files, { a: { body: 'A' }, b: { body: 'B' } }, undefined, { asPdf: true, atOnce: 1, note: { name: 'Grades.csv', text: '\ufeff"Post"' } });
+    const read = await unzip(zips[0]!);
+    expect(read('').split('\n')).toEqual(['Week 1 cells/Lab 1/a.pdf', 'Lab 2/b.pdf', 'Grades.csv']);
+    expect(read('Grades.csv')).toBe('\ufeff"Post"');
+    expect(beside).toEqual([expect.stringMatching(/^Week 2\/Lab 2\/Essay\.pdf <- .*format=pdf/)]);
+    expect(result).toEqual({ done: 3, failed: 0 });
+  });
+
   it('never gives two files one path', () => {
     const used = new Set<string>();
     expect(['a/n.pdf', 'a/N.pdf', 'a/n.pdf', 'b.x/n', 'b.x/n'].map((p) => uniquePath(p, used))).toEqual(['a/n.pdf', 'a/N (2).pdf', 'a/n (3).pdf', 'b.x/n', 'b.x/n (2)']);
@@ -133,8 +147,8 @@ describe('the zip of a class', () => {
     );
     expect(result).toEqual({ done: 3, failed: 0 });
     const read = await unzip(zips[0]!);
-    expect(read('').split('\n').sort()).toEqual(['Week 1  cells   tissue/Notes (2).pdf', 'Week 1  cells   tissue/Notes.pdf', 'الأسبوع الأول/ملخص الدرس.pdf'].sort());
-    expect([read('Week 1  cells   tissue/Notes.pdf'), read('Week 1  cells   tissue/Notes (2).pdf')].sort()).toEqual(['first', 'second']);
+    expect(read('').split('\n').sort()).toEqual(['Week 1 cells tissue/Notes (2).pdf', 'Week 1 cells tissue/Notes.pdf', 'الأسبوع الأول/ملخص الدرس.pdf'].sort());
+    expect([read('Week 1 cells tissue/Notes.pdf'), read('Week 1 cells tissue/Notes (2).pdf')].sort()).toEqual(['first', 'second']);
   });
 
   it('finds the account that may open the files, and starts with it the next time', async () => {
@@ -325,7 +339,7 @@ describe('the zip of a class', () => {
 
   it('keeps only what a file needs from the message of a page', () => {
     expect(readJob({ id: 'a', title: '  ', files: [{ url: 'u', name: 5, evil: 1 }, null, { name: 'no url' }] }, 7)).toEqual({
-      id: 'a', title: 'Google Classroom', tabId: 7, files: [{ url: 'u', name: '', ext: undefined, folder: undefined }],
+      id: 'a', title: 'Google Classroom', tabId: 7, files: [{ url: 'u', name: '', ext: undefined, folder: undefined }], asPdf: false, atOnce: undefined,
     });
     expect(readJob({ id: 'a', files: [] }, 7)).toBeNull();
   });

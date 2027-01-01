@@ -30,7 +30,7 @@ describe('state map', () => {
     expect(cards.length).toBeGreaterThanOrEqual(20);
     // Every card deep-links somewhere real.
     for (const card of cards) {
-      expect(card.getAttribute('href')).toMatch(/^#(popup|page|options)=/);
+      expect(card.getAttribute('href')).toMatch(/^#(popup|page)=/);
     }
     // The required groups render.
     const text = container!.textContent ?? '';

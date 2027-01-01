@@ -106,13 +106,5 @@
   "cancel_all": {
     "message": "Cancel All",
     "description": "cancelAll"
-  },
-  "popup_use_containers": {
-    "message": "Use Firefox container accounts",
-    "description": "popupUseContainers"
-  },
-  "popup_use_containers_description": {
-    "message": "Downloads from a container tab use that container’s Google account. Firefox asks for the cookies permission once.",
-    "description": "popupUseContainersDescription"
   }
 }

@@ -3,14 +3,8 @@
  * Stillwater shared foundation — ONE copy for every CQD page surface.
  *
  * The token block, the universal box-sizing reset, the global focus ring and
- * the reduce-motion collapse are adapted from the popup Stillwater tokens in
- * entrypoints/popup/App.css when the options page got its own sheet (D4
- * follow-up q320): importing popup/App.css wholesale would impose the
- * 360 x 600 popup stage on the options document. Card radius (18px to 14px),
- * shadow and easing (180ms to 200ms) are updated for the shared surface.
- * Surface rules stay with their entrypoint — popup rules in
- * entrypoints/popup/App.css, options rules in
- * entrypoints/options/options.css. Each entry imports this sheet first.
+ * the reduce-motion collapse. Surface rules stay with their entrypoint:
+ * entrypoints/popup/App.css. Each entry imports this sheet first.
  * ========================================================================== */
 
 :root {
@@ -137,8 +131,8 @@ html {
 
 /* ── In-app reduce motion (Phase 4 batch D1) ──────────────────────────────
    The root class mirrors reducedMotionPreferred from the shared settings
-   store; App.tsx (popup) and OptionsApp.tsx (options) put it on their root
-   element. Everything inside .cqd-app / .cqd-options is CQD's own surface,
+   store; App.tsx (popup) puts it on its root element.
+   Everything inside .cqd-app is CQD's own surface,
    so the collapse is universal within it. Progress and state stay readable:
    durations collapse to ~0 — nothing hides. */
 .cqd-reduce-motion *,
@@ -155,69 +149,10 @@ html {
 @media (prefers-reduced-motion: reduce) {
   .cqd-app *,
   .cqd-app *::before,
-  .cqd-app *::after,
-  .cqd-options *,
-  .cqd-options *::before,
-  .cqd-options *::after {
+  .cqd-app *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-}
-
-/* A section that opens and closes. It follows the height of its content: a
-   fixed max-height once hid the last settings of the popup. A closed section
-   is out of the tab order. It holds exactly one child. */
-.cqd-collapse {
-  display: grid;
-  grid-template-rows: 0fr;
-  visibility: hidden;
-  transition: grid-template-rows var(--cqd-transition-fast), visibility 0s linear var(--cqd-transition-fast);
-}
-
-.cqd-collapse.open {
-  grid-template-rows: 1fr;
-  visibility: visible;
-  transition: grid-template-rows var(--cqd-transition-fast);
-}
-
-.cqd-collapse > * {
-  min-width: 0;
-  min-height: 0;
-  overflow: hidden;
-}
-
-/* ===== A choice of a few values, in one row (popup and options) ===== */
-.cqd-segments {
-  display: flex;
-  gap: 2px;
-  padding: 3px;
-  border-radius: 10px;
-  background: var(--cqd-surface);
-}
-.cqd-segment { position: relative; flex: 1; }
-.cqd-segment input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
-.cqd-segment span {
-  display: block;
-  padding: 7px 10px;
-  border-radius: 7px;
-  font-size: var(--cqd-fs-caption);
-  font-weight: 500;
-  text-align: center;
-  white-space: nowrap;
-  color: var(--cqd-text-muted);
-  transition: background var(--cqd-transition-fast), color var(--cqd-transition-fast);
-}
-.cqd-segment input:checked + span { background: var(--cqd-bg); color: var(--cqd-text-main); box-shadow: var(--cqd-shadow-soft); }
-.cqd-segment input:focus-visible + span { outline: 2px solid var(--cqd-blue); outline-offset: 1px; }
-.cqd-segment input:disabled + span { opacity: 0.55; }
-
-@media (forced-colors: active) {
-  .cqd-segment input:checked + span { outline: 2px solid Highlight; }
-}
-
-/* A finger needs a larger target than a mouse. */
-@media (pointer: coarse) {
-  .cqd-segment span { padding-block: 13px; }
 }

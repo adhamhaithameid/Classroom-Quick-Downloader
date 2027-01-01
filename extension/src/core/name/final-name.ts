@@ -35,6 +35,8 @@ export interface FinalNameInput {
   /** The page URL, used only when there is no title. */
   url?: string;
   course?: string;
+  topic?: string;
+  post?: string;
   kind?: string;
   /** Naming template from settings; '' means flat names. */
   template: string;
@@ -89,6 +91,8 @@ export function finalFileName(input: FinalNameInput): string {
   return inside(
     renderNamingTemplate(input.template, {
       course: input.course,
+      topic: input.topic,
+      post: input.post,
       type: input.kind,
       filename: base,
       now: input.now,

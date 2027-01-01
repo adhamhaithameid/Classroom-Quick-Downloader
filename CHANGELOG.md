@@ -4,7 +4,7 @@ This is the main engineering changelog for Classroom Quick Downloader.
 It focuses on meaningful product, reliability, security, and architecture changes instead of raw commit history.
 
 ## Versioning Notes
-- Current extension release line: `1.9.35`
+- Current extension release line: `1.9.36`
 - `1.9.25` and `1.9.26` describe parts of the 1.9.24 build in smaller steps. The stores got 1.9.24 and then 1.9.27.
 - The `1.8.0`→`1.8.7` ladder below materializes the post-1.8.0 work as 0.0.1 steps anchored to commit dates; the `1.5.6`→`1.8.0` ladder remains the internal history of the 1.5→1.8 line: every point version is anchored to the commit record and file-change dates of its window; patches never reach `.10` — the next minor takes over (`1.6.9` → `1.7.0`, `1.7.9` → `1.8.0`, `1.8.9` → `1.9.0` when the Free-completion milestone ships)
 - Planned next engine milestone: post-1.6 acquisition strategy wiring (API download tier behind the consent gate)
@@ -12,6 +12,26 @@ It focuses on meaningful product, reliability, security, and architecture change
 - The versions before `1.0.0` are in one list at the end, and not in the changelog for users
 
 ## [Unreleased]
+
+## [1.9.36] - 2027-01-01
+
+### Added
+- The file picker (`src/v2/render/page/file-picker.ts`): hold a class, topic or work button, or press its chevron. The class is read while the list is open, and a phone gets a bottom sheet.
+- "Download all" on "View your work" saves what the student turned in. The setting `gradesFileEnabled` (off) adds `Grades.csv`.
+- The popup holds every setting, in tabs (`entrypoints/popup/Settings.tsx`). `options_ui` opens the same page in a tab.
+- New settings: language, celebrations, toolbar icon, history, buttons on files and topics, folders in a zip, Google files as PDF, files at the same time, copyright reminder each time.
+- The settings as a file (`src/ui/settings/settings-file.ts`). What the user agreed to, such as usage stats, is not in it, and a reset does not touch it.
+- The name pattern knows `{class}`, `{topic}` and `{post}`, is free for everybody, and is up to five levels deep.
+
+### Changed
+- The folders in a zip are topic, then post.
+- "Download All button" off also hides the button on each post. It hid only the one for the class before.
+
+### Fixed
+- A class title with a character that Windows refuses, such as `?`, no longer stops a download into a class folder.
+
+### Removed
+- The options page and the diagnostics page. The report for support is a button in the popup.
 
 ## [1.9.35] - 2027-01-01
 

@@ -37,7 +37,7 @@ export function buildDriveDownloadUrlFrom(id: string): string {
  * stored bytes, so the Drive byte endpoint cannot serve them. Their export
  * endpoint converts them to an Office file (a PNG for a drawing).
  */
-const DOCS_EXPORT_FORMAT: Record<string, string> = {
+export const DOCS_EXPORT_FORMAT: Record<string, string> = {
   ['doc' + 'ument']: 'docx',
   ['spread' + 'sheets']: 'xlsx',
   presentation: 'pptx',
@@ -45,8 +45,7 @@ const DOCS_EXPORT_FORMAT: Record<string, string> = {
 };
 
 /** Build the export URL for a native Docs file (pure). */
-export function buildDocsExportUrlFrom(kind: string, id: string): string | null {
-  const format = DOCS_EXPORT_FORMAT[kind];
+export function buildDocsExportUrlFrom(kind: string, id: string, format = DOCS_EXPORT_FORMAT[kind]): string | null {
   if (!format) return null;
   return `https://docs.google.com/${kind}/d/${encodeURIComponent(id)}/export?format=${format}`;
 }

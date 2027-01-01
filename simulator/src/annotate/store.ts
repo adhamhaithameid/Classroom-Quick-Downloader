@@ -63,7 +63,6 @@ export function resolveStateTitle(route: SimRouteKind, stateId: string): string 
   const baseId = stateId.split('?')[0]!;
   if (route === 'popup') return getPopupState(baseId)?.label ?? stateId;
   if (route === 'classroom') return getClassroomPage(baseId)?.label ?? stateId;
-  if (route === 'options') return 'Permissions rows';
   return 'State map';
 }
 

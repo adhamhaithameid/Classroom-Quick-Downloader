@@ -43,6 +43,8 @@ function cloneDefaultState(): LanguageState {
 class LanguageController {
   private state: LanguageState | null = null;
   private initPromise: Promise<void> | null = null;
+  /** The language that the user picked in the settings. Empty: follow the page. */
+  private picked = '';
 
   private async initialize(): Promise<void> {
     if (this.initPromise) return this.initPromise;
@@ -50,7 +52,8 @@ class LanguageController {
     this.initPromise = (async () => {
       try {
         if (typeof chrome !== 'undefined' && chrome.storage?.local) {
-          const result = await chrome.storage.local.get(STORAGE_KEY);
+          const result = await chrome.storage.local.get([STORAGE_KEY, 'language']);
+          this.picked = result?.language || '';
           // #940: an empty result means that nothing is stored yet.
           this.state = result?.[STORAGE_KEY] || cloneDefaultState();
         } else {
@@ -123,6 +126,7 @@ class LanguageController {
 
   async getCurrentLanguage(): Promise<string> {
     await this.initialize();
+    if (this.picked) return this.picked;
     if (!this.state) return 'en';
 
     if (this.state.mode === 'english') {
@@ -142,6 +146,7 @@ class LanguageController {
 
   async forceRefresh(): Promise<void> {
     await this.initialize();
+    this.picked = (await chrome.storage.local.get('language'))?.language || '';
     if (!this.state || this.state.mode !== 'auto') return;
 
     this.state.detectedLang = this.detectPageLanguage();

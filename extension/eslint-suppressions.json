@@ -45,11 +45,6 @@
       "count": 1
     }
   },
-  "entrypoints/diagnostics/DiagnosticsApp.tsx": {
-    "@typescript-eslint/no-unsafe-function-type": {
-      "count": 3
-    }
-  },
   "entrypoints/download_all.content.ts": {
     "@typescript-eslint/no-unused-vars": {
       "count": 7
@@ -61,11 +56,6 @@
     },
     "@typescript-eslint/no-unused-vars": {
       "count": 3
-    }
-  },
-  "entrypoints/options/OptionsApp.tsx": {
-    "@typescript-eslint/no-unsafe-function-type": {
-      "count": 1
     }
   },
   "entrypoints/utils/analytics/detection.ts": {

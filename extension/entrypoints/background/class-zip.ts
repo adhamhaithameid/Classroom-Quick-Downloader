@@ -11,7 +11,7 @@ import { askRuntime } from '../../src/shared/ask-runtime';
 import { countCompletedDownload } from '../../src/history/download-stats';
 import { giveToPage, isAndroid } from './android-downloads';
 import { discardDownload } from './discard-download';
-import { getDownloadFolderSync } from './name-template';
+import { cachedSettings, settingsReady } from './name-template';
 import { isExtensionPageSender } from './sender-guard';
 
 const PAGE = 'zip.html';
@@ -25,7 +25,7 @@ const hasOffscreen = (): boolean => typeof chrome.offscreen?.createDocument === 
 
 /** Save one address. True when all of it is on the disk, and it is not a web page. */
 async function save(url: string, path: string): Promise<boolean> {
-  const filename = toSavablePath(inFolder(getDownloadFolderSync(), path));
+  const filename = toSavablePath(inFolder(cachedSettings().downloadFolder, path));
   names.set(url, filename);
   try {
     return await new Promise<boolean>((resolve) => {
@@ -110,11 +110,22 @@ const text = (value: unknown, limit: number): string => (typeof value === 'strin
 /** What a page sends is data from outside: keep only what a file needs. */
 export function readJob(message: Record<string, unknown>, tabId: number | undefined): ZipJob | null {
   const id = text(message.id, 80);
+  const { zipFolders, googleFileFormat, filesAtOnce } = cachedSettings();
+  const note = (message.note ?? {}) as Record<string, unknown>;
   const files = (Array.isArray(message.files) ? message.files : []).flatMap((raw: Record<string, unknown>): ZipFile[] => {
     const url = text(raw?.url, 4000);
-    return url ? [{ url, name: text(raw.name, 500), ext: text(raw.ext, 12) || undefined, folder: text(raw.folder, 500) || undefined }] : [];
+    return url ? [{ url, name: text(raw.name, 500), ext: text(raw.ext, 12) || undefined, folder: (zipFolders !== 'none' && text(raw.folder, 500)) || undefined, topic: (zipFolders === 'topic' && text(raw.topic, 500)) || undefined }] : [];
   });
-  return id && files.length > 0 ? { id, title: text(message.title, 150).trim() || FALLBACK_TITLE, files, tabId } : null;
+  if (!id || files.length === 0) return null;
+  return {
+    id,
+    title: text(message.title, 150).trim() || FALLBACK_TITLE,
+    files,
+    ...(text(note.text, 1) && { note: { name: text(note.name, 80), text: text(note.text, 200_000) } }),
+    asPdf: googleFileFormat === 'pdf',
+    atOnce: Number(filesAtOnce) || undefined,
+    tabId,
+  };
 }
 
 export function installClassZip(): void {
@@ -122,15 +133,13 @@ export function installClassZip(): void {
     if (sender.id !== chrome.runtime.id || !message) return false;
     switch (message.type) {
       case ZIP_START: {
-        const job = readJob(message, sender.tab?.id);
-        if (!job) {
-          sendResponse(false);
-          return false;
-        }
-        start(job).then(
-          () => sendResponse(true),
-          () => sendResponse(false),
-        );
+        settingsReady()
+          .then(async () => {
+            const job = readJob(message, sender.tab?.id);
+            if (job) await start(job);
+            return !!job;
+          })
+          .then(sendResponse, () => sendResponse(false));
         return true;
       }
       case ZIP_CANCEL:

@@ -65,6 +65,9 @@ afterEach(async () => {
   document.body.innerHTML = '';
 });
 
+const openClassroomTab = (el: HTMLElement): Promise<void> =>
+  act(async () => [...el.querySelectorAll<HTMLElement>('[role="tab"]')].find((tab) => tab.textContent === 'Classroom')!.click());
+
 describe('simulator route A — real popup App', () => {
   it('first-run: mounts the real App with level 0, empty history, zero stats', async () => {
     const el = await renderApp(firstRunFixture());
@@ -168,11 +171,13 @@ describe('simulator route A — real popup App', () => {
     expect(storage.editedFlagEnabled).toBe(false);
     expect(storage.reducedMotionPreferred).toBe(false);
     // The migrated Edited-off value drives the real switch.
+    await openClassroomTab(el);
     expect(el.querySelector<HTMLInputElement>('[aria-label="Edited flags"]')?.checked).toBe(false);
   });
 
   it('has no engine section, also when an archived engine is stored', async () => {
     const el = await renderApp({ ...firstRunFixture(), storage: { ...firstRunFixture().storage, cqdV2Mode: 'legacy' } });
+    await openClassroomTab(el);
     expect(el.querySelector('[aria-label="Edited flags"]')).not.toBeNull();
     expect(el.querySelector('[data-mode]')).toBeNull();
     expect(el.querySelector('input[aria-label="API (beta)"]')).toBeNull();
@@ -186,24 +191,5 @@ describe('simulator route A — real popup App', () => {
     const list = el.querySelector('.cqd-files');
     expect(list).not.toBeNull();
     expect(list!.textContent).not.toContain('Invalid Date');
-  });
-
-  it('options route: the real options page mounts with permissions rows', async () => {
-    installFixtureChrome(firstRunFixture());
-    container = document.createElement('div');
-    document.body.appendChild(container);
-    const { OptionsApp } = await import('../../extension/entrypoints/options/OptionsApp');
-    await act(async () => {
-      root = createRoot(container!);
-      root.render(<OptionsApp />);
-    });
-    await act(async () => {
-      await tick(50);
-    });
-    expect(container!.querySelector('.cqd-options')).not.toBeNull();
-    expect(container!.textContent).toContain('Settings apply immediately');
-    // The standing Permissions reference renders its rows on this surface.
-    expect(container!.querySelector('.cqd-options-perms')?.textContent).toContain('Permissions');
-    expect(container!.querySelectorAll('.cqd-perm-row').length).toBeGreaterThan(0);
   });
 });

@@ -222,6 +222,8 @@ const UNGATED_ALLOWLIST: Record<string, string> = {
 const CELEBRATION_ALLOWLIST: Record<string, string> = {
   'src/celebration/page-celebration.ts':
     'cross-cutting celebration surface (popup + content), own bead',
+  'entrypoints/popup/Settings.tsx':
+    'saves and opens the settings file: a link and a file input that never enter the page',
   'entrypoints/popup/board-canvas.ts':
     'the chalkboard of the popup: canvas layers that never enter the page',
   'src/celebration/confetti.ts':
@@ -233,8 +235,6 @@ const DEV_TOOLING_ALLOWLIST: Record<string, string> = {
     'debug panel (dev tooling, window.__CQD_DEBUG_PANEL_TOGGLE), read-only, not product UI',
   'src/v2/debug/decision-trace-view.ts':
     'debug panel corpus export (Blob download anchor), dev tooling, not product UI',
-  'entrypoints/diagnostics/DiagnosticsApp.tsx':
-    'diagnostics support page (user-facing report export), not download UI',
 };
 
 const UI_CREATION_ALLOWLIST: Record<string, string> = {
