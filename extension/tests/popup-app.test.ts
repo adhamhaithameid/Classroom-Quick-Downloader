@@ -8,6 +8,7 @@ import { Board } from '../entrypoints/popup/board-canvas';
 import { boardInfo } from '../entrypoints/popup/board-info';
 import { kindOf, sharesOf } from '../entrypoints/popup/file-types';
 import { ago, sizeOf, type HistoryRow } from '../entrypoints/popup/History';
+import { loadWords } from '../entrypoints/popup/words';
 import { CQD_STATS_CLAIM_CELEBRATION, createEmptyStats, DOWNLOAD_STATS_INTEGRITY_KEY, DOWNLOAD_STATS_KEY, type DownloadStats } from '../src/history/download-stats';
 import { recordChecksum } from '../src/history/history-store';
 
@@ -250,6 +251,12 @@ describe('the bars and the pages', () => {
     expect(get('#cqd-settings').textContent).not.toMatch(/Download folder|usage stats|Diagnostics/);
   });
 
+  it('opens the changelog from the version', async () => {
+    await open();
+    await click(button('Version 1.9.27 - View changelog'));
+    expect(get('#cqd-changelog').dataset.open).toBe('true');
+  });
+
   it('opens the options page for all settings', async () => {
     const openOptionsPage = vi.fn(async () => undefined);
     Object.assign(chrome.runtime, { openOptionsPage });
@@ -332,6 +339,8 @@ describe('the drawing', () => {
   /** jsdom has no canvas: this one writes down what is drawn. */
   const texts: string[] = [];
   let erased = 0;
+  let mirrored = 0;
+  const directions = new Set<unknown>();
   const fakeContext = (canvas: HTMLCanvasElement): object =>
     new Proxy({ canvas } as Record<string, unknown>, {
       get: (known, key: string) => {
@@ -339,7 +348,8 @@ describe('the drawing', () => {
         if (key === 'measureText') return (text: string) => ({ width: text.length * 9, actualBoundingBoxAscent: 30, actualBoundingBoxDescent: 0 });
         if (key === 'createImageData') return () => ({ data: new Uint8ClampedArray(8) });
         if (key === 'createLinearGradient') return () => ({ addColorStop: () => undefined });
-        if (key === 'fillText') return (text: string) => void texts.push(text);
+        if (key === 'fillText') return (text: string) => (directions.add(known.direction), void texts.push(text));
+        if (key === 'setTransform') return (a: number) => void (mirrored += a === -1 ? 1 : 0);
         if (key === 'fillRect') return () => void (erased += 1);
         return () => undefined;
       },
@@ -349,7 +359,8 @@ describe('the drawing', () => {
 
   beforeEach(() => {
     root = createRoot(document.createElement('div'));
-    texts.length = erased = 0;
+    texts.length = erased = mirrored = 0;
+    directions.clear();
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (this: HTMLCanvasElement) {
       return fakeContext(this) as never;
     });
@@ -387,6 +398,29 @@ describe('the drawing', () => {
     await vi.advanceTimersByTimeAsync(9000);
     expect(isDone).toBe(true);
     expect(stick.style.visibility).toBe('hidden');
+  });
+
+  it('is a mirror image for a right-to-left language, and its letters are not', async () => {
+    const eraserAt = async (): Promise<number> => {
+      const { canvas, eraser, stick } = tools();
+      const board = Board.create({ canvas, eraser, stick })!;
+      void board.levelUp(249, 250);
+      await vi.advanceTimersByTimeAsync(1000);
+      board.stop();
+      return Number(/translate\((-?[\d.]+)px/.exec(eraser.style.transform)![1]);
+    };
+    const left = await eraserAt();
+    expect([mirrored, [...directions]]).toEqual([0, ['ltr']]);
+    directions.clear();
+    vi.stubGlobal('fetch', async () => ({ ok: true, json: async () => ({ level: 'المستوى' }) }));
+    await loadWords(['ar']);
+    const right = await eraserAt();
+    expect(texts).toContain('المستوى');
+    expect(mirrored).toBeGreaterThan(0);
+    expect([...directions]).toEqual(['rtl']);
+    // The hand starts at the other side. Its path shakes a little.
+    expect(Math.abs(left + right - 316)).toBeLessThan(30);
+    await loadWords(['en']);
   });
 
   it('stops when something else must be drawn', async () => {

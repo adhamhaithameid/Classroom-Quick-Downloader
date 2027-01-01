@@ -104,5 +104,10 @@ describe('the language', () => {
     expect(intlTag()).toBe('jv');
     await loadWords(['crs']);
     expect(intlTag()).toBeUndefined();
+    vi.spyOn(Intl.DateTimeFormat, 'supportedLocalesOf').mockImplementation(() => {
+      throw new RangeError('not a tag');
+    });
+    expect(intlTag()).toBeUndefined();
+    vi.restoreAllMocks();
   });
 });
