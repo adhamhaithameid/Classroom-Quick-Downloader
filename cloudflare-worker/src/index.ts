@@ -8,6 +8,7 @@ import { fetchStoreStats } from "./store-stats";
 import type { StoreStatsSnapshot } from "./store-stats";
 import { computeTrends } from "./archive-trends";
 import type { TrendsSeries } from "./archive-trends";
+import { readBoard } from "./board/data";
 import { computeReliability } from "./reliability";
 import { cachedKvGet, withEdgeCache } from "./cache";
 import {
@@ -2839,6 +2840,38 @@ async function readTrendsKv(env: WorkerEnv): Promise<TrendsSeries | null> {
   }
 }
 
+/** One `daily` total in the row shape that computeTrends reads. */
+function dailyAsArchiveRow(row: Record<string, unknown>) {
+  const bucketStart = `${String(row.day)}T00:00:00Z`;
+  const totals = { totalDownloads: Number(row.downloads), totalEvents: Number(row.downloads) };
+  return { created_at_utc: Date.parse(bucketStart), payload: JSON.stringify({ timeBuckets: [{ bucketStart, totals }] }) };
+}
+
+/**
+ * Numbers for the new dashboard. Signed-in owner only, read-only.
+ * `?days=30` (1 to 400, default all) or `?since=today`.
+ */
+async function handleBoard(request: Request, env: WorkerEnv): Promise<Response> {
+  const auth = await resolveAuthContext(request, env);
+  if (!auth.hasValidSecret && !auth.hasValidSession) {
+    return unauthorizedResponse(request, env);
+  }
+  const url = new URL(request.url);
+  const asked = Math.floor(Number(url.searchParams.get("days") || 0));
+  const days = url.searchParams.get("since") === "today" ? 1 : asked > 0 ? Math.min(asked, 400) : 0;
+  // A missing table means the first fill has not run: answer "no data".
+  const board = env.SITE_CACHE_DB ? await readBoard(env.SITE_CACHE_DB as unknown as D1Database, days).catch(() => null) : null;
+  const stores = await readStoreStatsCache(env);
+  return withCors(
+    request,
+    new Response(JSON.stringify({ ...(board ?? { noData: true }), stores, generatedAtUtc: Date.now() }), {
+      status: 200,
+      headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+    }),
+    env,
+  );
+}
+
 /**
  * Cron-side trends computation: folds recent archived extension batches into
  * a per-day downloads series and caches it for the public snapshot.
@@ -2847,12 +2880,23 @@ async function refreshTrendsKv(env: WorkerEnv): Promise<void> {
   try {
     if (!env.SITE_CACHE_DB) return;
     const since = Date.now() - 31 * 24 * 60 * 60 * 1000;
-    const rows = await executeD1All(
+    // The daily table has one row a day, so no row limit can drop a day.
+    // Before its first fill, read the archive: newest rows first.
+    const days = await executeD1All(
       env,
-      "SELECT created_at_utc, payload FROM event_archive WHERE kind = ?1 AND created_at_utc >= ?2 ORDER BY created_at_utc ASC LIMIT " + TRENDS_ARCHIVE_ROW_LIMIT,
-      ["extension-batch", since],
-    );
-    const trends = computeTrends(rows, { now: Date.now(), windowDays: 28 });
+      "SELECT day, ok + fail + COALESCE((SELECT ok FROM daily c WHERE c.day = d.day AND c.kind = 'total' AND c.key = 'cancel'), 0) AS downloads FROM daily d WHERE day >= ?1 AND kind = 'total' AND key = 'files'",
+      [new Date(since).toISOString().slice(0, 10)],
+    ).catch(() => []);
+    const trends = days.length
+      ? computeTrends(days.map(dailyAsArchiveRow), { now: Date.now(), windowDays: 28 })
+      : computeTrends(
+          await executeD1All(
+            env,
+            "SELECT created_at_utc, payload FROM event_archive WHERE kind = ?1 AND created_at_utc >= ?2 ORDER BY created_at_utc DESC LIMIT " + TRENDS_ARCHIVE_ROW_LIMIT,
+            ["extension-batch", since],
+          ),
+          { now: Date.now(), windowDays: 28 },
+        );
     if (!env.SITE_SNAPSHOT_KV) return;
     await env.SITE_SNAPSHOT_KV.put(TRENDS_KV_KEY, JSON.stringify(trends), {
       expirationTtl: SITE_KV_RETENTION_SECONDS,
@@ -3510,6 +3554,10 @@ export default {
 
     if (isPublicWebsiteDataRoute(pathname)) {
       return handlePublicWebsiteDataRoute(request, env);
+    }
+
+    if (pathname === "/admin/board" && request.method === "GET") {
+      return handleBoard(request, env);
     }
 
     // Dashboard (requires session)

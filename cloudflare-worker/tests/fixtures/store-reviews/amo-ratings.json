@@ -1,0 +1,154 @@
+{
+ "page_size": 50,
+ "page_count": 1,
+ "count": 5,
+ "next": null,
+ "previous": null,
+ "results": [
+  {
+   "id": 2779641,
+   "addon": {
+    "id": 2963765,
+    "slug": "classroom-quick-downloader",
+    "name": {
+     "en-US": "Classroom Quick Downloader"
+    },
+    "icon_url": "https://addons.mozilla.org/user-media/addon_icons/2963/2963765-64.png?modified=673f4e3e"
+   },
+   "body": null,
+   "created": "2026-10-31T21:30:46Z",
+   "is_deleted": false,
+   "is_developer_reply": false,
+   "is_latest": true,
+   "previous_count": 0,
+   "user": {
+    "id": 1000,
+    "name": "Reviewer 1",
+    "url": "https://addons.mozilla.org/en-US/firefox/user/1000/",
+    "username": "user1"
+   },
+   "score": 5,
+   "reply": null,
+   "version": {
+    "id": 6628665,
+    "version": "1.9.3"
+   }
+  },
+  {
+   "id": 2727851,
+   "addon": {
+    "id": 2963765,
+    "slug": "classroom-quick-downloader",
+    "name": {
+     "en-US": "Classroom Quick Downloader"
+    },
+    "icon_url": "https://addons.mozilla.org/user-media/addon_icons/2963/2963765-64.png?modified=673f4e3e"
+   },
+   "body": "Ohne Worte, außer der Typ gehört in den Knast.",
+   "created": "2026-07-13T02:13:20Z",
+   "is_deleted": false,
+   "is_developer_reply": false,
+   "is_latest": true,
+   "previous_count": 0,
+   "user": {
+    "id": 1001,
+    "name": "Reviewer 2",
+    "url": "https://addons.mozilla.org/en-US/firefox/user/1001/",
+    "username": "user2"
+   },
+   "score": 1,
+   "reply": null,
+   "version": {
+    "id": 6186238,
+    "version": "1.5.5"
+   }
+  },
+  {
+   "id": 2724955,
+   "addon": {
+    "id": 2963765,
+    "slug": "classroom-quick-downloader",
+    "name": {
+     "en-US": "Classroom Quick Downloader"
+    },
+    "icon_url": "https://addons.mozilla.org/user-media/addon_icons/2963/2963765-64.png?modified=673f4e3e"
+   },
+   "body": null,
+   "created": "2026-07-01T11:44:08Z",
+   "is_deleted": false,
+   "is_developer_reply": false,
+   "is_latest": true,
+   "previous_count": 0,
+   "user": {
+    "id": 1002,
+    "name": "Reviewer 3",
+    "url": "https://addons.mozilla.org/en-US/firefox/user/1002/",
+    "username": "user3"
+   },
+   "score": 5,
+   "reply": null,
+   "version": {
+    "id": 6186238,
+    "version": "1.5.5"
+   }
+  },
+  {
+   "id": 2548748,
+   "addon": {
+    "id": 2963765,
+    "slug": "classroom-quick-downloader",
+    "name": {
+     "en-US": "Classroom Quick Downloader"
+    },
+    "icon_url": "https://addons.mozilla.org/user-media/addon_icons/2963/2963765-64.png?modified=673f4e3e"
+   },
+   "body": "جامد فشخ",
+   "created": "2026-01-04T23:48:08Z",
+   "is_deleted": false,
+   "is_developer_reply": false,
+   "is_latest": true,
+   "previous_count": 0,
+   "user": {
+    "id": 1003,
+    "name": "Reviewer 4",
+    "url": "https://addons.mozilla.org/en-US/firefox/user/1003/",
+    "username": "user4"
+   },
+   "score": 5,
+   "reply": null,
+   "version": {
+    "id": 6103841,
+    "version": "1.1.1"
+   }
+  },
+  {
+   "id": 2548746,
+   "addon": {
+    "id": 2963765,
+    "slug": "classroom-quick-downloader",
+    "name": {
+     "en-US": "Classroom Quick Downloader"
+    },
+    "icon_url": "https://addons.mozilla.org/user-media/addon_icons/2963/2963765-64.png?modified=673f4e3e"
+   },
+   "body": "Best extension ever. Please download !!!!",
+   "created": "2026-01-04T23:43:42Z",
+   "is_deleted": false,
+   "is_developer_reply": false,
+   "is_latest": true,
+   "previous_count": 0,
+   "user": {
+    "id": 1004,
+    "name": "Reviewer 5",
+    "url": "https://addons.mozilla.org/en-US/firefox/user/1004/",
+    "username": "user5"
+   },
+   "score": 5,
+   "reply": null,
+   "version": {
+    "id": 6103841,
+    "version": "1.1.1"
+   }
+  }
+ ]
+}

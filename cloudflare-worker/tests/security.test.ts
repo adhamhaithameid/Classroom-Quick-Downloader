@@ -1014,12 +1014,13 @@ describe("Durable Object security behaviors", () => {
     });
     expect(res.status).toBe(202);
     const stored = await readFullState(state);
-    // runtime_error is not a download (src/download-types.ts): it stays out
-    // of the download counters but is still recorded by type and error.
-    expect(stored.totalFail).toBe(0);
-    expect(stored.totalDownloads).toBe(0);
-    expect(stored.counters?.byType?.runtime_error).toBe(1);
-    expect(stored.counters?.byErrorType?.typeerror_unhandled_rejection).toBe(1);
+    // runtime_error is not a download (src/download-types.ts): it is accepted
+    // and not stored. Problems go to /problems since 1.9.23.
+    // Nothing was stored, so the counters may not exist at all.
+    expect(stored.totalFail ?? 0).toBe(0);
+    expect(stored.totalDownloads ?? 0).toBe(0);
+    expect(stored.counters?.byType?.runtime_error).toBeUndefined();
+    expect(stored.counters?.byErrorType?.typeerror_unhandled_rejection).toBeUndefined();
   });
 
   it("moves failed archive batches into the pending replay queue", async () => {

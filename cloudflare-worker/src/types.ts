@@ -728,6 +728,8 @@ export interface AnalyticsArchiveBatch {
   summary: BatchSummary;
   
   timeBuckets: TimeBucket[];
+  /** Set since the worker stores downloads only. Read by board/history.ts. */
+  nonDownloadsDropped?: boolean;
   doState: DOStateBatch;
   delivery?: BatchDeliverySnapshot;
   failureLogs?: BatchFailureLogEntry[];
