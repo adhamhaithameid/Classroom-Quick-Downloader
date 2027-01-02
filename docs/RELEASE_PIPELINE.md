@@ -23,13 +23,99 @@ after the full strict pipeline and one human approval.
    (extension↔worker DO contract + website integration), mutation gate
    (Stryker ≥ 80%, promote-PR events), version preflight, `Release ✅`.
    CodeQL runs on `production` too and is a required check.
-2. **Stage 2 — approval.** The `production` environment requires a reviewer.
-   GitHub applies this to administrators. One approval per run releases:
-   worker deploy → website deploy → store publication → post-publish verify.
+2. **Stage 2 — approval.** One approval on the `production` environment
+   releases the whole run, in this order:
+   worker deploy → the three stores (side by side) → website deploy →
+   post-publish verify → tag and GitHub release.
+   The later jobs use the `release` environment, which has no reviewer. Only
+   `production.yml` can choose it (input `approved`). A workflow that a person
+   starts by hand still asks for the approval on `production`.
 
-Rehearsal (no effects): `gh workflow run production.yml` — `dry_run` defaults
+Rehearsal (no effects, also on hold): `gh workflow run production.yml` — `dry_run` defaults
 to `true`. The approval click is exercised; deploy/publish legs no-op with a
 notice of what they would have done.
+
+## Release hold (`RELEASE_HOLD`)
+
+`RELEASE_HOLD` is a repository variable. A release happens only when its value is
+`false`. Every other value holds the release: `true`, empty, a typing error, or
+no variable at all. So a missing variable can never release by accident.
+
+| Started by | On hold |
+|---|---|
+| Push to `production` | The gates run. The approval job is skipped, with a warning. Nothing is released. |
+| `production.yml` by hand, `dry_run` on | The rehearsal runs. It releases nothing. |
+| Store, worker or website workflow by hand | The run fails at the step "Release hold". |
+
+To hold: set the value to `true`. To stop a release that already runs, also
+cancel the run. To release: set the value to `false`, and set it to `true` again
+after the release.
+
+### When the train is red
+
+- The worker did not deploy: the train stops. No store and no website changes.
+- Chrome did not take the version (refused upload, or another version in
+  review): the Chrome job fails. The website and the tag wait.
+
+### Limit: stores first does not mean live first
+
+"Published" means sent to the store. Each store reviews the version, so the
+website can name a version before a store offers it.
+
+### Failure of one store
+
+The other two stores continue. The website and the tag wait. Use "Re-run failed
+jobs"; only the failed store runs again. A refusal from Edge shows a warning and
+does not hold the release.
+
+## Owner steps in GitHub
+
+Do these in this order, before this pipeline reaches `production`.
+
+1. Settings, Secrets and variables, Actions, tab "Variables", "New repository
+   variable": name `RELEASE_HOLD`, value `true`.
+2. Settings, Environments, "New environment": name `release`. Add no reviewer.
+   Under "Deployment branches and tags", select "Selected branches and tags" and
+   add `production` only.
+3. Check the environment `production`: you are its required reviewer. Then do
+   "move the release secrets into environments" below.
+4. A run that already waits for approval keeps its old steps and does not read
+   `RELEASE_HOLD`. Reject it; do not approve it.
+5. Rehearse: Actions, "Production Release Pipeline", "Run workflow", keep
+   `dry_run` on, then approve.
+6. To release later: set `RELEASE_HOLD` to `false`, then merge to `production`
+   and approve once.
+
+## Owner steps: move the release secrets into environments
+
+Why: a repository secret is open to every workflow on every branch. A changed
+branch can release with no approval and no hold. An environment secret is open
+only to a job of that environment, from a permitted branch.
+
+An environment secret with the same name replaces the repository secret in that
+job. A secret value cannot be read back from GitHub, so have each value ready.
+Do steps 1 to 5 while releases are on hold.
+
+1. Cloudflare dashboard, My Profile, API Tokens: create a token with only
+   Account, D1, Read.
+2. GitHub, Settings, Environments, `release`, "Add environment secret":
+   - `CLOUDFLARE_API_TOKEN`: the token that deploys now.
+   - `CLOUDFLARE_WORKER_API_TOKEN`: the worker deploy token.
+3. Do step 2 again for the environment `production`.
+4. Settings, Secrets and variables, Actions, tab "Secrets":
+   - Edit `CLOUDFLARE_API_TOKEN` and paste the read-only token of step 1.
+   - Delete `CLOUDFLARE_WORKER_API_TOKEN`.
+5. Settings, Environments: for `release` and `production`, "Deployment branches
+   and tags", "Selected branches and tags", add `production` only.
+6. Run "Daily Data Backups" and "Worker Diagnostic" by hand. Both must pass with
+   the read-only token.
+
+After step 5, the emergency start from a tag or another branch is refused. To
+use it, add that ref to the environment `production` for that one run.
+
+The store secrets (`CWS_*`, `EDGE_*`, `AMO_*`) cannot move yet. The job
+`version-preflight` reads them before the approval and has no environment. Until
+that probe moves after the approval, these secrets stay open to every branch.
 
 ## Gate ledger (incident → gate)
 
@@ -66,17 +152,20 @@ notice of what they would have done.
   probe blocks the release. Stores outside the set are never probed.
 - No store in the set needs publishing → the promote deploys infra only and
   publication is skipped with a notice. This is the bootstrap-safe path.
-- Store legs additionally treat re-submission races as clean skips
-  (CWS `ITEM_NOT_UPDATABLE`, Edge 409, AMO version-exists).
+- Store legs treat re-submission races as clean skips (CWS already published or
+  queued, Edge 409, AMO version-exists). CWS `ITEM_NOT_UPDATABLE` fails the job.
 
 ## Emergency paths
 
 - Store-only emergency: dispatch `extension-stores.yml` with
-  `allow_non_production=true` and a tag ref. The `production` environment
-  approval still applies; the dispatch-preflight job records the exception.
+  `allow_non_production=true` and a tag ref. `RELEASE_HOLD` must be `false`.
+  The `production` environment approval still applies; the dispatch-preflight job records the exception.
 - Worker/website emergency: dispatch the deploy workflow with
-  `allow_non_production=true`. Same approval applies.
-- Normal hotfix: fix on `main` → promote PR → gates → approval. The full
+  `allow_non_production=true`. Same approval applies. Without it, a start from
+  another branch fails.
+- `production.yml` by hand with `dry_run` off releases from the `production`
+  branch only.
+- Normal hotfix: `RELEASE_HOLD` to `false`, fix on `main` → promote PR → gates → approval. The full
   e2e stage is the accepted hotfix latency.
 
 ## Cutover state and owner steps

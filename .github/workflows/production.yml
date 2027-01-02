@@ -9,8 +9,9 @@ name: Production Release Pipeline
 # Stage 1 (PR + push): full strict tests, full e2e, manual-QA replay,
 #   mutation gate, integration, version preflight, summary.
 # Stage 2 (push + dispatch): one `production` environment approval releases
-#   the train — worker deploy → website deploy → store publication →
-#   post-publish verification. Approval is required from a human and applies
+#   the train — worker deploy → store publication → website deploy →
+#   post-publish verification. Nothing is released unless the repository
+#   variable RELEASE_HOLD is "false". Approval is required from a human and applies
 #   to admins; no path reaches users without it.
 #
 # Rehearsals: `gh workflow run production.yml` (dry_run defaults to true) —
@@ -281,6 +282,12 @@ jobs:
             exit 1
           fi
           echo "All release gates passed."
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" && "${{ inputs.dry_run }}" != "true" && "${{ github.ref }}" != "refs/heads/production" ]]; then
+            echo "::warning::A release by hand starts from the production branch only. The approval job is skipped."
+          fi
+          if [[ "${{ vars.RELEASE_HOLD }}" != "false" ]]; then
+            echo "::warning::Releases are on hold (RELEASE_HOLD is not false). Only a rehearsal goes further."
+          fi
 
   # ─────────────────────────────────────────────
   # Stage 2 — approval-gated release train (push + dispatch; never PRs)
@@ -293,7 +300,7 @@ jobs:
     # without always() that skip cascades through release-summary and
     # silently skips the whole release train (trains 6-10). The real gates
     # stay explicit in the expression (probed 2026-10-28, zz-probe9b).
-    if: always() && github.event_name != 'pull_request' && needs.release-summary.result == 'success' && needs.version-preflight.result == 'success'
+    if: always() && (vars.RELEASE_HOLD == 'false' || inputs.dry_run == true) && github.event_name != 'pull_request' && (github.event_name != 'workflow_dispatch' || inputs.dry_run == true || github.ref == 'refs/heads/production') && needs.release-summary.result == 'success' && needs.version-preflight.result == 'success'
     needs: [release-summary, version-preflight]
     runs-on: ubuntu-latest
     environment: production
@@ -319,36 +326,39 @@ jobs:
     needs: [release-approval, version-preflight]
     uses: ./.github/workflows/deploy-cloudflare-worker.yml
     with:
-      dry_run: ${{ github.event.inputs.dry_run || false }}
-    secrets: inherit
-
-  deploy-website:
-    name: Deploy website
-    if: >-
-      always() && github.event_name != 'pull_request' &&
-      needs.deploy-worker.result == 'success' &&
-      needs.version-preflight.result == 'success'
-    needs: [deploy-worker, version-preflight]
-    uses: ./.github/workflows/website-deploy.yml
-    with:
-      dry_run: ${{ github.event.inputs.dry_run || false }}
+      approved: true
+      dry_run: ${{ inputs.dry_run || false }}
     secrets: inherit
 
   publish-stores:
     name: Publish stores
     if: >-
       always() && github.event_name != 'pull_request' &&
-      needs.deploy-website.result == 'success' &&
+      needs.deploy-worker.result == 'success' &&
       needs.version-preflight.result == 'success'
-    needs: [deploy-website, version-preflight]
+    needs: [deploy-worker, version-preflight]
     uses: ./.github/workflows/extension-stores.yml
     with:
-      ref: production
+      approved: true
+      ref: ${{ github.sha }}
       skip_gate: true
-      dry_run: ${{ github.event.inputs.dry_run || false }}
+      dry_run: ${{ inputs.dry_run || false }}
       publish_cws: ${{ needs.version-preflight.outputs.publish_cws == 'true' }}
       publish_edge: ${{ needs.version-preflight.outputs.publish_edge == 'true' }}
       publish_amo: ${{ needs.version-preflight.outputs.publish_amo == 'true' }}
+    secrets: inherit
+
+  deploy-website:
+    name: Deploy website
+    if: >-
+      always() && github.event_name != 'pull_request' &&
+      needs.publish-stores.result == 'success' &&
+      needs.version-preflight.result == 'success'
+    needs: [publish-stores, version-preflight]
+    uses: ./.github/workflows/website-deploy.yml
+    with:
+      approved: true
+      dry_run: ${{ inputs.dry_run || false }}
     secrets: inherit
 
   post-publish-verify:

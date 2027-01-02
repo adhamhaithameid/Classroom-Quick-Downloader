@@ -45,6 +45,7 @@ also allow it.
 | `page.start` | The page script did not start |
 | `page.uncaught`, `background.uncaught`, `popup.uncaught`, `options.uncaught` | An error that nothing caught |
 | `jobs.*`, `background.reconcile`, `download.settled` | A saved download job failed |
+| `download.refused` | The browser refused to start a download. The name is the reason: `NAME`, `URL`, `CANCELED`, `NETWORK`, `SERVER`, `FILE` or `OTHER` |
 | `popup.draw`, `celebration.start` | A part of the interface failed |
 
 A download that fails is not a problem of this kind. It is counted with its reason in

@@ -41,7 +41,7 @@
     "sync:versions": "node tools/sync-versions.mjs && node tools/sync-manual-changelog.mjs",
     "check:versions": "node tools/sync-versions.mjs --check",
     "sync:manual-changelog": "node tools/sync-manual-changelog.mjs",
-    "changelog:full": "node tools/generate-full-changelog.mjs",
+    "check:changelog": "node tools/check-changelog.mjs",
     "indexing:submit": "node tools/submit-search-indexing.mjs",
     "verify:contract": "node tools/verify-analytics-contract.mjs",
     "test:e2e": "playwright test --project=extension-chromium",

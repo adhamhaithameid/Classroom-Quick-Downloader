@@ -1,12 +1,14 @@
 name: Daily Data Backups
 
 # Rolling off-Cloudflare backups of the analytics data plane:
-#   backups/latest/event-archive.{json,csv}  — D1 event archive (the "sheet")
+#   backups/latest/daily.csv                 — sums for each day
 #   backups/latest/backup-summary.csv        — per-kind totals
 #   backups/latest/do-storage.json           — full Durable Object state dump
 #   backups/latest/public-snapshot.json      — last public website snapshot
-# Git history keeps every day's copy on the `data-backups` branch (main's
-# ruleset blocks unattributed bot pushes). The Google Sheets push is ACTIVE
+#   backups/monthly/<YYYY-MM>/               — one copy for each month
+# The `data-backups` branch is PUBLIC and holds main plus one commit (main's
+# ruleset blocks unattributed bot pushes). The D1 event archive goes to the
+# private Google Sheet only. The Google Sheets push is ACTIVE
 # (GOOGLE_SHEETS_SERVICE_ACCOUNT_JSON + GOOGLE_SHEETS_ID are configured as
 # Actions secrets; the sheet is shared with the service-account client_email).
 # Full details: docs/BACKUPS.md.
@@ -73,6 +75,35 @@ jobs:
           fi
           node -e "const d=require('./backups/latest/event-archive.json'); const rows=Array.isArray(d)?(d[0]&&d[0].results):d.results; if(!Array.isArray(rows)) throw new Error('unexpected d1 execute output'); console.log('archived batches:', rows.length);"
 
+      # The daily history is the only copy that keeps days older than the
+      # 400-day archive. The branch is public: only days older than 3 days,
+      # and no group under 5.
+      - name: Export daily history (CSV)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          DAILY_SQL: >-
+            SELECT day, kind,
+            CASE WHEN kind <> 'total' AND ok + fail < 5 THEN 'other' ELSE key END AS key,
+            SUM(ok) AS ok, SUM(fail) AS fail, SUM(people) AS people
+            FROM daily WHERE day < date('now', '-3 days')
+            GROUP BY 1, 2, 3 ORDER BY 1, 2, 3
+        run: |
+          set -euo pipefail
+          if npx --yes wrangler@latest d1 execute cqd_site_cache --remote --json \
+            --command "$DAILY_SQL" > /tmp/daily.json 2>/tmp/daily-error.txt; then
+            node -e '
+              const rows = require("/tmp/daily.json")[0].results;
+              const cols = ["day", "kind", "key", "ok", "fail", "people"];
+              const cell = (v) => /[",\n]/.test(String(v)) ? `"${String(v).replaceAll(`"`, `""`)}"` : String(v);
+              const csv = [cols.join(","), ...rows.map((r) => cols.map((c) => cell(r[c])).join(","))].join("\n");
+              require("fs").writeFileSync("backups/latest/daily.csv", csv + "\n");
+              console.log(`daily rows: ${rows.length}`);
+            '
+          else
+            echo "::warning::daily history export failed (the table appears after the first daily flush of the new worker)"
+            head -c 2000 /tmp/daily-error.txt >&2 || true
+          fi
       - name: Build backup sheet (CSV)
         run: node tools/backup-to-sheet.mjs backups/latest/event-archive.json backups/latest
 
@@ -98,16 +129,6 @@ jobs:
           else
             echo "::warning::DO storage export returned HTTP ${code}; keeping previous dump."
           fi
-          # SEC-001 hard guard: refuse to commit an unredacted dump (e.g. the
-          # live worker predates the ?redacted=1 deployment). The redacted
-          # body carries "redacted":true at the top level.
-          if grep -q '"ipAllowlist"\|"loginAttempts"\|"dangerActionAuditLogs"' backups/latest/do-storage.json 2>/dev/null || \
-            ! grep -q '"redacted":true' backups/latest/do-storage.json 2>/dev/null; then
-            echo "::error::DO storage export is not redacted (worker deployment behind main?); dropping the dump so it is never committed."
-            rm -f backups/latest/do-storage.json
-            echo '{"skipped": "unredacted export refused by the backup guard"}' > backups/latest/do-storage.json
-          fi
-
       - name: Snapshot public website snapshot
         env:
           WORKER_BASE_URL: ${{ vars.PUBLIC_WORKER_BASE_URL }}
@@ -120,28 +141,50 @@ jobs:
             echo "::warning::public snapshot fetch returned HTTP ${code}; keeping previous copy."
           fi
 
+      # SEC-001 hard guard. It drops a file with install IDs or rows of single
+      # persons, keeps the last good copy, and makes one copy for each month.
+      - name: Guard the public files
+        id: guard
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/previous
+          if git fetch --depth=1 origin data-backups; then
+            git archive FETCH_HEAD backups | tar -x -C /tmp/previous
+          fi
+          mkdir -p /tmp/previous/backups
+          node tools/backup-guard.mjs backups/latest /tmp/previous/backups backups/monthly "$(date -u +%Y-%m)" \
+            || echo "refused=true" >> "$GITHUB_OUTPUT"
       - name: Commit backup sheet
         run: |
           set -euo pipefail
           git config user.name "cqd-backups-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add backups/latest
-          # do-storage.json is gitignored on main (SEC-001: never track the DO
-          # dump on the default branch again); the redacted copy is force-added
-          # here so only the backup lane carries it.
-          git add -f backups/latest/do-storage.json
+          # Named files only: the event-archive export has one row a batch, so
+          # it stays on the runner (and goes to the private Google Sheet).
+          # -f: do-storage.json is gitignored on main (SEC-001).
+          for file in backup-summary.csv daily.csv do-storage.json public-snapshot.json; do
+            if [ -f "backups/latest/$file" ]; then git add -f "backups/latest/$file"; fi
+          done
+          git rm -q --cached --ignore-unmatch backups/latest/event-archive.json backups/latest/event-archive.csv
+          git add -f backups/monthly
           if git diff --cached --quiet; then
             echo "No backup changes to commit."
             exit 0
           fi
           git commit -m "chore(backups): daily data backup $(date -u +%Y-%m-%d) [skip ci]"
           # main's ruleset rejects the bot's unattributed push (GH013), so the
-          # rolling history lands on a dedicated branch instead of main.
+          # backup lands on a dedicated branch: main plus one commit. The force
+          # push drops old commits, which can hold private rows. The monthly
+          # copies inside the commit keep the history.
           git push origin "HEAD:refs/heads/data-backups" --force
-
       - name: Push to Google Sheet (optional)
         env:
           GOOGLE_SHEETS_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SHEETS_SERVICE_ACCOUNT_JSON }}
           GOOGLE_SHEETS_ID: ${{ secrets.GOOGLE_SHEETS_ID }}
           GOOGLE_SHEETS_RANGE: ${{ vars.GOOGLE_SHEETS_RANGE }}
         run: node tools/backup-to-sheet.mjs backups/latest/event-archive.json backups/latest
+      - name: Fail when the guard refused a file
+        if: always() && steps.guard.outputs.refused == 'true'
+        run: |
+          echo "::error::The backup guard dropped a file that is not safe to publish. See the step 'Guard the public files'."
+          exit 1
