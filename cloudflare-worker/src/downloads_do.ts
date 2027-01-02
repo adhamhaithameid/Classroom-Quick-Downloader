@@ -131,6 +131,12 @@ function normalizeRecentCountReports(input: unknown): RecentCountReport[] {
  */
 export const MAX_DOWNLOAD_COUNT_INSTALLS = 50_000;
 
+/**
+ * false: the public download number counts downloads only. true adds the
+ * licence checks counted before the 2026-12 fix (about 720,000).
+ */
+const PUBLIC_TOTAL_INCLUDES_LICENCE_CHECKS = false;
+
 // SEC-001: `GET /admin/storage-export?redacted=1` feeds a PUBLIC branch. It is
 // an allow list, so a new key is private by default: totals and settings only.
 // No install ID, no row of one event or person, no admin data. Manual admin
@@ -4751,11 +4757,10 @@ export class DownloadsDurable {
     return {
       slotKey,
       snapshotAtUtc: now,
-      // Public total: real downloads plus the frozen pre-fix event count,
-      // or the sum of per-install lifetime counts when that is larger.
+      // Public total: real downloads, or the sum of per-install lifetime counts when that is larger.
       downloads: clampInt(
         Math.max(
-          this.d.totalDownloads + (this.d.legacyNonDownloadEvents ?? 0),
+          this.d.totalDownloads + (PUBLIC_TOTAL_INCLUDES_LICENCE_CHECKS ? (this.d.legacyNonDownloadEvents ?? 0) : 0),
           computeDownloadCountAggregates(this.d.downloadCounts).total,
         ),
         0,
