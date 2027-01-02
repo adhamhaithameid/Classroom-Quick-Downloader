@@ -6,10 +6,13 @@
  * records each setIcon call, so the test sees what the toolbar shows and when.
  * Chromium only: Playwright does not reach the Firefox background page.
  */
+import fs from "node:fs";
+import path from "node:path";
 import { test, expect, type BrowserContext, type Page, type Worker } from "@playwright/test";
 import { launchQaContext, projectBrowser, SELECTORS, skipWhenExtensionUnavailable } from "./harness";
 import { createScenario, streamPath, drive } from "../../simulator/scenario";
 import { createEmptyStats, DOWNLOAD_STATS_INTEGRITY_KEY, DOWNLOAD_STATS_KEY, levelFor } from "../../../extension/src/history/download-stats";
+import { JOB_STORE_KEY } from "../../../extension/src/adapters/download/job-store";
 import { recordChecksum } from "../../../extension/src/history/history-store";
 
 const STREAM = streamPath();
@@ -133,5 +136,51 @@ test.describe("qa-11 live toolbar icon and levels", () => {
     await page.waitForSelector(SELECTORS.downloadButton, { timeout: 20_000 });
     await click("ok-1");
     await expect.poll(async () => (await stats())?.lifetimeCount, { timeout: 20_000 }).toBe(52);
+  });
+});
+
+// Playwright renames the files that it saves, so the tests above cannot see a
+// lost folder or a lost title. This context keeps the names of the browser.
+test.describe("qa-11 names on the disk", () => {
+  test("every file of a post keeps its folder and title", async ({}, info) => {
+    test.setTimeout(180_000);
+    const browser = projectBrowser(info.project.name);
+    test.skip(browser !== "chromium", "the download folder is set through Chromium");
+    const ids = ["one", "two", "three", "four", "five", "six"];
+    const dir = info.outputPath("real-names");
+    const files = path.join(dir, "files");
+    const session = await launchQaContext(browser, createScenario({
+      locale: "en", dir: "ltr", theme: "light", initialPath: STREAM,
+      routes: [{ path: STREAM, kind: "stream", posts: [{ id: "names", attachments: ids.map((id) => ({ ...drive(id, `${id}.pdf`), served: `wire-${id}.pdf` })) }] }],
+    }), { project: info.project.name, realNamesDir: dir });
+    try {
+      skipWhenExtensionUnavailable();
+      const { context } = session;
+      const page = await context.newPage();
+      const worker = context.serviceWorkers()[0] ?? (await context.waitForEvent("serviceworker"));
+      const saved = () => worker.evaluate(async () => (await chrome.downloads.search({ state: "complete" })).map((d) => d.filename));
+      // Slow storage, as on a busy computer: the name must not depend on its speed.
+      await worker.evaluate((key) => {
+        const local = chrome.storage.local;
+        const real = local.set.bind(local) as (items: object, done?: () => void) => Promise<void>;
+        local.set = ((items: object, done?: () => void) =>
+          done && key in items ? void setTimeout(() => void real(items, done), 150) : real(items, done)) as typeof local.set;
+      }, JOB_STORE_KEY);
+      const expected: string[] = [];
+      for (let round = 1; round <= 5; round += 1) {
+        await worker.evaluate((folder) => chrome.storage.local.set({ downloadFolder: folder }), `Round ${round}`);
+        await page.goto(`https://classroom.google.com${STREAM}`, { waitUntil: "domcontentloaded" });
+        await page.waitForSelector(SELECTORS.downloadButton, { timeout: 20_000 });
+        await page.locator(SELECTORS.downloadAllButton).click();
+        await expect.poll(async () => (await saved()).length, { timeout: 30_000 }).toBe(round * ids.length);
+        expected.push(...ids.map((id) => `Round ${round}/${id}.pdf`));
+      }
+      const onDisk = fs.readdirSync(files, { recursive: true, encoding: "utf8" })
+        .filter((f) => fs.statSync(path.join(files, f)).isFile());
+      expect(onDisk.sort()).toEqual(expected.sort());
+      expect((await saved()).map((f) => path.relative(files, f)).sort()).toEqual(expected);
+    } finally {
+      await session.close();
+    }
   });
 });

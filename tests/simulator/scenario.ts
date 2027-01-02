@@ -25,6 +25,8 @@ export interface LinkSpec {
   name: string;
   /** External links only. */
   url?: string;
+  /** Name that the server sends, when it must differ from the title. */
+  served?: string;
   /** Which deterministic bytes the Drive/Docs simulator serves for this file. */
   bytes?: ByteKind;
 }

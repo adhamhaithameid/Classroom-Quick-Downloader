@@ -61,7 +61,7 @@ export function collectDriveFiles(scenario: Scenario): Map<string, DriveFile> {
   const visit = (link: LinkSpec) => {
     if ((link.kind === "drive" || link.kind === "docs" || link.kind === "sheets") && link.id) {
       const ext = link.bytes === "zip" ? "zip" : link.bytes === "xlsx" ? "xlsx" : "pdf";
-      const fallbackName = link.name || `file-${link.id}.${ext}`;
+      const fallbackName = link.served || link.name || `file-${link.id}.${ext}`;
       files.set(link.id, {
         id: link.id,
         filename: /\.[a-z0-9]{1,10}$/i.test(fallbackName) ? fallbackName : `${fallbackName}.${ext}`,

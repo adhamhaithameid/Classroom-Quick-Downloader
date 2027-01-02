@@ -224,7 +224,12 @@ async function launchFirefoxContext(proxyUrl: string): Promise<BrowserContext> {
 export async function launchQaContext(
   browser: QaBrowser,
   scenario: Scenario,
-  opts: { skipIfExtensionUnavailable?: boolean; project?: string } = {},
+  opts: {
+    skipIfExtensionUnavailable?: boolean;
+    project?: string;
+    /** Chromium only: save under this folder with the names of the extension, not of Playwright. */
+    realNamesDir?: string;
+  } = {},
 ): Promise<QaSession> {
   // Each session's probe result must be authoritative: a degraded launch in
   // an earlier session (e.g. a failed Firefox launch) must not poison the
@@ -255,10 +260,18 @@ export async function launchQaContext(
      the launch failure into a confusing TypeError. Wrap the launch so a
      dead browser degrades to the standard ENVIRONMENT skip path. */
   let context: BrowserContext;
+  let profile = "";
+  if (opts.realNamesDir && browser === "chromium") {
+    profile = path.join(opts.realNamesDir, "profile");
+    fs.mkdirSync(path.join(profile, "Default"), { recursive: true });
+    fs.writeFileSync(path.join(profile, "Default/Preferences"), JSON.stringify({
+      download: { default_directory: path.join(opts.realNamesDir, "files"), prompt_for_download: false },
+    }));
+  }
   try {
     context =
       browser === "chromium"
-        ? await chromium.launchPersistentContext("", {
+        ? await chromium.launchPersistentContext(profile, {
           // New headless (channel 'chromium') supports extensions; the bundled
           // old-headless build does not. qa-edge overrides the channel to
           // Edge stable via projectChannel().
@@ -308,6 +321,10 @@ export async function launchQaContext(
     };
   }
 
+  if (profile) {
+    const cdp = await context.browser()!.newBrowserCDPSession();
+    await cdp.send("Browser.setDownloadBehavior", { behavior: "default" });
+  }
   // Firefox extension loading, corrected by w5r6 (2026-11-15): Playwright's
   // bundled Firefox sanitizes the profile at startup, so a pre-seeded xpi —
   // signed or not — is never scanned as an add-on (run 43708840367: empty

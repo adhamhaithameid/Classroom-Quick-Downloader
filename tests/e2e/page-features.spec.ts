@@ -299,6 +299,14 @@ test('the panel is readable in the dark theme, and full width on a phone', async
   expect(await weakText(page)).toEqual([]);
   await shot(page, 'panel-dark');
   await page.setViewportSize({ width: 390, height: 800 });
+  // Another page of Classroom has no "Download all": the panel goes to the corner.
+  await page.evaluate(() => {
+    history.pushState(null, '', '/h');
+    document.querySelector('main')!.replaceChildren();
+  });
+  await expect(panel).toHaveAttribute('data-place', 'corner');
+  // It slides in there.
+  await page.waitForTimeout(300);
   const box = (await panel.boundingBox())!;
   expect([box.x, box.width]).toEqual([0, 390]);
   expect(box.y + box.height).toBeCloseTo(800, 0);
@@ -459,11 +467,21 @@ for (const dir of ['ltr', 'rtl']) {
     await page.evaluate(() => document.getElementById('cqd-page-download')!.click());
     await expect(button).toHaveAttribute('data-state', 'idle');
     await button.click();
-    await expect(button).toHaveAttribute('data-state', 'loading');
+    // The panel takes the place of the button, as wide as it, and the posts do not move.
+    const panel = page.locator('.cqd-run-panel');
+    const postsAt = (await page.locator('[data-stream-item-id="s1"]').boundingBox())!;
+    await expect(panel).toHaveAttribute('data-place', 'column');
+    await expect(page.locator('#cqd-page-download-box')).toBeHidden();
+    const loader = (await panel.boundingBox())!;
+    expect([Math.round(loader.x), Math.round(loader.width)]).toEqual([Math.round(box.x), Math.round(box.width)]);
     // Stream: alpha, beta, gamma, and delta that loads on scroll. Classwork: kappa, lambda, and alpha again.
-    await expect(button).toContainText('/ 6', { timeout: 20_000 });
+    await expect(panel.locator('.cqd-run-panel-count')).toContainText('/ 6', { timeout: 20_000 });
     await expect(page.locator('iframe[data-cqd-injected]')).toHaveCount(0);
-    await button.click();
+    await panel.locator('.cqd-run-panel-fold').click();
+    await expect(panel.locator('li').first()).toBeVisible();
+    expect((await page.locator('[data-stream-item-id="s1"]').boundingBox())!.y).toBe(postsAt.y);
+    await panel.getByRole('button', { name: 'Cancel' }).click();
+    await expect(page.locator('#cqd-page-download-box')).toBeVisible();
     await expect(button).toHaveAttribute('data-state', 'cancelled');
     await page.close();
   });
@@ -602,4 +620,134 @@ test('the popup speaks the language of Classroom, and turns for a right-to-left 
     await shot(popup, `popup-${lang}`);
   }
   await popup.close();
+});
+
+/**
+ * The patterns that stayed light on the real pages (2027-01, /u/0/ai and the
+ * sidebar): a component variable on a card, and plain pastel colors in a class
+ * rule, with the letter color in another rule. Names as Google wrote them.
+ */
+const REAL_COLORS: Array<[string, string, string]> = [
+  ['ee1HBc', '#e7f2ff', '#1157ce'], ['Ag4wUb', '#d0e4ff', '#04409f'], ['g2MItd', '#ffdcc3', '#9a4600'], ['WFUiUb', '#beefbb', '#006c35'],
+  ['cTeal', '#acedff', '#00677b'], ['cPink', '#ffd8ef', '#97006b'], ['cPurple', '#eedcfe', '#682aa5'], ['cGray', '#e3e3e3', '#1b1b1c'],
+];
+const REAL_CARDS = ['#fff', '#e7f2ff', '#f7ecfe', '#ddf8d8', '#ffecee', '#d8f6ff', '#fff2b4', '#ffede1'];
+const REAL_STYLE = `<style>
+.K4vxLd-WsjYwc{background:var(--gm3-card-filled-container-color,var(--gm3-sys-color-surface-container-highest,#dde3ea));border-radius:16px;padding:16px;flex:1 1 220px}
+${REAL_CARDS.map((color, i) => `.card${i}{--gm3-card-filled-container-color:${color}}`).join('')}
+.xrWcme{align-items:center;background-color:rgb(231,242,255);border-radius:50%;display:flex;justify-content:center;height:3.5rem;width:3.5rem}
+${REAL_COLORS.map(([name, circle, letter]) => `body .${name} .uUMf4c{background-color:${circle}}body .${name} .FeltXd{color:${letter};fill:${letter}}`).join('')}
+.uUMf4c{flex:none;display:flex;align-items:center;justify-content:center;border-radius:50%;width:24px;height:24px;font-size:13px}
+.h{color:var(--gm3-sys-color-on-surface,#1f1f1f);font-size:16px;margin:0 0 4px}.p{color:var(--gm3-sys-color-on-surface-variant,#444746);font-size:13px;margin:0 0 8px}
+.a{color:var(--gm3-sys-color-primary,#0b57d0);font-size:14px;font-weight:500}
+.wrap{display:flex;flex-wrap:wrap;gap:16px;padding:16px}nav.side{flex:0 0 200px}.item{display:flex;gap:12px;align-items:center;height:40px;color:var(--gm3-sys-color-on-surface,#1f1f1f)}
+</style>`;
+const realPage = (dir = 'ltr'): string => {
+  const ar = dir === 'rtl';
+  const [name, title, body, more] = ar ? ['الأحياء', 'ملخص الصف', 'اقرأ التعليمات قبل الغد.', 'فتح'] : ['Biology', 'Class summary', 'Read the instructions before tomorrow.', 'Open'];
+  const circle = (theme: string, size: number, letter: string): string => `<div class="${theme}" style="display:contents"><div class="uUMf4c FeltXd" style="width:${size}px;height:${size}px">${letter}</div></div>`;
+  return doc(`${REAL_STYLE}<main role="main" class="wrap">
+<nav class="side">${REAL_COLORS.map(([theme], i) => `<div class="item">${circle(theme, 24, name[0]!)}<span>${name} ${i + 1}</span></div>`).join('')}</nav>
+<section style="flex:1 1 280px;display:flex;flex-direction:column;gap:12px">
+<div class="wrap" style="padding:0">${REAL_CARDS.map((_, i) => `<div class="K4vxLd-WsjYwc card${i}"><h2 class="h">${title} ${i + 1}</h2><p class="p">${body}</p><span class="a">${more}</span></div>`).join('')}</div>
+${REAL_COLORS.slice(0, 3).map(([theme], i) => `<div class="item">${circle(theme, i ? 36 : 40, '<svg width="20" height="20" viewBox="0 0 24 24"><path d="M5 3h14v18H5zM8 8h8v2H8zm0 4h8v2H8z" fill-rule="evenodd"/></svg>')}<span>${title} ${i + 1}</span></div>`).join('')}
+<img alt="" src="${PHOTO}" width="96" height="96">
+<div class="item"><div class="xrWcme"><i style="font-style:normal;color:var(--gm3-sys-color-on-surface,#1f1f1f)">?</i></div><span>${more}</span></div>
+</section></main>`, dir);
+};
+
+/** Every color, and what the page holds. */
+const snapshot = (page: Page) => page.evaluate(() => {
+  const all = [...document.querySelectorAll('main, main *')];
+  return {
+    elements: all.length,
+    text: document.querySelector('main')!.textContent,
+    pictures: document.querySelectorAll('main img, main svg').length,
+    colors: all.map((el) => { const style = getComputedStyle(el); return `${style.color}|${style.backgroundColor}|${style.fill}`; }),
+    card: (document.querySelector('.card1') as HTMLElement).style.cssText,
+    rules: [...document.styleSheets].filter((sheet) => !(sheet.ownerNode as Element).id.startsWith('cqd-') && !(sheet.ownerNode as Element).hasAttribute('data-cqd-injected')).map((sheet) => [...sheet.cssRules].map((rule) => rule.cssText).join('')).join(''),
+  };
+});
+
+test('dark turns the real pastel patterns dark, keeps all content, and gives every color back', async () => {
+  const page = await open('https://classroom.google.com/u/0/ai', realPage());
+  await shot(page, 'real-light');
+  const before = await snapshot(page);
+  const set = (classroomTheme: string) => context.serviceWorkers()[0]!.evaluate((value) => chrome.storage.local.set({ classroomTheme: value }), classroomTheme);
+  await set('dark');
+  await expect(page.locator('html')).toHaveAttribute('data-cqd-theme', 'dark');
+  await shot(page, 'real-dark');
+  expect(await weakText(page)).toEqual([]);
+  const dark = await snapshot(page);
+  expect([dark.elements, dark.text, dark.pictures]).toEqual([before.elements, before.text, before.pictures]);
+  const boxes = await page.locator('nav .uUMf4c, .K4vxLd-WsjYwc, .xrWcme').evaluateAll((els) => els.map((el) => getComputedStyle(el).backgroundColor));
+  // Every box is dark, and each class and card color still differs from the others.
+  for (const box of boxes) expect(Math.max(...box.match(/\d+/g)!.map(Number)), box).toBeLessThan(140);
+  expect(new Set(boxes.slice(0, 8)).size).toBe(8);
+  expect(new Set(boxes.slice(8, 16)).size).toBe(8);
+  await set('light');
+  await expect(page.locator('html')).not.toHaveAttribute('data-cqd-theme', 'dark');
+  expect(await snapshot(page)).toEqual(before);
+  for (const [width, dir, name] of [[390, 'ltr', 'phone'], [1200, 'rtl', 'arabic'], [390, 'rtl', 'arabic-phone']] as const) {
+    const other = await open('https://classroom.google.com/u/0/ai', realPage(dir), { classroomTheme: 'dark' });
+    await other.setViewportSize({ width, height: 900 });
+    await expect(other.locator('html')).toHaveAttribute('data-cqd-theme', 'dark');
+    await shot(other, `real-dark-${name}`);
+    expect(await weakText(other), name).toEqual([]);
+    await other.evaluate(() => { document.documentElement.removeAttribute('data-cqd-theme'); });
+    await other.close();
+  }
+  await page.close();
+});
+
+test('the arrow of "Download all" has the color of the button on a dark page, as "Download" of the list does', async () => {
+  const page = await open(STREAM_URL, stream(), { copyrightReminderAcknowledged: true, classroomTheme: 'dark' });
+  const colors = (selector: string) => page.locator(selector).first().evaluate((el) => [getComputedStyle(el).backgroundColor, getComputedStyle(el).color]);
+  await expect(page.locator('#cqd-page-download')).toHaveClass(/cqd-theme-dark/);
+  const button = await colors('#cqd-page-download');
+  expect(await colors('#cqd-page-download-box .cqd-picker-more')).toEqual(button);
+  await shot(page, 'download-all-dark');
+  await page.getByRole('button', { name: 'Choose files' }).click();
+  await expect(page.locator('.cqd-picker-go')).toBeEnabled({ timeout: 20_000 });
+  expect(await colors('.cqd-picker-go')).toEqual(button);
+  await shot(page, 'download-all-dark-list');
+  await page.close();
+});
+
+test('German: the button in the column cuts no word and no icon', async () => {
+  const page = await open(STREAM_URL, stream(), { copyrightReminderAcknowledged: true, language: 'de' });
+  const button = page.locator('#cqd-page-download');
+  await expect(button).toContainText('Alle');
+  const outside = () => button.evaluate((own) => {
+    const box = own.getBoundingClientRect();
+    return [...own.querySelectorAll<HTMLElement>('.cqd-download-all-icon, .cqd-download-all-main')]
+      .filter((el) => el.getClientRects().length > 0)
+      .filter((el) => el.getBoundingClientRect().left < box.left + 1 || el.getBoundingClientRect().right > box.right - 1 || el.scrollWidth > el.clientWidth + 1)
+      .map((el) => el.className);
+  });
+  await shot(page, 'download-all-de');
+  await expect.poll(outside).toEqual([]);
+  await expect(button.locator('.cqd-download-all-main')).toBeVisible();
+  await page.evaluate(() => { document.querySelector('aside')!.style.width = '150px'; });
+  await page.reload();
+  await expect(button).toContainText('Alle');
+  await shot(page, 'download-all-de-narrow');
+  await expect.poll(outside).toEqual([]);
+  await expect(button.locator('.cqd-download-all-main')).toBeVisible();
+  await page.close();
+});
+
+test('Arabic: file names in the list and in the panel stand on the side of the page', async () => {
+  const page = await open(STREAM_URL, stream('rtl'), { copyrightReminderAcknowledged: true, language: 'ar' });
+  await page.locator('#cqd-page-download-box .cqd-picker-more').click();
+  const go = page.locator('.cqd-picker-go');
+  await expect(go).toBeEnabled({ timeout: 20_000 });
+  await expect(page.locator('.cqd-picker-file .cqd-picker-name').first()).toHaveCSS('text-align', 'right');
+  await shot(page, 'arabic-list');
+  await go.click();
+  await page.locator('.cqd-run-panel-fold').click();
+  await expect(page.locator('.cqd-run-panel-name').first()).toHaveCSS('text-align', 'right');
+  await expect(page.locator('.cqd-run-panel-folder').first()).toHaveCSS('text-align', 'right');
+  await shot(page, 'arabic-panel');
+  await page.close();
 });
