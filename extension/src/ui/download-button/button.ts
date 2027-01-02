@@ -81,7 +81,7 @@ function template(scope: ButtonScope): HTMLButtonElement {
 }
 
 export interface ButtonOptions {
-  /** File title (scope 'file'). */
+  /** The title of the file, or of the post that the button stands for. */
   name?: string;
   /** Number of files (scopes 'post' and 'class'). */
   count?: number;
@@ -191,7 +191,7 @@ function groupWords(button: HTMLElement, state: ButtonState, details: StateDetai
     case 'idle':
       return {
         label: idleLabel(button),
-        sub: total > 0 ? filesLabel(total) : '',
+        sub: details.message ?? (total > 0 ? filesLabel(total) : ''),
       };
     case 'loading':
     case 'trying':
@@ -265,9 +265,9 @@ export function setDownloadButtonState(
  */
 function setName(button: HTMLElement, words: { label: string; sub: string }, busy: boolean): void {
   const isFile = scopeOf(button) === 'file';
-  const file = isFile ? button.dataset.cqdName : '';
+  const file = button.dataset.cqdName;
   button.setAttribute('aria-label', [words.label, file, words.sub, busy ? uiText.cancel() : ''].filter(Boolean).join(', '));
-  button.title = isFile ? [file, words.sub].filter(Boolean).join('\n') : '';
+  button.title = isFile || file ? [file, words.sub].filter(Boolean).join('\n') : '';
 }
 
 /** How far the green fills a post or class button, 0 to 1. */

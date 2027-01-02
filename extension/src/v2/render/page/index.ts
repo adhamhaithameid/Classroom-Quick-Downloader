@@ -14,6 +14,7 @@ import { syncPageButton } from './page-download';
 import { setPhotoZoom } from './photo-zoom';
 import { clearMarks, markPosts } from './post-marks';
 import { installRunPanel, render as showPanel, uninstallRunPanel } from './run-panel';
+import { clearTodo, syncTodo } from './todo';
 import { syncTopicButtons } from './topic-download';
 import { syncWorkButton } from './work-download';
 
@@ -49,6 +50,8 @@ export async function installPageFeatures(): Promise<() => void> {
     syncWorkButton(on && settings.downloadAllEnabled);
     showPanel();
     syncClassData(on && (settings.statusTagsEnabled || settings.downloadAllEnabled), soon);
+    // Before the tags of the class pages: their clock also counts these.
+    syncTodo({ due: on && settings.dueDatesEnabled, buttons: on && settings.downloadAllEnabled });
     const ticking = markPosts({ due: on && settings.dueDatesEnabled, states: on && settings.statusTagsEnabled });
     if (ticking) clock ??= setInterval(() => !document.hidden && refresh(), CLOCK_MS);
     else if (clock) {
@@ -89,6 +92,7 @@ export async function installPageFeatures(): Promise<() => void> {
     uninstallRunPanel();
     stopScans();
     stopClassData();
+    clearTodo();
     clearMarks();
   };
 }

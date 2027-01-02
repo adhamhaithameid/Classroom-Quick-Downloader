@@ -158,7 +158,7 @@ function tag(className: string, text: string): HTMLElement {
 const shown = new WeakMap<Element, string>();
 
 /** Draw the tags after `anchor`, or at the end of its line. False: they were there already, and nothing changed. */
-function draw(anchor: HTMLElement, inLine: boolean, state: WorkState | null, due: Due | null, now: Date, lang: string, flags: HTMLElement[] = []): boolean {
+export function draw(anchor: HTMLElement, inLine: boolean, state: WorkState | null, due: Due | null, now: Date, lang: string, flags: HTMLElement[] = []): boolean {
   const tags = [...flags];
   if (state) tags.push(tag(`cqd-state-${state.tone}`, state.text));
   if (due) {
@@ -186,7 +186,7 @@ function draw(anchor: HTMLElement, inLine: boolean, state: WorkState | null, due
 }
 
 /** The color of the date itself. */
-function highlight(dateEl: HTMLElement, due: Due | null): void {
+export function highlight(dateEl: HTMLElement, due: Due | null): void {
   const want = due ? urgencyOf(due) : null;
   if ((dateEl.getAttribute(`data-${DUE}`) ?? null) === want) return;
   if (want) dateEl.setAttribute(`data-${DUE}`, want);
@@ -260,7 +260,7 @@ export function clearMarks(): void {
   for (const el of document.querySelectorAll(`[data-${DUE}]`)) el.removeAttribute(`data-${DUE}`);
 }
 
-function addStyle(): void {
+export function addStyle(): void {
   if (document.getElementById(STYLE_ID)) return;
   const style = document.createElement('style');
   style.id = STYLE_ID;

@@ -250,6 +250,8 @@ export interface ReadOptions {
   topic?: string;
   /** What a row is, on a page that is not Classwork. */
   rows?: string;
+  /** Read this post only. Every row of the list still counts as news, and the read ends with this one. */
+  only?: string;
   /** Collects every post of the list, also the ones that `skip` names. */
   seen?: Set<string>;
   /** Hears the posts as soon as they are ready. */
@@ -277,6 +279,8 @@ class RowReader {
   readonly doubtful: HTMLElement[] = [];
   /** When the last new row came. */
   listChangedAt = now();
+  /** The row of `only` is in the list. */
+  isFound = false;
 
   constructor(
     private readonly doc: Document,
@@ -299,7 +303,10 @@ class RowReader {
       this.listChangedAt = now();
       const id = postIdOf(row)!;
       this.options.seen?.add(id);
-      if (!this.options.skip?.has(id)) this.waiting.push(row);
+      const { only, skip } = this.options;
+      if (only && id !== only) continue;
+      if (only) this.isFound = true;
+      if (!skip?.has(id)) this.waiting.push(row);
     }
   }
 
@@ -419,6 +426,7 @@ function readPage(url: string, signal: AbortSignal, options: ReadOptions): Promi
         all.push(...ready);
         options.onPosts?.(ready);
       }
+      if (reader.isFound && reader.isIdle) return done(true);
       const newsAt = Math.max(reader.listChangedAt, reader.changedAt, moreAt);
       const isStalled = now() - newsAt > STALL_MS;
       const isMoreDue = moreAt > reader.listChangedAt;
@@ -431,7 +439,8 @@ function readPage(url: string, signal: AbortSignal, options: ReadOptions): Promi
           // With the button still there, nothing proves that there are no more rows.
           if (isAnswered || isStalled) return done(moreButtons(doc, options.topic).length === 0);
         } else {
-          const more = moreButtons(doc, options.topic);
+          // The wanted row is here: no more rows are needed.
+          const more = reader.isFound ? [] : moreButtons(doc, options.topic);
           for (const button of more) button.click();
           if (more.length > 0) moreAt = now();
           else if (reader.isIdle && !isLoading(doc)) return done(true);

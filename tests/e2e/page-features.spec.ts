@@ -10,7 +10,11 @@
  * SHOTS=<folder> also writes screenshots there.
  */
 import { test, expect, chromium, type BrowserContext, type Page } from '@playwright/test';
-import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:https';
+import type { AddressInfo } from 'node:net';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 const EXTENSION_PATH = path.resolve(__dirname, '../../extension/.output/chrome-mv3');
@@ -750,4 +754,288 @@ test('Arabic: file names in the list and in the panel stand on the side of the p
   await expect(page.locator('.cqd-run-panel-folder').first()).toHaveCSS('text-align', 'right');
   await shot(page, 'arabic-panel');
   await page.close();
+});
+
+// ── The To-do page (all classes) ───────────────────────────────────────────
+
+const todoCopy = (tab: string, lang = 'en'): string =>
+  /<body>([\s\S]*)<\/body>/.exec(readFileSync(path.resolve(__dirname, `../../extension/tests/fixtures/classroom/todo-${tab}-${lang}.html`), 'utf8'))![1]!;
+
+/** The copies hold no stylesheet. This gives a row the shape of the real one: title and class, then the date. */
+const TODO_STYLE = `<style>
+  [role="listbox"], [role="tooltip"], [hidden] { display: none !important; }
+  /* The borrowed stylesheet of another page hides this wrapper of the list. */
+  .Z3qXvc { display: block !important; }
+  ol { list-style: none; margin: 0; padding: 0; } li { border-bottom: 1px solid var(--gm3-sys-color-outline-variant, #c4c7c5); }
+  p { margin: 0; font: 14px/20px Roboto, Arial, sans-serif; color: var(--gm3-sys-color-on-surface, #1f1f1f); }
+  h2 { font-size: 18px; margin: 16px; color: var(--gm3-sys-color-on-surface, #1f1f1f); }
+  .XQMoHb > a { display: block; padding: 10px 16px; text-decoration: none; color: inherit; }
+  .XQMoHb > a > div { display: flex; align-items: center; gap: 16px; }
+  .google-symbols { display: block; width: 36px; height: 36px; border-radius: 50%; background: #d0e4ff; font-size: 0 !important; overflow: hidden; }
+  .XQMoHb { flex: 1; }
+  .il4hc { flex: 1; min-width: 0; } [data-stream-item-id] { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .y9bEQb { min-width: 0; } .y9bEQb p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  [data-stream-item-id] > div:last-child { text-align: end; font-size: 12px; } div.nQaZq { display: none; }
+  @media (max-width: 600px) { [data-stream-item-id] > div:last-child > p.dnobx { display: none; } div.nQaZq { display: block; } }
+</style>`;
+
+const todoPage = (tab: string, lang = 'en'): string =>
+  doc(`${TODO_STYLE}<main role="main" style="max-width:860px;margin:0 auto;background:var(--gm3-sys-color-surface,#fff)">${todoCopy(tab, lang)}</main>`, lang === 'ar' ? 'rtl' : 'ltr').replace('<html lang="en"', `<html lang="${lang}"`);
+
+/** Rows of the two classes of the copy, with the ids of its first two posts. */
+const TODO_CLASS = doc(`${ROW_SCRIPT}<main role="main"><ul style="list-style:none;padding:0;margin:0">
+${row({ id: '700000000107', title: 'Example title 1', date: 'Posted Dec 2', files: ['kappa', 'lambda'] })}
+${row({ id: '700000000108', title: 'Example title 2', date: 'Posted Dec 4' })}
+</ul></main>`);
+
+/** An own browser: the downloads of Chrome go to a folder, from a server that stands for Drive. */
+async function withDownloads(
+  classwork: string,
+  run: (own: BrowserContext, saved: () => string[], downloads: string, frames: () => number) => Promise<void>,
+): Promise<void> {
+  const dir = mkdtempSync(path.join(tmpdir(), 'cqd-todo-'));
+  const downloads = path.join(dir, 'downloads');
+  mkdirSync(path.join(dir, 'profile/Default'), { recursive: true });
+  mkdirSync(downloads);
+  writeFileSync(path.join(dir, 'profile/Default/Preferences'), JSON.stringify({ download: { default_directory: downloads, prompt_for_download: false } }));
+  // The download manager of Chrome is outside the routes of Playwright: it needs a real server.
+  execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '1', '-subj', '/CN=drive.usercontent.google.com', '-keyout', path.join(dir, 'key'), '-out', path.join(dir, 'crt')], { stdio: 'ignore' });
+  const drive = createServer({ key: readFileSync(path.join(dir, 'key')), cert: readFileSync(path.join(dir, 'crt')) }, (request, response) => {
+    const id = /LONG_(\w+)/.exec(request.url ?? '')?.[1] ?? 'none';
+    // A file that the teacher locked: Drive answers with a page, not with the file.
+    if (id === 'locked') {
+      response.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+      return response.end('<!doctype html><title>Google Drive</title><p>The owner hasn\'t given you permission to download this file.</p>');
+    }
+    // Drive sends another name than the title in Classroom.
+    response.writeHead(200, { 'content-type': 'application/pdf', 'content-disposition': `attachment; filename="raw-${id}.pdf"` });
+    response.end(`%PDF-1.4 ${id}`);
+  });
+  await new Promise<void>((resolve) => drive.listen(0, '127.0.0.1', resolve));
+  const own = await chromium.launchPersistentContext(path.join(dir, 'profile'), {
+    channel: 'chromium',
+    headless: process.env.E2E_HEADED !== '1',
+    viewport: { width: 1200, height: 800 },
+    args: [`--disable-extensions-except=${EXTENSION_PATH}`, `--load-extension=${EXTENSION_PATH}`, '--no-first-run', '--ignore-certificate-errors',
+      `--host-resolver-rules=MAP drive.usercontent.google.com 127.0.0.1:${(drive.address() as AddressInfo).port}`],
+  });
+  try {
+    await (await own.browser()!.newBrowserCDPSession()).send('Browser.setDownloadBehavior', { behavior: 'default' });
+    let readPages = 0;
+    await own.route(/^https:\/\/(?!drive\.usercontent)/, (route) => {
+      const { hostname, pathname } = new URL(route.request().url());
+      if (hostname !== 'classroom.google.com' || route.request().resourceType() !== 'document') return route.fulfill({ status: 204, body: '' });
+      const isFrame = route.request().frame().parentFrame() !== null;
+      if (isFrame) readPages += 1;
+      return route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: isFrame ? classwork : todoPage('not-turned-in') });
+    });
+    const saved = () => (readdirSync(downloads, { recursive: true }) as string[]).filter((name) => name.endsWith('.pdf')).sort();
+    await run(own, saved, downloads, () => readPages);
+  } finally {
+    await own.close();
+    drive.close();
+  }
+}
+
+test('To-do: a click on a row saves the files of its post in the folder of its class', async () => {
+  test.setTimeout(90_000);
+  await withDownloads(TODO_CLASS, async (own, saved, downloads, readPages) => {
+    const worker = own.serviceWorkers()[0] ?? (await own.waitForEvent('serviceworker'));
+    const set = (values: Record<string, unknown>) => worker.evaluate((v) => chrome.storage.local.set(v), values);
+    await set({ extensionEnabled: false, downloadFolder: 'School', namingTemplate: '{class}/{filename}', classroomTheme: 'light' });
+    const page = await own.newPage();
+    const url = 'https://classroom.google.com/u/0/a/not-turned-in/all';
+    await page.goto(url);
+    const rows = page.locator('ol > li');
+    const heights = () => rows.evaluateAll((list) => list.map((li) => li.getBoundingClientRect().height));
+    const before = await heights();
+    expect(Math.min(...before)).toBeGreaterThan(40);
+    await set({ extensionEnabled: true });
+    const buttons = rows.locator('.cqd-download-all-btn');
+    await expect(buttons).toHaveCount(2);
+    expect(await heights()).toEqual(before);
+    // The button lies over no text of the row.
+    const words = (await rows.first().locator('[data-stream-item-id]').boundingBox())!;
+    expect(words.x + words.width).toBeLessThanOrEqual((await buttons.first().boundingBox())!.x);
+    await page.waitForTimeout(1500);
+    expect(readPages(), 'no page is asked for before a click').toBe(0);
+
+    await buttons.first().click();
+    await expect.poll(saved, { timeout: 30_000 }).toEqual(['School/Class C/kappa.pdf', 'School/Class C/lambda.pdf']);
+    expect(readFileSync(path.join(downloads, 'School/Class C/kappa.pdf'), 'utf8')).toBe('%PDF-1.4 kappa');
+    await expect(buttons.first()).toHaveAttribute('data-state', 'success');
+    expect(page.url(), 'the row did not open').toBe(url);
+    expect(readPages()).toBe(1);
+
+    // A post without files says so.
+    await buttons.nth(1).click();
+    await expect(buttons.nth(1)).toContainText('0 files', { timeout: 20_000 });
+    await expect(buttons.nth(1)).toHaveAttribute('data-state', 'idle');
+    await expect(buttons.nth(1)).not.toContainText('Try again');
+    await expect(buttons.nth(1).locator('.cqd-download-all-sub')).toBeVisible();
+    await shot(page, 'todo-no-files');
+    await expect(buttons.nth(1)).not.toContainText('0 files', { timeout: 6000 });
+    // The arrow stands in the middle of the button.
+    const middle = (box: { x: number; width: number }) => box.x + box.width / 2;
+    const arrow = (await buttons.nth(1).locator('.cqd-download-all-icon').boundingBox())!;
+    expect(Math.abs(middle(arrow) - middle((await buttons.nth(1).boundingBox())!))).toBeLessThan(0.75);
+    expect(saved()).toHaveLength(2);
+    expect(await heights()).toEqual(before);
+
+    // A phone: a target for a finger, at the end of the row, also right to left.
+    await page.setViewportSize({ width: 390, height: 800 });
+    for (const dir of ['ltr', 'rtl']) {
+      await page.evaluate((value) => { document.documentElement.dir = value; }, dir);
+      await expect(buttons.first()).toHaveAttribute('data-state', 'idle');
+      const [button, item] = [(await buttons.first().boundingBox())!, (await rows.first().boundingBox())!];
+      expect(Math.min(button.width, button.height)).toBeGreaterThanOrEqual(44);
+      const fromEnd = dir === 'ltr' ? item.x + item.width - (button.x + button.width) : button.x - item.x;
+      expect(fromEnd).toBeGreaterThanOrEqual(0);
+      expect(fromEnd).toBeLessThanOrEqual(12);
+      // The text of the row leaves the button free, and the page gets no sideways scroll.
+      const text = (await rows.first().locator('[data-stream-item-id]').boundingBox())!;
+      if (dir === 'ltr') expect(text.x + text.width).toBeLessThanOrEqual(button.x);
+      else expect(text.x).toBeGreaterThanOrEqual(button.x + button.width);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+    }
+  });
+});
+
+/** 30 posts, ten on each page of the list, as "View more" gives them. */
+const LONG_ID = (n: number): string => String(700000000200 + n);
+const WITH_FILES: Record<number, string> = { 2: 'locked', 4: 'four', 14: 'fourteen', 24: 'late', 30: 'last' };
+const pagedRows = (from: number, count: number): string => Array.from({ length: count }, (_, i) => {
+  const n = from + i;
+  return row({ id: LONG_ID(n), title: `Post ${n}`, date: 'Posted Dec 2', files: WITH_FILES[n] ? [WITH_FILES[n]!] : [] });
+}).join('');
+const PAGED_CLASS = doc(`${ROW_SCRIPT}<main role="main"><div style="width:800px"><ul id="list" style="list-style:none;padding:0;margin:0">
+${pagedRows(1, 10)}</ul><button id="more" type="button">View more</button></div>
+<template id="rest">${pagedRows(11, 20)}</template></main>
+<script>
+  document.getElementById('more').onclick = () => setTimeout(() => {
+    const rest = document.getElementById('rest').content;
+    document.getElementById('list').append(...[...rest.children].slice(0, 10));
+    if (!rest.children.length) document.getElementById('more').remove();
+  }, 700);
+</script>`);
+
+/** The To-do page with one row for each of these posts of the class. */
+async function openTodo(own: BrowserContext, posts: number[]): Promise<Page> {
+  const worker = own.serviceWorkers()[0] ?? (await own.waitForEvent('serviceworker'));
+  const set = (values: Record<string, unknown>) => worker.evaluate((v) => chrome.storage.local.set(v), values);
+  await set({ extensionEnabled: false, downloadFolder: 'School', namingTemplate: '{class}/{filename}', classroomTheme: 'light' });
+  const page = await own.newPage();
+  await page.goto('https://classroom.google.com/u/0/a/not-turned-in/all');
+  await page.evaluate((ids) => {
+    const [first, ...others] = document.querySelectorAll('ol > li');
+    const list = first!.parentElement!;
+    for (const other of others) other.remove();
+    for (const id of ids) {
+      const copy = first!.cloneNode(true) as Element;
+      copy.querySelector('[data-stream-item-id]')!.setAttribute('data-stream-item-id', id);
+      list.append(copy);
+    }
+    first!.remove();
+  }, posts.map(LONG_ID));
+  await set({ extensionEnabled: true });
+  await expect(page.locator('ol > li .cqd-download-all-btn')).toHaveCount(posts.length);
+  return page;
+}
+
+test('To-do: a post past the first page of Classwork is read, and reading stops there', async () => {
+  test.setTimeout(150_000);
+  await withDownloads(PAGED_CLASS, async (own, saved) => {
+    const page = await openTodo(own, [4, 14, 24, 30]);
+    const buttons = page.locator('ol > li .cqd-download-all-btn');
+    for (const [i, name] of ['four', 'fourteen', 'late', 'last'].entries()) {
+      await buttons.nth(i).click();
+      await expect.poll(saved, { timeout: 30_000 }).toContain(`School/Class C/${name}.pdf`);
+    }
+    expect(saved()).toHaveLength(4);
+  });
+});
+
+test('To-do: two posts are read at a time, and a waiting button can be cancelled', async () => {
+  test.setTimeout(150_000);
+  await withDownloads(PAGED_CLASS, async (own, saved) => {
+    const page = await openTodo(own, [24, 30, 4, 14]);
+    const buttons = page.locator('ol > li .cqd-download-all-btn');
+    // The most hidden pages that stood at the same time.
+    await page.evaluate(() => {
+      const state = window as unknown as { most: number };
+      state.most = 0;
+      new MutationObserver(() => { state.most = Math.max(state.most, document.querySelectorAll('iframe').length); })
+        .observe(document.body, { childList: true, subtree: true });
+    });
+    for (let i = 0; i < 4; i += 1) await buttons.nth(i).click();
+    for (let i = 0; i < 4; i += 1) await expect(buttons.nth(i)).toHaveAttribute('data-state', 'loading');
+    await expect(buttons.nth(3)).toHaveAttribute('aria-label', /Waiting/);
+    await expect(buttons.nth(3)).toHaveAttribute('data-cqd-cancelable', 'true');
+    await buttons.nth(3).hover();
+    await shot(page, 'todo-waiting');
+    await buttons.nth(3).click();
+    await expect(buttons.nth(3)).toHaveAttribute('data-state', 'cancelled');
+    await expect.poll(saved, { timeout: 60_000 }).toEqual(['School/Class C/four.pdf', 'School/Class C/last.pdf', 'School/Class C/late.pdf']);
+    expect(await page.evaluate(() => (window as unknown as { most: number }).most)).toBe(2);
+  });
+});
+
+test('To-do: a long title does not hide the tag', async () => {
+  const page = await open('https://classroom.google.com/u/0/a/not-turned-in/all', todoPage('not-turned-in'));
+  const first = page.locator('ol > li').first();
+  await expect(first.locator('.cqd-download-all-btn')).toHaveCount(1);
+  const height = (await first.boundingBox())!.height;
+  await first.evaluate((li) => {
+    const mark = li.querySelector('[data-stream-item-id]')!;
+    mark.querySelector('p')!.firstChild!.textContent = 'A very long title of an assignment '.repeat(8);
+    const date = new Date(Date.now() + 10 * 86_400_000).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' });
+    mark.insertAdjacentHTML('beforeend', `<div><p class="dnobx">${date}</p><div class="nQaZq"><p>${date}</p></div></div>`);
+  });
+  const tag = first.locator('.cqd-mark');
+  await expect(tag).toHaveCount(1);
+  const isSeen = await tag.evaluate((el) => {
+    const { x, width, height: h } = el.getBoundingClientRect();
+    const block = el.closest('[data-stream-item-id]')!.getBoundingClientRect();
+    let cut = false;
+    for (let up = el.parentElement!; up && up.tagName !== 'LI'; up = up.parentElement!) {
+      if (getComputedStyle(up).overflow === 'hidden' && x + width > up.getBoundingClientRect().right + 0.5) cut = true;
+    }
+    return !cut && width > 0 && h > 0 && x >= block.left && x + width <= block.right;
+  });
+  expect(isSeen).toBe(true);
+  expect((await first.boundingBox())!.height).toBe(height);
+  await shot(page, 'todo-long-title');
+  // A phone keeps the tag beside the title, as before.
+  await page.setViewportSize({ width: 390, height: 800 });
+  await expect(first.locator('p .cqd-mark')).toHaveCount(1);
+  await page.close();
+});
+
+test('To-do: a locked file says why on the button of its row', async () => {
+  test.setTimeout(90_000);
+  await withDownloads(PAGED_CLASS, async (own, saved) => {
+    const page = await openTodo(own, [2, 1, 4]);
+    const button = page.locator('ol > li .cqd-download-all-btn').first();
+    const heights = () => page.locator('ol > li').evaluateAll((list) => list.map((li) => li.getBoundingClientRect().height));
+    const before = await heights();
+    await button.click();
+    await expect(button.locator('.cqd-download-all-sub')).toContainText('teacher locked', { timeout: 40_000 });
+    await expect(button.locator('.cqd-download-all-sub')).toBeVisible();
+    await page.mouse.move(0, 0);
+    await shot(page, 'todo-locked');
+    expect(await heights()).toEqual(before);
+    await page.setViewportSize({ width: 390, height: 800 });
+    await expect(button.locator('.cqd-download-all-sub')).toBeVisible();
+    const box = (await button.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(390);
+    await shot(page, 'todo-locked-phone');
+    expect(saved()).toEqual([]);
+    // The note of a post without files, on a phone.
+    const none = page.locator('ol > li .cqd-download-all-btn').nth(1);
+    await none.click();
+    await expect(none).toContainText('0 files', { timeout: 30_000 });
+    await expect(none.locator('.cqd-download-all-sub')).toBeVisible();
+    await shot(page, 'todo-no-files-phone');
+  });
 });

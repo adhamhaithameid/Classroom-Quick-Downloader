@@ -87,6 +87,34 @@ function holds(text: string, name: string): boolean {
   return false;
 }
 
+interface Formats {
+  weekday: Intl.DateTimeFormat;
+  /** The words for "AM" and "PM". */
+  marks: [string, string];
+  /** The first day of the week: 0 is Sunday. */
+  weekStart: number;
+}
+const formats = new Map<string, Formats>();
+
+/** What the language needs for a time and a weekday, made once: a list has many rows. */
+function formatsOf(lang: string): Formats {
+  const known = formats.get(lang);
+  if (known) return known;
+  const hour = new Intl.DateTimeFormat(lang, { hour: 'numeric', hour12: true });
+  const mark = (h: number): string =>
+    plain(hour.formatToParts(new Date(2026, 0, 1, h)).find((part) => part.type === 'dayPeriod')?.value ?? '');
+  // Google's week starts on Sunday in English. Firefox does not know the day: Sunday there.
+  type Week = { firstDay: number };
+  const locale = new Intl.Locale(lang) as Intl.Locale & { weekInfo?: Week; getWeekInfo?: () => Week };
+  const made: Formats = {
+    weekday: new Intl.DateTimeFormat(lang, { weekday: 'long' }),
+    marks: [mark(3), mark(15)],
+    weekStart: ((locale.getWeekInfo?.() ?? locale.weekInfo)?.firstDay ?? 7) % 7,
+  };
+  formats.set(lang, made);
+  return made;
+}
+
 /** The time in the text, as minutes of the day. Null: no time there. */
 function timeIn(text: string, lang: string): number | null {
   const match = /(?<!\d)(\d{1,2})[:.](\d{2})(?!\d)/.exec(text);
@@ -94,11 +122,10 @@ function timeIn(text: string, lang: string): number | null {
   let hour = Number(match[1]);
   const minute = Number(match[2]);
   if (hour > 23 || minute > 59) return null;
-  const mark = (h: number): string =>
-    plain(new Intl.DateTimeFormat(lang, { hour: 'numeric', hour12: true }).formatToParts(new Date(2026, 0, 1, h)).find((p) => p.type === 'dayPeriod')?.value ?? '');
+  const [am, pm] = formatsOf(lang).marks;
   const has = (words: string[]): boolean => words.some((word) => word !== '' && text.includes(word));
-  if (hour <= 12 && has([mark(15), 'pm', 'p.m.'])) hour = (hour % 12) + 12;
-  else if (hour <= 12 && has([mark(3), 'am', 'a.m.'])) hour %= 12;
+  if (hour <= 12 && has([pm, 'pm', 'p.m.'])) hour = (hour % 12) + 12;
+  else if (hour <= 12 && has([am, 'am', 'a.m.'])) hour %= 12;
   return hour * 60 + minute;
 }
 
@@ -121,6 +148,34 @@ export function readDue(raw: string, now: Date, pageLang: string): Due | null {
   if (minutes === null) return { days, at: null };
   const at = new Date(found.day.getFullYear(), found.day.getMonth(), found.day.getDate(), 0, minutes);
   return at.getTime() > now.getTime() ? { days, at } : null;
+}
+
+/**
+ * The To-do page writes a day of this week as "Sunday, 11:59 PM", with no date.
+ * `seenAt` is when the page showed these words first: they name a day of that
+ * week, also when the page stays open into the next one. A moment that passed
+ * gives nothing.
+ */
+export function readWeekday(raw: string, now: Date, pageLang: string, seenAt: Date = now): Due | null {
+  if (raw.length > 80) return null;
+  const lang = language(pageLang);
+  const text = plain(raw);
+  const { weekday, weekStart } = formatsOf(lang);
+  const first = addDays(startOfDay(seenAt), -((seenAt.getDay() - weekStart + 7) % 7));
+  for (let i = 0; i < 7; i += 1) {
+    const day = addDays(first, i);
+    const name = plain(weekday.format(day));
+    if (!holds(text, name)) continue;
+    // The name can hold the letter that says "PM" in this language.
+    const rest = text.replace(name, ' ');
+    const minutes = timeIn(rest, lang);
+    // A number besides the time is a date, and `readDue` reads dates.
+    if (minutes === null || /\d/.test(rest.replace(/\d{1,2}[:.]\d{2}/, ''))) return null;
+    const at = new Date(day.getFullYear(), day.getMonth(), day.getDate(), 0, minutes);
+    const days = Math.round((day.getTime() - startOfDay(now).getTime()) / DAY);
+    return at.getTime() > now.getTime() ? { days, at } : null;
+  }
+  return null;
 }
 
 export function urgencyOf({ days }: Due): Urgency {

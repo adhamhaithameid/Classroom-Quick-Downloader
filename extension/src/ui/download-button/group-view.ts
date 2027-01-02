@@ -14,6 +14,8 @@ export interface GroupCounts {
   done: number;
   failed: number;
   total: number;
+  /** Why it failed, when no other button says it. */
+  reason?: string;
 }
 
 export function groupStateOf(counts: GroupCounts): ButtonState {
@@ -26,6 +28,8 @@ export function groupStateOf(counts: GroupCounts): ButtonState {
 export function showGroup(button: HTMLButtonElement, counts: GroupCounts): ButtonState {
   const state = groupStateOf(counts);
   const { done, failed, total } = counts;
-  setDownloadButtonState(button, state, { done, failed, total });
+  const reason = state === 'error' ? counts.reason : undefined;
+  button.toggleAttribute('data-cqd-reason', !!reason);
+  setDownloadButtonState(button, state, { done, failed, total, ...(reason ? { message: reason } : {}) });
   return state;
 }

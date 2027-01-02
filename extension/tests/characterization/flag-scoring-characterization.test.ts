@@ -61,6 +61,9 @@ const POSTLESS_FIXTURES = new Set([
   'student-work-teacher-en.html',
 ]);
 
+/** The To-do page is no view of the engine: `todo-*` copies are not scored. */
+const isViewFixture = (name: string): boolean => name.endsWith('.html') && !name.startsWith('todo-');
+
 /** Page language to score each fixture with, derived from its filename. */
 function langFor(fixture: string): string {
   return fixture.endsWith('-ar.html') ? 'ar' : 'en';
@@ -114,7 +117,7 @@ function normalize(decision: ReturnType<typeof scoreFlagsForPost>): NormalizedDe
 
 function captureAll(): Record<string, NormalizedDecision[]> {
   const fixtures = readdirSync(FIXTURES_DIR)
-    .filter((n) => n.endsWith('.html'))
+    .filter(isViewFixture)
     .sort((a, b) => a.localeCompare(b));
 
   const captured: Record<string, NormalizedDecision[]> = {};
@@ -143,7 +146,7 @@ describe('flag scoring characterization', () => {
   });
 
   it('every fixture is covered by the ViewKind map', () => {
-    const fixtures = readdirSync(FIXTURES_DIR).filter((n) => n.endsWith('.html'));
+    const fixtures = readdirSync(FIXTURES_DIR).filter(isViewFixture);
     for (const fixture of fixtures) {
       expect(VIEW_KIND_BY_FIXTURE[fixture], `missing ViewKind for ${fixture}`).toBeDefined();
     }
@@ -177,7 +180,7 @@ describe('flag scoring characterization', () => {
   });
 
   it('covers every fixture on disk, in one bucket or the other', () => {
-    const fixtures = readdirSync(FIXTURES_DIR).filter((n) => n.endsWith('.html'));
+    const fixtures = readdirSync(FIXTURES_DIR).filter(isViewFixture);
     const captured = captureAll();
 
     expect(Object.keys(captured).sort()).toEqual(fixtures.sort());
