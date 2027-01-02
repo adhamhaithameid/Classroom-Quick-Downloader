@@ -6,6 +6,7 @@ It focuses on meaningful product, reliability, security, and architecture change
 ## Versioning Notes
 - Current extension release line: `1.9.36`
 - `1.9.25` and `1.9.26` describe parts of the 1.9.24 build in smaller steps. The stores got 1.9.24 and then 1.9.27.
+- The user changelog (`data/changelog/extension-changelog.manual.md`) also splits large releases into smaller entries, such as `1.8.9.1`. They have no tag and no store release.
 - The `1.8.0`→`1.8.7` ladder below materializes the post-1.8.0 work as 0.0.1 steps anchored to commit dates; the `1.5.6`→`1.8.0` ladder remains the internal history of the 1.5→1.8 line: every point version is anchored to the commit record and file-change dates of its window; patches never reach `.10` — the next minor takes over (`1.6.9` → `1.7.0`, `1.7.9` → `1.8.0`, `1.8.9` → `1.9.0` when the Free-completion milestone ships)
 - Planned next engine milestone: post-1.6 acquisition strategy wiring (API download tier behind the consent gate)
 - Every version here has a [GitHub release](https://github.com/adhamhaithameid/Classroom-Quick-Downloader/releases) with the same text. A version without its own build has the source of that day
@@ -120,7 +121,7 @@ It focuses on meaningful product, reliability, security, and architecture change
 
 ### Changed
 - The class reader follows the answers of Google and no longer waits for fixed times. In a class with 32 rows, "Download all" read the class in 8.2 s, not 16.8 s. A closed row shows its status after about 2.4 s, not 8 s.
-- CI runs the coverage gates and the Firefox tests beside the other tests. The simulator checks count for "CI ✅" now.
+- CI runs the coverage gates and the Firefox tests beside the other tests. The simulator checks count for "the CI check" now.
 - A flagged Classwork row has a light tint and a smaller badge, not a frame (#1055).
 
 ### Fixed
@@ -387,7 +388,7 @@ filename extensions preserved on save, flag-race fix on Classroom reopen,
 aggregate-rating schema from real store reviews, nightly test pin, backups
 D1-export fix, audit-gate dependency refresh under pnpm 12.
 
-## [1.9.1] - 2026-10-04
+## [1.9.1] - 2026-10-09
 
 ### Summary
 Lifetime download milestones: the extension celebrates your progress with confetti and shows a running download counter in the popup.
@@ -410,7 +411,7 @@ Lifetime download milestones: the extension celebrates your progress with confet
 - Fixed celebrations duplicating or losing count when many downloads finish at once.
 - Stats writes serialize through the background worker; the celebration ack channel stays open for the asynchronous reply.
 
-## [1.8.9] - 2026-10-03
+## [1.8.9] - 2026-10-09
 
 ### Summary
 Phase-1 feature completion plus the New-engine repair wave: post-level and classroom-wide downloads work on the rewritten engine, change-detection highlights land on the changed post, and the popup gains history, an options page, a keyboard shortcut, and diagnostics.
@@ -876,7 +877,7 @@ A focused stabilization release delivering bug fixes and stronger security harde
 Expanded Student Work tap coverage so teachers can download attached files and media directly from submissions.
 
 ### Added
-- Introduced support for Student Work tap downloads based on real user needs — big thanks to @Ahmed for the valuable feedback 🙌
+- Introduced support for Student Work tap downloads based on real user needs — big thanks to @Ahmed for the valuable feedback
 
 ### Changed
 - Aligned Student Work button rendering and Download All wiring with the stable classroom download flow.
@@ -930,7 +931,7 @@ A large architecture and reliability milestone that introduced the V2 engine fou
 - Fixed several legacy fragility points by introducing stronger structure around selectors and rendering responsibility.
 - Fixed multiple hard-to-debug areas by giving the codebase clearer module boundaries and testing seams.
 
-## [1.3.9] - 2026-03-05
+## [1.3.9] - 2026-03-06
 
 ### Summary
 A release focused on changelog consistency and product communication across the extension and website.
@@ -994,7 +995,7 @@ A dependency and compatibility maintenance release.
 ### Fixed
 - Fixed `minimatch` and ESM export compatibility failures that broke dev startup.
 
-## [1.3.0] - 2026-02-18
+## [1.3.0] - 2026-02-09
 
 ### Summary
 A major reliability and security hardening release across the extension, worker, and analytics path.
@@ -1111,7 +1112,7 @@ A mid-line quality and compatibility release.
 ### Fixed
 - Fixed smaller behavior mismatches in repeated task flows.
 
-## [1.1.1] - 2026-01-21
+## [1.1.1] - 2025-12-21
 
 ### Summary
 A post-1.1 stabilization release.
@@ -1125,7 +1126,7 @@ A post-1.1 stabilization release.
 ### Fixed
 - Fixed early 1.1 runtime failures.
 
-## [1.1.0] - 2026-01-20
+## [1.1.0] - 2025-12-21
 
 ### Summary
 A feature and packaging expansion release.
@@ -1153,7 +1154,7 @@ A post-launch stabilization release.
 ### Fixed
 - Fixed the first wave of regressions after 1.0.0.
 
-## [1.0.0] - 2025-12-10
+## [1.0.0] - 2025-12-17
 
 ### Summary
 The first stable production release of Classroom Quick Downloader.

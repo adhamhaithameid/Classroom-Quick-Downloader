@@ -114,7 +114,8 @@ function normalizeManualData(): ChangelogData {
       isImportant: entry?.isImportant === true,
     });
   }
-  entries.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+  // By version, not by date: an entry that is part of a release can be older than that release.
+  entries.sort((a, b) => b.version.localeCompare(a.version, undefined, { numeric: true }));
 
   const rawRules = Array.isArray(EXTENSION_MANUAL_CHANGELOG?.config?.rules)
     ? EXTENSION_MANUAL_CHANGELOG.config.rules

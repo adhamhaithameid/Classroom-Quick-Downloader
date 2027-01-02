@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { HEADING, partMarker } from './changelog-format.mjs';
 
 const root = process.cwd();
 const manualDir = resolve(root, 'data/changelog');
-const websiteManualPath = resolve(manualDir, 'website-changelog.manual.md');
 const extensionManualPath = resolve(manualDir, 'extension-changelog.manual.md');
 const pillRulesPath = resolve(manualDir, 'extension-pill-rules.manual.json');
 const releaseVersionPath = resolve(manualDir, 'release-version.manual.json');
@@ -26,10 +26,10 @@ const VERSION_DAYS = new Map(
   [...readText(resolve(root, 'CHANGELOG.md')).matchAll(/^## \[([\d.]+)\] - (\d{4}-\d{2}-\d{2})/gm)].map(([, version, day]) => [version, day]),
 );
 
-/** A version that CHANGELOG.md does not date gets the day of the next newer one. */
+/** The day in the heading, or in CHANGELOG.md; a version with neither gets the day of the next newer one. */
 function dayOf(entries, index) {
   for (let i = index; i >= 0; i -= 1) {
-    const day = VERSION_DAYS.get(entries[i].version);
+    const day = entries[i].day || VERSION_DAYS.get(entries[i].version);
     if (day) return `${day}T00:00:00.000Z`;
   }
   return new Date(0).toISOString();
@@ -46,6 +46,7 @@ function parseManualMarkdown(markdown) {
     const version = trim(current.version).replace(/^v/i, '');
     if (!version) return;
     current.version = version;
+    if (current.partOf) current.summary = `${partMarker(current.partOf)} ${current.summary}`;
     current.summary = trim(current.summary);
     current.added = current.added.filter(Boolean);
     current.changed = current.changed.filter(Boolean);
@@ -64,12 +65,14 @@ function parseManualMarkdown(markdown) {
     const line = rawLine.trim();
     if (!line) continue;
 
-    const versionMatch = line.match(/^##\s+v?([0-9]+(?:\.[0-9]+){1,3})\s*$/i);
+    const versionMatch = line.match(HEADING);
     if (versionMatch) {
       pushCurrent();
       current = {
         id: '',
         version: versionMatch[1],
+        partOf: versionMatch[2],
+        day: versionMatch[3],
         title: '',
         summary: '',
         added: [],
@@ -119,8 +122,9 @@ function parseManualMarkdown(markdown) {
 
   return entries.map((entry, idx) => {
     const version = trim(entry.version).replace(/^v/i, '');
+    const { partOf, day, ...rest } = entry;
     return {
-      ...entry,
+      ...rest,
       id: `manual-${version.replace(/[^0-9.]/g, '')}-${idx + 1}`,
       version,
       date: dayOf(entries, idx),
@@ -147,9 +151,24 @@ function writeTsConst(filePath, constName, payload) {
   writeFileSync(filePath, body, 'utf8');
 }
 
+const USER_FILE_HEADER =
+  '<!-- AUTO-GENERATED from data/changelog/extension-changelog.manual.md. DO NOT EDIT. -->\n';
+
+/** The same text as the source, with the marker written out in place of the heading suffix. */
+function userChangelog(source) {
+  return source
+    .split('\n')
+    .map((line) => {
+      const [, version, partOf] = line.match(HEADING) ?? [];
+      return partOf ? `## v${version}\n${partMarker(partOf)}` : line;
+    })
+    .join('\n');
+}
+
 function main() {
-  const websiteEntries = parseManualMarkdown(readText(websiteManualPath));
-  const extensionEntries = parseManualMarkdown(readText(extensionManualPath));
+  const source = readText(extensionManualPath);
+  const extensionEntries = parseManualMarkdown(source);
+  const websiteEntries = extensionEntries;
   const pillRules = readJson(pillRulesPath);
   const releaseVersion = readJson(releaseVersionPath);
 
@@ -199,6 +218,7 @@ function main() {
 
   const websiteOutDir = resolve(root, 'website/src/lib/content');
   const extensionOutDir = resolve(root, 'extension/entrypoints/utils');
+  writeFileSync(resolve(root, 'user-friendly-changelog.md'), `${USER_FILE_HEADER}\n${userChangelog(source)}`, 'utf8');
   ensureDir(websiteOutDir);
   ensureDir(extensionOutDir);
 
