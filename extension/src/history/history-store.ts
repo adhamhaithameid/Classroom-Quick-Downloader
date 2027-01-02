@@ -206,7 +206,6 @@ export async function recordDownloadHistory(
 ): Promise<void> {
   const run = historyChain.then(async () => {
     if (status !== 'success' && status !== 'failed') return;
-    if ((await storageGet(['historyEnabled'])).historyEnabled === false) return;
     const { entries } = await loadHistory();
     const entry: HistoryEntry = {
       id: pending.requestId,

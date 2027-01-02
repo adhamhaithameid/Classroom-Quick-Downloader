@@ -8,6 +8,7 @@ import { defaultSettings, settingsAsText, settingsFromText } from '../../src/ui/
 import { DEFAULT_SETTINGS, FILES_AT_ONCE, saveSettings, type BooleanSettingsKey, type ClassroomTheme, type Settings, type StringSettingsKey } from '../../src/ui/settings/store';
 import { useContainerAccounts } from './container-accounts';
 import { Icon } from './icons';
+import { useAccess } from './use-access';
 import { supportReport } from './support-report';
 import { isRtl, say, type Word } from './words';
 
@@ -33,14 +34,18 @@ function SwitchField({ isOn, onToggle, ...field }: FieldProps & { isOn: boolean;
   );
 }
 
-function SelectField({ value, options, onPick, ...field }: FieldProps & { value: string; options: ReadonlyArray<readonly [value: string, name: string]>; onPick: (value: string) => void }) {
+function SelectField({ value, options, onPick, className, ...field }: FieldProps & { value: string; options: ReadonlyArray<readonly [value: string, name: string]>; onPick: (value: string) => void; className?: string }) {
   const id = useId();
   return (
-    <label className="cqd-setting">
+    <label className={className ? `cqd-setting ${className}` : 'cqd-setting'}>
       <Label id={id} {...field} />
-      <select aria-label={field.label} aria-describedby={field.description && id} value={value} disabled={field.isDisabled} onChange={(event) => onPick(event.target.value)}>
-        {options.map(([key, name]) => <option key={key} value={key}>{name}</option>)}
-      </select>
+      {/* The browser's own chevron does not move: this one is ours. */}
+      <span className="cqd-select">
+        <select aria-label={field.label} aria-describedby={field.description && id} value={value} disabled={field.isDisabled} onChange={(event) => onPick(event.target.value)}>
+          {options.map(([key, name]) => <option key={key} value={key}>{name}</option>)}
+        </select>
+        <Icon name="down" />
+      </span>
     </label>
   );
 }
@@ -64,7 +69,7 @@ function TextField({ value, hint, clean, onSave, ...field }: FieldProps & { valu
 }
 
 /** A button. What it did stands in place of the description for a moment. */
-function ActionField({ button, onAct, ...field }: FieldProps & { button: string; onAct: () => Promise<string> }) {
+function ActionField({ button, onAct, isSwap, ...field }: FieldProps & { button: string; onAct: () => Promise<string>; isSwap?: boolean }) {
   const [news, setNews] = useState('');
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -76,7 +81,10 @@ function ActionField({ button, onAct, ...field }: FieldProps & { button: string;
   return (
     <div className="cqd-setting">
       <span>{field.label}<small role="status">{news || field.description}</small></span>
-      <button type="button" className="cqd-button" aria-label={`${button}: ${field.label}`} disabled={field.isDisabled} onClick={() => void act()}>{button}</button>
+      <button type="button" className={isSwap ? 'cqd-button cqd-swap' : 'cqd-button'} data-done={isSwap ? news !== '' : undefined} aria-label={`${button}: ${field.label}`} disabled={field.isDisabled} onClick={() => void act()}>
+        {/* The word goes up, and a check mark comes from below. The word keeps the width. */}
+        {isSwap ? <><span>{button}</span><Icon name="check" /></> : button}
+      </button>
     </div>
   );
 }
@@ -124,7 +132,7 @@ function StatsField({ settings, onChange }: { settings: Settings; onChange: (isO
   useEffect(() => {
     if (isFirefox) void readFirefoxConsent().then(setConsent);
   }, [isFirefox]);
-  const isOn = settings.usageStatsEnabled && (!isFirefox || consent === 'granted');
+  const isOn = settings.usageStatsEnabled && (isFirefox ? consent === 'granted' : settings.usageStatsAnswered);
   const toggle = (): void => {
     if (!isFirefox) {
       onChange(!isOn);
@@ -143,6 +151,20 @@ function StatsField({ settings, onChange }: { settings: Settings; onChange: (isO
 function ContainersField() {
   const [isOn, toggle] = useContainerAccounts();
   return <SwitchField label={say('containers')} description={say('containersText')} isOn={isOn} onToggle={toggle} />;
+}
+
+/** Only what is not allowed, with one button that asks for it. */
+function PermissionsCard() {
+  const [missing, allow] = useAccess();
+  return (
+    <div className="cqd-card cqd-permissions">
+      <div className="cqd-setting"><span>{say('permissions')}{missing.length === 0 && <small>{say('permissionsAll')}</small>}</span></div>
+      {missing.map((origin) => (
+        <div key={origin} className="cqd-setting"><span><bdi>{origin.replace(/^[^/]*\/\/|\/.*$/g, '')}</bdi><small>{say('notAllowed')}</small></span></div>
+      ))}
+      {missing.length > 0 && <div className="cqd-setting"><button type="button" className="cqd-button" onClick={allow}>{say('allowAccess')}</button></div>}
+    </div>
+  );
 }
 
 export interface SettingsPageProps {
@@ -181,6 +203,7 @@ export function SettingsPage({ settings: loaded, onToggle, onChange, onChangelog
             ))}
           </div>
         </div>
+        <SelectField className="cqd-nested" label={say('popupTheme')} value={settings.popupTheme} options={[['same', say('languageAuto')], ...THEMES.map(([value, label]) => [value, say(label)] as const)]} isDisabled={isDisabled} onPick={(value) => onChange('popupTheme', value)} />
         {pick('language', 'language', [['', say('languageAuto')], ...LANGUAGES.map((tag) => [tag, languageName(tag)] as const)], 'languageText')}
       </div>
       <div className="cqd-card">
@@ -219,14 +242,13 @@ export function SettingsPage({ settings: loaded, onToggle, onChange, onChangelog
     </>],
     [say('tabPrivacy'), <>
       <div className="cqd-card">
-        {toggle('historyEnabled', 'keepHistory', 'keepHistoryText')}
         <ActionField label={say('clearHistory')} description={say('clearHistoryText')} button={say('clear')} onAct={async () => (onClearHistory(), say('cleared'))} />
       </div>
       <div className="cqd-card">
         <StatsField settings={settings} onChange={(isOn) => onChange('usageStatsEnabled', isOn)} />
         <LinkField label={say('privacyTitle')} onOpen={onPrivacy} />
       </div>
-      <div className="cqd-card"><div className="cqd-setting"><span>{say('permissions')}<small>{say('permissionsText')}</small></span></div></div>
+      <PermissionsCard />
     </>],
     [say('tabAdvanced'), <>
       <div className="cqd-card">
@@ -236,7 +258,7 @@ export function SettingsPage({ settings: loaded, onToggle, onChange, onChangelog
       <div className="cqd-card">
         {/* Firefox for Android has no containers. */}
         {isFirefoxBuild() && !navigator.userAgent.includes('Android') && <ContainersField />}
-        <ActionField label={say('supportReport')} description={say('supportReportText')} button={say('copy')} onAct={async () => (await navigator.clipboard.writeText(JSON.stringify(await supportReport(), null, 2)), say('copied'))} />
+        <ActionField isSwap label={say('supportReport')} description={say('supportReportText')} button={say('copy')} onAct={async () => (await navigator.clipboard.writeText(JSON.stringify(await supportReport(), null, 2)), say('copied'))} />
       </div>
       <div className="cqd-card">
         <ActionField label={say('saveSettings')} description={say('saveSettingsText')} button={say('export')} isDisabled={isDisabled} onAct={async () => (saveFile(settingsAsText(settings)), say('exported', { name: FILE_NAME }))} />
@@ -251,15 +273,27 @@ export function SettingsPage({ settings: loaded, onToggle, onChange, onChangelog
 function Tabs({ label, tabs }: { label: string; tabs: ReadonlyArray<readonly [name: string, content: ReactNode]> }) {
   const id = useId();
   const [open, setOpen] = useState(0);
+  /** The side that the tab comes from. None when the settings open. */
+  const [from, setFrom] = useState<'start' | 'end'>();
   const bar = useRef<HTMLDivElement>(null);
+  /** Which edges of the row hide more tabs. A scroll position is negative from right to left. */
+  const markEdges = (): void => {
+    const row = bar.current;
+    if (!row) return;
+    const at = Math.abs(row.scrollLeft);
+    row.toggleAttribute('data-more-start', at > 1);
+    row.toggleAttribute('data-more-end', at < row.scrollWidth - row.clientWidth - 1);
+  };
+  useEffect(markEdges);
   const show = (next: number): void => {
+    if (next !== open) setFrom(next > open ? 'end' : 'start');
     setOpen(next);
     const row = bar.current;
     if (!row) return;
     // Only the row of tabs: scrollIntoView moves the whole popup too.
     const middle = (el: Element): number => el.getBoundingClientRect().left + el.getBoundingClientRect().width / 2;
     row.scrollLeft += middle(row.children[next]!) - middle(row);
-    row.parentElement!.scrollTop = 0;
+    row.parentElement!.parentElement!.scrollTop = 0;
   };
   const onKey = (event: KeyboardEvent): void => {
     const forward = isRtl() ? 'ArrowLeft' : 'ArrowRight';
@@ -272,12 +306,14 @@ function Tabs({ label, tabs }: { label: string; tabs: ReadonlyArray<readonly [na
   };
   return (
     <>
-      <div className="cqd-tabs" role="tablist" aria-label={label} ref={bar} onKeyDown={onKey}>
-        {tabs.map(([name], at) => (
-          <button key={name} type="button" role="tab" id={`${id}-${at}`} aria-controls={`${id}-panel`} aria-selected={at === open} tabIndex={at === open ? 0 : -1} onClick={() => show(at)}>{name}</button>
-        ))}
+      <div className="cqd-tabbar">
+        <div className="cqd-tabs" role="tablist" aria-label={label} ref={bar} onKeyDown={onKey} onScroll={markEdges}>
+          {tabs.map(([name], at) => (
+            <button key={name} type="button" role="tab" id={`${id}-${at}`} aria-controls={`${id}-panel`} aria-selected={at === open} tabIndex={at === open ? 0 : -1} onClick={() => show(at)}>{name}</button>
+          ))}
+        </div>
       </div>
-      <div key={open} className="cqd-tab-panel" role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-${open}`}>{tabs[open]![1]}</div>
+      <div key={open} data-from={from} className="cqd-tab-panel" role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-${open}`}>{tabs[open]![1]}</div>
     </>
   );
 }

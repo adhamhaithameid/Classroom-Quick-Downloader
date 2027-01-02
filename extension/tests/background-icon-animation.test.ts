@@ -89,6 +89,27 @@ describe('background icon animation controller', () => {
     (chrome as any).action.setBadgeBackgroundColor = vi.fn();
   });
 
+  it('keeps a "!" on the icon while access is missing, and the count wins while files run', () => {
+    const c = createIconAnimationController({ timers, renderer: makeRenderer(false) });
+    const text = (): unknown => (chrome as any).action.setBadgeText.mock.calls.at(-1)?.[0].text;
+    const color = (): unknown => (chrome as any).action.setBadgeBackgroundColor.mock.calls.at(-1)?.[0].color;
+    c.setAlert(true);
+    expect([text(), color()]).toEqual(['!', '#b3261e']);
+    c.setActiveCount(2);
+    expect([text(), color()]).toEqual(['2', '#188038']);
+    c.setAlert(true);
+    expect(text()).toBe('2');
+    c.notifySettled('success');
+    c.setActiveCount(0);
+    expect([text(), color()]).toEqual(['!', '#b3261e']);
+    timers.fireTimeouts();
+    expect(text()).toBe('!');
+    c.setEnabled(false);
+    expect(text()).toBe('!');
+    c.setAlert(false);
+    expect(text()).toBe('');
+  });
+
   it('paints spinner frame 0 on every known tab when the queue goes active', () => {
     const c = createIconAnimationController({ timers, renderer: makeRenderer(false) });
     c.setActiveCount(1);

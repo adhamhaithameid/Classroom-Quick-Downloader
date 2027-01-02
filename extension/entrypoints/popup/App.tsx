@@ -6,11 +6,10 @@
 import { useEffect, useReducer, useRef, useState } from 'react';
 import '../../src/ui/stillwater.css';
 import './App.css';
-import logo from '../../assets/CQD.png';
-import grayLogo from '../../assets/CQD-gray.png';
 import coffeeLogo from '../../assets/bmc-logo.svg';
 import { deriveExtensionStatus, popupCoreReducer, POPUP_CORE_INITIAL } from '../../src/ui/popup/view-state';
-import { loadSettings, saveSetting, watchSettings, type BooleanSettingsKey, type SettingsKey } from '../../src/ui/settings/store';
+import { loadSettings, saveSetting, saveSettings, watchSettings, type BooleanSettingsKey, type SettingsKey } from '../../src/ui/settings/store';
+import { isFirefoxBuild } from '../../src/privacy/usage-stats-consent';
 import { History } from './History';
 import { ask, useChangelog, useHistory, useQueue, useTotals } from './hooks';
 import { GitHubIcon, Icon } from './icons';
@@ -20,6 +19,7 @@ import { ChangelogPage, PrivacyPage, SharePage } from './pages';
 import { QueueCard } from './QueueCard';
 import { SettingsPage } from './Settings';
 import { Sheet } from './Sheet';
+import { useAccess } from './use-access';
 import { loadWords, popupLanguage, say } from './words';
 
 type Page = 'settings' | 'changelog' | 'privacy' | 'share';
@@ -63,12 +63,21 @@ export default function App() {
   const queue = useQueue();
   const { data: changelog, newClasses, markSeen } = useChangelog(version);
   const isDeviceDark = useDeviceIsDark();
+  const [missing, allow] = useAccess();
+  const isBlocked = missing.some((origin) => origin.includes('classroom.google.com'));
+  /** The page that was open while access was off has no buttons until a reload. */
+  const [wasBlocked, setWasBlocked] = useState(false);
+  if (isBlocked && !wasBlocked) setWasBlocked(true);
 
+  // The browser hides the address of a tab while access is off: ask again after.
   useEffect(() => {
     chrome.tabs?.query?.({ active: true, currentWindow: true }, (tabs) => {
       void chrome.runtime.lastError;
       dispatch({ type: 'tab-detected', isClassroomTab: isClassroom(tabs?.[0]?.url) });
     });
+  }, [isBlocked]);
+
+  useEffect(() => {
     void loadSettings().then((loaded) => dispatch({ type: 'settings-loaded', settings: loaded }));
     return watchSettings((changed) => dispatch({ type: 'settings-synced', settings: changed }));
   }, []);
@@ -93,8 +102,22 @@ export default function App() {
     return () => document.removeEventListener('keydown', onKey);
   }, [pages]);
 
+  /** A button that goes away takes the focus with it: give it to the page. */
+  const main = useRef<HTMLElement>(null);
+  const keepFocus = (): void => main.current?.focus({ preventScroll: true });
+
+  /** The first answer about the stats. The background keeps nothing to send before a yes. */
+  const answerStats = (isYes: boolean): void => {
+    if (!settings) return;
+    const answer = { usageStatsEnabled: isYes, usageStatsAnswered: true };
+    keepFocus();
+    dispatch({ type: 'settings-patched', settings: { ...settings, ...answer } });
+    void saveSettings(answer);
+  };
+
   const change = (key: SettingsKey, value: boolean | string): void => {
     if (!settings) return;
+    if (key === 'usageStatsEnabled' && !settings.usageStatsAnswered) return answerStats(value === true);
     dispatch({ type: 'settings-patched', settings: { ...settings, [key]: value } });
     void saveSetting(key, value);
     if (key.endsWith('FlagEnabled')) tellPage(key, value === true);
@@ -109,7 +132,9 @@ export default function App() {
 
   const status = deriveExtensionStatus({ settingsLoaded: !!settings, isClassroomTab, isEnabled: settings?.extensionEnabled ?? true });
   const isOff = settings?.extensionEnabled === false;
-  const isDark = settings?.classroomTheme === 'dark' || (settings?.classroomTheme === 'auto' && isDeviceDark);
+  const themeKey = settings && settings.popupTheme !== 'same' ? 'popupTheme' : 'classroomTheme';
+  const isDark = settings?.[themeKey] === 'dark' || (settings?.[themeKey] === 'auto' && isDeviceDark);
+  const isAsking = !!settings && !isFirefoxBuild() && settings.usageStatsEnabled && !settings.usageStatsAnswered;
   const isCalm = settings?.reducedMotionPreferred ?? false;
   const classes = ['cqd-app', isDark && 'cqd-dark', isOff && 'cqd-off', isCalm && 'cqd-reduce-motion'].filter(Boolean).join(' ');
 
@@ -120,17 +145,17 @@ export default function App() {
     <div className={classes}>
       <header className="cqd-header">
         <a className="cqd-logo" href={WEBSITE_URL} target="_blank" rel="noreferrer" aria-label={say('openWebsite')}>
-          <img src={status === 'off-site' || isOff ? grayLogo : logo} alt="" />
+          <img src={status === 'off-site' || isOff || isBlocked ? '/icon/96-gray.png' : '/icon/96.png'} alt="" />
         </a>
         <div className="cqd-brand">
           <h1>Classroom Quick Downloader</h1>
           <p>
             <i className="cqd-dot" data-on={status === 'enabled'} />
             <button type="button" className={`cqd-brand-version ${newClasses}`} aria-label={say('viewChangelog', { version })} onClick={() => open('changelog')}>v{version}</button>
-            {isOff ? ` · ${say('off')}` : status === 'off-site' && ` · ${say('notOnClassroom')}`}
+            {isOff ? ` · ${say('off')}` : status === 'off-site' && !isBlocked && ` · ${say('notOnClassroom')}`}
           </p>
         </div>
-        <button type="button" className="cqd-round" aria-label={say('darkTheme')} aria-pressed={isDark} disabled={!settings} onClick={() => change('classroomTheme', isDark ? 'light' : 'dark')}>
+        <button type="button" className="cqd-round" aria-label={say('darkTheme')} aria-pressed={isDark} disabled={!settings} onClick={() => change(themeKey, isDark ? 'light' : 'dark')}>
           <span className="cqd-coin"><Icon name="sun" /><Icon name="moon" /></span>
         </button>
         <button type="button" className="cqd-round" aria-label={say('settings')} aria-expanded={pages.includes('settings')} aria-controls="cqd-settings" onClick={() => open('settings')}>
@@ -139,14 +164,44 @@ export default function App() {
       </header>
 
       <div className="cqd-body" inert={pages.length > 0}>
-        <main>
+        <main ref={main} tabIndex={-1}>
+          {missing.length > 0 && (
+            <div className="cqd-card cqd-notice cqd-access" role="alert">
+              <p><b>{say(isBlocked ? 'accessTitle' : 'accessPartTitle')}</b> {say(isBlocked ? 'accessText' : 'accessPartText')}</p>
+              <button type="button" onClick={() => void allow().then((left) => left.length === 0 && keepFocus())}>{say('allowAccess')}</button>
+            </div>
+          )}
+          {wasBlocked && !isBlocked && isClassroomTab && (
+            <div className="cqd-card cqd-notice">
+              <p>{say('reloadText')}</p>
+              <button
+                type="button"
+                onClick={() => {
+                  chrome.tabs.query({ active: true, currentWindow: true }, ([tab]) => tab?.id !== undefined && void chrome.tabs.reload(tab.id));
+                  setWasBlocked(false);
+                  keepFocus();
+                }}
+              >
+                {say('reload')}
+              </button>
+            </div>
+          )}
           <LevelBoard key={language} isCalm={isCalm} celebrates={settings?.celebrationsEnabled ?? true} />
+          {isAsking && (
+            <div className="cqd-card cqd-notice cqd-ask">
+              <p><b>{say('askStats')}</b> {say('statsText')}</p>
+              <div>
+                <button type="button" onClick={() => answerStats(true)}>{say('askStatsYes')}</button>
+                <button type="button" onClick={() => answerStats(false)}>{say('askStatsNo')}</button>
+              </div>
+            </div>
+          )}
           {isOff ? (
             <div className="cqd-card cqd-notice">
               <p><b>{say('offTitle')}</b> {say('offText')}</p>
               <button type="button" onClick={() => toggle('extensionEnabled')}>{say('turnOn')}</button>
             </div>
-          ) : status === 'off-site' && (
+          ) : status === 'off-site' && !isBlocked && (
             <div className="cqd-card cqd-notice">
               <p><b>{say('useTitle')}</b> {say('useText')}</p>
               <a className="cqd-open-classroom" href={CLASSROOM_URL} target="_blank" rel="noreferrer" aria-label={say('openClassroom')}>{say('open')}</a>

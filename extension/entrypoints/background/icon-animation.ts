@@ -42,6 +42,7 @@ export const SUCCESS_ICON_PATHS = buildPaths('success');
 export const ERROR_ICON_PATHS = buildPaths('error');
 
 const BADGE_BG = '#188038';
+const ALERT_BG = '#b3261e';
 const BADGE_FG = '#ffffff';
 const MAX_BADGE_LABEL = '99+';
 
@@ -52,8 +53,6 @@ const globalTimers: IconTimers = {
   clearTimeout: (handle) => clearTimeout(handle as ReturnType<typeof setTimeout>),
 };
 
-let badgeStyled = false;
-
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function actionApi(): any | null {
   if (typeof chrome === 'undefined') return null;
@@ -61,25 +60,25 @@ function actionApi(): any | null {
   return (chrome as any).action || (chrome as any).browserAction || null;
 }
 
-function showBadge(count: number): void {
+function paintBadge(text: string, background?: string): void {
   const api = actionApi();
   if (!api?.setBadgeText) return;
-  if (!badgeStyled) {
-    badgeStyled = true;
-    api.setBadgeBackgroundColor?.({ color: BADGE_BG });
+  if (background) {
+    api.setBadgeBackgroundColor?.({ color: background });
     api.setBadgeTextColor?.({ color: BADGE_FG });
   }
-  api.setBadgeText({ text: count > 99 ? MAX_BADGE_LABEL : String(count) });
+  api.setBadgeText({ text });
 }
 
-function hideBadge(): void {
-  actionApi()?.setBadgeText?.({ text: '' });
-}
+const showBadge = (count: number): void => paintBadge(count > 99 ? MAX_BADGE_LABEL : String(count), BADGE_BG);
+const hideBadge = (): void => paintBadge('');
 
 export interface IconAnimationController {
   setActiveCount(count: number): void;
   notifySettled(kind: SettleKind): void;
   setEnabled(enabled: boolean): void;
+  /** A "!" on the icon while no files run: something needs the user. */
+  setAlert(isOn: boolean): void;
   dispose(): void;
 }
 
@@ -108,6 +107,10 @@ export function createIconAnimationController(deps?: {
   const renderer = deps?.renderer ?? createRuntimeCountRenderer();
   let activeCount = 0;
   let applySeq = 0;
+  let isBusy = false;
+  let hasAlert = false;
+  /** The badge when no count shows. */
+  const restBadge = (): void => (hasAlert ? paintBadge('!', ALERT_BG) : hideBadge());
 
   const applyFramePaths = (paths: Record<number, string>): void => {
     setIconOverrideImageData(null);
@@ -121,12 +124,13 @@ export function createIconAnimationController(deps?: {
     // sequence FIRST so a pending composite can never overpaint a newer
     // state (the drain flash, the disabled cleanup, or a plain frame).
     const seq = ++applySeq;
+    isBusy = render.phase === 'active';
     if (render.phase === 'disabled') {
       // No repaint here: index.ts calls setEnabled BEFORE updateGlobalIcon,
       // whose gray walk lands right after the overrides are cleared.
       setIconOverrideImageData(null);
       setIconOverridePaths(null);
-      hideBadge();
+      restBadge();
       return;
     }
 
@@ -168,7 +172,7 @@ export function createIconAnimationController(deps?: {
       return;
     }
 
-    hideBadge();
+    restBadge();
     if (render.phase === 'idle') {
       // Every tab that was active during the animation still shows a frame.
       setIconOverrideImageData(null);
@@ -187,6 +191,10 @@ export function createIconAnimationController(deps?: {
     },
     notifySettled: machine.notifySettled,
     setEnabled: machine.setEnabled,
+    setAlert(isOn: boolean): void {
+      hasAlert = isOn;
+      if (!isBusy) restBadge();
+    },
     dispose: machine.dispose,
   };
   activeController = controller;

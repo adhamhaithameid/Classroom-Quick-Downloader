@@ -418,7 +418,7 @@ describe('uninstall address and the usage stats switch', () => {
     };
     const listeners: Array<(changes: object, area: string) => void> = [];
     (chrome as any).storage.onChanged.addListener = (l: (changes: object, area: string) => void) => listeners.push(l);
-    const h = await boot({ storage: { usageStatsEnabled } });
+    const h = await boot({ storage: { usageStatsEnabled, usageStatsAnswered: true } });
     await vi.advanceTimersByTimeAsync(100);
     const last = () => ({ d: urls.at(-1)!.searchParams.get('d'), a: urls.at(-1)!.searchParams.get('a') });
     const turnOff = async () => {

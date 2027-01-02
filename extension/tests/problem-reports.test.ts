@@ -81,6 +81,7 @@ describe('problem log', () => {
   beforeEach(async () => {
     vi.resetModules();
     for (const key of Object.keys(store)) delete store[key];
+    store.usageStatsAnswered = true;
     chrome.storage.local.get = vi.fn((keys: string | string[], cb?: (r: object) => void) => {
       const result = Object.fromEntries([keys].flat().filter((k) => k in store).map((k) => [k, structuredClone(store[k])]));
       cb?.(result);
@@ -126,6 +127,14 @@ describe('problem log', () => {
     expect(state().waiting).toHaveLength(1);
   });
 
+  it('never sends a problem from before the yes, and keeps it for Diagnostics', async () => {
+    store.usageStatsAnswered = false;
+    await log.keepProblem(problem(1), DAY);
+    store.usageStatsAnswered = true;
+    await log.sendProblems(DAY);
+    expect(request).not.toHaveBeenCalled();
+    expect(state().recent).toHaveLength(1);
+  });
   it('sends nothing when the user turned usage stats off, but keeps the list for Diagnostics', async () => {
     store.usageStatsEnabled = false;
     await log.keepProblem(problem(1), DAY);

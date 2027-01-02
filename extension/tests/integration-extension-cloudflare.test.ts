@@ -47,7 +47,7 @@ class MockState {
 }
 
 function installChromeStorage(seed: StorageMap = {}): StorageMap {
-  const data: StorageMap = { ...seed };
+  const data: StorageMap = { usageStatsAnswered: true, ...seed };
   vi.spyOn(chrome.storage.local, 'get').mockImplementation((keys: unknown, callback?: (result: StorageMap) => void) => {
     const keyList = Array.isArray(keys) ? keys : [keys];
     const result: StorageMap = {};

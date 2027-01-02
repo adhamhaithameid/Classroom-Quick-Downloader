@@ -62,7 +62,9 @@ export function keepProblem(problem: Problem, now = Date.now()): Promise<void> {
   return inTurn(async () => {
     const state = await load(now);
     state.recent = add(state.recent, problem, now).slice(0, KEEP);
-    if (!state.sent.includes(problemKey(problem))) {
+    // Only what happens after a yes waits to be sent. `recent` stays on the device.
+    if (!(await isUsageStatsAllowed())) state.waiting = [];
+    else if (!state.sent.includes(problemKey(problem))) {
       state.waiting = add(state.waiting, problem, now).slice(0, MAX_WAITING);
       // A Google change breaks many installs in one moment: spread the requests.
       if (!(await chrome.alarms.get(PROBLEM_ALARM))) {

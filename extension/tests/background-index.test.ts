@@ -132,9 +132,9 @@ describe('background/index', () => {
     }));
 
     vi.spyOn(chrome.storage.local, 'get').mockImplementation((_key: any, cb?: (result: any) => void) => {
-      cb?.({ extensionEnabled: false });
+      cb?.({ extensionEnabled: false, usageStatsAnswered: true });
       // The usage stats switch is read with a promise, as Chrome allows.
-      return Promise.resolve({ extensionEnabled: false });
+      return Promise.resolve({ extensionEnabled: false, usageStatsAnswered: true });
     });
     (chrome.runtime as unknown as Record<string, unknown>).setUninstallURL = setUninstallURL;
     (chrome.runtime as unknown as Record<string, unknown>).onInstalled = {

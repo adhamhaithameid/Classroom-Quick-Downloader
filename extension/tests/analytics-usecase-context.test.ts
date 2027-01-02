@@ -21,20 +21,22 @@ let store: Store;
 beforeEach(async () => {
   vi.useRealTimers(); // analytics storage paths stall under the global fake timers
   vi.restoreAllMocks();
-  store = {};
+  // An event waits to be sent only after a yes.
+  store = { usageStatsAnswered: true };
   (globalThis as { chrome?: unknown }).chrome = {
     storage: {
       local: {
         get: vi.fn(
           (
             keys: string | string[],
-            cb: (result: Record<string, unknown>) => void,
+            cb?: (result: Record<string, unknown>) => void,
           ) => {
             const result: Record<string, unknown> = {};
             for (const key of [].concat(keys as never)) {
               if (key in store) result[key] = store[key];
             }
-            cb(result);
+            cb?.(result);
+            return Promise.resolve(result);
           },
         ),
         set: vi.fn((patch: Store, cb?: () => void) => {

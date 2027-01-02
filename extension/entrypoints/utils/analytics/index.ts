@@ -111,6 +111,9 @@ async function internalTrack(
   // Update local stats
   await updateLocalStats(fullEvent);
 
+  // Without a yes, nothing waits to be sent: a later yes must not send old events.
+  if (!(await isUsageStatsAllowed())) return;
+
   // Add to queue
   const { queue, valid } = await loadQueue();
   if (!valid) {

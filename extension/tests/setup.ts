@@ -19,11 +19,13 @@ const mockChrome = {
   storage: {
     local: {
       get: vi.fn((keys, callback) => {
+        // The test user said yes to the usage stats: Chrome sends nothing before an answer.
+        const stored = keys === 'usageStatsAnswered' ? { usageStatsAnswered: true } : {};
         if (typeof callback === 'function') {
-          callback({});
+          callback(stored);
           return;
         }
-        return Promise.resolve({});
+        return Promise.resolve(stored);
       }),
       set: vi.fn((items, callback) => {
         callback?.();

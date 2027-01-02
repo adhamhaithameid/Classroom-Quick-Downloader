@@ -534,7 +534,8 @@ export async function internalFlush(): Promise<void> {
     await saveQueue(queue);
   }
 
-  queue = pruneCommittedEvents(queue, meta.lastCommittedSeq);
+  // Without a yes the queue is emptied, also what an older version left in it.
+  queue = (await isUsageStatsAllowed()) ? pruneCommittedEvents(queue, meta.lastCommittedSeq) : [];
   if (queue.length === 0) {
     await saveQueue(queue);
     // Weekly mode: an empty queue at the slot boundary still advances the slot
