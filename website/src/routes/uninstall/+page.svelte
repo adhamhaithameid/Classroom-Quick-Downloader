@@ -401,7 +401,7 @@
     --green-border: rgba(26, 139, 85, 0.15);
     --text: #1a1a2e;
     --text-secondary: #64748b;
-    --muted: #94a3b8;
+    --muted: #64748b;
     --surface: rgba(255, 255, 255, 0.65);
     --border-subtle: rgba(226, 232, 240, 0.4);
     --radius: 20px;
@@ -440,7 +440,7 @@
   }
 
   .un-label {
-    font-size: 11px; font-weight: 700; color: var(--green);
+    font-size: 12px; font-weight: 700; color: var(--gc-green-dark);
     letter-spacing: 0.1em; text-transform: uppercase;
     display: block; margin-bottom: 14px;
   }
@@ -456,7 +456,7 @@
 
   /* Landing pattern: ink headline, one word in the green gradient. */
   .un-mega :global(.hl-em) {
-    background: linear-gradient(135deg, var(--green), var(--green-light), #10b981);
+    background: linear-gradient(135deg, var(--gc-green-dark), var(--green), var(--gc-green-dark));
     background-size: 200% 200%;
     -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
   }
@@ -480,7 +480,7 @@
 
   .un-step-badge {
     width: 30px; height: 30px;
-    background: var(--green);
+    background: var(--gc-green-dark);
     color: #fff;
     font-size: 14px;
     font-weight: 800;
@@ -517,7 +517,7 @@
   }
 
   .un-optional-tag {
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     color: var(--muted);
     text-transform: uppercase;
@@ -560,12 +560,12 @@
   }
 
   .un-pill:hover {
-    color: var(--green);
+    color: var(--gc-green-dark);
     transform: translateY(-1px);
   }
 
   .un-pill.active {
-    background: var(--green);
+    background: var(--gc-green-dark);
     border-color: transparent;
     color: #fff;
     box-shadow: 0 4px 18px rgba(26, 139, 85, 0.28);
@@ -621,12 +621,12 @@
   }
 
   .un-mini-pill:hover {
-    color: var(--green);
+    color: var(--gc-green-dark);
     transform: translateY(-1px);
   }
 
   .un-mini-pill.active {
-    background: var(--green);
+    background: var(--gc-green-dark);
     border-color: transparent;
     color: #fff;
     box-shadow: 0 3px 14px rgba(26, 139, 85, 0.22);
@@ -675,7 +675,7 @@
     gap: 9px;
     width: 100%;
     padding: 16px 28px;
-    background: var(--green);
+    background: var(--gc-green-dark);
     color: #fff;
     border: none;
     border-radius: var(--radius-sm);
@@ -688,7 +688,7 @@
   }
 
   .un-submit:hover {
-    background: var(--green-light);
+    background: #0f6636;
     transform: translateY(-2px);
     box-shadow: 0 6px 28px rgba(26, 139, 85, 0.35);
   }
@@ -722,7 +722,7 @@
 
   .un-toast.ok {
     border-color: rgba(26, 139, 85, 0.3);
-    color: var(--green);
+    color: var(--gc-green-dark);
     background: rgba(26, 139, 85, 0.05);
   }
 
@@ -790,19 +790,19 @@
   }
 
   .un-reinstall-btn:hover {
-    color: var(--green);
+    color: var(--gc-green-dark);
     transform: translateY(-2px);
   }
 
   .un-reinstall-btn.detected {
     border-color: transparent;
-    background: var(--green);
+    background: var(--gc-green-dark);
     color: #fff;
     box-shadow: 0 4px 20px rgba(26, 139, 85, 0.25);
   }
 
   .un-reinstall-btn.detected:hover {
-    background: var(--green-light);
+    background: #0f6636;
     transform: translateY(-2px);
     box-shadow: 0 6px 28px rgba(26, 139, 85, 0.35);
   }
@@ -826,7 +826,7 @@
   }
 
   .un-bug-link:hover {
-    color: var(--green);
+    color: var(--gc-green-dark);
   }
 
   /* ── Animations ────────────────── */
@@ -883,4 +883,13 @@
       transition: none;
     }
   }
+
+  /* Tap targets: 44 px on phones and touch screens. */
+  @media (max-width: 760px), (pointer: coarse) {
+    .un-bug-link { display: inline-flex; align-items: center; min-height: 44px; }
+    .un-pill, .un-mini-pill, .un-ghost-btn { min-height: 44px; }
+  }
+
+  /* 4.5:1 for small text. */
+  .un-label { color: var(--gc-green-dark); }
 </style>

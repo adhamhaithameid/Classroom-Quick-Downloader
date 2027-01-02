@@ -3,7 +3,7 @@ const S = (id: string, l: string, s: string) => ({ id, label: l, svg: s });
 
 export const categories: SvgCategory[] = [
   {
-    key: 'cloud', name: 'Cloud', emoji: '☁️',
+    key: 'cloud', name: 'Cloud',
     items: [
       S('F-16-1','Cloud Shape','<path d="M22 44a10 10 0 0 1-4-20 12 12 0 0 1 22-4 8 8 0 0 1 6 16H22z"/><line x1="22" y1="50" x2="46" y2="50"/>'),
       S('F-16-2','Upload','<path d="M18 42a10 10 0 0 1-2-20 14 14 0 0 1 26-2 8 8 0 0 1 6 16"/><path d="M32 48V30"/><path d="M24 36l8-8 8 8"/>'),
@@ -18,7 +18,7 @@ export const categories: SvgCategory[] = [
     ]
   },
   {
-    key: 'arrows', name: 'Arrows', emoji: '➡️',
+    key: 'arrows', name: 'Arrows',
     items: [
       S('F-17-1','Right Arrow','<line x1="8" y1="32" x2="54" y2="32"/><path d="M44 22l12 10-12 10"/>'),
       S('F-17-2','Diagonal','<line x1="14" y1="50" x2="50" y2="14"/><path d="M36 14h14v14"/>'),
@@ -33,7 +33,7 @@ export const categories: SvgCategory[] = [
     ]
   },
   {
-    key: 'shapes', name: 'Shapes', emoji: '🔷',
+    key: 'shapes', name: 'Shapes',
     items: [
       S('F-18-1','Hexagon','<path d="M32 6L54 18v28L32 58 10 46V18z"/>'),
       S('F-18-2','Diamond','<path d="M32 6L56 32 32 58 8 32z"/>'),
@@ -48,7 +48,7 @@ export const categories: SvgCategory[] = [
     ]
   },
   {
-    key: 'nature', name: 'Nature', emoji: '🌿',
+    key: 'nature', name: 'Nature',
     items: [
       S('F-19-1','Sprout','<path d="M32 54V32"/><path d="M18 32c0-10 14-18 14-18s14 8 14 18"/><path d="M32 40c-6-4-10-10-10-16"/>'),
       S('F-19-2','Sun','<circle cx="32" cy="32" r="10"/><line x1="32" y1="8" x2="32" y2="16"/><line x1="32" y1="48" x2="32" y2="56"/><line x1="8" y1="32" x2="16" y2="32"/><line x1="48" y1="32" x2="56" y2="32"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="43" y1="43" x2="49" y2="49"/><line x1="49" y1="15" x2="43" y2="21"/><line x1="21" y1="43" x2="15" y2="49"/>'),
@@ -63,7 +63,7 @@ export const categories: SvgCategory[] = [
     ]
   },
   {
-    key: 'misc', name: 'Miscellaneous', emoji: '✨',
+    key: 'misc', name: 'Miscellaneous',
     items: [
       S('F-20-1','QR Code','<rect x="8" y="8" width="18" height="18" rx="2"/><rect x="38" y="8" width="18" height="18" rx="2"/><rect x="8" y="38" width="18" height="18" rx="2"/><rect x="12" y="12" width="10" height="10" rx="1" fill="currentColor" opacity="0.1"/><rect x="42" y="12" width="10" height="10" rx="1" fill="currentColor" opacity="0.1"/><rect x="12" y="42" width="10" height="10" rx="1" fill="currentColor" opacity="0.1"/>'),
       S('F-20-2','Pin','<circle cx="32" cy="22" r="12"/><path d="M26 32l-6 20h24l-6-20"/>'),

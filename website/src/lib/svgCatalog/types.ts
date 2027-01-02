@@ -9,7 +9,6 @@ export interface SvgItem {
 export interface SvgCategory {
 	key: string;
 	name: string;
-	emoji: string;
 	items: SvgItem[];
 }
 

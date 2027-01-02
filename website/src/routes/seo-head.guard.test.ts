@@ -1,19 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { render } from 'svelte/server';
 import RootRedirectPage from './+page.svelte';
 import { SITE_URL } from '#lib/config.ts';
 
-/* SERP head guard (2026-10-03 SEO pass; rating contract updated 2026-10-21).
+/* SERP head guard (2026-10-03 SEO pass).
    Google truncated the previous 59-char homepage title mid-word ("Bulk ...")
    because it rendered past the ~580px title-link display width. This guard
    pins the exact title/description/canonical/OG contract and the
    SoftwareApplication JSON-LD so the SERP presentation cannot silently
-   drift again. Rating markup IS allowed since bead 6dq — but only REAL
-   numbers: the rendered aggregateRating must equal the rating-count-weighted
-   mean recomputed here from the checked-in bootstrap snapshot. Any drift
-   between the emitted node and the store data fails this test. */
+   drift again. The structured data carries no aggregateRating: Google does not
+   allow ratings that come from other sites. */
 
 const EXPECTED_TITLE = 'Classroom Quick Downloader — Google Classroom Files';
 const EXPECTED_DESCRIPTION =
@@ -88,7 +84,7 @@ describe('homepage SERP head guard', () => {
     expect(head).not.toContain('noindex, nofollow');
   });
 
-  it('SoftwareApplication JSON-LD is spec-complete with a real aggregateRating', () => {
+  it('SoftwareApplication JSON-LD is spec-complete with no aggregateRating', () => {
     const { head } = render(RootRedirectPage);
     const app = jsonLdItems(head).find((item) => item['@type'] === 'SoftwareApplication');
     expect(app).toBeDefined();
@@ -101,34 +97,7 @@ describe('homepage SERP head guard', () => {
     expect(offers?.['price']).toBe('0');
     expect(offers?.['priceCurrency']).toBe('USD');
 
-    // The aggregateRating must be real: recompute the rating-count-weighted
-    // mean from the checked-in bootstrap snapshot (independent of the seo
-    // module under test) and require equality. A fabricated, hardcoded, or
-    // drifted number fails here.
-    const aggregate = app?.['aggregateRating'] as Record<string, unknown> | undefined;
-    expect(aggregate?.['@type']).toBe('AggregateRating');
-
-    const bootstrap = JSON.parse(
-      readFileSync(
-        join(process.cwd(), 'static', 'data', 'bootstrap-snapshot.json'),
-        'utf8',
-      ),
-    ) as { overview?: { installs?: { browsers?: Array<{ rating?: unknown; ratingCount?: unknown }> } } };
-    const browsers = bootstrap.overview?.installs?.browsers ?? [];
-    let weightedSum = 0;
-    let totalCount = 0;
-    for (const browser of browsers) {
-      const rating = Number(String(browser.rating ?? '').trim());
-      const count = Number(browser.ratingCount);
-      if (!Number.isFinite(rating) || rating < 1 || rating > 5) continue;
-      if (!Number.isInteger(count) || count <= 0) continue;
-      weightedSum += rating * count;
-      totalCount += count;
-    }
-    expect(totalCount).toBeGreaterThan(0);
-    expect(aggregate?.['ratingValue']).toBe((weightedSum / totalCount).toFixed(1));
-    expect(aggregate?.['ratingCount']).toBe(totalCount);
-    expect(aggregate?.['bestRating']).toBe('5');
-    expect(aggregate?.['worstRating']).toBe('1');
+    // Google does not allow ratings taken from other sites (the stores).
+    expect(app?.['aggregateRating']).toBeUndefined();
   });
 });

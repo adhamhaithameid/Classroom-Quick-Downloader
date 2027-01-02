@@ -3,7 +3,7 @@ const S = (id: string, l: string, s: string) => ({ id, label: l, svg: s });
 
 export const categories: SvgCategory[] = [
   {
-    key: 'notifications', name: 'Notifications', emoji: '🔔',
+    key: 'notifications', name: 'Notifications',
     items: [
       S('F-11-1','Bell','<path d="M32 8a16 16 0 0 1 16 16v10l4 6H12l4-6V24a16 16 0 0 1 16-16z"/><path d="M26 48a6 6 0 0 0 12 0"/>'),
       S('F-11-2','Alert','<circle cx="32" cy="32" r="22"/><line x1="32" y1="20" x2="32" y2="36"/><circle cx="32" cy="44" r="2" fill="currentColor" opacity="0.3"/>'),
@@ -18,7 +18,7 @@ export const categories: SvgCategory[] = [
     ]
   },
   {
-    key: 'charts', name: 'Charts', emoji: '📊',
+    key: 'charts', name: 'Charts',
     items: [
       S('F-12-1','Bar Chart','<rect x="10" y="32" width="8" height="20" rx="1"/><rect x="22" y="22" width="8" height="30" rx="1"/><rect x="34" y="14" width="8" height="38" rx="1"/><rect x="46" y="26" width="8" height="26" rx="1"/>'),
       S('F-12-2','Line Graph','<rect x="8" y="8" width="48" height="44" rx="3"/><path d="M14 44l10-14 8 8 10-16 10 6" fill="none"/>'),
@@ -33,7 +33,7 @@ export const categories: SvgCategory[] = [
     ]
   },
   {
-    key: 'collab', name: 'Collaboration', emoji: '👥',
+    key: 'collab', name: 'Collaboration',
     items: [
       S('F-13-1','People','<circle cx="22" cy="18" r="7"/><path d="M10 48v-6a12 12 0 0 1 24 0v6"/><circle cx="44" cy="22" r="5"/><path d="M38 48v-4a8 8 0 0 1 16 0v4"/>'),
       S('F-13-2','Chat','<path d="M8 12h32a4 4 0 0 1 4 4v14a4 4 0 0 1-4 4H20l-8 6v-6H8V12z"/><path d="M20 40h24a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4h-4v4l-6-4H20a4 4 0 0 1-4-4V44a4 4 0 0 1 4-4z" opacity="0.5"/>'),
@@ -48,7 +48,7 @@ export const categories: SvgCategory[] = [
     ]
   },
   {
-    key: 'settings', name: 'Settings', emoji: '⚙️',
+    key: 'settings', name: 'Settings',
     items: [
       S('F-14-1','Gear','<circle cx="32" cy="32" r="10"/><path d="M32 6v6M32 52v6M6 32h6M52 32h6M13 13l4 4M47 47l4 4M47 13l-4 4M13 47l4 4"/>'),
       S('F-14-2','Equalizer','<rect x="14" y="28" width="6" height="22" rx="2"/><rect x="24" y="14" width="6" height="36" rx="2"/><rect x="34" y="22" width="6" height="28" rx="2"/><rect x="44" y="18" width="6" height="32" rx="2"/>'),
@@ -63,7 +63,7 @@ export const categories: SvgCategory[] = [
     ]
   },
   {
-    key: 'media', name: 'Media', emoji: '🖼️',
+    key: 'media', name: 'Media',
     items: [
       S('F-15-1','Image','<rect x="8" y="12" width="48" height="40" rx="4"/><circle cx="22" cy="26" r="5"/><path d="M8 44l14-12 8 8 12-10 14 12"/>'),
       S('F-15-2','Video','<rect x="8" y="14" width="48" height="36" rx="4"/><path d="M28 24v16l14-8z" fill="currentColor" opacity="0.12"/>'),

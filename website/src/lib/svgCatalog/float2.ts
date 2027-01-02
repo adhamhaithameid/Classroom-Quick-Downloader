@@ -3,7 +3,7 @@ const S = (id: string, l: string, s: string) => ({ id, label: l, svg: s });
 
 export const categories: SvgCategory[] = [
   {
-    key: 'security', name: 'Security', emoji: '🔒',
+    key: 'security', name: 'Security',
     items: [
       S('F-6-1','Shield','<path d="M32 8L12 18v14c0 14 20 22 20 22s20-8 20-22V18z"/>'),
       S('F-6-2','Lock','<rect x="20" y="30" width="24" height="20" rx="3"/><path d="M24 30v-8a8 8 0 0 1 16 0v8"/><circle cx="32" cy="40" r="2.5"/>'),
@@ -18,7 +18,7 @@ export const categories: SvgCategory[] = [
     ]
   },
   {
-    key: 'code', name: 'Code', emoji: '💻',
+    key: 'code', name: 'Code',
     items: [
       S('F-7-1','Brackets','<path d="M22 14L8 32l14 18"/><path d="M42 14l14 18-14 18"/><line x1="36" y1="10" x2="28" y2="54"/>'),
       S('F-7-2','Terminal','<rect x="8" y="12" width="48" height="40" rx="4"/><path d="M16 28l10 8-10 8"/><line x1="32" y1="40" x2="44" y2="40"/>'),
@@ -33,7 +33,7 @@ export const categories: SvgCategory[] = [
     ]
   },
   {
-    key: 'globe', name: 'Globe', emoji: '🌍',
+    key: 'globe', name: 'Globe',
     items: [
       S('F-8-1','Globe Lines','<circle cx="32" cy="32" r="22"/><ellipse cx="32" cy="32" rx="9" ry="22"/><line x1="10" y1="32" x2="54" y2="32"/><path d="M14 20h36"/><path d="M14 44h36"/>'),
       S('F-8-2','Map Marker','<circle cx="32" cy="24" r="16"/><path d="M32 40v14"/><line x1="24" y1="54" x2="40" y2="54"/><circle cx="32" cy="24" r="5"/>'),
@@ -48,7 +48,7 @@ export const categories: SvgCategory[] = [
     ]
   },
   {
-    key: 'achievement', name: 'Achievement', emoji: '🏆',
+    key: 'achievement', name: 'Achievement',
     items: [
       S('F-9-1','Star','<path d="M32 6l7 14h16l-12 10 4 16-15-9-15 9 4-16L9 20h16z"/>'),
       S('F-9-2','Trophy','<path d="M22 12h20v14c0 8-10 12-10 12s-10-4-10-12V12z"/><path d="M22 18h-4c0 6 4 8 4 8M42 18h4c0 6-4 8-4 8"/><path d="M28 42h8"/><path d="M32 38v4"/><rect x="26" y="44" width="12" height="4" rx="2"/>'),
@@ -63,7 +63,7 @@ export const categories: SvgCategory[] = [
     ]
   },
   {
-    key: 'action', name: 'Action', emoji: '🚀',
+    key: 'action', name: 'Action',
     items: [
       S('F-10-1','Takeoff','<path d="M8 46h48"/><path d="M16 46l8-14h16l8 14"/><path d="M32 32v-20"/><path d="M26 18l6-6 6 6"/>'),
       S('F-10-2','Checkmark','<circle cx="32" cy="32" r="22"/><path d="M22 32l7 7 14-14"/>'),

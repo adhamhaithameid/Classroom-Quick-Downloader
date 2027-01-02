@@ -53,7 +53,7 @@
   </div>
 
   <!-- Hero -->
-  <section class="prv-hero">
+  <section class="prv-hero section-frost">
     <div class="prv-wrap">
       <span class="prv-label">PRIVACY POLICY</span>
       <h1 class="prv-mega">{headlineLead}<span class="hl-em">{headlineLast}</span></h1>
@@ -146,7 +146,7 @@
     --green-border: rgba(26, 139, 85, 0.12);
     --text: #1a1a2e;
     --text-secondary: #64748b;
-    --muted: #94a3b8;
+    --muted: #64748b;
     --border-subtle: rgba(226, 232, 240, 0.35);
     --radius: 16px;
     --wrap: 1280px;
@@ -197,7 +197,7 @@
 
   /* Landing pattern: ink headline, one word in the green gradient. */
   .prv-mega :global(.hl-em) {
-    background: linear-gradient(135deg, var(--green), var(--green-light), #10b981);
+    background: linear-gradient(135deg, var(--gc-green-dark), var(--green), var(--gc-green-dark));
     background-size: 200% 200%;
     -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
   }
@@ -211,7 +211,7 @@
 
 
   .prv-label {
-    font-size: 12px; font-weight: 700; color: var(--green);
+    font-size: 12px; font-weight: 700; color: var(--gc-green-dark);
     letter-spacing: 0.08em; text-transform: uppercase;
     display: block; margin-bottom: 12px;
   }
@@ -360,7 +360,7 @@
     display: inline-flex; align-items: center; gap: 10px;
     padding: 14px 28px; font-size: 15px; font-weight: 700;
     border-radius: 14px; text-decoration: none;
-    background: linear-gradient(135deg, var(--green), var(--green-light));
+    background: linear-gradient(135deg, #137a47, #15803d);
     color: #fff;
     box-shadow: 0 4px 20px rgba(26, 139, 85, 0.35), 0 0 40px rgba(26, 139, 85, 0.15);
     transition: all 0.25s ease;
@@ -432,4 +432,7 @@
       line-height: 1.7;
     }
   }
+
+  /* 4.5:1 for small text. */
+  .prv-label { color: var(--gc-green-dark); }
 </style>

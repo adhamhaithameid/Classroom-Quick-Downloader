@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import { browser } from '$app/env';
   import { resolve } from '$app/paths';
+  import { pageLanguage } from '#lib/seo/site.ts';
   import { resolvePath } from '#lib/navigation/resolvePath.ts';
   import { afterNavigate, beforeNavigate } from '$app/navigation';
   // kit 3: pathname + error-route flag arrive as reactive data props from
@@ -12,7 +13,9 @@
   beforeNavigate(() => {
     navigating = true;
   });
-  afterNavigate(() => {
+  afterNavigate(({ to }) => {
+    // A client-side visit keeps the first page's <html>, so set the language here too.
+    if (to) document.documentElement.lang = pageLanguage(to.url.pathname);
     navigating = false;
   });
   /* Self-hosted variable font (bead ts09): no render-blocking Google Fonts
@@ -1530,7 +1533,7 @@
   .l2-nav-link:hover,
   .l2-nav-link.open,
   .l2-nav-github:hover {
-    color: var(--gc-green);
+    color: var(--gc-green-dark);
   }
 
   .l2-nav-link:hover .l2-nav-caret,
@@ -1539,7 +1542,7 @@
   }
 
   .l2-nav-link.active {
-    color: var(--gc-green);
+    color: var(--gc-green-dark);
     font-weight: 700;
   }
 
@@ -1708,7 +1711,7 @@
     display: grid;
     place-items: center;
     border-radius: 10px;
-    color: var(--gc-green);
+    color: var(--gc-green-dark);
     background: var(--gc-green-bg);
     border: 1px solid rgba(26, 139, 85, 0.12);
     transition:
@@ -1747,7 +1750,7 @@
   }
 
   .l2-nav-menu-desc {
-    font-size: 11.5px;
+    font-size: 12px;
     color: var(--text-secondary);
     line-height: 1.45;
   }
@@ -1824,7 +1827,7 @@
   }
 
   .l2-nav-menu-featured-desc {
-    font-size: 11.5px;
+    font-size: 12px;
     color: rgba(255, 255, 255, 0.88);
     line-height: 1.5;
   }
@@ -1984,7 +1987,7 @@
   }
 
   .l2-gh-repo:hover {
-    color: var(--gc-green);
+    color: var(--gc-green-dark);
   }
 
   .l2-gh-mark {
@@ -2019,7 +2022,7 @@
 
   .l2-gh-desc {
     margin: 0;
-    font-size: 11.5px;
+    font-size: 12px;
     line-height: 1.55;
     color: var(--text-secondary);
   }
@@ -2038,7 +2041,7 @@
     border-radius: 999px;
     border: 1px solid rgba(226, 232, 240, 0.8);
     background: rgba(248, 250, 251, 0.9);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     color: var(--text-secondary);
     font-variant-numeric: tabular-nums;
@@ -2055,7 +2058,7 @@
   }
 
   .l2-gh-version {
-    color: var(--gc-green);
+    color: var(--gc-green-dark);
     border-color: rgba(26, 139, 85, 0.25);
     background: var(--gc-green-bg);
   }
@@ -2263,7 +2266,7 @@
 
   .l2-nav-menu-btn:hover {
     border-color: var(--border-hover);
-    color: var(--gc-green);
+    color: var(--gc-green-dark);
   }
 
   .l2-nav-menu-btn svg {
@@ -2288,7 +2291,7 @@
   .l2-nav-mobile-title {
     margin: 0 0 4px;
     padding: 0 10px;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -2310,7 +2313,7 @@
   }
 
   .l2-nav-mobile-link.active {
-    color: var(--gc-green);
+    color: var(--gc-green-dark);
     background: var(--gc-green-bg);
   }
 
@@ -2462,7 +2465,7 @@
   .l2-nav-cta {
     position: relative;
     overflow: hidden;
-    background: var(--gc-green);
+    background: var(--gc-green-dark);
     color: #fff;
     font-size: 13px;
     font-weight: 600;
@@ -2789,5 +2792,10 @@
       transition: none !important;
       animation: none !important;
     }
+  }
+
+  /* Tap targets: 44 px on phones and touch screens. */
+  @media (max-width: 760px), (pointer: coarse) {
+    .l2-nav-brand { min-height: 44px; min-width: 44px; }
   }
 </style>

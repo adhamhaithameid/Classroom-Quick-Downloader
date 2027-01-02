@@ -243,7 +243,7 @@
   .ml-skeleton-icon {
     position: relative;
     z-index: 1;
-    color: #94a3b8;
+    color: #64748b;
     opacity: 0.5;
     animation: mlPulse 2s ease-in-out infinite;
   }
@@ -263,7 +263,7 @@
   }
 
   .ml-error-icon {
-    color: #94a3b8;
+    color: #64748b;
     margin-bottom: 4px;
   }
 
@@ -279,7 +279,7 @@
     margin: 0;
     font-family: var(--font-ui, 'Avenir Next'), sans-serif;
     font-size: 12px;
-    color: #94a3b8;
+    color: #64748b;
     font-weight: 500;
   }
 
@@ -293,7 +293,7 @@
     font-size: 13px;
     font-weight: 600;
     color: #fff;
-    background: var(--green, #1a8b55);
+    background: var(--gc-green-dark);
     border: none;
     border-radius: 10px;
     cursor: pointer;
@@ -302,7 +302,7 @@
   }
 
   .ml-retry-btn:hover {
-    background: var(--green-light, #22c55e);
+    background: #0f6636;
     transform: translateY(-1px);
     box-shadow: 0 4px 16px rgba(26, 139, 85, 0.3);
   }

@@ -244,7 +244,7 @@
   }
 
   .map-tooltip span {
-    font-size: 11px;
+    font-size: 12px;
     color: rgba(230, 255, 242, 0.9);
     font-weight: 600;
   }
@@ -265,7 +265,7 @@
   .legend-labels {
     display: flex;
     justify-content: space-between;
-    font-size: 11px;
+    font-size: 12px;
     color: var(--muted);
   }
 

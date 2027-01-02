@@ -187,7 +187,7 @@
   }
 
   .watch-page li::marker {
-    color: var(--gc-green);
+    color: var(--gc-green-dark);
     font-weight: 700;
   }
 
@@ -249,7 +249,7 @@
   }
 
   .watch-links a:hover {
-    color: var(--gc-green);
+    color: var(--gc-green-dark);
   }
 
   @media (prefers-reduced-motion: reduce) {

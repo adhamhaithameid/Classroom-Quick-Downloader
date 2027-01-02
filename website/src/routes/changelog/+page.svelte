@@ -1,4 +1,6 @@
 <script lang="ts">
+  import ArrowRight from '@lucide/svelte/icons/arrow-right';
+  import Hourglass from '@lucide/svelte/icons/hourglass';
   import LineIcon from '#lib/components/LineIcon.svelte';
   import { onMount, afterUpdate } from 'svelte';
   import { STORE_LINKS } from '#lib/config.ts';
@@ -237,7 +239,7 @@
   </div>
 
   <!-- Hero -->
-  <section class="cl-hero">
+  <section class="cl-hero section-frost">
     <div class="cl-wrap">
       <span class="cl-label">RELEASE HISTORY</span>
       <h1 class="cl-mega">Change<span class="hl-em">log.</span></h1>
@@ -245,7 +247,7 @@
 
       <div class="cl-hero-actions">
         <a class="cl-action-pill glass-panel glass-hover" href={STORE_LINKS.github + '/blob/main/user-friendly-changelog.md'} target="_blank" rel="noopener noreferrer" on:click={() => trackWebsiteEvent({ eventType: 'content', action: 'guide_cta_click', placement: 'changelog_github' })}>
-          Open changelog on GitHub →
+          Open changelog on GitHub <ArrowRight size="1em" aria-hidden="true" />
         </a>
       </div>
     </div>
@@ -257,7 +259,7 @@
       {#if state === 'loading'}
         <div class="cl-state-card glass-panel cl-reveal">
           <div class="cl-state-inner">
-            <span class="cl-state-icon">⏳</span>
+            <span class="cl-state-icon"><Hourglass size="1em" aria-hidden="true" /></span>
             <p>Loading changelog from the servers…</p>
           </div>
         </div>
@@ -373,7 +375,7 @@
     --green-border: rgba(26, 139, 85, 0.12);
     --text: #1a1a2e;
     --text-secondary: #64748b;
-    --muted: #94a3b8;
+    --muted: #64748b;
     --border-subtle: rgba(226, 232, 240, 0.35);
     --radius: 16px;
     --radius-sm: 12px;
@@ -417,7 +419,7 @@
 
   /* Landing pattern: ink headline, one word in the green gradient. */
   .cl-mega :global(.hl-em) {
-    background: linear-gradient(135deg, var(--green), var(--green-light), #10b981);
+    background: linear-gradient(135deg, var(--gc-green-dark), var(--green), var(--gc-green-dark));
     background-size: 200% 200%;
     -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
   }
@@ -428,7 +430,7 @@
   }
 
   .cl-label {
-    font-size: 12px; font-weight: 700; color: var(--green);
+    font-size: 12px; font-weight: 700; color: var(--gc-green-dark);
     letter-spacing: 0.08em; text-transform: uppercase;
     display: block; margin-bottom: 12px;
   }
@@ -448,7 +450,7 @@
     transition: color var(--mi-base) ease;
   }
   .cl-action-pill:hover {
-    color: var(--green);
+    color: var(--gc-green-dark);
   }
   .cl-action-pill:disabled { opacity: 0.6; cursor: wait; }
 
@@ -502,9 +504,9 @@
   }
 
   .cl-sidebar-label {
-    margin: 0 0 14px; font-size: 11px; font-weight: 700;
+    margin: 0 0 14px; font-size: 12px; font-weight: 700;
     text-transform: uppercase; letter-spacing: 0.1em;
-    color: var(--green);
+    color: var(--gc-green-dark);
   }
 
   .cl-sidebar-links {
@@ -521,10 +523,10 @@
   .cl-sidebar-link:hover,
   .cl-sidebar-link.active {
     background: var(--green-bg);
-    color: var(--green);
+    color: var(--gc-green-dark);
   }
   .cl-sidebar-link:hover .cl-sv,
-  .cl-sidebar-link.active .cl-sv { color: var(--green); }
+  .cl-sidebar-link.active .cl-sv { color: var(--gc-green-dark); }
   .cl-sv { font-weight: 700; font-size: 14px; color: var(--text); transition: color 0.2s ease; }
 
   /* ── Timeline ───────────────────── */
@@ -607,10 +609,10 @@
 
   .cl-latest-tag {
     display: inline-flex; align-items: center;
-    font-size: 11px; font-weight: 700;
+    font-size: 12px; font-weight: 700;
     text-transform: uppercase; letter-spacing: 0.06em;
     color: #fff;
-    background: linear-gradient(135deg, var(--green), var(--green-light));
+    background: linear-gradient(135deg, #137a47, #15803d);
     padding: 3px 10px; border-radius: 999px;
     line-height: 1.4;
   }
@@ -619,7 +621,7 @@
     margin: 14px 0 8px;
     font-size: 12px;
     font-weight: 800;
-    color: var(--green);
+    color: var(--gc-green-dark);
     letter-spacing: 0.06em;
     text-transform: uppercase;
   }
@@ -731,4 +733,13 @@
       transition: none;
     }
   }
+
+  /* Tap targets: 44 px on phones and touch screens. */
+  @media (max-width: 760px), (pointer: coarse) {
+    .cl-action-pill { min-height: 44px; }
+    .cl-sidebar-link { min-height: 44px; justify-content: center; }
+  }
+
+  /* 4.5:1 for small text. */
+  .cl-label { color: var(--gc-green-dark); }
 </style>

@@ -182,7 +182,7 @@
 
   .btn {
     display: inline-block;
-    background: var(--gc-green);
+    background: var(--gc-green-dark);
     color: #ffffff;
     font-weight: 600;
     padding: 12px 24px;
@@ -199,7 +199,7 @@
 
   .btn.ghost {
     background: transparent;
-    color: var(--gc-green);
+    color: var(--gc-green-dark);
   }
 
   .btn.ghost:hover {
@@ -299,7 +299,7 @@
   }
 
   .copied {
-    color: var(--gc-green);
+    color: var(--gc-green-dark);
     font-weight: 600;
   }
 

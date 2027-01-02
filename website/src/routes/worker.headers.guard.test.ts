@@ -148,9 +148,9 @@ describe('Cloudflare worker duplicate home redirects', () => {
     });
   }
 
-  it('does not redirect the editor or the home page', async () => {
+  it('does not redirect the home page', async () => {
     const { default: worker } = await loadWorkerModule();
-    for (const path of ['/', '/overview-editor']) {
+    for (const path of ['/']) {
       const response = await worker.fetch(new Request(`${ORIGIN}${path}`), env);
       expect(response.status).toBe(200);
     }

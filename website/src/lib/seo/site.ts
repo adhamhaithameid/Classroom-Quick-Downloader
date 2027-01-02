@@ -8,6 +8,13 @@ export const SITE_NAME = 'Classroom Quick Downloader' as const;
 export const DEFAULT_LANGUAGE = 'en' as const;
 export const SITE_LOCALE = 'en_US' as const;
 
+/** `<html lang>` for a path: the Spanish and Italian guides, English elsewhere. */
+export function pageLanguage(pathname: string): 'en' | 'es' | 'it' {
+  if (pathname.includes('/descargar-')) return 'es';
+  if (pathname.includes('/scaricare-')) return 'it';
+  return 'en';
+}
+
 export const SOCIAL_IMAGE = {
   path: '/images/cqd-social-card.png',
   alt: 'Classroom Quick Downloader helping students bulk download Google Classroom files',

@@ -233,7 +233,7 @@
   }
 
   .site-map-card a:hover {
-    color: var(--gc-green);
+    color: var(--gc-green-dark);
     background-size: 100% 1.5px;
   }
 
@@ -244,7 +244,7 @@
   }
 
   .site-map-card code {
-    font-size: 0.72rem;
+    font-size: 12px;
     color: var(--text-secondary);
     word-break: break-word;
   }
@@ -254,5 +254,10 @@
       background: #fcfefd;
       border-color: rgba(226, 232, 240, 0.9);
     }
+  }
+
+  /* Tap targets: 44 px on phones and touch screens. */
+  @media (max-width: 760px), (pointer: coarse) {
+    .site-map-card a { display: flex; align-items: center; min-height: 44px; }
   }
 </style>
