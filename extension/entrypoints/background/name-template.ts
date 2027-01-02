@@ -30,8 +30,13 @@ let ready: Promise<unknown> = Promise.resolve();
 export function startNameTemplateWatcher(): void {
   if (watcherStarted) return;
   watcherStarted = true;
-  ready = loadSettings().then((settings) => (cached = settings)).catch(() => undefined);
-  watchSettings((changed) => (cached = { ...cached, ...changed }));
+  // A change can come while the first read is on its way: it is newer than the answer.
+  let newer: Partial<Settings> = {};
+  watchSettings((changed) => {
+    newer = { ...newer, ...changed };
+    cached = { ...cached, ...changed };
+  });
+  ready = loadSettings().then((settings) => (cached = { ...settings, ...newer })).catch(() => undefined);
 }
 
 /** A message can wake a stopped worker. Wait for this before `cachedSettings`, or they are the default ones. */
