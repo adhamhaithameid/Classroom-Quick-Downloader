@@ -7,6 +7,7 @@
  * The card is found by its place: the narrow column beside the posts. A phone
  * has no such column, so the button stands above the posts there.
  */
+import { classNameIn } from '../../../detect/structure/class-name';
 import { GOOGLE_POST_ATTR } from '../../../detect/structure/post-root';
 import { createDownloadButton, isCancelArmed } from '../../../ui/download-button/button';
 import { isPageDark } from '../../../ui/theme';
@@ -77,15 +78,10 @@ function show(): void {
   if (button) showRun(button, runFor(button.dataset.cqdClass!));
 }
 
-/**
- * The link to the class in the top bar holds its name and its section. The title
- * of the browser tab is the second choice: on Classwork it says "Classwork for".
- */
+/** The title of the browser tab is the second choice. */
 export function titleOfClass({ id }: ClassPath): string {
-  for (const link of document.querySelectorAll(`nav a[href$="/c/${CSS.escape(id)}"]`)) {
-    const words = [...link.querySelectorAll('span')].filter((el) => el.childElementCount === 0).map((el) => el.textContent.trim()).filter(Boolean);
-    if (words.length > 0) return words.join(' ');
-  }
+  const name = classNameIn(document, id);
+  if (name) return name;
   const cut = document.title.lastIndexOf(' - ');
   return cut > 0 ? document.title.slice(0, cut).trim() : '';
 }

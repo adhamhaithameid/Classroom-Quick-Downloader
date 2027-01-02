@@ -91,3 +91,19 @@ describe('extractCourseTitle (0h4d.3.1)', () => {
   });
 });
 
+describe('extractCourseTitle: the class link in the top bar', () => {
+  const page = (path: string, title: string, link = '<nav><a href="/u/0/c/77"><span>Math 101</span></a></nav>'): Document => {
+    document.body.innerHTML = link;
+    return { title, location: { pathname: path }, querySelectorAll: (css: string) => document.querySelectorAll(css) } as unknown as Document;
+  };
+
+  it('gives one folder on each page of a class', () => {
+    expect(extractCourseTitle(page('/u/0/c/77', 'Math 101 - Classroom'))).toBe('Math 101');
+    expect(extractCourseTitle(page('/u/0/w/77/t/all', 'Classwork for Math 101 - Classroom'))).toBe('Math 101');
+    expect(extractCourseTitle(page('/u/0/c/77/a/5/details', 'Homework 3 - Classroom'))).toBe('Math 101');
+  });
+
+  it('uses the tab title when there is no link of this class', () => {
+    expect(extractCourseTitle(page('/u/0/c/88', 'Physics - Classroom'))).toBe('Physics');
+  });
+});

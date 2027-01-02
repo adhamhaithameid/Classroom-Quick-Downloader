@@ -14,6 +14,7 @@ import {
   fileNameExtension,
   deriveFileNameFromUrl,
 } from '../../src/core/name/sanitize';
+import { classNameIn } from '../../src/detect/structure/class-name';
 
 /** Back-compat alias — the canonical pipeline is core/name/sanitize. */
 export const cleanAttachmentName = sanitizeFileName;
@@ -22,15 +23,17 @@ export const cleanAttachmentName = sanitizeFileName;
  * Extract file metadata from container element.
  */
 /**
- * 0h3.1 course-folder support: the Classroom page title carries the course
+ * 0h3.1 course-folder support: the link of the class has its name. Without the
+ * link, the Classroom page title carries the course
  * name ("<Course> - Home" shape). Split on the LAST " - " separator and keep
  * the first part; anything unexpected (no separator, service pages) degrades
  * to "" so the {course} template token collapses and the flat name survives.
- * Selector-free on purpose — Classroom DOM classes churn; the title shape
- * has been stable for years.
  */
 export function extractCourseTitle(doc: Document = document): string {
   try {
+    const id = /\/[cw]\/([\w-]+)/.exec(doc.location?.pathname ?? '')?.[1];
+    const name = id ? classNameIn(doc, id) : '';
+    if (name) return name;
     const raw = (doc.title || '').trim();
     if (!raw) return '';
     const cut = raw.lastIndexOf(' - ');
