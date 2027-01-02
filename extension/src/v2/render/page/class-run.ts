@@ -13,7 +13,7 @@ import { postIdOf, GOOGLE_POST_ATTR } from '../../../detect/structure/post-root'
 import { askRuntime } from '../../../shared/ask-runtime';
 import { setDownloadButtonState } from '../../../ui/download-button/button';
 import { loadSettings } from '../../../ui/settings/store';
-import { pageWords } from '../../../ui/words';
+import { pageWords } from '../../../ui/page-words';
 import { filesLabel, uiText } from '../ui-text';
 import { classOf, classworkUrl, forgetClass, holdClassData, keepPosts, knownPosts, streamUrl, type ClassPath } from './class-data';
 import { filesIn, OWN_ROW, readClasswork, readStream, topicElement, type ReadPost, type StreamRead } from './class-reader';

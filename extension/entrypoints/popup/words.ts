@@ -3,7 +3,8 @@
  * POPUP WORDS: every text of the popup, in the language of the user's Classroom
  * (docs/TWO_LANGUAGE_SIGNALS.md). The files are in src/ui/words.ts.
  */
-import { ENGLISH, fill, findWords, type Word, type Words } from '../../src/ui/words';
+import { fill } from '../../src/ui/page-words';
+import { ENGLISH, findWords, type Word, type Words } from '../../src/ui/words';
 
 export type { Word };
 

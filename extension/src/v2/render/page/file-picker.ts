@@ -9,7 +9,7 @@ import { reportProblem } from '../../../problems/report-problem';
 import { getDownloadButtonState } from '../../../ui/download-button/button';
 import { IMAGES, kindOf, OTHER } from '../../../ui/file-types';
 import { isPageDark } from '../../../ui/theme';
-import { fill, pageWords, type PageWords } from '../../../ui/words';
+import { fill, pageWords, type PageWords } from '../../../ui/page-words';
 import { ensureCopyrightReminderAcknowledged } from '../copyright-reminder';
 import { filesLabel, uiText, pageButtonLabel } from '../ui-text';
 import type { ReadPost } from './class-reader';

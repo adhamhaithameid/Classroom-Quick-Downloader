@@ -1,12 +1,13 @@
 /**
  * The To-do page (/a/not-turned-in, /a/missing, /a/turned-in), on cleaned copies
- * of the real page in English and Arabic. The click is in
- * tests/e2e/page-features.spec.ts: it needs a real browser.
+ * of the real page in English and Arabic. The click in a real browser is in
+ * tests/e2e/page-features.spec.ts.
  */
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest';
 import { setDownloadButtonState } from '../src/ui/download-button/button';
+import * as runner from '../src/v2/render/download-all-controller';
 import * as reader from '../src/v2/render/page/class-reader';
 import { installPageFeatures } from '../src/v2/render/page';
 import { readWeekday } from '../src/v2/render/page/due-date';
@@ -226,5 +227,77 @@ describe('a weekday without a date', () => {
     const made = vi.spyOn(Intl, 'DateTimeFormat');
     for (let i = 0; i < 20; i += 1) readWeekday('Tuesday, 11:59 PM', NOW, 'en-GB');
     expect(made).not.toHaveBeenCalled();
+  });
+});
+
+describe('a click on the button of a row', () => {
+  /** jsdom can not make a click of a person, so the test calls what listens. */
+  const handlers = new Map<EventTarget, (event: unknown) => void>();
+  const click = async (at: number, isTrusted = true): Promise<{ preventDefault: ReturnType<typeof vi.fn> }> => {
+    const button = buttons()[at]!;
+    const event = { isTrusted, currentTarget: button, preventDefault: vi.fn(), stopPropagation: vi.fn() };
+    handlers.get(button)!(event);
+    await vi.advanceTimersByTimeAsync(0);
+    return event;
+  };
+  const stateOf = (at: number): string | undefined => buttons()[at]!.dataset.state;
+  const idOf = (at: number): string => rows()[at]!.querySelector('[data-stream-item-id]')!.getAttribute('data-stream-item-id')!;
+  const post = (at: number, files: number): reader.ReadPost => ({
+    id: idOf(at),
+    title: 'Example',
+    files: Array.from({ length: files }, (_, n) => ({ id: `file-${n}`, url: `https://drive.google.com/file/d/file-${n}/view`, name: `${n}.pdf` })),
+  }) as reader.ReadPost;
+  let read: MockInstance<typeof reader.readClasswork>;
+  let run: MockInstance<typeof runner.handleDownloadAllClickV2>;
+
+  beforeEach(async () => {
+    handlers.clear();
+    const listen = EventTarget.prototype.addEventListener;
+    vi.spyOn(HTMLButtonElement.prototype, 'addEventListener').mockImplementation(function (this: HTMLButtonElement, type: string, handler: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions) {
+      if (type === 'click' && !handlers.has(this)) handlers.set(this, handler as never);
+      listen.call(this, type, handler, options);
+    });
+    read = vi.spyOn(reader, 'readClasswork');
+    run = vi.spyOn(runner, 'handleDownloadAllClickV2').mockImplementation(() => undefined as never);
+    show('missing');
+    await install();
+    read.mockClear();
+  });
+
+  it('reads nothing for a click that a script made, and never opens the post', async () => {
+    const event = await click(0, false);
+    expect(read).not.toHaveBeenCalled();
+    expect(event.preventDefault).toHaveBeenCalled();
+  });
+
+  it('gives the files of the post to the runner', async () => {
+    read.mockResolvedValue({ posts: [post(0, 2)], unread: [] } as never);
+    await click(0);
+    expect(run).toHaveBeenCalledExactlyOnceWith(idOf(0), buttons()[0]);
+  });
+
+  it('says "0 files" without an error, then is ready again', async () => {
+    read.mockResolvedValue({ posts: [post(1, 0)], unread: [] } as never);
+    await click(1);
+    expect(stateOf(1)).toBe('idle');
+    expect(buttons()[1]!.textContent).toContain('0 files');
+    expect(run).not.toHaveBeenCalled();
+  });
+
+  it('shows an error when the post can not be read', async () => {
+    read.mockResolvedValue({ posts: [], unread: [] } as never);
+    await click(2);
+    expect(stateOf(2)).toBe('error');
+  });
+
+  it('reads two posts at a time; the next one waits, and a second click cancels it', async () => {
+    read.mockImplementation(() => new Promise(() => undefined));
+    for (const at of [3, 4, 5]) await click(at);
+    expect(read).toHaveBeenCalledTimes(2);
+    expect(stateOf(5)).toBe('loading');
+    await vi.advanceTimersByTimeAsync(2000);
+    await click(5);
+    expect(stateOf(5)).toBe('cancelled');
+    expect(run).not.toHaveBeenCalled();
   });
 });

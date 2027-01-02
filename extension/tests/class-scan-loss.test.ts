@@ -184,7 +184,7 @@ describe('"View more" of Classwork', () => {
       const doc = document.implementation.createHTMLDocument();
       Object.defineProperty(frame, 'contentDocument', { value: doc });
       doc.body.innerHTML = `<ol>${row('a')}</ol><button>View more</button>`;
-      const listen = (li: Element): void => li.querySelector('[role="button"]')!.addEventListener('click', () => li.insertAdjacentHTML('beforeend', `<div>Posted ${link(`file-${li.getAttribute('data-stream-item-id')}`)}</div>`));
+      const listen = (li: Element): void => li.querySelector('[role="button"]')!.addEventListener('click', () => li.insertAdjacentHTML('beforeend', `<div>Posted ${link(`file-${encodeURIComponent(li.getAttribute('data-stream-item-id') ?? '')}`)}</div>`));
       listen(doc.querySelector('li')!);
       doc.querySelector('button')!.addEventListener('click', (event) => {
         if (answer === null) return;

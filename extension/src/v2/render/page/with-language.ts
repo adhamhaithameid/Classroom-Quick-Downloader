@@ -2,7 +2,7 @@
 /** Another language in the settings: every button on the page is made again with its words. */
 import { reportProblem } from '../../../problems/report-problem';
 import { loadSettings, watchSettings } from '../../../ui/settings/store';
-import { forgetPageWords } from '../../../ui/words';
+import { forgetPageWords } from '../../../ui/page-words';
 import { installPageFeatures } from './index';
 
 export interface Engine {

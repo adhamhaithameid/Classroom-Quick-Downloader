@@ -64,7 +64,7 @@ export default function App() {
   const { data: changelog, newClasses, markSeen } = useChangelog(version);
   const isDeviceDark = useDeviceIsDark();
   const [missing, allow] = useAccess();
-  const isBlocked = missing.some((origin) => origin.includes('classroom.google.com'));
+  const isBlocked = missing.some((origin) => origin.split('/')[2] === 'classroom.google.com');
   /** The page that was open while access was off has no buttons until a reload. */
   const [wasBlocked, setWasBlocked] = useState(false);
   if (isBlocked && !wasBlocked) setWasBlocked(true);

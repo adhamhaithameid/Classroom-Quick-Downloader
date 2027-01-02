@@ -8,7 +8,7 @@
  */
 import type { FileMark } from '../../../contracts/zip';
 import { isPageDark } from '../../../ui/theme';
-import { pageWords, type PageWords } from '../../../ui/words';
+import { pageWords, type PageWords } from '../../../ui/page-words';
 import { filesLabel, uiText } from '../ui-text';
 import { classOf } from './class-data';
 import { allRuns, cancelRun, dismissRun, isEnded, onRunChange, scanAgain, wordsOf, type Run, type RunStep } from './class-run';

@@ -10,7 +10,8 @@
  */
 
 import { resolveTarget } from '../../src/core/acquire/resolve-target';
-import { findWords, PAGE_WORDS, pickPageWords } from '../../src/ui/words';
+import { PAGE_WORDS, pickPageWords } from '../../src/ui/page-words';
+import { findWords } from '../../src/ui/words';
 import {
   pendingByRequestId,
   pendingByUrl,

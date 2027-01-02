@@ -5,7 +5,8 @@ import type { ReadPost } from '../src/v2/render/page/class-reader';
 import * as run from '../src/v2/render/page/class-run';
 import { chosenPosts, closePicker, holdToChoose, itemsOf, kindOfFile, withChevron } from '../src/v2/render/page/file-picker';
 import { createDownloadButton, setDownloadButtonState } from '../src/ui/download-button/button';
-import { PAGE_WORDS, pageWords, pickPageWords, ENGLISH } from '../src/ui/words';
+import { PAGE_WORDS, pageWords, pickPageWords } from '../src/ui/page-words';
+import { ENGLISH } from '../src/ui/words';
 
 const file = (name: string, id = name): ReadPost['files'][number] => ({ id, name, url: `https://drive.google.com/file/d/${id}/view` });
 const post = (id: string, topic: string | undefined, ...names: string[]): ReadPost => ({ id, title: `Post ${id}`, state: null, files: names.map((name) => file(name)), topic });

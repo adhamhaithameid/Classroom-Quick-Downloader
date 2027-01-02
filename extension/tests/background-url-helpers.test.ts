@@ -116,6 +116,11 @@ describe('background url helpers', () => {
 });
 
 describe('composeSuggestedFilename (survey #821)', () => {
+  it('has a fixed name when nothing gives one', () => {
+    expect(composeSuggestedFilename({ knownExt: 'pdf' })).toBe('classroom_download.pdf');
+    expect(composeSuggestedFilename({ name: ' ', fallbackName: ' ' })).toBe('classroom_download');
+  });
+
   it('keeps a name that already carries an extension', () => {
     expect(
       composeSuggestedFilename({
