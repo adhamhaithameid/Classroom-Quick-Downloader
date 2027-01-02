@@ -9,6 +9,8 @@
  * surfaces (copyright-reminder.ts). role="status" announces it politely.
  */
 
+import { lineIcon } from '../../ui/download-button/icons';
+
 export const CONTEXT_LOST_NOTICE_ID = 'cqd-context-lost-notice';
 export const CONTEXT_LOST_MESSAGE =
   'Classroom Quick Downloader was updated. Reload this tab to keep downloading.';
@@ -41,6 +43,7 @@ export function showContextLostNotice(deps: ContextLostNoticeDeps = {}): HTMLEle
     'border-radius:12px',
     'background:#202124',
     'color:#fff',
+    'border:1px solid #8e918f', // the edge, also on a dark page
     'font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif',
     'box-shadow:0 4px 16px rgba(0,0,0,.25)',
   ].join(';');
@@ -66,9 +69,9 @@ export function showContextLostNotice(deps: ContextLostNoticeDeps = {}): HTMLEle
 
   const close = doc.createElement('button');
   close.type = 'button';
-  close.textContent = '×';
+  close.innerHTML = lineIcon('x', 16);
   close.setAttribute('aria-label', 'Dismiss');
-  close.style.cssText = `${buttonStyle};background:transparent;color:#fff;padding:6px 8px`;
+  close.style.cssText = `${buttonStyle};background:transparent;color:#fff;display:flex;padding:6px 8px`;
   close.addEventListener('click', () => notice.remove());
 
   notice.append(text, reload, close);

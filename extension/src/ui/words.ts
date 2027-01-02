@@ -38,7 +38,7 @@ export async function findWords(tags: readonly string[]): Promise<{ words: Words
 export const fill = (text: string, values: Record<string, string | number> = {}): string => text.replace(/\{(\w+)\}/g, (hole, name: string) => String(values[name] ?? hole));
 
 /** The words that a Classroom page can ask for. */
-const ON_PAGE = ['chooseFiles', 'images', 'other', 'filesOf', 'grades', 'post', 'topic', 'grade'] as const satisfies readonly Word[];
+const ON_PAGE = ['chooseFiles', 'images', 'other', 'filesOf', 'grades', 'post', 'topic', 'grade', 'notAllRead', 'scanAgain'] as const satisfies readonly Word[];
 export type PageWord = (typeof ON_PAGE)[number];
 export type PageWords = Record<PageWord, string>;
 

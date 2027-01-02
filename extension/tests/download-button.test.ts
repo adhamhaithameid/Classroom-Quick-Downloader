@@ -67,10 +67,27 @@ describe('one button for every engine', () => {
 
   it('keeps the look of v1.5.5 that the owner chose', () => {
     // Blue circle of 40 px, 120 ms, orange to cancel, green, red. No later look.
-    for (const part of ['#005DD7', '#EC6300', '#00A82D', '#FF4036', '40px', '120ms cubic-bezier(0.2, 0, 0, 1)', 'cqd-spin 0.65s']) {
+    // The shades changed in 2027-01 (owner: readable in light and dark).
+    for (const part of ['#005DD7', '#B34700', '#007A2E', '#CF2A1E', '40px', '120ms cubic-bezier(0.2, 0, 0, 1)', 'cqd-spin 0.65s']) {
       expect(BUTTON_SHEET).toContain(part);
     }
     expect(BUTTON_SHEET).not.toMatch(/water|slosh|wave|crest|#FFD93D/i);
+  });
+
+  it('has words that can be read on every state color, and an edge on the page', () => {
+    const value = (block: string, name: string): string => new RegExp(`--cqd-${name}: (#[0-9A-Fa-f]{6})`).exec(block)![1]!;
+    const lum = (color: string): number => [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16) / 255)
+      .map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+      .reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i]!, 0);
+    const ratio = (a: string, b: string): number => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
+    const light = /\n\.cqd-btn \{([\s\S]*?)\}/.exec(BUTTON_SHEET)![1]!;
+    const dark = /\n\.cqd-btn\.cqd-theme-dark \{([\s\S]*?)\}/.exec(BUTTON_SHEET)![1]!;
+    for (const [block, pages] of [[light, ['#ffffff', '#f0f4f9']], [dark, ['#131314', '#1e1f20', '#282a2c']]] as const) {
+      for (const name of ['blue', 'green', 'red', 'orange']) {
+        expect(ratio(value(block, 'ink'), value(block, name)), name).toBeGreaterThanOrEqual(4.5);
+        for (const page of pages) expect(ratio(value(block, name), page), `${name} on ${page}`).toBeGreaterThanOrEqual(3);
+      }
+    }
   });
 
   it('honours less motion from the system and from the popup', () => {

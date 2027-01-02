@@ -27,7 +27,7 @@ export interface ReadPost {
 
 /** Google marks each topic of Classwork, on every page and in every language. Its menu has the mark too, so ask for the region. */
 export const TOPIC_ATTR = 'data-topic-id';
-const topicElement = (doc: Document, topic: string): Element | null => doc.querySelector(`[role="region"][${TOPIC_ATTR}="${CSS.escape(topic)}"]`);
+export const topicElement = (doc: Document, topic: string): Element | null => doc.querySelector(`[role="region"][${TOPIC_ATTR}="${CSS.escape(topic)}"]`);
 
 /** The name of a topic is the first text of its header that is not a control. */
 export function topicNameOf(header: Element): string {
@@ -44,8 +44,8 @@ const ROW = `li[${GOOGLE_POST_ATTR}]`;
 export const OWN_ROW = '[data-expandable-row-id]';
 const POST = `[${GOOGLE_POST_ATTR}]`;
 const LOAD_MS = 25_000;
-/** A full page that shows no post and no spinner for this long has none. */
-const EMPTY_MS = 2000;
+/** A full page that shows no post and no spinner for this long has none. A slow first answer takes seconds. */
+const EMPTY_MS = 6000;
 const POLL_MS = 80;
 /** Rows that wait for Google at the same time. */
 const ROWS_AT_ONCE = 60;
@@ -53,7 +53,7 @@ const ROWS_AT_ONCE = 60;
 const SLICE_MS = 10;
 /** No new row for this long: the list is complete. */
 const LIST_QUIET_MS = 300;
-/** "View more" gives its rows in this time. */
+/** "View more" gives its rows in this time, when Google has answered. */
 const MORE_ROWS_MS = 4000;
 /** Files of a row come all together. */
 const FILES_QUIET_MS = 200;
@@ -63,19 +63,44 @@ const CALM_MS = 800;
 const ROW_LIMIT_MS = 12_000;
 /** A row that is still empty after this did not hear the click. */
 const EMPTY_ROW_MS = 2500;
-/** The Stream shows a spinner while it loads more posts. */
-const STREAM_END_MS = 600;
-const STREAM_LIMIT_MS = 10_000;
+/** The Stream ends after this many looks without a new post. One can be wrong: posts can come after the spinner. */
+const END_LOOKS = 3;
+/** Quiet after the last news. With a spinner that this scan knows, a scroll that shows none needs less (CALM_MS). */
+const LOOK_QUIET_MS = 1500;
+/** No news for this long, also with a spinner: stop, and say that the list is not complete. */
+const STALL_MS = 60_000;
 
 const wait = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
-/** Wait until `ready`, or until the time is over. */
-async function until(ready: () => boolean, ms: number, signal: AbortSignal): Promise<boolean> {
-  for (const end = Date.now() + ms; Date.now() < end; await wait(POLL_MS)) {
-    if (signal.aborted) throw new DOMException('cancelled', 'AbortError');
-    if (ready()) return true;
+/** A tab behind gets no scroll events and draws nothing, so time stands still there. */
+let hiddenSince = 0;
+let lost = 0;
+function lookAtTab(): void {
+  if (document.hidden) hiddenSince ||= Date.now();
+  else if (hiddenSince) {
+    lost += Date.now() - hiddenSince;
+    hiddenSince = 0;
   }
-  return ready();
+}
+document.addEventListener('visibilitychange', lookAtTab);
+/** The time that passed with the tab in front. */
+function now(): number {
+  lookAtTab();
+  return (hiddenSince || Date.now()) - lost;
+}
+
+const check = (signal: AbortSignal): void => {
+  if (signal.aborted) throw new DOMException('cancelled', 'AbortError');
+};
+
+/** Wait until `ready`, or until the time is over. It waits as long as the tab is behind. */
+async function until(ready: () => boolean, ms: number, signal: AbortSignal): Promise<boolean> {
+  for (const end = now() + ms; ; await wait(POLL_MS)) {
+    check(signal);
+    if (document.hidden) continue;
+    if (ready()) return true;
+    if (now() >= end) return false;
+  }
 }
 
 /** Google shows a spinner. The page always holds some that are hidden. */
@@ -85,19 +110,22 @@ const isLoading = (doc: Document): boolean => [...doc.querySelectorAll<HTMLEleme
  * When the last answer of Google came, and how long to wait for one more: an
  * answer can start the next question, and a slow connection needs more time.
  */
-function answers(doc: Document): { last: number; patience: number; isBroken: boolean } {
+function answers(doc: Document): { last: number; patience: number; isBroken: boolean; isLastBroken: boolean } {
   const clock = doc.defaultView?.performance;
   let last = 0;
   let slowest = 0;
   let isBroken = false;
+  let isLastBroken = false;
   for (const { responseEnd, duration, initiatorType, responseStatus, name } of (clock?.getEntriesByType?.('resource') ?? []) as PerformanceResourceTiming[]) {
     if (initiatorType !== 'xmlhttprequest' && initiatorType !== 'fetch') continue;
+    const failed = (responseStatus === 0 || responseStatus >= 500) && name.startsWith(location.origin);
+    if (responseEnd >= last) isLastBroken = failed;
     last = Math.max(last, responseEnd);
     slowest = Math.max(slowest, duration);
     // Classroom itself did not answer. (Old browsers do not say it: undefined.)
-    if ((responseStatus === 0 || responseStatus >= 500) && name.startsWith(location.origin)) isBroken = true;
+    if (failed) isBroken = true;
   }
-  return { last: last && clock!.timeOrigin + last, patience: Math.max(CALM_MS, Math.min(slowest * 1.5, ROW_LIMIT_MS / 2)), isBroken };
+  return { isLastBroken, last: last && clock!.timeOrigin + last - lost, patience: Math.max(CALM_MS, Math.min(slowest * 1.5, ROW_LIMIT_MS / 2)), isBroken };
 }
 
 /**
@@ -117,23 +145,29 @@ async function withFrame<T>(url: string, ready: string, signal: AbortSignal, emp
   const keepFocus = focusKeeper(frame);
   try {
     let size = 0;
-    let since = Date.now();
+    let since = now();
+    let isBroken = false;
     const found = await until(
       () => {
         const doc = frame.contentDocument;
         if (keepFocus.watch(doc)) doc?.defaultView?.performance.setResourceTimingBufferSize?.(10_000);
         if (doc?.querySelector(ready)) return true;
-        const now = doc?.body?.querySelectorAll('*').length ?? 0;
-        if (now !== size || (doc && isLoading(doc))) since = Date.now();
-        size = now;
-        // A full page without a post: the class has none.
-        return size > 200 && Date.now() - since > EMPTY_MS;
+        const count = doc?.body?.querySelectorAll('*').length ?? 0;
+        if (count !== size || (doc && isLoading(doc))) since = now();
+        size = count;
+        if (size <= 200 || now() - since <= EMPTY_MS) return false;
+        // A full page without a post: the class has none, but only when Google has answered.
+        const { last, patience, isBroken: failed } = answers(doc!);
+        isBroken = failed;
+        return failed || now() > last + patience;
       },
       LOAD_MS,
       signal,
     );
     if (!found) return null;
-    return frame.contentDocument?.querySelector(ready) ? await read(frame.contentDocument) : empty;
+    if (frame.contentDocument?.querySelector(ready)) return await read(frame.contentDocument);
+    // A request failed: the posts can be missing, so the next pass loads the page again.
+    return isBroken ? null : empty;
   } finally {
     keepFocus.stop();
     frame.remove();
@@ -238,11 +272,11 @@ class RowReader {
   private readonly waiting: HTMLElement[] = [];
   private readonly known = new Set<HTMLElement>();
   private readonly opened = new Map<HTMLElement, OpenRow>();
-  private changedAt = Date.now();
+  changedAt = now();
   /** Rows that gave no sure answer, because the connection broke. */
   readonly doubtful: HTMLElement[] = [];
   /** When the last new row came. */
-  listChangedAt = Date.now();
+  listChangedAt = now();
 
   constructor(
     private readonly doc: Document,
@@ -262,7 +296,7 @@ class RowReader {
     for (const row of rowsOf(this.doc, this.options)) {
       if (this.known.has(row)) continue;
       this.known.add(row);
-      this.listChangedAt = Date.now();
+      this.listChangedAt = now();
       const id = postIdOf(row)!;
       this.options.seen?.add(id);
       if (!this.options.skip?.has(id)) this.waiting.push(row);
@@ -274,8 +308,8 @@ class RowReader {
     while (this.waiting.length > 0 && this.opened.size < ROWS_AT_ONCE && performance.now() < end) {
       const row = this.waiting.shift()!;
       open(row);
-      const now = Date.now();
-      this.opened.set(row, { at: now, size: 0, changedAt: now, tries: 1, told: false });
+      const at = now();
+      this.opened.set(row, { at, size: 0, changedAt: at, tries: 1, told: false });
     }
   }
 
@@ -284,7 +318,7 @@ class RowReader {
       const size = row.querySelectorAll('*').length;
       if (size === seen.size) continue;
       seen.size = size;
-      seen.changedAt = this.changedAt = Date.now();
+      seen.changedAt = this.changedAt = now();
     }
     let calmAt: number | null = null;
     const isCalm = (): boolean => {
@@ -292,15 +326,15 @@ class RowReader {
         const { last, patience } = answers(this.doc);
         calmAt = Math.max(last, this.changedAt) + patience;
       }
-      return Date.now() >= calmAt;
+      return now() >= calmAt;
     };
     const posts: ReadPost[] = [];
     for (const [row, seen] of this.opened) {
       if (!this.isReady(row, seen, isCalm)) continue;
       this.opened.delete(row);
       const files = filesIn(row);
-      // An empty row is not a row without files. Neither is one whose files did not load.
-      if (!isFilled(row) || (files.length === 0 && answers(this.doc).isBroken)) {
+      // An empty row is not a row without files. Neither is one whose files did not load, or still load.
+      if (!isFilled(row) || (files.length === 0 && (answers(this.doc).isBroken || isStateLoading(row) || !isCalm()))) {
         this.doubtful.push(row);
         continue;
       }
@@ -312,17 +346,17 @@ class RowReader {
   }
 
   private isReady(row: HTMLElement, seen: OpenRow, isCalm: () => boolean): boolean {
-    const age = Date.now() - seen.at;
+    const age = now() - seen.at;
     if (!isFilled(row)) {
       if (age < EMPTY_ROW_MS) return false;
       if (seen.tries === 3) return true;
-      Object.assign(seen, { at: Date.now(), tries: seen.tries + 1 });
+      Object.assign(seen, { at: now(), tries: seen.tries + 1 });
       open(row);
       return false;
     }
     if (isStateLoading(row)) return age > ROW_LIMIT_MS;
     this.tellState(row, seen);
-    if (filesIn(row).length > 0) return Date.now() - seen.changedAt >= FILES_QUIET_MS;
+    if (filesIn(row).length > 0) return now() - seen.changedAt >= FILES_QUIET_MS;
     return age > ROW_LIMIT_MS || (age > NO_FILES_MS && isCalm());
   }
 
@@ -339,6 +373,8 @@ export interface ClassworkRead {
   posts: ReadPost[];
   /** Posts that Google did not show after several passes. */
   unread: Array<{ id: string; title: string }>;
+  /** False: nothing proves that these are all the rows and files. */
+  isWhole?: boolean;
 }
 
 /** Read the Classwork page: all rows, or only the ones that `options` names. */
@@ -355,11 +391,11 @@ export async function readClasswork(url: string, signal: AbortSignal, options: R
     // The page loads, and these rows still say nothing: more passes will not help.
     const isStuck = pass > 1 && read.posts.length === 0 && read.unread.length === unread.length;
     unread = read.unread;
-    if (unread.length === 0 || isStuck) return { posts, unread };
+    if (unread.length === 0 || isStuck) return { posts, unread, isWhole: read.isWhole !== false && unread.length === 0 };
   }
   // The page never loaded: that is not a class without posts.
   if (posts.length === 0 && unread.length === 0) throw new Error('Classwork did not load');
-  return { posts, unread };
+  return { posts, unread, isWhole: false };
 }
 
 function readPage(url: string, signal: AbortSignal, options: ReadOptions): Promise<ClassworkRead | null> {
@@ -368,23 +404,38 @@ function readPage(url: string, signal: AbortSignal, options: ReadOptions): Promi
     const all: ReadPost[] = [];
     /** The last click on "View more". */
     let moreAt = 0;
+    const done = (isWhole: boolean): ClassworkRead => ({ posts: all, unread: reader.doubtful.map((row) => ({ id: postIdOf(row)!, title: titleOf(row) })), isWhole });
     for (;;) {
-      if (signal.aborted) throw new DOMException('cancelled', 'AbortError');
+      check(signal);
+      if (document.hidden) {
+        await wait(POLL_MS);
+        continue;
+      }
       reader.findRows();
+      doc.scrollingElement?.scrollTo(0, doc.scrollingElement.scrollHeight);
       reader.openRows();
       const ready = reader.takeReady();
       if (ready.length > 0) {
         all.push(...ready);
         options.onPosts?.(ready);
       }
-      const quietFor = Date.now() - Math.max(reader.listChangedAt, moreAt);
-      if (quietFor > (moreAt > reader.listChangedAt ? MORE_ROWS_MS : LIST_QUIET_MS)) {
-        // The last click brought nothing: the button is not for more rows.
-        const more = moreAt > reader.listChangedAt ? [] : moreButtons(doc, options.topic);
-        for (const button of more) button.click();
-        if (more.length > 0) moreAt = Date.now();
-        else if (reader.isIdle && !isLoading(doc)) {
-          return { posts: all, unread: reader.doubtful.map((row) => ({ id: postIdOf(row)!, title: titleOf(row) })) };
+      const newsAt = Math.max(reader.listChangedAt, reader.changedAt, moreAt);
+      const isStalled = now() - newsAt > STALL_MS;
+      const isMoreDue = moreAt > reader.listChangedAt;
+      const quietFor = now() - Math.max(reader.listChangedAt, moreAt);
+      if (quietFor > (isMoreDue ? MORE_ROWS_MS : LIST_QUIET_MS)) {
+        if (isMoreDue) {
+          // The click brought no row yet. Wait for the answer of Google, not for a fixed time.
+          const { last, patience } = answers(doc);
+          const isAnswered = last >= moreAt && now() > last + patience && reader.isIdle && !isLoading(doc);
+          // With the button still there, nothing proves that there are no more rows.
+          if (isAnswered || isStalled) return done(moreButtons(doc, options.topic).length === 0);
+        } else {
+          const more = moreButtons(doc, options.topic);
+          for (const button of more) button.click();
+          if (more.length > 0) moreAt = now();
+          else if (reader.isIdle && !isLoading(doc)) return done(true);
+          else if (reader.isIdle && isStalled) return done(false);
         }
       }
       await wait(reader.isBusyOpening ? 0 : POLL_MS);
@@ -392,43 +443,68 @@ function readPage(url: string, signal: AbortSignal, options: ReadOptions): Promi
   });
 }
 
+export interface StreamRead {
+  /** Each post with its id. */
+  posts: ReadPost[];
+  /** False: nothing proves that this is the whole Stream. */
+  isWhole: boolean;
+}
+
 /** Read every post of the Stream, down to the first one of the class. */
-export async function readStream(url: string, signal: AbortSignal, onFiles: (files: KnownFile[]) => void = () => undefined): Promise<ReadPost[]> {
-  const readAll = async (doc: Document): Promise<KnownFile[]> => {
-    const count = (): number => doc.querySelectorAll(POST).length;
-    for (;;) {
-      const before = count();
-      const last = [...doc.querySelectorAll<HTMLElement>(POST)].filter((el) => el.offsetHeight > 0).at(-1);
-      last?.scrollIntoView({ block: 'end' });
-      doc.scrollingElement?.scrollTo(0, doc.scrollingElement.scrollHeight);
-      let busyAt = Date.now();
-      await until(
+export async function readStream(url: string, signal: AbortSignal, onPosts: (posts: ReadPost[]) => void = () => undefined): Promise<StreamRead> {
+  const readAll = async (doc: Document): Promise<StreamRead> => {
+    // What was seen stays, also when Google takes old posts off the page.
+    const posts = new Map<string, Map<string, KnownFile>>();
+    const take = (): number => {
+      for (const post of doc.querySelectorAll(POST)) {
+        const id = postIdOf(post)!;
+        const files = posts.get(id) ?? new Map<string, KnownFile>();
+        for (const file of filesIn(post)) files.set(file.id, file);
+        posts.set(id, files);
+      }
+      return posts.size;
+    };
+    const list = (): ReadPost[] => [...posts].map(([id, files]) => ({ id, title: 'Stream', files: [...files.values()], state: null }));
+    // Cheap enough for each poll, also with 1000 posts: the files are read when a look ends.
+    const hasNew = (): boolean => [...doc.querySelectorAll(POST)].some((post) => !posts.has(postIdOf(post)!));
+    let knowsSpinner = false;
+    for (let looks = 0; looks < END_LOOKS; looks += 1) {
+      // Wait here while the tab is behind.
+      await until(() => true, 0, signal);
+      const lostBefore = lost;
+      const before = take();
+      const page = doc.scrollingElement!;
+      // Google listens for a scroll. At the end already, there is none: go up first.
+      page.scrollTo(0, page.scrollHeight - 2 * (doc.defaultView?.innerHeight ?? 0));
+      await wait(POLL_MS);
+      page.scrollTo(0, page.scrollHeight);
+      let busyAt = now();
+      let isBusy = false;
+      const isOver = await until(
         () => {
-          if (isLoading(doc)) busyAt = Date.now();
-          return count() > before || Date.now() - busyAt > STREAM_END_MS;
+          if (isLoading(doc)) {
+            busyAt = now();
+            isBusy = knowsSpinner = true;
+          }
+          const { last, patience } = answers(doc);
+          return hasNew() || now() > Math.max(last, busyAt) + Math.max(patience, knowsSpinner && !isBusy ? CALM_MS : LOOK_QUIET_MS);
         },
-        STREAM_LIMIT_MS,
+        STALL_MS,
         signal,
       );
-      if (count() === before) break;
-      onFiles(filesIn(doc));
+      take();
+      onPosts(list());
+      if (!isOver) return { posts: list(), isWhole: false };
+      // A new post, or a look that the tab did not see in full: look from the start.
+      if (posts.size > before) looks = -1;
+      else if (lost !== lostBefore || document.hidden) looks -= 1;
     }
-    // The files of the last posts come after the posts.
-    const from = Date.now();
-    await until(
-      () => {
-        const { last, patience } = answers(doc);
-        return Date.now() >= Math.max(last, from) + patience;
-      },
-      ROW_LIMIT_MS,
-      signal,
-    );
-    return filesIn(doc);
+    return { posts: list(), isWhole: !answers(doc).isLastBroken };
   };
   for (let pass = 1; pass <= PASSES; pass += 1) {
     if (pass > 1) await wait(NEXT_PASS_MS);
-    const files = await withFrame(url, POST, signal, [], readAll);
-    if (files) return files.length > 0 ? [{ id: 'stream', title: 'Stream', files, state: null }] : [];
+    const read = await withFrame<StreamRead>(url, POST, signal, { posts: [], isWhole: true }, readAll);
+    if (read) return read;
   }
   throw new Error('the Stream did not load');
 }

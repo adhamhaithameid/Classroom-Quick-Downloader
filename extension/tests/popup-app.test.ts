@@ -154,9 +154,9 @@ describe('the history', () => {
     expect([...container.querySelectorAll('.cqd-file-note')].map((el) => el.textContent)).toEqual(['2.5 MB', 'Locked by the teacher · Open', 'Not downloaded · Try again', '2.5 MB']);
     expect(get<HTMLAnchorElement>('.cqd-file-note a').href).toBe(rows[1]!.url);
     await click(button('Try again: c.pdf'));
-    expect(sent.at(-1)).toEqual({ type: 'CQD_HISTORY_REDOWNLOAD', url: rows[2]!.url });
+    expect(sent.at(-1)).toEqual({ type: 'CQD_HISTORY_REDOWNLOAD', id: rows[2]!.id });
     await click(button('Download again: a.pdf'));
-    expect(sent.at(-1)).toEqual({ type: 'CQD_HISTORY_REDOWNLOAD', url: rows[0]!.url });
+    expect(sent.at(-1)).toEqual({ type: 'CQD_HISTORY_REDOWNLOAD', id: rows[0]!.id });
   });
 
   it('folds whole, and only the files, and remembers it', async () => {

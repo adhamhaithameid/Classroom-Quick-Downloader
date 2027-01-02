@@ -34,8 +34,10 @@ export const FLAG_BADGE_CSS = `
 }
 .cqd-flag:is(:hover, :focus-visible) { height: 52px; z-index: 12; }
 .cqd-flag:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
-.cqd-comment-badge { background-color: var(--cqd-color-comment); }
-.cqd-edited-badge { background-color: var(--cqd-color-edited); }
+/* Fixed colors, each one 4.5:1 or more with the white icon, in light and dark.
+   The --cqd-color-* names color the frames and V1's text, which differ by theme. */
+.cqd-comment-badge { background-color: #9B00FF; }
+.cqd-edited-badge { background-color: #007F8D; }
 
 .cqd-flag-icon,
 .cqd-both-icon {
@@ -49,6 +51,9 @@ export const FLAG_BADGE_CSS = `
 .cqd-flag svg { width: 18px; height: 18px; }
 
 /* The number shows on hover. The tooltip and the label always have it. */
+.cqd-flag-text svg,
+.cqd-both-value svg { width: 14px; height: 14px; vertical-align: middle; }
+
 .cqd-flag-text,
 .cqd-both-value {
   max-height: 0;
@@ -85,7 +90,7 @@ li[data-stream-item-id] > .cqd-overlay-container {
 }
 
 /* Both: the two icons one above the other, with a plus between them. */
-.cqd-both-badge { height: 72px; padding-block: 4px; background-color: var(--cqd-color-both, #FF4036); }
+.cqd-both-badge { height: 72px; padding-block: 4px; background-color: #D6291F; }
 .cqd-both-badge:is(:hover, :focus-visible) { height: 104px; }
 .cqd-both-section { display: flex; flex-direction: column; align-items: center; }
 .cqd-both-icon { height: 26px; }

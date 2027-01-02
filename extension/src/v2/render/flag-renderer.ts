@@ -27,6 +27,7 @@
  * CSS anchors edge-ribbons by it, exactly like V1's styles.ts.
  */
 
+import { lineIcon } from '../../ui/download-button/icons';
 import type { FlagDecision } from '../../engines/types';
 import { POST_ROOT_SELECTOR } from '../../detect/structure/post-root';
 import { isPageDark } from '../../ui/theme';
@@ -257,7 +258,7 @@ function buildEditedBadge(dark: boolean): HTMLElement {
 
   const text = document.createElement('span');
   text.className = 'cqd-flag-text';
-  text.textContent = '✓';
+  text.innerHTML = lineIcon('check');
 
   badge.appendChild(icon);
   badge.appendChild(text);
@@ -313,7 +314,7 @@ function buildBothBadge(count: number, dark: boolean): HTMLElement {
   editIcon.innerHTML = EDIT_ICON_SVG;
   const editValue = document.createElement('span');
   editValue.className = 'cqd-both-value';
-  editValue.textContent = '✓';
+  editValue.innerHTML = lineIcon('check');
   editSection.appendChild(editIcon);
   editSection.appendChild(editValue);
 

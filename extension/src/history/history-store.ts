@@ -10,10 +10,13 @@
  *
  * Privacy posture: history is LOCAL-only (chrome.storage.local) and never
  * transmitted; the visible schema is PII-free (host, filename, size, date,
- * status). The full url rides the entry solely so popup re-download works —
- * the same data the browser's own download history keeps; any future export
- * path must strip it.
+ * status). The full url and the class, topic and post of the file ride the
+ * entry solely so popup re-download works; any future export path must strip
+ * them.
  */
+
+import type { DownloadAsk } from '../contracts/download';
+import { fileKeyOf, resolveTarget } from '../core/acquire/resolve-target';
 
 export interface HistoryEntry {
   /** The download's requestId — dedupe key (one settle = one row). */
@@ -26,7 +29,14 @@ export interface HistoryEntry {
   errorCode?: string;
   host: string;
   url: string;
+  /** What the page said, so a later download gets the same name and folder. */
+  ask?: HistoryAsk;
 }
+
+export type HistoryAsk = Pick<DownloadAsk, 'name' | 'kind' | 'course' | 'topic' | 'post'>;
+
+/** The same Drive file has many addresses. */
+const fileOf = (url: string): string => fileKeyOf(resolveTarget(url));
 
 export const HISTORY_KEY = 'cqd_history_v1';
 export const HISTORY_INTEGRITY_KEY = 'cqd_history_integrity_v1';
@@ -189,6 +199,7 @@ export async function recordDownloadHistory(
     originalUrl: string;
     fileMeta?: { name?: string; ext?: string };
     totalBytes?: number;
+    ask?: HistoryAsk;
   },
   status: string,
   errorCode?: string,
@@ -209,8 +220,14 @@ export async function recordDownloadHistory(
       ...(errorCode ? { errorCode } : {}),
       host: hostOf(pending.baseUrl || pending.originalUrl),
       url: pending.originalUrl,
+      ...(pending.ask ? { ask: pending.ask } : {}),
     };
-    await saveHistory(appendEntry(entries, entry));
+    // One row for each file, the newest on top. A failed try does not hide
+    // that the file is saved already.
+    const file = fileOf(entry.url);
+    const isSame = (e: HistoryEntry): boolean => fileOf(e.url) === file;
+    if (status === 'failed' && entries.some((e) => isSame(e) && e.status === 'success')) return;
+    await saveHistory(appendEntry(entries.filter((e) => !isSame(e)), entry));
   });
   historyChain = run.catch(() => undefined);
   await run;

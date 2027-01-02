@@ -6,6 +6,14 @@
 import { vi } from 'vitest';
 import 'fake-indexeddb/auto';
 
+// No test may reach a real server. Only stub servers on this machine answer.
+// A test that needs other answers replaces fetch itself.
+const realFetch = globalThis.fetch;
+globalThis.fetch = (input, init) =>
+  String(input instanceof Request ? input.url : input).startsWith('http://127.0.0.1:')
+    ? realFetch(input, init)
+    : Promise.reject(new TypeError('unit tests have no network'));
+
 // Mock chrome API
 const mockChrome = {
   storage: {

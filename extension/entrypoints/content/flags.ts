@@ -68,6 +68,7 @@ export function whenExtensionEnabled(
 // SMART PILL BADGE FACTORY (Hover Intelligence)
 // ============================================================================
 
+import { lineIcon } from '../../src/ui/download-button/icons';
 import { isPageDark } from '../../src/ui/theme';
 import {
   COMMENT_ICON_URL,
@@ -167,7 +168,7 @@ export function createEditedBadge(
   if (diffString) {
     labelSpan.textContent = diffString;
   } else {
-    labelSpan.textContent = "✓";
+    labelSpan.innerHTML = lineIcon('check');
   }
 
   badge.appendChild(iconDiv);

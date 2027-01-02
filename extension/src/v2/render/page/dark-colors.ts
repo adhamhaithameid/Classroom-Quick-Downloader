@@ -89,13 +89,57 @@ const SURFACE_TWINS: Record<string, string> = {
 const ON_PICTURE = /^var\(--gm3-sys-color-(?:surface|on-primary),\s*(?:#fff|#ffffff|white|rgb\(255, 255, 255\))\)$/i;
 export const isTextOnPicture = (value: string): boolean => ON_PICTURE.test(value.trim());
 
+/** A variable keeps its color as written: "#e7f2ff". */
+function asRgb(color: string): string {
+  const short = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(color)?.[1];
+  if (!short) return color;
+  return `rgb(${hex(`#${short.length === 3 ? short.replace(/./g, '$&$&') : short}`).join(',')})`;
+}
+
+/** WCAG luminance, 0 to 1. */
+function luminance(rgb: Rgb): number {
+  const [r, g, b] = rgb.map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4)) as Rgb;
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/** The same hue with another saturation and lightness. */
+function sameHue([r, g, b]: Rgb, saturation: number, lightness: number): Rgb {
+  const max = Math.max(r, g, b);
+  const span = max - Math.min(r, g, b);
+  const sixth = max === r ? (g - b) / span : max === g ? (b - r) / span + 2 : (r - g) / span + 4;
+  const a = saturation * Math.min(lightness, 1 - lightness);
+  return [0, 8, 4].map((n) => {
+    const k = (n + sixth * 2 + 12) % 12;
+    return Math.round(255 * (lightness - a * Math.max(-1, Math.min(k - 3, 9 - k, 1))));
+  }) as Rgb;
+}
+
 /**
- * The dark twin of a fixed color, or null to leave it. Only grays change, and
- * the few blues and reds above. A colored chip keeps its light look, because
- * its text was chosen for it.
+ * A pastel surface (class letters, post icons, Gemini cards): a dark box with a
+ * tint of the same color. A paler pastel gets a darker box, so two colors of one
+ * hue still differ.
+ */
+function darkTint(color: Rgb): string {
+  // The brightness of the box, not the HSL lightness: a green looks much lighter
+  // than a blue of the same HSL lightness.
+  const target = 0.032 + (1 - luminance(color)) * 0.09;
+  let low = 0;
+  let high = 1;
+  for (let i = 0; i < 12; i += 1) {
+    const middle = (low + high) / 2;
+    if (luminance(sameHue(color, 0.5, middle)) < target) low = middle;
+    else high = middle;
+  }
+  return `rgb(${sameHue(color, 0.5, low).join(', ')})`;
+}
+
+/**
+ * The dark twin of a fixed color, or null to leave it. Grays, the few blues and
+ * reds above, pastel surfaces, and the deep colored text that sits on them.
+ * A strong colored surface keeps its look, because its text was chosen for it.
  */
 export function darkTwin(color: string, use: Use): string | null {
-  const parts = /^rgba?\(([^)]+)\)$/.exec(color.trim())?.[1]?.split(/[\s,/]+/).filter(Boolean).map(Number);
+  const parts = /^rgba?\(([^)]+)\)$/.exec(asRgb(color.trim()))?.[1]?.split(/[\s,/]+/).filter(Boolean).map(Number);
   if (!parts || parts.length < 3 || parts.some(Number.isNaN)) return null;
   const [r, g, b, alpha = 1] = parts as [number, number, number, number?];
   if (alpha === 0) return null;
@@ -105,7 +149,12 @@ export function darkTwin(color: string, use: Use): string | null {
 
   const bright = 0.299 * r + 0.587 * g + 0.114 * b;
   const isGray = Math.max(r, g, b) - Math.min(r, g, b) <= 14;
-  if (!isGray) return null;
+  if (!isGray) {
+    if (alpha !== 1) return null;
+    if (use === 'surface' && luminance([r, g, b]) > 0.65) return darkTint([r, g, b]);
+    // Deep colored text (a class letter) becomes a light color of the same hue.
+    return use === 'text' && luminance([r, g, b]) < 0.2 ? `rgb(${sameHue([r, g, b], 0.8, 0.84).join(', ')})` : null;
+  }
   const withAlpha = (name: string): string => (alpha === 1 ? PALETTE[name]! : `rgba(${hex(PALETTE[name]!).join(',')},${alpha})`);
 
   if (use === 'surface') {

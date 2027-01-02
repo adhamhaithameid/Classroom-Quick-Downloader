@@ -2,6 +2,7 @@
 
 import { Component } from 'react';
 import type { ErrorInfo, ReactNode } from 'react';
+import { Icon } from './icons';
 import { reportProblem } from '../../src/problems/report-problem';
 
 interface Props {
@@ -83,9 +84,12 @@ class ErrorBoundary extends Component<Props, State> {
               <div style={{
                 fontSize: '56px',
                 marginBottom: '16px',
-                lineHeight: 1
+                lineHeight: 1,
+                display: 'flex',
+                justifyContent: 'center',
+                color: 'var(--cqd-text-muted)'
               }}>
-                😕
+                <Icon name="frown" />
               </div>
               
               <h2 className="cqd-card-title" style={{

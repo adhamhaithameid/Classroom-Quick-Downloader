@@ -6,6 +6,7 @@
  * Uses vertical expansion on hover with combined info display.
  */
 
+import { lineIcon } from '../../src/ui/download-button/icons';
 import { isPageDark } from '../../src/ui/theme';
 import { COMMENT_ICON_URL, EDIT_ICON_SVG_RAW, appendSvgFromString } from './icons';
 import { t } from './i18n';
@@ -187,7 +188,8 @@ export function upgradeCombinedBadge(post: HTMLElement, combinedEnabled = true):
     // Edit diff value (hidden by default, appears on hover) - shows only the number
     const editValue = document.createElement('span');
     editValue.className = 'cqd-both-value';
-    editValue.textContent = diffText || '✓';
+    if (diffText) editValue.textContent = diffText;
+    else editValue.innerHTML = lineIcon('check');
     
     editSection.appendChild(editIcon);
     editSection.appendChild(editValue);

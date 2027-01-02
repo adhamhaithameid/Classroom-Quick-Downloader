@@ -13,6 +13,8 @@ const PATHS = {
   copy: 'M11 9h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zM5 15V6a2 2 0 0 1 2-2h8',
   check: 'M5 12.5l4.5 4.5L19 7.5',
   again: 'M12 4v11M7 10.5l5 5 5-5M6 20h12',
+  // Lucide "frown" (public/licenses/lucide.txt).
+  frown: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM16 16s-1.5-2-4-2-4 2-4 2M9 9h.01M15 9h.01',
 } as const;
 
 export const Icon = ({ name }: { name: keyof typeof PATHS }) => (

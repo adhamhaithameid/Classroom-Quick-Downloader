@@ -28,7 +28,7 @@ interface HistoryProps {
   query: string;
   onQuery: (query: string) => void;
   onClear: () => void;
-  onDownload: (url: string) => void;
+  onDownload: (id: string) => void;
 }
 
 /** Open, until the user folds it. */
@@ -166,7 +166,7 @@ function Ring({ total, shares }: { total: number; shares: Share[] }) {
   );
 }
 
-function FileRow({ row, onDownload }: { row: HistoryRow; onDownload: (url: string) => void }) {
+function FileRow({ row, onDownload }: { row: HistoryRow; onDownload: (id: string) => void }) {
   const kind = kindOf(row.ext || /\.([^.]+)$/.exec(row.filename)?.[1]);
   const isSaved = row.status === 'success';
   const isLocked = row.errorCode === 'DRIVE_LOCKED';
@@ -177,12 +177,12 @@ function FileRow({ row, onDownload }: { row: HistoryRow; onDownload: (url: strin
       <span className="cqd-file-note" data-state={isSaved ? 'saved' : isLocked ? 'locked' : 'failed'}>
         {isSaved && (sizeOf(row.bytes) || say('saved'))}
         {isLocked && <>{say('locked')} · <a href={row.url} target="_blank" rel="noreferrer">{say('open')}</a></>}
-        {!isSaved && !isLocked && <>{say('notDownloaded')} · <button type="button" className="cqd-link" aria-label={sayOf('tryAgain', row.filename)} onClick={() => onDownload(row.url)}>{say('tryAgain')}</button></>}
+        {!isSaved && !isLocked && <>{say('notDownloaded')} · <button type="button" className="cqd-link" aria-label={sayOf('tryAgain', row.filename)} onClick={() => onDownload(row.id)}>{say('tryAgain')}</button></>}
       </span>
       {/* A damaged record can have no date. */}
       <time title={Number.isFinite(row.ts) ? new Date(row.ts).toLocaleString(intlTag()) : undefined}>{Number.isFinite(row.ts) && ago(row.ts)}</time>
       {isSaved && (
-        <button type="button" className="cqd-round cqd-again" aria-label={sayOf('downloadAgain', row.filename)} title={say('downloadAgain')} onClick={() => onDownload(row.url)}><Icon name="again" /></button>
+        <button type="button" className="cqd-round cqd-again" aria-label={sayOf('downloadAgain', row.filename)} title={say('downloadAgain')} onClick={() => onDownload(row.id)}><Icon name="again" /></button>
       )}
     </li>
   );

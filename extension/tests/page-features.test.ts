@@ -70,10 +70,34 @@ describe('darkTwin', () => {
     expect(darkTwin('rgba(0, 0, 0, 0.87)', 'text')).toBe('rgba(227,227,227,0.87)');
     expect(darkTwin('rgb(218, 220, 224)', 'line')).toBe('#444746');
   });
-  it('turns the blue of links, and leaves a colored chip and its text alone', () => {
+  it('turns the blue of links, and leaves a strong colored surface alone', () => {
     expect(darkTwin('rgb(26, 115, 232)', 'text')).toBe('#a8c7fa');
-    expect(darkTwin('rgb(255, 220, 195)', 'surface')).toBeNull();
-    expect(darkTwin('rgb(154, 70, 0)', 'text')).toBeNull();
+    expect(darkTwin('rgb(17, 87, 206)', 'surface')).toBeNull();
+    expect(darkTwin('rgb(251, 188, 4)', 'surface')).toBeNull();
+  });
+  it('gives a pastel a dark tint of the same hue, and its letter a light color', () => {
+    const lum = (color: string): number => (color.match(/\d+/g) ?? []).map((v) => Number(v) / 255)
+      .map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+      .reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i]!, 0);
+    const ratio = (a: string, b: string): number => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
+    // The 7 class colors of Classroom (circle, letter) and the Gemini cards. A variable holds hex.
+    const classes: Array<[string, string]> = [
+      ['rgb(231, 242, 255)', 'rgb(17, 87, 206)'], ['rgb(208, 228, 255)', 'rgb(4, 64, 159)'], ['rgb(255, 220, 195)', 'rgb(154, 70, 0)'],
+      ['rgb(190, 239, 187)', 'rgb(0, 108, 53)'], ['rgb(172, 237, 255)', 'rgb(0, 103, 123)'], ['rgb(255, 216, 239)', 'rgb(151, 0, 107)'],
+      ['rgb(238, 220, 254)', 'rgb(104, 42, 165)'],
+    ];
+    const seen = new Set<string>();
+    for (const [circle, letter] of classes) {
+      const [box, ink] = [darkTwin(circle, 'surface')!, darkTwin(letter, 'text')!];
+      expect(ratio(ink, box), `${circle} ${box} ${ink}`).toBeGreaterThanOrEqual(4.5);
+      seen.add(box);
+    }
+    expect(seen.size).toBe(classes.length);
+    for (const card of ['#e7f2ff', '#f7ecfe', '#ddf8d8', '#ffecee', '#d8f6ff', '#fff2b4', '#ffede1']) {
+      const box = darkTwin(card, 'surface')!;
+      for (const ink of ['rgb(227, 227, 227)', 'rgb(196, 199, 197)', 'rgb(168, 199, 250)']) expect(ratio(ink, box), `${card} ${box}`).toBeGreaterThanOrEqual(4.5);
+    }
+    expect(darkTwin('#fff', 'surface')).toBe('#1e1f20');
   });
   it('leaves white text and see-through colors alone', () => {
     expect(darkTwin('rgb(255, 255, 255)', 'text')).toBeNull();

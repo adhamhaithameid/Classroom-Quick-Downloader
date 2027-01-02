@@ -158,5 +158,7 @@
   "resetSettings": "Reset all settings",
   "resetSettingsText": "Your level and history stay.",
   "reset": "Reset",
-  "resetDone": "All settings are the default again."
+  "resetDone": "All settings are the default again.",
+  "notAllRead": "Some posts did not load.",
+  "scanAgain": "Scan again"
 }

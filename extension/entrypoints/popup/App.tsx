@@ -153,7 +153,7 @@ export default function App() {
             </div>
           )}
           <QueueCard queue={queue} />
-          <History total={total} shares={shares} rows={rows} query={query} onQuery={setQuery} onClear={clearHistory} onDownload={(url) => ask({ type: 'CQD_HISTORY_REDOWNLOAD', url })} />
+          <History total={total} shares={shares} rows={rows} query={query} onQuery={setQuery} onClear={clearHistory} onDownload={(id) => ask({ type: 'CQD_HISTORY_REDOWNLOAD', id })} />
         </main>
         <footer>
           <nav>
