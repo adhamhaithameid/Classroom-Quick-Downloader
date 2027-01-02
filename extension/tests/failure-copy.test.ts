@@ -67,6 +67,8 @@ describe('failure copy registry (0h4d.1.4)', () => {
     expect(failureCopyFor('STORAGE_FULL')?.action.length).toBeGreaterThan(0);
     expect(failureCopyFor('NOT_A_REAL_CODE')).toBeUndefined();
     expect(failureCopyFor(undefined)).toBeUndefined();
+    // The reason of the browser is for us. The user reads the same sentence.
+    expect(failureCopyFor('BROWSER_START_FAIL_NAME')).toBe(FAILURE_COPY.BROWSER_START_FAIL);
   });
 
   it('composeFailureMessage yields a specific sentence with no raw code leakage', () => {

@@ -13,6 +13,7 @@
 
 import type { DownloadJob, EngineStatus, JobAsker } from '../../../src/contracts/download';
 import type { DownloadStatus } from '../types';
+import type { HistoryAsk } from '../../../src/history/history-store';
 import type { RecordDownloadEventInput } from '../../utils/analytics/types';
 import { composeFailureMessage } from '../../../src/core/acquire/failure-copy';
 
@@ -98,6 +99,7 @@ export interface SettlePlan {
       originalUrl: string;
       fileMeta: { name?: string; ext: string };
       totalBytes?: number;
+      ask?: HistoryAsk;
     };
     status: 'success' | 'failed';
     errorCode?: string;
@@ -133,6 +135,8 @@ export function settlePlan(job: DownloadJob, outcome: SettleOutcome, now: number
     ...(outcome === 'failed' && job.errorCode ? { error_type: job.errorCode } : {}),
   };
   if (outcome === 'cancelled') return { event, count: false };
+  const { name, kind, course, topic, post } = job.ask;
+  const said = { name, kind, course, topic, post };
   const done = outcome === 'done';
   return {
     event,
@@ -143,6 +147,7 @@ export function settlePlan(job: DownloadJob, outcome: SettleOutcome, now: number
         originalUrl: job.ask.url,
         fileMeta: { name: job.filename.split('/').pop(), ext },
         totalBytes: job.totalBytes,
+        ask: Object.values(said).some(Boolean) ? said : undefined,
       },
       status: done ? 'success' : 'failed',
       errorCode: job.errorCode,

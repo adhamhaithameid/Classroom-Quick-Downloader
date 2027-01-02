@@ -128,6 +128,8 @@ export interface DownloadJob {
   overrideUrl?: string;
   /** The single browser-refused restart has been used. */
   startRetried?: boolean;
+  /** The browser refused the start, maybe because of the name: start again without it. */
+  nameRefused?: boolean;
   /**
    * Looking for an account that can open the file, by fetch only. The browser
    * shows no download while this is set.
@@ -142,14 +144,22 @@ export interface DownloadJob {
 /** What a browser adapter needs to start one transfer. */
 export interface SaveRequest {
   url: string;
-  /** Relative path, already final. */
-  filename: string;
+  /** Relative path, already final. Without it the browser picks the name. */
+  filename?: string;
   cookieStoreId?: string;
 }
 
+/**
+ * Why the browser refused a start, in one word of ours. The words of the
+ * browser can hold a file name, so they never leave the adapter.
+ */
+export type RefusalReason = 'NAME' | 'URL' | 'CANCELED' | 'NETWORK' | 'SERVER' | 'FILE' | 'OTHER';
+
 export type SaveStartResult =
   | { ok: true; downloadId: number }
-  | { ok: false; reason: 'refused' | 'timeout' };
+  /** No `why`: the browser gave no id and no error. */
+  | { ok: false; reason: 'refused'; why?: RefusalReason }
+  | { ok: false; reason: 'timeout' };
 
 /** The item facts the engine reads back after a transfer. */
 export interface SavedItemFacts {

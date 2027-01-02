@@ -33,6 +33,7 @@ import type {
   FailureKind,
   JobAsker,
   JobPhase,
+  RefusalReason,
   ResolvedTarget,
   SavedItemFacts,
 } from '../../contracts/download';
@@ -61,7 +62,7 @@ export type JobEvent =
   | { type: 'join'; asker: JobAsker }
   | { type: 'admitted' }
   | { type: 'started'; downloadId: number }
-  | { type: 'start-failed'; reason: 'refused' | 'timeout' }
+  | { type: 'start-failed'; reason: 'refused' | 'timeout'; why?: RefusalReason }
   | { type: 'progress'; received: number; total?: number }
   | { type: 'completed'; item: SavedItemFacts | null }
   /** `looked`: the page was really fetched, so a fetch can test accounts. */
@@ -339,11 +340,20 @@ function onStarted(job: DownloadJob, event: EventOf<'started'>, now: number): Jo
 
 function onStartFailed(job: DownloadJob, event: EventOf<'start-failed'>, now: number): JobStep {
   if (event.reason === 'timeout') return fail(job, now, 'start-timeout', 'DOWNLOAD_START_TIMEOUT');
-  if (job.startRetried) return fail(job, now, 'browser-refused', 'BROWSER_START_FAIL');
+  if (job.startRetried) {
+    return fail(job, now, 'browser-refused', event.why ? `BROWSER_START_FAIL_${event.why}` : 'BROWSER_START_FAIL');
+  }
   return step(
     job,
     now,
-    { phase: 'waiting-retry', startRetried: true, retryAt: now + REFUSED_RESTART_MS, deadlineAt: undefined },
+    {
+      phase: 'waiting-retry',
+      startRetried: true,
+      // Only these can be about the name. For the others the name stays, also in Firefox.
+      ...(event.why === 'NAME' || event.why === 'OTHER' ? { nameRefused: true } : {}),
+      retryAt: now + REFUSED_RESTART_MS,
+      deadlineAt: undefined,
+    },
     [{ type: 'report', status: { kind: 'trying', note: 'retry' } }],
   );
 }

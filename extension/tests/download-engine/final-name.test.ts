@@ -21,6 +21,10 @@ describe('new engine: final name', () => {
     expect(baseFileName({})).toBe('classroom_download');
   });
 
+  it('falls back to the fixed name when a title has nothing that can be saved', () => {
+    expect(finalFileName({ name: '\ud83d', template: '', folder: 'School', now })).toBe('School/classroom_download');
+  });
+
   it('applies the template with course and type', () => {
     expect(
       finalFileName({ name: 'Lab', ext: 'pdf', course: 'Biology', template: '{course}/{filename}', now }),

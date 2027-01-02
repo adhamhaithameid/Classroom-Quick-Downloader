@@ -55,7 +55,7 @@ export interface UninstallUrlOptions {
   source: string;
   browser: string;
   version: string;
-  stats?: { total?: number; attempts?: number };
+  stats?: { total?: number; attempts?: number } | null;
 }
 
 /**
@@ -69,7 +69,8 @@ export function buildUninstallUrl(base: string, opts: UninstallUrlOptions): stri
   url.searchParams.set('browser', opts.browser);
   url.searchParams.set('version', opts.version);
 
-  const statsParams = buildUninstallStatsParams(opts.stats ?? {});
+  // null: the user said no to usage stats, so no totals at all.
+  const statsParams = opts.stats === null ? new URLSearchParams() : buildUninstallStatsParams(opts.stats ?? {});
   for (const [key, value] of statsParams.entries()) {
     url.searchParams.set(key, value);
   }

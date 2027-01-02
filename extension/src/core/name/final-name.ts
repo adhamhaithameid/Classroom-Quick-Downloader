@@ -60,7 +60,7 @@ function cleanExt(ext: string | undefined | null): string | undefined {
 
 /** The flat file name (no folders), with an extension whenever one is known. */
 export function baseFileName(input: Omit<FinalNameInput, 'template' | 'folder' | 'now' | 'index'>): string {
-  const fromTitle = input.name ? sanitizeFileName(input.name, input.lang) : '';
+  const fromTitle = input.name ? toSavablePath(sanitizeFileName(input.name, input.lang)) : '';
   const fromUrl = !fromTitle && input.url ? deriveFileNameFromUrl(input.url) : null;
   const base = fromTitle || (fromUrl ? sanitizeFileName(fromUrl, input.lang) : '') || FALLBACK_BASE_NAME;
   const present = cleanExt(fileNameExtension(base));

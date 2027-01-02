@@ -113,13 +113,14 @@ describe('entitlement controller — offline tolerance', () => {
     expect(h.http).not.toHaveBeenCalled(); // cached answer serves; refresh is fire-and-forget
   });
 
+  // "unlicensed" on each start was over 99% of all usage events: do not report it.
   it('returns unlicensed (no throw, no retry storm) with no cache and no stored key', async () => {
     const h = makeHarness({ reject: true });
     const state = await h.controller.checkEntitlement();
     expect(state).toBeNull();
     expect(h.controller.isPro()).toBe(false);
     expect(h.http).not.toHaveBeenCalled();
-    expect(h.checks.some((c) => c.source === 'none' && c.outcome === 'unlicensed')).toBe(true);
+    expect(h.checks).toEqual([]);
   });
 
   it('makes ONE blocking attempt with a stored key, then stays unlicensed offline', async () => {
@@ -129,6 +130,7 @@ describe('entitlement controller — offline tolerance', () => {
     const state = await h.controller.checkEntitlement();
     expect(state).toBeNull();
     expect(h.http).toHaveBeenCalledTimes(1);
+    expect(h.checks.map((c) => c.source)).toEqual(['network']);
     // The stored key survives a network failure (only authoritative
     // invalid/expired answers drop it).
     expect((await h.storage.get([LICENSE_KEY_STORAGE_KEY]))[LICENSE_KEY_STORAGE_KEY]).toBe('abcd1234efgh');

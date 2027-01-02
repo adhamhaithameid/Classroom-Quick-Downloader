@@ -4,7 +4,7 @@
  * download ids, and answers `read` from a caller-supplied function. No
  * chrome.* anywhere.
  */
-import type { SavedItemFacts, SavePort, SaveRequest } from '../../src/contracts/download';
+import type { SavedItemFacts, SavePort, SaveRequest, SaveStartResult } from '../../src/contracts/download';
 
 export interface FakeSavePort {
   port: SavePort;
@@ -12,7 +12,11 @@ export interface FakeSavePort {
   discarded: number[];
 }
 
-export function createFakeSavePort(itemFor: (id: number) => SavedItemFacts | null): FakeSavePort {
+export function createFakeSavePort(
+  itemFor: (id: number) => SavedItemFacts | null,
+  /** An answer other than a good start, or undefined. */
+  refuse: (request: SaveRequest) => SaveStartResult | undefined = () => undefined,
+): FakeSavePort {
   const starts: SaveRequest[] = [];
   const discarded: number[] = [];
   let next = 100;
@@ -20,6 +24,8 @@ export function createFakeSavePort(itemFor: (id: number) => SavedItemFacts | nul
     capabilities: { determiningFilename: true, containers: false, resume: true },
     start: async (request) => {
       starts.push(request);
+      const refused = refuse(request);
+      if (refused) return refused;
       next += 1;
       return { ok: true, downloadId: next };
     },
