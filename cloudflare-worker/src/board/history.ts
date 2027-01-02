@@ -19,11 +19,13 @@ const SMOKE_SESSIONS = ["https-smoke", "gha-worker-smoke", "gha-website-smoke"];
 const PAGE = 200;
 const MAX_PAGES = 15;
 
-const SCHEMA = [
-  `CREATE TABLE IF NOT EXISTS daily (
+export const DAILY_SCHEMA = `CREATE TABLE IF NOT EXISTS daily (
      day TEXT, kind TEXT, key TEXT,
      ok INTEGER NOT NULL DEFAULT 0, fail INTEGER NOT NULL DEFAULT 0, people INTEGER NOT NULL DEFAULT 0,
-     PRIMARY KEY (day, kind, key)) WITHOUT ROWID`,
+     PRIMARY KEY (day, kind, key)) WITHOUT ROWID`;
+
+const SCHEMA = [
+  DAILY_SCHEMA,
   `CREATE TABLE IF NOT EXISTS daily_seen (batch_id TEXT PRIMARY KEY) WITHOUT ROWID`,
 ];
 
@@ -153,12 +155,12 @@ export function sumArchiveRows(rows: Array<{ kind: string; payload: string; crea
 /** Country and language groups under 5 move to `other` after three days. */
 async function foldSmallGroups(db: D1Database, now: number): Promise<void> {
   const cutoff = new Date(now - 3 * 86_400_000).toISOString().slice(0, 10);
-  const small = `kind IN ('country','language') AND key <> 'other' AND day < ?1 AND ok + fail < 5`;
+  const small = `kind IN ('country','language') AND key <> 'other' AND day < ?1 AND ok + fail < 5 AND people < 5`;
   await db.batch([
     db.prepare(
-      `INSERT INTO daily (day, kind, key, ok, fail)
-       SELECT day, kind, 'other', SUM(ok), SUM(fail) FROM daily WHERE ${small} GROUP BY day, kind
-       ON CONFLICT (day, kind, key) DO UPDATE SET ok = ok + excluded.ok, fail = fail + excluded.fail`,
+      `INSERT INTO daily (day, kind, key, ok, fail, people)
+       SELECT day, kind, 'other', SUM(ok), SUM(fail), SUM(people) FROM daily WHERE ${small} GROUP BY day, kind
+       ON CONFLICT (day, kind, key) DO UPDATE SET ok = ok + excluded.ok, fail = fail + excluded.fail, people = people + excluded.people`,
     ).bind(cutoff),
     db.prepare(`DELETE FROM daily WHERE ${small}`).bind(cutoff),
   ]);

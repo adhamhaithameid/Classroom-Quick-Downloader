@@ -11,6 +11,7 @@
  * edited. To know it, each post of the list would have to be asked for.
  */
 import { FOUND_POST_ATTR, GOOGLE_POST_ATTR } from '../../../detect/structure/post-root';
+import { bump } from '../../../privacy/daily-bump';
 import { reportProblem } from '../../../problems/report-problem';
 import { createDownloadButton, isCancelArmed, setDownloadButtonState } from '../../../ui/download-button/button';
 import { isPageDark } from '../../../ui/theme';
@@ -189,6 +190,7 @@ async function onClick(event: MouseEvent, row: Row): Promise<void> {
   const button = event.currentTarget as HTMLButtonElement;
   // A script on the page must not start a download.
   if (!event.isTrusted) return;
+  bump('used.todo');
   const running = reading.get(row.id);
   if (running) {
     if (isCancelArmed(button)) {

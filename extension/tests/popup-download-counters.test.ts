@@ -138,6 +138,7 @@ describe('only downloads count as downloads', () => {
   it('the non-download types match the constants their senders use', () => {
     expect(NON_DOWNLOAD_FILE_TYPES.has(DECISION_FILE_TYPE)).toBe(true);
     expect(NON_DOWNLOAD_FILE_TYPES.has('runtime_error')).toBe(true);
+    // No code sends it now; stored counts of older versions still hold it.
     expect(NON_DOWNLOAD_FILE_TYPES.has('entitlement_check')).toBe(true);
     expect(isDownloadFileType('jpg')).toBe(true);
     expect(isDownloadFileType(undefined)).toBe(true);

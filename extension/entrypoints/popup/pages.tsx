@@ -8,6 +8,7 @@ import type { ChangelogData } from '../utils/changelog';
 import { Icon } from './icons';
 import { PRIVACY_POLICY_URL } from './links';
 import { say, sayOf } from './words';
+import { isFirefoxBuild } from '../../src/privacy/usage-stats-consent';
 
 const PARTS = ['added', 'changed', 'fixed'] as const;
 
@@ -41,9 +42,13 @@ export function PrivacyPage() {
         <b>{say('keeps')}</b>
         <p>{say('keepsText')}</p>
         <b>{say('sends')}</b>
-        <p>{say('sendsText')}</p>
+        <p>{say(isFirefoxBuild() ? 'askStatsTextFirefox' : 'askStatsText')}</p>
       </div>
       <a className="cqd-button" href={PRIVACY_POLICY_URL} target="_blank" rel="noreferrer">{say('fullPolicy')}</a>
+      <div className="cqd-legal">
+        <p>{say('notAffiliated')}</p>
+        <p>{say('owners')}</p>
+      </div>
     </>
   );
 }

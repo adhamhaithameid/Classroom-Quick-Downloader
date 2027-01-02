@@ -14,6 +14,7 @@ import { ensureCopyrightReminderAcknowledged } from '../copyright-reminder';
 import { filesLabel, uiText, pageButtonLabel } from '../ui-text';
 import type { ReadPost } from './class-reader';
 import { addRun, readTarget, type Target } from './class-run';
+import { bump } from '../../../privacy/daily-bump';
 
 const PICKER = 'cqd-picker';
 const STYLE_ID = `${PICKER}-style`;
@@ -200,7 +201,10 @@ class Picker {
     if (!event.isTrusted) return;
     const posts = chosenPosts(this.posts, new Set(this.chosen.map(({ file }) => file.id)));
     this.close();
-    if (await ensureCopyrightReminderAcknowledged(this.anchor)) addRun({ ...this.target, posts });
+    if (await ensureCopyrightReminderAcknowledged(this.anchor)) {
+      bump('used.choose');
+      addRun({ ...this.target, posts });
+    }
   }
 
   private show(): void {

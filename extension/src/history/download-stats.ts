@@ -8,9 +8,8 @@
  * payloads sanitize to a fresh zeroed record — never crash, never block a
  * download settle. NOT a settings flat key: one record, one integrity key.
  *
- * Privacy posture: the count is LOCAL-only (chrome.storage.local). Nothing
- * here transmits; the dormant reporter (commit 4) reads installId +
- * lifetimeCount but is gated off by a constant that defaults to false.
+ * Privacy posture: the count is LOCAL-only (chrome.storage.local). The daily
+ * message sends only its group and the level, once, after a yes.
  *
  * Idempotency: chrome.downloads.onChanged can fire 'complete' more than once
  * per download, and an MV3 service worker can restart between fires. The
@@ -47,8 +46,6 @@ export const COUNTED_IDS_CAP = 500;
 
 export interface DownloadStats {
   schemaVersion: 1;
-  /** Stable per-install id (created once, lives with the record). */
-  installId: string;
   lifetimeCount: number;
   /** Highest milestone ever crossed (celebrated or not). */
   lastMilestoneReached: number | null;
@@ -68,7 +65,6 @@ export interface SettleResult {
 export function createEmptyStats(): DownloadStats {
   return {
     schemaVersion: 1,
-    installId: makeInstallId(),
     lifetimeCount: 0,
     lastMilestoneReached: null,
     milestonePending: null,
@@ -125,13 +121,21 @@ export function setLegacyLifetimeCountProvider(
   provider: (() => Promise<number>) | null,
 ): void {
   legacyLifetimeCountProvider = provider;
+  legacyRead = null;
 }
+
+/**
+ * Read once, at the start of the worker. A later read could hold a file of this
+ * worker already, and the first file of a new install would count twice.
+ */
+let legacyRead: Promise<number> | null = null;
 
 async function readLegacyLifetimeCount(): Promise<number> {
   if (!legacyLifetimeCountProvider) return 0;
   try {
-    return await legacyLifetimeCountProvider();
+    return await (legacyRead ??= legacyLifetimeCountProvider());
   } catch {
+    legacyRead = null;
     return 0;
   }
 }
@@ -168,16 +172,6 @@ async function loadOrSeedDownloadStats(): Promise<DownloadStats> {
   const seeded = seedStatsFromLegacyCount(legacyCount);
   await saveDownloadStats(seeded);
   return seeded;
-}
-
-function makeInstallId(): string {
-  try {
-    const c = (globalThis as { crypto?: { randomUUID?: () => string } }).crypto;
-    if (typeof c?.randomUUID === 'function') return c.randomUUID();
-  } catch {
-    // fall through to the manual id
-  }
-  return `cqd-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
 /** Smallest ladder value strictly above count; null after the final rung. */
@@ -293,7 +287,6 @@ export function sanitizeStats(raw: unknown): DownloadStats | null {
     typeof v === 'number' && Number.isFinite(v) ? v : null;
   return {
     schemaVersion: 1,
-    installId: typeof r.installId === 'string' && r.installId ? r.installId : makeInstallId(),
     lifetimeCount: Math.max(0, Math.floor(r.lifetimeCount)),
     lastMilestoneReached: milestone(r.lastMilestoneReached),
     milestonePending: milestone(r.milestonePending),

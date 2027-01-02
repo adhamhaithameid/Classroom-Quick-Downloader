@@ -35,6 +35,10 @@ import {
   GROUP_CANCELLED_RESET_MS,
 } from '../src/v2/render/download-all-controller';
 import { createDownloadButton, getDownloadButtonState } from '../src/ui/download-button/button';
+import { deliverBumpsTo } from '../src/privacy/daily-bump';
+
+// These tests read the messages of a download. The daily counts are not part of them.
+deliverBumpsTo(() => undefined);
 
 const sendMessage = vi.fn();
 const runtime: DownloadRuntime & { sendMessage: ReturnType<typeof vi.fn> } = { sendMessage };

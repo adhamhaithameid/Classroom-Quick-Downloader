@@ -17,6 +17,7 @@ import { pageWords } from '../../../ui/page-words';
 import { filesLabel, uiText } from '../ui-text';
 import { classOf, classworkUrl, forgetClass, holdClassData, keepPosts, knownPosts, streamUrl, type ClassPath } from './class-data';
 import { filesIn, OWN_ROW, readClasswork, readStream, topicElement, type ReadPost, type StreamRead } from './class-reader';
+import { bump } from '../../../privacy/daily-bump';
 
 export type RunStep = 'waiting' | 'scanning' | 'downloading' | 'zipping' | 'saved' | 'failed' | 'cancelled';
 
@@ -102,11 +103,13 @@ export function addRun(target: Target): void {
   if (old && !isEnded(old)) return;
   if (old) runs.splice(runs.indexOf(old), 1);
   runs.push({ ...target, id: crypto.randomUUID(), step: 'waiting', found: 0, files: [], marks: '', done: 0, failed: 0, stop: new AbortController() });
+  bump(target.topic ? 'used.topic' : 'used.class');
   startNext();
   for (const tell of listeners) tell();
 }
 
 export function cancelRun(run: Run): void {
+  if (run.step === 'scanning') bump('scan.2'); // stopped by the user
   const isStarted = run.step !== 'waiting';
   run.stop.abort();
   if (isStarted) void askRuntime({ type: ZIP_CANCEL, id: run.id }).catch(() => undefined);
@@ -131,8 +134,10 @@ async function work(run: Run): Promise<void> {
   try {
     let posts = run.posts;
     if (!posts) {
+      const started = Date.now();
       const read = await readTarget(run, run.stop.signal, (found) => update(run, { found: countFiles(found) }), true);
       posts = read.posts;
+      countScan(run, read, Date.now() - started);
       update(run, { isPartial: !read.isWhole });
     }
     const files = filesForZip(posts, run.where.account, run.topic === undefined);
@@ -143,13 +148,27 @@ async function work(run: Run): Promise<void> {
     }
     update(run, { step: 'downloading', files, marks: '.'.repeat(files.length) });
     const note = run.ownWork && (await loadSettings()).gradesFileEnabled ? await gradesOf(posts) : undefined;
+    if (note) bump('used.grades');
     const accepted = await askRuntime({ type: ZIP_START, id: run.id, title: run.title, files, note });
     if (accepted !== true) throw new Error('the background did not take the class');
   } catch (error) {
     if (run.stop.signal.aborted) return;
+    if (run.step === 'scanning') bump('scan.3'); // failed
     reportProblem('page.download-class', error);
     update(run, { step: 'failed' });
   }
+}
+
+/** One scan for the daily message: how it ended, how long it took, how much it found. Groups only. */
+function countScan(run: Run, { posts, isWhole }: ClassRead, ms: number): void {
+  const files = countFiles(posts);
+  bump(isWhole ? 'scan.0' : 'scan.1');
+  bump(`scanTime.${ms < 10_000 ? 0 : ms < 30_000 ? 1 : ms < 90_000 ? 2 : 3}`);
+  bump(`scanSize.${files < 20 ? 0 : files <= 100 ? 1 : files <= 500 ? 2 : 3}`);
+  // The page shows a file of the whole class that the scan did not find.
+  if (run.topic || run.ownWork || run.isWorkOnly || classOf(location.pathname)?.id !== run.where.id) return;
+  const found = new Set(posts.flatMap((post) => post.files.map(({ id }) => id)));
+  if (filesIn(document.body).some(({ id }) => !found.has(id))) bump('less');
 }
 
 /** Your grades as a table that Excel and Sheets can open. */

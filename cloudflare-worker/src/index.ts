@@ -9,6 +9,7 @@ import type { StoreStatsSnapshot } from "./store-stats";
 import { computeTrends } from "./archive-trends";
 import type { TrendsSeries } from "./archive-trends";
 import { readBoard } from "./board/data";
+import { handleDaily } from "./board/message";
 import { computeReliability } from "./reliability";
 import { cachedKvGet, withEdgeCache } from "./cache";
 import {
@@ -637,6 +638,12 @@ function parseAllowedEmails(raw: string | undefined): Set<string> {
   return emails;
 }
 
+/** What an extension sends by itself, after a yes. */
+const REPORTS: Record<string, ((request: Request, env: WorkerEnv, ctx: ExecutionContext) => Promise<Response>) | undefined> = {
+  "/daily": (request, env) => handleDaily(request, env),
+  "/problems": (request, env, ctx) => handleProblemReport(request, env, (work) => ctx.waitUntil(work)),
+};
+
 function isPublicCorsRoute(pathname: string): boolean {
   return (
     pathname === "/config" ||
@@ -646,7 +653,7 @@ function isPublicCorsRoute(pathname: string): boolean {
     pathname === "/public/site-metrics" ||
     pathname === "/changelog" ||
     pathname === "/track" ||
-    pathname === "/problems" ||
+    pathname in REPORTS ||
     pathname === "/api/site/v1/snapshot" ||
     pathname === "/api/site/v1/privacy" ||
     isLicensePublicRoute(pathname) ||
@@ -3617,9 +3624,8 @@ export default {
     // LEGACY_CHANGELOG_DISABLED_END
 
     // Public endpoints (no auth required)
-    if (pathname === "/problems" && request.method === "POST") {
-      return withCors(request, await handleProblemReport(request, env, (work) => ctx.waitUntil(work)), env);
-    }
+    const report = request.method === "POST" && REPORTS[pathname];
+    if (report) return withCors(request, await report(request, env, ctx), env);
     if (pathname === "/changelog" && request.method === "GET") {
       return handleChangelogShielded(request, env);
     }

@@ -12,7 +12,6 @@ import { PROBLEM_LOG_KEY, PROBLEM_MESSAGE, problemKey, readProblem, type LoggedP
 import { deliverProblemsTo, watchUncaughtProblems } from '../../src/problems/report-problem';
 import { WORKER_BASE_URL } from '../utils/analytics/constants';
 import { detectBrowser, detectOS, getExtensionVersion } from '../utils/analytics/detection';
-import { loadConfig } from '../utils/analytics/storage';
 
 export const PROBLEM_ALARM = 'CQD_PROBLEMS_SEND';
 const KEEP = 20;
@@ -79,7 +78,7 @@ export function sendProblems(now = Date.now()): Promise<void> {
   return inTurn(async () => {
     const state = await load(now);
     if (!state.waiting.length || state.requests >= MAX_REQUESTS_PER_DAY) return;
-    if (!(await isUsageStatsAllowed()) || !(await loadConfig()).remoteEnabled) {
+    if (!(await isUsageStatsAllowed())) {
       await save({ ...state, waiting: [] });
       return;
     }

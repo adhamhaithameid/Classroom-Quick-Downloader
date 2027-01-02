@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * BACKGROUND ENTITLEMENT WIRING — ports, install id, analytics, startup check
+ * BACKGROUND ENTITLEMENT WIRING — ports, license id, startup check
  * (bead 0h4d.2.3; pure logic lives in src/entitlement/, no chrome imports there)
  * ============================================================================
  *
@@ -10,15 +10,10 @@
  * free features — isPro() false must behave exactly like the pre-module
  * extension in outcomes.
  *
- * Install id: reuses the EXISTING per-install id (the stats record's
- * installId, created once and stable, src/history/download-stats.ts). When
- * the stats record does not exist yet (fresh install), a standalone UUID is
- * derived once and persisted at cqd_install_id_v1 so the id is stable from
- * the very first license call. Opaque to the worker either way.
+ * Only a user with a license key sends anything: the key and the license id.
  */
 
 import { WORKER_BASE_URL } from '../utils/analytics/constants';
-import { loadDownloadStats } from '../../src/history/download-stats';
 import { createEntitlementController } from '../../src/entitlement/activate';
 import { createChromeLocalStoragePort } from '../../src/entitlement/cache';
 
@@ -64,21 +59,11 @@ function storageSet(kv: Record<string, unknown>): Promise<void> {
 }
 
 /**
- * Resolve the opaque install id ONCE per service-worker life: the stats
- * record's existing installId when valid, else the persisted standalone
- * id (created and stored on first need).
+ * The id that a license call sends: made and stored only when there is a key.
+ * Nothing else reads it, and no other user has one.
  */
 export async function resolveInstallId(): Promise<string> {
   if (cachedInstallId) return cachedInstallId;
-  try {
-    const { stats, valid } = await loadDownloadStats();
-    if (valid && stats.installId) {
-      cachedInstallId = stats.installId;
-      return cachedInstallId;
-    }
-  } catch {
-    // Stats record unreadable — fall through to the standalone id.
-  }
   const stored = await storageGet([INSTALL_ID_STORAGE_KEY]);
   const existing = stored[INSTALL_ID_STORAGE_KEY];
   if (typeof existing === 'string' && existing) {

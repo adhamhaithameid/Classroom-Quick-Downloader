@@ -8,10 +8,9 @@ import {
 } from '../entrypoints/utils/analytics/flush';
 
 describe('buildUninstallStatsParams', () => {
-  it('includes d/a params from stats', () => {
-    const params = buildUninstallStatsParams({ total: 42, attempts: 57 });
-    expect(params.get('d')).toBe('42');
-    expect(params.get('a')).toBe('57');
+  it.each([[0, '0'], [1, '1'], [9, '1'], [10, '10'], [99, '10'], [100, '100'], [5000, '100']])('sends %i as the group %s, never the exact total', (count, group) => {
+    const params = buildUninstallStatsParams({ total: count, attempts: count });
+    expect([params.get('d'), params.get('a')]).toEqual([group, group]);
   });
 
   it('emits d=0&a=0 for missing/undefined stats', () => {
@@ -29,7 +28,7 @@ describe('buildUninstallStatsParams', () => {
     expect(params.get('a')).toBe('0');
 
     const floatParams = buildUninstallStatsParams({ total: 7.9, attempts: -0.5 });
-    expect(floatParams.get('d')).toBe('7');
+    expect(floatParams.get('d')).toBe('1');
     expect(floatParams.get('a')).toBe('0');
   });
 });
@@ -50,8 +49,8 @@ describe('buildUninstallUrl', () => {
     expect(url.searchParams.get('source')).toBe('extension');
     expect(url.searchParams.get('browser')).toBe('chrome');
     expect(url.searchParams.get('version')).toBe('1.3.0');
-    expect(url.searchParams.get('d')).toBe('12');
-    expect(url.searchParams.get('a')).toBe('15');
+    expect(url.searchParams.get('d')).toBe('10');
+    expect(url.searchParams.get('a')).toBe('10');
   });
 
   it('keeps d/a when the final URL is within the 500-char cap', () => {
@@ -64,8 +63,8 @@ describe('buildUninstallUrl', () => {
       })
     );
     expect(url.toString().length).toBeLessThanOrEqual(500);
-    expect(url.searchParams.get('d')).toBe('3');
-    expect(url.searchParams.get('a')).toBe('4');
+    expect(url.searchParams.get('d')).toBe('1');
+    expect(url.searchParams.get('a')).toBe('1');
   });
 
   it('drops only d/a when the final URL exceeds 500 chars; source/browser/version survive', () => {

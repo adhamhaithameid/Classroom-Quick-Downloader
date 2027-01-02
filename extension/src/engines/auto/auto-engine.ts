@@ -14,6 +14,7 @@ import { reportProblem } from '../../problems/report-problem';
 import { engineRegistry } from '../engine-registry';
 import { ARCHIVED_ENGINES_RUN, isEngineMode } from '../engine-profile';
 import { setPageFallback } from './page-fallback';
+import { bump } from '../../privacy/daily-bump';
 
 /** Files of the page that need no Classroom class name to be recognised. */
 const CARD_LINKS = '[data-attachment-id] a[href], [data-submission-attachment-id] a[href], a[aria-label][href]';
@@ -73,7 +74,10 @@ export function createAutoEngine(auto: boolean, archivedRun = ARCHIVED_ENGINES_R
       restartedOn = window.location.href;
       console.warn(`[CQD Auto] V4 failed on this page (${reason}). It starts again.`);
       // The first sign that Google changed Classroom: files, but no buttons.
-      if (reason === NO_BUTTONS) reportProblem('engine.no-buttons');
+      if (reason === NO_BUTTONS) {
+        reportProblem('engine.no-buttons');
+        bump('noButton');
+      }
       engineRegistry.restart();
       return;
     }

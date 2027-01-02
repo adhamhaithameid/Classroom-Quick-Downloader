@@ -16,6 +16,10 @@ import { removeWorkButton, syncWorkButton } from '../src/v2/render/page/work-dow
 import { setKnownFiles } from '../src/engines/known-files';
 import { setPhotoZoom } from '../src/v2/render/page/photo-zoom';
 import { clearMarks, isStateLoading, markPosts, readState, setWorkState } from '../src/v2/render/page/post-marks';
+import { deliverBumpsTo } from '../src/privacy/daily-bump';
+
+// These tests read the messages of a download. The daily counts are not part of them.
+deliverBumpsTo(() => undefined);
 
 const HIDDEN = '<span aria-hidden="true">Estigfend</span>';
 const state = (inner: string, color = 'rgb(20, 108, 46)'): string =>

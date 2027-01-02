@@ -68,6 +68,7 @@ import { DetectEngine } from '../../roles/detect-engine';
 import { ComputeEngine } from '../../roles/compute-engine';
 import { RenderEngine } from '../../roles/render-engine';
 import { HardenEngine, type BudgetSnapshot, type QueueStats } from '../../roles/harden-engine';
+import { bump } from '../../privacy/daily-bump';
 
 /**
  * CQDEngine plus the S5 additive members that only some engines expose.
@@ -281,6 +282,9 @@ export class Orchestrator {
       removeClassroomButton();
       return;
     }
+
+    bump('opened');
+    bump(newView === ViewKind.STUDENT_WORK_TEACHER ? 'page.t' : 'page.s');
 
     // Publish the accepted view change on the page bus (S5). This sits after
     // the guard and before the engines-empty early return so every accepted

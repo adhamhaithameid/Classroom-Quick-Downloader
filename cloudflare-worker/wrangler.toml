@@ -31,6 +31,12 @@ compatibility_date = "2024-12-01"
   database_name = "cqd_site_cache"
   database_id = "b77cac38-4aec-46db-acb3-c9e35ff2868e"
 
+# POST /daily: at most 60 messages a minute from one address. Nothing keeps the address.
+[[ratelimits]]
+name = "DAILY_LIMIT"
+namespace_id = "1001"
+simple = { limit = 60, period = 60 }
+
 [[durable_objects.bindings]]
   name = "DOWNLOADS_DO"
   class_name = "DownloadsDurable"

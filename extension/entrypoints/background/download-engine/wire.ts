@@ -36,7 +36,7 @@ import { mapStatusToOutcome } from '../bridge-download-service';
 import { recordDownloadEvent } from '../../utils/analytics';
 import { recordDownloadHistory } from '../../../src/history/history-store';
 import { countCompletedDownload } from '../../../src/history/download-stats';
-import { reportDownloadCount } from '../../utils/analytics/count-reporter';
+import { noteSaved } from '../daily';
 import { reportProblem } from '../../../src/problems/report-problem';
 import { ignoreRejection } from '../../../src/shared/ignore-rejection';
 
@@ -112,7 +112,7 @@ function countDownload(requestId: string): void {
   void countCompletedDownload(requestId).then((result) => {
     if (!result.changed) return;
     if (result.crossed.length > 0 || result.stats.lifetimeCount % 100 === 0) {
-      void reportDownloadCount({ installId: result.stats.installId, lifetimeCount: result.stats.lifetimeCount });
+      void noteSaved(result.stats.lifetimeCount);
     }
   });
 }

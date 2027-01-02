@@ -44,6 +44,7 @@ import {
   setDownloadAllHandler,
   type DownloadRuntime,
 } from './download-controller';
+import { bump } from '../../privacy/daily-bump';
 
 // ============================================================================
 // TIMINGS — V1 parity (entrypoints/content/state.ts + download-all/state.ts)
@@ -300,6 +301,7 @@ function postRootOf(groupButton: HTMLButtonElement): HTMLElement {
 }
 
 function startRun(postId: string, groupButton: HTMLButtonElement): boolean {
+  bump('used.post');
   const root = postRootOf(groupButton);
 
   // Enumerate the group's single-file buttons from the DOM (self-contained —
