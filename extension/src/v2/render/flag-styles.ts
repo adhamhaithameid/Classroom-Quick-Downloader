@@ -45,12 +45,7 @@ const V2_FLAG_CSS = `
 :root {
   --cqd-color-comment: #9B00FF;
   --cqd-color-edited: #007F8D;
-  --cqd-color-both: #FF4036;
-}
-
-body.cqd-theme-dark {
-  --cqd-color-comment: #9B00FF;
-  --cqd-color-edited: #00D6EE;
+  --cqd-color-both: #D6291F;
 }
 
 ${FLAG_BADGE_CSS}
@@ -80,8 +75,6 @@ ${FLAG_BADGE_CSS}
 .cqd-flag.cqd-theme-dark {
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
 }
-/* White on the bright teal is too weak. */
-.cqd-edited-badge.cqd-theme-dark { color: #00363D; }
 
 /* ====================================================================
    REDUCE MOTION (Phase 4 batch D1)

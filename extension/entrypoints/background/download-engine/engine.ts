@@ -26,11 +26,13 @@ import type {
   DownloadJob,
   EngineStatus,
   JobAsker,
+  RefusalReason,
   SavePort,
 } from '../../../src/contracts/download';
 import type { JobStore } from '../../../src/adapters/download/job-store';
 import { fileKeyOf, resolveTarget } from '../../../src/core/acquire/resolve-target';
-import { finalFileName, withResponseExtension } from '../../../src/core/name/final-name';
+import { baseFileName, finalFileName, withResponseExtension } from '../../../src/core/name/final-name';
+import { fileNameExtension } from '../../../src/core/name/verify';
 import {
   createJob,
   holdsSlot,
@@ -73,6 +75,8 @@ export interface EngineDeps {
   report(job: DownloadJob, asker: JobAsker, status: EngineStatus): void;
   /** A job ended: history, analytics, counters, icon. */
   onSettled(job: DownloadJob, outcome: 'done' | 'failed' | 'cancelled'): void;
+  /** The browser refused a start. The second try can still save the file. */
+  onRefused?(why: RefusalReason): void;
   /** Ask to be woken (tick) at this time; undefined = nothing to wait for. */
   wake(at: number | undefined): void;
   /** The set of live jobs changed (popup queue view, toolbar icon). */
@@ -207,17 +211,38 @@ export function createDownloadEngine(deps: EngineDeps): DownloadEngine {
     await apply(job.id, { type: 'progress', received, total: facts.totalBytes });
   };
 
+  /**
+   * The name for the start. After a refusal the file matters more than its
+   * name: Chromium asks nameFor later and keeps the name of the server when it
+   * does not like ours. Firefox never asks, so it gets a plain name.
+   */
+  const startName = (job: DownloadJob): string | undefined => {
+    if (!job.nameRefused) return job.filename;
+    return save.capabilities.determiningFilename ? undefined : baseFileName({ ext: fileNameExtension(job.filename) ?? undefined });
+  };
+
   const startTransfer = async (job: DownloadJob): Promise<void> => {
     const url = lastUrl(job);
     startingUrls.set(url, job.id);
-    const result = await save.start({ url, filename: job.filename, cookieStoreId: job.ask.cookieStoreId });
-    startingUrls.delete(url);
+    const result = await save.start({ url, filename: startName(job), cookieStoreId: job.ask.cookieStoreId });
+    if (!result.ok && result.reason === 'refused' && result.why) deps.onRefused?.(result.why);
     await serial(async () => {
       if (!result.ok) {
-        await apply(job.id, { type: 'start-failed', reason: result.reason });
+        startingUrls.delete(url);
+        await apply(job.id, {
+          type: 'start-failed',
+          reason: result.reason,
+          why: result.reason === 'refused' ? result.why : undefined,
+        });
         return;
       }
-      const started = await apply(job.id, { type: 'started', downloadId: result.downloadId });
+      // Chrome asks for the name by URL until the ID is stored, and this wait
+      // in line can be long: forget the address only after that.
+      const started = await apply(job.id, { type: 'started', downloadId: result.downloadId }).finally(() =>
+        startingUrls.delete(url),
+      );
+      // Cancelled while the browser still decided: the job is gone, so stop the file here.
+      if (!started) void save.discard(result.downloadId);
       if (started?.downloadId !== result.downloadId) return;
       // A small file can finish before the start callback: read it now so
       // an event that arrived early is not lost.

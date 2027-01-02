@@ -70,8 +70,12 @@ interface GroupFile {
   url: string;
   name: string;
   ext: string;
+  /** For a file of a post that is not on this page (the To-do list). */
+  around?: GroupApiFile['around'];
   state: GroupFileState;
   requestId: RequestId | null;
+  /** Why it failed. */
+  reason?: string;
 }
 
 interface GroupRun {
@@ -98,6 +102,8 @@ export interface GroupApiFile {
   url: string;
   name: string;
   ext: string;
+  /** Class, post and topic for the folder, when the button is not in the post. */
+  around?: { course?: string; post?: string; topic?: string };
 }
 
 /** postId -> API-only files. Empty/absent = DOM buttons only (flag OFF). */
@@ -202,7 +208,8 @@ export function handleDownloadAllClickV2(postId: string, groupButton: HTMLButton
   }
   // U1: a finished run with failed files waits on the button. The next
   // click downloads only the files that failed, not the whole post again.
-  if (run && !run.cancelPending && failedFiles(run).length > 0) {
+  // A button that Google removed can not show a retry: the new one starts a new run.
+  if (run && !run.cancelPending && run.groupButton.isConnected && failedFiles(run).length > 0) {
     return retryFailedFiles(postId, run);
   }
   if (run) {
@@ -355,6 +362,7 @@ function startRun(postId: string, groupButton: HTMLButtonElement): boolean {
       url: api.url,
       name: api.name,
       ext: api.ext,
+      around: api.around,
       state: 'pending',
       requestId: null,
     });
@@ -398,6 +406,7 @@ function launchFiles(postId: string, run: GroupRun, files: GroupFile[]): void {
       file.url,
       file.name,
       file.ext,
+      file.around,
     );
     if (requestId) {
       file.requestId = requestId;
@@ -457,6 +466,7 @@ function handleFileSettled(requestId: RequestId, outcome: AcquireOutcome): void 
         break;
       default:
         file.state = 'error';
+        file.reason = outcome.detail;
         break;
     }
     updateRunUI(run);
@@ -508,6 +518,8 @@ function updateRunUI(run: GroupRun): void {
     done: count('success'),
     failed: count('error', 'cancelled'),
     total: run.files.length,
+    // A file with a button of its own says why there. The others only have this one.
+    reason: run.files.find((f) => f.state === 'error' && !f.button.isConnected && f.reason)?.reason,
   });
   if (state === 'cancelled' && !run.resetTimer) scheduleRunReset(run, GROUP_CANCELLED_RESET_MS);
   // U1: failed files stay on the button until the user acts. The click then

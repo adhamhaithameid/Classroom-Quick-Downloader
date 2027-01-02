@@ -45,7 +45,6 @@ Principles:
 
 ## 7. Manual Changelog Architecture
 - Source files:
-   - `data/changelog/website-changelog.manual.md`
    - `data/changelog/extension-changelog.manual.md`
    - `data/changelog/extension-pill-rules.manual.json`
    - `data/changelog/release-version.manual.json`

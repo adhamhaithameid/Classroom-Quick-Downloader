@@ -39,6 +39,8 @@ export type BooleanSettingsKey =
   // data-collection consent also has to allow it
   // (src/privacy/usage-stats-consent.ts).
   | 'usageStatsEnabled'
+  // The user answered the question about the stats. Chrome and Edge send nothing before.
+  | 'usageStatsAnswered'
   // What the extension adds to the Classroom page (src/v2/render/page/).
   | 'photoZoomEnabled'
   | 'dueDatesEnabled'
@@ -47,7 +49,6 @@ export type BooleanSettingsKey =
   | 'topicButtonsEnabled'
   | 'celebrationsEnabled'
   | 'liveIconEnabled'
-  | 'historyEnabled'
   // The zip of "View your work" gets a table with the grades.
   | 'gradesFileEnabled'
   // Shows the copyright dialog before each download of a class, not once.
@@ -63,6 +64,8 @@ export type StringSettingsKey =
   | 'downloadFolder'
   | 'downloadEngine'
   | 'classroomTheme'
+  // The popup's own theme. 'same' follows classroomTheme.
+  | 'popupTheme'
   // A tag such as 'ar', or '' for the language of Classroom.
   | 'language'
   | 'zipFolders'
@@ -80,6 +83,7 @@ export const DOWNLOAD_ENGINE_CHOICES: readonly DownloadEngineChoice[] = ['classi
 /** 'light' is Classroom as Google makes it. 'auto' follows the device. */
 export type ClassroomTheme = 'light' | 'dark' | 'auto';
 export const CLASSROOM_THEMES: readonly ClassroomTheme[] = ['light', 'dark', 'auto'];
+export const POPUP_THEMES = ['same', ...CLASSROOM_THEMES] as const;
 
 /** The folders in a zip: topic and post, post, or none. */
 export const ZIP_FOLDERS = ['topic', 'post', 'none'] as const;
@@ -90,6 +94,7 @@ export const FILES_AT_ONCE = ['auto', '1', '2', '3', '5', '8'] as const;
 const CHOICES: Partial<Record<SettingsKey, readonly string[]>> = {
   downloadEngine: DOWNLOAD_ENGINE_CHOICES,
   classroomTheme: CLASSROOM_THEMES,
+  popupTheme: POPUP_THEMES,
   zipFolders: ZIP_FOLDERS,
   googleFileFormat: GOOGLE_FILE_FORMATS,
   filesAtOnce: FILES_AT_ONCE,
@@ -109,6 +114,7 @@ export const BOOLEAN_SETTINGS_KEYS: readonly BooleanSettingsKey[] = [
   'apiBetaConfirmed',
   'copyrightReminderAcknowledged',
   'usageStatsEnabled',
+  'usageStatsAnswered',
   'photoZoomEnabled',
   'dueDatesEnabled',
   'statusTagsEnabled',
@@ -116,11 +122,10 @@ export const BOOLEAN_SETTINGS_KEYS: readonly BooleanSettingsKey[] = [
   'topicButtonsEnabled',
   'celebrationsEnabled',
   'liveIconEnabled',
-  'historyEnabled',
   'gradesFileEnabled',
   'copyrightReminderEachTime',
 ];
-export const STRING_SETTINGS_KEYS: readonly StringSettingsKey[] = ['namingTemplate', 'downloadFolder', 'downloadEngine', 'classroomTheme', 'language', 'zipFolders', 'googleFileFormat', 'filesAtOnce'];
+export const STRING_SETTINGS_KEYS: readonly StringSettingsKey[] = ['namingTemplate', 'downloadFolder', 'downloadEngine', 'classroomTheme', 'popupTheme', 'language', 'zipFolders', 'googleFileFormat', 'filesAtOnce'];
 export const SETTINGS_KEYS: readonly SettingsKey[] = [
   ...BOOLEAN_SETTINGS_KEYS,
   ...STRING_SETTINGS_KEYS,
@@ -140,6 +145,7 @@ export const DEFAULT_SETTINGS: Settings = {
   apiBetaConfirmed: false,
   copyrightReminderAcknowledged: false,
   usageStatsEnabled: true,
+  usageStatsAnswered: false,
   photoZoomEnabled: true,
   dueDatesEnabled: true,
   statusTagsEnabled: true,
@@ -147,7 +153,6 @@ export const DEFAULT_SETTINGS: Settings = {
   topicButtonsEnabled: true,
   celebrationsEnabled: true,
   liveIconEnabled: true,
-  historyEnabled: true,
   gradesFileEnabled: false,
   copyrightReminderEachTime: false,
   // Template OFF by default: files keep today's flat names until the user picks one.
@@ -156,6 +161,7 @@ export const DEFAULT_SETTINGS: Settings = {
   downloadFolder: '',
   downloadEngine: 'classic',
   classroomTheme: 'light',
+  popupTheme: 'same',
   language: '',
   zipFolders: 'topic',
   googleFileFormat: 'office',

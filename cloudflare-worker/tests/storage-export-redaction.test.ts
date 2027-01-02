@@ -134,70 +134,51 @@ function seedTelemetry(): Record<string, unknown> {
 }
 
 describe("redactStorageForBackup", () => {
-  it("strips admin-perimeter keys from the analytics_state core", () => {
-    const out = redactStorageForBackup({ analytics_state: seedCore() });
+  const install = "3f1c9a52-install-id";
+  const storage = {
+    analytics_state: {
+      ...seedCore(),
+      downloadCounts: { [install]: { count: 3, browser: "chrome", updatedAt: 1 } },
+      processedCountReports: [`${install}-3`],
+      recentCountReports: [{ ts: 1, count: 3, browser: "chrome" }],
+      errorRollup: { "x|windows|chrome": { count: 1, lastSeen: 5 } },
+      downloadCountsByCountry: { eg: 9, no: 1, is: 2 },
+      counters: { byType: { pdf: 20, myfilename: 1 }, byCountry: { eg: 30, no: 4 } },
+      configBatchSize: 100,
+    },
+    analytics_buffer: [{ id: "event-1", timestamp: 1, country: "NO", language: "nb" }],
+    analytics_pending_batches: [{ batchId: "p1" }],
+    analytics_processed_ids: ["event-1"],
+    analytics_uninstall: { uninstallSubmissions: seedCore().uninstallSubmissions },
+    analytics_website_telemetry: seedTelemetry(),
+    analytics_changelog: { changelog: {}, changelogRevisions: [{ id: "r1", actor: "203.0.113.9" }] },
+    some_new_key: { anything: "private" },
+  };
+
+  it("keeps an allow list only: a new key is private by default", () => {
+    const out = redactStorageForBackup(storage);
+    expect(Object.keys(out)).toEqual(["analytics_state"]);
+    const text = JSON.stringify(out);
+    for (const secret of [install, "event-1", "203.0.113", "visitor-session", "submissionId", "private"]) {
+      expect(text).not.toContain(secret);
+    }
     const core = out.analytics_state as Record<string, unknown>;
-    for (const key of [
-      "loginAttempts",
-      "ipAllowlist",
-      "ipAllowlistEnabled",
-      "ipAllowlistStepUpBypassEnabled",
-      "sessionBindingLastExpectedPrefix",
-      "sessionBindingLastActualPrefix",
-      "dangerActionAuditLogs",
-      "burstCounts",
-      // SEC-100: per-IP rate maps are visitor-identifying too.
-      "trackRates",
-      "websiteEventRates",
-      "uninstallRates",
-      "ipCounts",
-    ]) {
+    for (const key of ["uninstallSubmissions", "errorRollup", "loginAttempts", "ipAllowlist"]) {
       expect(core[key], `core.${key} must be gone`).toBeUndefined();
     }
+  });
+
+  it("keeps the totals and the settings", () => {
+    const core = redactStorageForBackup(storage).analytics_state as Record<string, unknown>;
     expect(core.totalDownloads).toBe(160000);
     expect(core.uninstallSubmissionsTotal).toBe(92);
+    expect(core.configBatchSize).toBe(100);
   });
 
-  it("keeps uninstall submission ids and strips the free text", () => {
-    const out = redactStorageForBackup({ analytics_state: seedCore() });
-    const core = out.analytics_state as Record<string, unknown>;
-    const submissions = core.uninstallSubmissions as Array<Record<string, unknown>>;
-    expect(submissions).toHaveLength(1);
-    expect(submissions[0].submissionId).toBe(1);
-    expect(submissions[0].browser).toBe("firefox");
-    expect(submissions[0].reason).toBeUndefined();
-    expect(submissions[0].notes).toBeUndefined();
-  });
-
-  it("strips sessionId, pagePath, and meta from telemetry at every depth", () => {
-    const out = redactStorageForBackup({ analytics_website_telemetry: seedTelemetry() });
-    const text = JSON.stringify(out);
-    expect(text).not.toContain("visitor-session-1");
-    expect(text).not.toContain("visitor-session-0");
-    expect(text).not.toContain("/classrooms/teacher-name");
-    expect(text).not.toContain("/pricing");
-    expect(text).not.toContain("TypeError");
-    const shard = out.analytics_website_telemetry as Record<string, unknown>;
-    const queue = shard.websiteTelemetryQueue as Array<Record<string, unknown>>;
-    expect(queue[0].batchId).toBe("b1");
-    expect(queue[0].events[0]).toMatchObject({ eventId: "e1", placement: "overview" });
-  });
-
-  it("strips uninstall free text in the analytics_uninstall shard too", () => {
-    const out = redactStorageForBackup({
-      analytics_uninstall: { uninstallSubmissions: seedCore().uninstallSubmissions },
-    });
-    const submissions = (out.analytics_uninstall as Record<string, unknown>)
-      .uninstallSubmissions as Array<Record<string, unknown>>;
-    expect(submissions[0].submissionId).toBe(1);
-    expect(submissions[0].reason).toBeUndefined();
-    expect(submissions[0].notes).toBeUndefined();
-  });
-
-  it("leaves keys with no sensitive material untouched", () => {
-    const storage = { analytics_changelog: [{ version: "1.9.1", note: "release" }] };
-    const out = redactStorageForBackup(storage);
-    expect(out).toEqual(storage);
+  it("moves groups under 5 to other", () => {
+    const core = redactStorageForBackup(storage).analytics_state as Record<string, unknown>;
+    expect(core.downloadCountsByCountry).toEqual({ eg: 9, other: 3 });
+    expect(core.counters).toEqual({ byType: { pdf: 20, other: 1 }, byCountry: { eg: 30, other: 4 } });
   });
 });
 

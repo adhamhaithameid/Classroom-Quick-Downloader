@@ -40,14 +40,17 @@ export type StoreReviewsSnapshot = {
 };
 
 const REVIEWS_FETCH_TIMEOUT_MS = 8_000;
-const MAX_REVIEWS_PER_STORE = 60;
-const MAX_TEXT_CHARS = 600;
+const MAX_REVIEWS_PER_STORE = 200;
+const MAX_TEXT_CHARS = 5000;
 const MAX_NAME_CHARS = 80;
 
 const CHROME_REVIEWS_PAGE_URL =
   "https://chromewebstore.google.com/detail/classroom-quick-downloade/oemoongiefmpmomjikcjmkkkhffcbdid/reviews?hl=en";
 const FIREFOX_REVIEWS_PAGE_URL =
   "https://addons.mozilla.org/en-US/firefox/addon/classroom-quick-downloader/reviews/";
+// One page holds all reviews (page_size limit of the API: 50).
+const FIREFOX_RATINGS_API_URL =
+  "https://addons.mozilla.org/api/v5/ratings/rating/?addon=classroom-quick-downloader&page_size=50";
 const CHROME_REVIEWS_PAGE_URL_BASE =
   "https://chromewebstore.google.com/detail/classroom-quick-downloade/oemoongiefmpmomjikcjmkkkhffcbdid/reviews";
 
@@ -88,15 +91,20 @@ export function decodeEntities(raw: string): string {
   });
 }
 
-/** Strip markup, decode entities, collapse whitespace, clamp length. */
+/** Strip markup, decode entities, collapse spaces (line breaks stay), clamp length. */
 export function sanitizeReviewText(raw: string, maxChars = MAX_TEXT_CHARS): string {
-  const stripped = decodeEntities(String(raw ?? "").replace(/<[^>]*>/g, " "));
-  const collapsed = stripped.replace(/\s+/g, " ").trim();
+  const markup = String(raw ?? "").replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]*>/g, " ");
+  const collapsed = decodeEntities(markup)
+    .replace(/\r\n?/g, "\n")
+    .replace(/[^\S\n]+/g, " ")
+    .replace(/ ?\n ?/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
   return collapsed.length > maxChars ? collapsed.slice(0, maxChars - 1).trimEnd() + "…" : collapsed;
 }
 
 function clampName(raw: string): string {
-  return sanitizeReviewText(raw, MAX_NAME_CHARS);
+  return sanitizeReviewText(raw.replace(/\s+/g, " "), MAX_NAME_CHARS);
 }
 
 /** Parse absolute "Sep 7, 2026" dates; null when absent or malformed. */
@@ -110,19 +118,6 @@ export function parseAbsoluteDateUtc(raw: string): number | null {
   if (!Number.isFinite(day) || day < 1 || day > 31) return null;
   const utc = Date.UTC(year, month, day);
   return Number.isFinite(utc) ? utc : null;
-}
-
-/** Parse relative "2 months ago" dates as best-effort absolute estimates. */
-export function parseRelativeDateUtc(raw: string, nowUtc: number): number | null {
-  const match = raw.match(/(\d+)\s+(second|minute|hour|day|week|month|year)s?\s+ago/i);
-  if (!match) return null;
-  const amount = Number(match[1]);
-  if (!Number.isFinite(amount) || amount < 0) return null;
-  const unitMs: Record<string, number> = {
-    second: 1_000, minute: 60_000, hour: 3_600_000, day: 86_400_000,
-    week: 7 * 86_400_000, month: 30 * 86_400_000, year: 365 * 86_400_000,
-  };
-  return nowUtc - amount * unitMs[match[2].toLowerCase()];
 }
 
 function stableId(store: StoreReviewStore, key: string): string {
@@ -148,7 +143,7 @@ function parseChromeWindow(window: string): WindowParse {
     /((?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+\d{1,2},\s+\d{4})/,
   );
   // Review body: first paragraph after the heading window.
-  const bodyMatch = window.match(/<p[^>]*>([\s\S]{0,900}?)<\/p>/);
+  const bodyMatch = window.match(/<p[^>]*>([\s\S]{0,20000}?)<\/p>/);
   return {
     rating: ratingMatch ? Number(ratingMatch[1]) : null,
     dateText: dateMatch ? dateMatch[1] : "",
@@ -178,7 +173,7 @@ export function parseChromeReviewsPage(
   const out: StoreReview[] = [];
   for (let i = 0; i < anchors.length; i++) {
     const anchor = anchors[i];
-    const windowEnd = i + 1 < anchors.length ? anchors[i + 1].index : Math.min(html.length, anchor.index + 6_000);
+    const windowEnd = i + 1 < anchors.length ? anchors[i + 1].index : Math.min(html.length, anchor.index + 30_000);
     const window = html.slice(anchor.index, windowEnd);
     const parsed = parseChromeWindow(window);
     if (parsed.rating === null) continue;
@@ -212,54 +207,47 @@ export function parseChromeReviewsPage(
   return out;
 }
 
+type AmoRating = {
+  id?: unknown;
+  score?: unknown;
+  body?: unknown;
+  created?: unknown;
+  user?: { name?: unknown } | null;
+};
+
 /**
- * Parse the Firefox Add-ons reviews page. Server-rendered: each review block
- * anchors on a review permalink, with the star rating, reviewer profile link,
- * relative date, and body inside the same block.
+ * Read the official Add-ons ratings API. Name, stars, date and text are the
+ * store's own: the text is not changed, and a star-only rating stays empty.
  */
-export function parseFirefoxReviewsPage(
-  html: string,
-  nowUtc: number,
-  baseUrl: string = "https://addons.mozilla.org",
-): StoreReview[] {
-  if (!html) return [];
-  const linkPattern = /href="(\/en-US\/firefox\/addon\/classroom-quick-downloader\/reviews\/(\d+)\/)"/g;
-  const anchors: { href: string; id: string; index: number }[] = [];
-  for (const match of html.matchAll(linkPattern)) {
-    anchors.push({ href: match[1], id: match[2], index: match.index ?? 0 });
+export function parseFirefoxRatings(json: string, nowUtc: number): StoreReview[] {
+  let results: AmoRating[];
+  try {
+    results = (JSON.parse(json) as { results?: AmoRating[] }).results ?? [];
+  } catch {
+    return [];
   }
 
   const out: StoreReview[] = [];
-  for (let i = 0; i < anchors.length; i++) {
-    const anchor = anchors[i];
-    const windowEnd =
-      i + 1 < anchors.length ? anchors[i + 1].index : Math.min(html.length, anchor.index + 6_000);
-    const window = html.slice(anchor.index, windowEnd);
-
-    const ratingMatch = window.match(/Rated\s+([1-5])\s+out of 5/);
-    if (!ratingMatch) continue;
-    const userMatch = window.match(/href="\/en-US\/firefox\/user\/\d+\/"[^>]*>([^<]{1,120})<\/a>/);
-    const reviewer = userMatch ? clampName(userMatch[1]) : "";
+  for (const rating of results) {
+    const reviewer = typeof rating?.user?.name === "string" ? rating.user.name : "";
+    const score = Number(rating?.score);
+    if (!Number.isInteger(rating?.id) || !Number.isInteger(score) || score < 1 || score > 5) continue;
     if (!reviewer || isDeveloperAuthored(reviewer)) continue;
-
-    // Body: first non-empty text run after the permalink that is not UI chrome.
-    const afterLink = window.slice(window.indexOf(anchor.href) + anchor.href.length);
-    const bodyMatch = afterLink.match(/<\/a>\s*([^<]{2,700})/);
-    const text = bodyMatch ? sanitizeReviewText(bodyMatch[1]) : "";
-
-    const dateMatch = window.match(/>(\d+[^<]*?\s+ago)</);
-    const dateText = dateMatch ? dateMatch[1] : "";
-
+    const created = Date.parse(String(rating.created ?? ""));
+    const dateUtc = Number.isFinite(created) ? created : null;
     out.push({
-      id: `firefox:${anchor.id}`,
+      id: `firefox:${rating.id as number}`,
       store: "firefox",
       reviewer,
-      rating: Number(ratingMatch[1]),
-      text,
-      reviewUrl: `${baseUrl}${anchor.href}`,
+      rating: score,
+      text: typeof rating.body === "string" ? rating.body : "",
+      reviewUrl: `${FIREFOX_REVIEWS_PAGE_URL}${rating.id as number}/`,
       avatarUrl: null,
-      dateText,
-      dateUtc: parseRelativeDateUtc(dateText, nowUtc),
+      dateText:
+        dateUtc === null
+          ? ""
+          : new Date(dateUtc).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }),
+      dateUtc,
       helpful: null,
       fetchedAtUtc: nowUtc,
     });
@@ -269,16 +257,21 @@ export function parseFirefoxReviewsPage(
 }
 
 /**
- * Union by id: fresh entries add or update, known entries are never dropped,
- * sorted newest-first and capped so the payload stays bounded.
+ * Union by id: fresh entries add or update, sorted newest-first and capped so
+ * the payload stays bounded. Chrome entries are never dropped. The Firefox API
+ * gives the complete list, so a Firefox result replaces all Firefox entries
+ * (this removes what the old page parser stored wrong).
  */
 export function mergeStoreReviews(
   prev: StoreReview[],
   fresh: StoreReview[],
-  cap = 100,
+  cap = MAX_REVIEWS_PER_STORE * 2,
 ): StoreReview[] {
   const byId = new Map<string, StoreReview>();
-  for (const review of prev) byId.set(review.id, review);
+  const firefoxComplete = fresh.some((review) => review.store === "firefox");
+  for (const review of prev) {
+    if (!(firefoxComplete && review.store === "firefox")) byId.set(review.id, review);
+  }
   for (const review of fresh) byId.set(review.id, review);
   const merged = [...byId.values()].sort((a, b) => {
     const aTime = a.dateUtc ?? a.fetchedAtUtc;
@@ -297,7 +290,7 @@ async function fetchTextWithTimeout(
   try {
     const response = await fetchImpl(url, {
       method: "GET",
-      headers: { "user-agent": BROWSER_UA, accept: "text/html", "accept-language": "en" },
+      headers: { "user-agent": BROWSER_UA, accept: "text/html,application/json", "accept-language": "en" },
       signal: controller.signal,
       cache: "no-store",
       redirect: "follow",
@@ -312,7 +305,7 @@ async function fetchTextWithTimeout(
 }
 
 /**
- * Fetch both server-rendered review sources in parallel. Individual failures
+ * Fetch both review sources in parallel. Individual failures
  * yield empty lists for that store; the result is null only when both failed,
  * so callers can keep serving the previous KV-cached reviews.
  */
@@ -320,13 +313,13 @@ export async function fetchStoreReviews(
   fetchImpl: typeof fetch = fetch,
 ): Promise<StoreReviewsSnapshot | null> {
   const nowUtc = Date.now();
-  const [chromeHtml, firefoxHtml] = await Promise.all([
+  const [chromeHtml, firefoxJson] = await Promise.all([
     fetchTextWithTimeout(CHROME_REVIEWS_PAGE_URL, fetchImpl),
-    fetchTextWithTimeout(FIREFOX_REVIEWS_PAGE_URL, fetchImpl),
+    fetchTextWithTimeout(FIREFOX_RATINGS_API_URL, fetchImpl),
   ]);
 
   const chromeReviews = chromeHtml ? parseChromeReviewsPage(chromeHtml, nowUtc) : [];
-  const firefoxReviews = firefoxHtml ? parseFirefoxReviewsPage(firefoxHtml, nowUtc) : [];
+  const firefoxReviews = firefoxJson ? parseFirefoxRatings(firefoxJson, nowUtc) : [];
 
   if (chromeReviews.length === 0 && firefoxReviews.length === 0) return null;
   return {

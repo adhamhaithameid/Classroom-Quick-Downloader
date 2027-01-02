@@ -4,7 +4,6 @@ import RootRedirectPage from './+page.svelte';
 import Landing2RedirectPage from './landing2/+page.svelte';
 import EmailsRedirectPage from './emails/+page.svelte';
 import OverviewPage from './overview/+page.svelte';
-import OverviewEditorPage from './overview-editor/+page.svelte';
 import ChangelogPage from './changelog/+page.svelte';
 import PrivacyPage from './privacy/+page.svelte';
 import FaqPage from './faq/+page.svelte';
@@ -124,18 +123,6 @@ describe('route render smoke coverage', () => {
     // Reveal must fail open: server markup never ships the hidden state.
     expect(html).not.toContain('l2-reveal-pending');
     expect(html).not.toContain('Element Editor');
-    expect(head).toContain('Plus+Jakarta+Sans');
-    expect(head).not.toContain('family=Inter');
-  });
-
-  it('keeps the internal overview editor route out of indexing', () => {
-    const { body, head } = render(OverviewEditorPage);
-    const html = squish(body);
-
-    expect(head).toContain('Overview Editor — Classroom Quick Downloader');
-    expect(head).toContain('noindex, nofollow');
-    expect(head).toContain('/overview-editor');
-    expect(html).toContain('l2-page-floats');
     expect(head).toContain('Plus+Jakarta+Sans');
     expect(head).not.toContain('family=Inter');
   });

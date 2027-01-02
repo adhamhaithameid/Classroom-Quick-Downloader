@@ -12,6 +12,9 @@
  *   - the group button shows its spinner and its count while it works. v1.5.5
  *     had the rules for both, but its Cancel state had switched them off.
  *
+ * Since 2027-01: colors have a light and a dark value, each one readable, the
+ * icons are Lucide, and a post button is an outline (three levels).
+ *
  * The state is `data-state` (button.ts). Nothing else selects a look.
  */
 
@@ -32,15 +35,20 @@ export const BUTTON_SHEET = `
   --cqd-blue: #005DD7;
   --cqd-blue-glow: rgba(0, 93, 215, 0.40);
   --cqd-blue-glow-strong: rgba(0, 93, 215, 0.70);
-  --cqd-green: #00A82D;
-  --cqd-green-glow: rgba(0, 168, 45, 0.40);
-  --cqd-green-glow-strong: rgba(0, 168, 45, 0.70);
-  --cqd-red: #FF4036;
-  --cqd-red-glow: rgba(255, 64, 54, 0.40);
-  --cqd-red-glow-strong: rgba(255, 64, 54, 0.70);
-  --cqd-orange: #EC6300;
-  --cqd-orange-glow: rgba(236, 99, 0, 0.40);
-  --cqd-orange-glow-strong: rgba(236, 99, 0, 0.70);
+  --cqd-green: #007A2E;
+  --cqd-green-glow: rgba(0, 122, 46, 0.40);
+  --cqd-green-glow-strong: rgba(0, 122, 46, 0.70);
+  --cqd-red: #CF2A1E;
+  --cqd-red-glow: rgba(207, 42, 30, 0.40);
+  --cqd-red-glow-strong: rgba(207, 42, 30, 0.70);
+  --cqd-orange: #B34700;
+  --cqd-orange-glow: rgba(179, 71, 0, 0.40);
+  --cqd-orange-glow-strong: rgba(179, 71, 0, 0.70);
+  /* The words and icons on a colored button. */
+  --cqd-ink: #FFFFFF;
+  /* Blue words and rings on the page: post outline and focus. */
+  --cqd-blue-text: #0B57D0;
+  --cqd-blue-edge: #3F73D8;
 
   box-sizing: border-box;
   display: inline-flex;
@@ -51,7 +59,7 @@ export const BUTTON_SHEET = `
   border: none;
   border-radius: 9999px;
   background-color: var(--cqd-blue);
-  color: #ffffff;
+  color: var(--cqd-ink);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-size: 13px;
   font-weight: 600;
@@ -64,22 +72,28 @@ export const BUTTON_SHEET = `
   user-select: none;
 }
 
+/* Dark page: bright colors with dark words, so they stay green, orange and red. */
 .cqd-btn.cqd-theme-dark {
-  --cqd-blue: #006EFF;
-  --cqd-blue-glow: rgba(0, 110, 255, 0.40);
-  --cqd-blue-glow-strong: rgba(0, 110, 255, 0.70);
+  --cqd-blue: #5C9DFF;
+  --cqd-blue-glow: rgba(92, 157, 255, 0.40);
+  --cqd-blue-glow-strong: rgba(92, 157, 255, 0.70);
   --cqd-green: #07DA3F;
   --cqd-green-glow: rgba(7, 218, 63, 0.40);
   --cqd-green-glow-strong: rgba(7, 218, 63, 0.70);
+  --cqd-red: #FF6B61;
+  --cqd-red-glow: rgba(255, 107, 97, 0.40);
+  --cqd-red-glow-strong: rgba(255, 107, 97, 0.70);
   --cqd-orange: #FF9142;
   --cqd-orange-glow: rgba(255, 145, 66, 0.40);
   --cqd-orange-glow-strong: rgba(255, 145, 66, 0.70);
+  --cqd-ink: #06101F;
+  --cqd-blue-text: #A8C7FA;
+  --cqd-blue-edge: #5F93EA;
 }
 
 .cqd-btn:focus-visible {
-  outline: 2px solid #ffffff;
+  outline: 2px solid var(--cqd-blue-text) !important;
   outline-offset: 2px;
-  box-shadow: 0 0 0 5px var(--cqd-blue);
 }
 
 .cqd-btn .cqd-icon-wrapper {
@@ -93,16 +107,20 @@ export const BUTTON_SHEET = `
   display: block;
   box-sizing: content-box;
   flex-shrink: 0;
-  background: ${ARROW_ICON} center / contain no-repeat;
+  background-color: currentColor;
+  -webkit-mask: ${ARROW_ICON} center / contain no-repeat;
+  mask: ${ARROW_ICON} center / contain no-repeat;
 }
 
 .cqd-btn${BUSY} :is(.cqd-download-icon, .cqd-download-all-icon) {
   width: 16px;
   height: 16px;
-  border: 3px solid rgba(255, 255, 255, 0.22);
-  border-top-color: #ffffff;
+  border: 3px solid color-mix(in srgb, currentColor 25%, transparent);
+  border-top-color: currentColor;
   border-radius: 9999px;
   background: none;
+  -webkit-mask: none;
+  mask: none;
   animation: cqd-spin 0.65s linear infinite;
 }
 
@@ -189,7 +207,7 @@ export const BUTTON_SHEET = `
 }
 .cqd-btn[data-cqd-scope="file"][data-state="success"]:hover { box-shadow: 0 12px 28px var(--cqd-green-glow-strong); }
 .cqd-btn[data-cqd-scope="file"][data-state="success"] .cqd-label { margin-inline-start: 8px; }
-.cqd-btn[data-state="success"] .cqd-download-icon { background-image: ${CHECK_ICON}; background-size: 20px 20px; }
+.cqd-btn[data-state="success"] .cqd-download-icon { -webkit-mask-image: ${CHECK_ICON}; mask-image: ${CHECK_ICON}; -webkit-mask-size: 20px 20px; mask-size: 20px 20px; }
 
 .cqd-btn[data-cqd-scope="file"][data-state="trying"] {
   background-color: var(--cqd-orange);
@@ -210,7 +228,9 @@ export const BUTTON_SHEET = `
   width: 24px;
   height: 24px;
   border: none;
-  background: ${CROSS_ICON} center / 20px 20px no-repeat;
+  background: currentColor;
+  -webkit-mask: ${CROSS_ICON} center / 20px 20px no-repeat;
+  mask: ${CROSS_ICON} center / 20px 20px no-repeat;
   animation: cqd-cancel-swing 1.5s ease-in-out infinite;
 }
 @keyframes cqd-cancel-swing {
@@ -225,7 +245,6 @@ export const BUTTON_SHEET = `
 
 .cqd-btn[data-state="cancelled"] {
   cursor: not-allowed;
-  filter: saturate(0.85) brightness(0.95);
 }
 .cqd-btn[data-cqd-scope="file"][data-state="cancelled"] {
   animation: cqd-cancel-press 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -235,9 +254,9 @@ export const BUTTON_SHEET = `
   60% { transform: translateY(var(--cqd-y)) scale(0.96); }
 }
 .cqd-btn:is([data-state="cancelled"], [data-state="error"]) :is(.cqd-download-icon, .cqd-download-all-icon) {
-  background-image: ${CROSS_ICON};
+  -webkit-mask-image: ${CROSS_ICON}; mask-image: ${CROSS_ICON};
 }
-.cqd-btn:is([data-state="cancelled"], [data-state="error"]) .cqd-download-icon { background-size: 20px 20px; }
+.cqd-btn:is([data-state="cancelled"], [data-state="error"]) .cqd-download-icon { -webkit-mask-size: 20px 20px; mask-size: 20px 20px; }
 
 /* Failed: "Error", and the reason when the user points at it. */
 .cqd-btn[data-cqd-scope="file"][data-state="error"] {
@@ -328,14 +347,14 @@ export const BUTTON_SHEET = `
 .cqd-btn${GROUP}:is(:hover, :focus-visible, :not([data-state="idle"])) .cqd-download-all-sub:not(:empty) {
   max-width: 260px;
   margin-inline-start: 4px;
-  opacity: 0.9;
+  opacity: 1;
 }
 
 .cqd-btn${GROUP}[data-state="success"] {
   background-color: var(--cqd-green);
   box-shadow: 0 12px 28px var(--cqd-green-glow);
 }
-.cqd-btn[data-state="success"] .cqd-download-all-icon { background-image: ${CHECK_ICON}; }
+.cqd-btn[data-state="success"] .cqd-download-all-icon { -webkit-mask-image: ${CHECK_ICON}; mask-image: ${CHECK_ICON}; }
 .cqd-btn${GROUP}[data-state="error"] {
   background-color: var(--cqd-red);
   box-shadow: 0 12px 28px var(--cqd-red-glow);
@@ -352,7 +371,9 @@ export const BUTTON_SHEET = `
   width: 18px;
   height: 18px;
   border: none;
-  background: ${CROSS_ICON} center / contain no-repeat;
+  background: currentColor;
+  -webkit-mask: ${CROSS_ICON} center / contain no-repeat;
+  mask: ${CROSS_ICON} center / contain no-repeat;
   animation: none;
 }
 
@@ -405,15 +426,30 @@ li :has(+ .cqd-btn.cqd-in-header.cqd-compact) { min-width: 0 !important; }
 .cqd-btn[data-cqd-covers="topic"][hidden] { display: none; }
 [data-cqd-no-file-buttons] .cqd-btn.cqd-download-btn,
 [data-cqd-no-post-buttons] .cqd-btn.cqd-download-all-btn:not([data-cqd-covers]) { display: none !important; }
+/* Three levels. Class, "Download all" and a file: solid. A topic: soft.
+   A post: outline. Only the resting look differs, so a button that is pointed
+   at or works is solid, and its words stay readable on the green fill.
+   The ring is on ::before: on a phone the border is the 44px touch area. */
 .cqd-btn[data-cqd-covers="topic"][data-state="idle"] {
   background-color: var(--cqd-tone);
   color: var(--cqd-tone-ink);
   box-shadow: none;
 }
 .cqd-btn[data-cqd-covers="topic"][data-state="idle"]:hover { box-shadow: 0 1px 4px rgba(15, 23, 42, 0.3); }
+.cqd-btn.cqd-download-all-btn:not([data-cqd-covers])[data-state="idle"]:not(:hover, :focus-visible) {
+  background-color: transparent;
+  color: var(--cqd-blue-text);
+  box-shadow: none;
+}
+.cqd-btn:is([data-cqd-covers="topic"], .cqd-download-all-btn:not([data-cqd-covers]):not(:hover, :focus-visible))[data-state="idle"]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1.5px solid var(--cqd-blue-edge);
+  border-radius: 9999px;
+}
 .cqd-btn { --cqd-tone: #D3E3FD; --cqd-tone-ink: #0842A0; }
-.cqd-btn.cqd-theme-dark { --cqd-tone: #0F3A73; --cqd-tone-ink: #D3E3FD; }
-.cqd-btn[data-cqd-covers="topic"][data-state="idle"] .cqd-download-all-icon { background: currentColor; mask: ${ARROW_ICON} center / contain no-repeat; }
+.cqd-btn.cqd-theme-dark { --cqd-tone: #174A94; --cqd-tone-ink: #E3EDFF; }
 
 /* ===== A phone =====
    A finger needs 44px, and the row needs its title. So a button is a small
@@ -447,8 +483,10 @@ li :has(+ .cqd-btn.cqd-in-header.cqd-compact) { min-width: 0 !important; }
 
 @media (forced-colors: active) {
   .cqd-btn { border: 1px solid ButtonText; }
-  .cqd-btn:focus-visible { outline-color: Highlight; }
-  .cqd-btn :is(.cqd-download-icon, .cqd-download-all-icon) { forced-color-adjust: none; background-color: #000000; }
+  .cqd-btn:focus-visible { outline-color: Highlight !important; }
+  .cqd-btn::before { forced-color-adjust: auto; }
+  .cqd-btn :is(.cqd-download-icon, .cqd-download-all-icon) { forced-color-adjust: none; background-color: ButtonText; }
+  .cqd-btn${BUSY} :is(.cqd-download-icon, .cqd-download-all-icon) { forced-color-adjust: auto; background: none; }
 }
 
 /* Less motion: the system setting, or the switch in the popup. The spinner

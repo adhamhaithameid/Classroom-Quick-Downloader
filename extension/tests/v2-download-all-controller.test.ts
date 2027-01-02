@@ -34,7 +34,7 @@ import {
   GROUP_FEEDBACK_MS,
   GROUP_CANCELLED_RESET_MS,
 } from '../src/v2/render/download-all-controller';
-import { getDownloadButtonState } from '../src/ui/download-button/button';
+import { createDownloadButton, getDownloadButtonState } from '../src/ui/download-button/button';
 
 const sendMessage = vi.fn();
 const runtime: DownloadRuntime & { sendMessage: ReturnType<typeof vi.fn> } = { sendMessage };
@@ -761,5 +761,40 @@ describe('CQD_RUN_DOWNLOAD_ALL shortcut (v3 mode parity)', () => {
     setGroupApiFiles('post-1', [API_ONE]);
     handleDownloadAllClickV2('post-1', group); // direct call, no click event
     expect(requested.map((r) => r.file.fileId)).toContain(API_ONE.fileId);
+  });
+
+  /** A row of the To-do page: the button stands alone, and the files are not on the page. */
+  function lonelyRow(): HTMLButtonElement {
+    const box = document.createElement('span');
+    box.setAttribute('data-stream-item-id', 'todo-1');
+    const button = createDownloadButton('post');
+    box.append(button);
+    document.body.append(box);
+    setGroupApiFiles('todo-1', [{ fileId: 'drive-todo', url: 'https://drive.usercontent.google.com/download?id=drive-todo', name: 'a.pdf', ext: 'pdf' }]);
+    return button;
+  }
+  const fail = (detail: string): void => {
+    for (const p of requestedPayloads().splice(0)) {
+      bus.publish('download:settled', { requestId: p.requestId, outcome: { status: 'failed', detail } });
+    }
+  };
+
+  it('a failed run whose button is gone: a click on the new button starts a new run', () => {
+    const old = lonelyRow();
+    handleDownloadAllClickV2('todo-1', old);
+    fail('no');
+    old.parentElement!.remove();
+    const button = lonelyRow();
+    expect(handleDownloadAllClickV2('todo-1', button)).toBe(true);
+    expect(requestedPayloads()).toHaveLength(1);
+    expect(getDownloadButtonState(button)).toBe('loading');
+  });
+
+  it('shows why a file that has no button of its own failed', () => {
+    const button = lonelyRow();
+    handleDownloadAllClickV2('todo-1', button);
+    fail('The teacher locked downloads for this file.');
+    expect(button.querySelector('.cqd-download-all-sub')?.textContent).toBe('The teacher locked downloads for this file.');
+    expect(button.getAttribute('aria-label')).toContain('locked downloads');
   });
 });

@@ -210,7 +210,7 @@ export function isTransientInterrupt(errorCode?: string): boolean {
 /** Resolve copy for an errorCode; undefined for unknown codes (callers fall back). */
 export function failureCopyFor(errorCode?: string): FailureCopy | undefined {
   if (!errorCode) return undefined;
-  return FAILURE_COPY[errorCode];
+  return FAILURE_COPY[errorCode] ?? FAILURE_COPY[errorCode.replace(/^(BROWSER_START_FAIL)_[A-Z]+$/, '$1')];
 }
 
 /**

@@ -345,12 +345,8 @@ export function createEntitlementController(
       const result = await revalidate();
       if (result.ok) return result.state;
     }
-    emit({ source: 'none', outcome: current ? stateName(current) : 'unlicensed' });
+    // No event here: on each start of each user it was almost all usage data.
     return current;
-  }
-
-  function stateName(state: EntitlementState): string {
-    return state.state === 'locked' ? `locked-${state.reason}` : state.state;
   }
 
   return {

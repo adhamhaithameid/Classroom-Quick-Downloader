@@ -766,4 +766,9 @@
       min-width: 7.5rem;
     }
   }
+
+  /* Tap targets: 44 px on phones and touch screens. */
+  @media (max-width: 760px), (pointer: coarse) {
+    .seo-related a, .seo-section-links a { display: inline-flex; align-items: center; min-height: 44px; }
+  }
 </style>

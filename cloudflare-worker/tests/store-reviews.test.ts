@@ -8,23 +8,22 @@ import {
   mergeStoreReviews,
   parseAbsoluteDateUtc,
   parseChromeReviewsPage,
-  parseFirefoxReviewsPage,
-  parseRelativeDateUtc,
+  parseFirefoxRatings,
   sanitizeReviewText,
   type StoreReview,
 } from "../src/store-reviews";
 
 const FIXTURES = join(__dirname, "fixtures/store-reviews");
 const chromeHtml = readFileSync(join(FIXTURES, "cws-reviews.html"), "utf8");
-const firefoxHtml = readFileSync(join(FIXTURES, "amo-reviews.html"), "utf8");
+const firefoxJson = readFileSync(join(FIXTURES, "amo-ratings.json"), "utf8");
 const NOW = Date.UTC(2026, 8, 20); // 2026-09-20
 
 describe("sanitize guards", () => {
   it("strips markup, decodes entities, and clamps length", () => {
     expect(sanitizeReviewText("<b>thanks</b> broo.")).toBe("thanks broo.");
     expect(sanitizeReviewText("a &amp; b &lt;script&gt;")).toBe("a & b <script>");
-    const long = sanitizeReviewText("x".repeat(900));
-    expect(long.length).toBeLessThanOrEqual(600);
+    const long = sanitizeReviewText("x".repeat(6000));
+    expect(long.length).toBeLessThanOrEqual(5000);
     expect(long.endsWith("…")).toBe(true);
   });
 
@@ -35,11 +34,9 @@ describe("sanitize guards", () => {
     expect(isDeveloperAuthored("Adham 320230021")).toBe(false);
   });
 
-  it("parses absolute and relative store dates", () => {
+  it("parses absolute store dates", () => {
     expect(parseAbsoluteDateUtc("Sep 7, 2026")).toBe(Date.UTC(2026, 8, 7));
     expect(parseAbsoluteDateUtc("nope")).toBeNull();
-    expect(parseRelativeDateUtc("2 months ago", NOW)).toBe(NOW - 60 * 86_400_000);
-    expect(parseRelativeDateUtc("just now", NOW)).toBeNull();
   });
 
   it("decodes numeric and named entities without executing markup", () => {
@@ -76,28 +73,58 @@ describe("chrome reviews page parser", () => {
     }
   });
 
+  it("keeps the full text of a long review with its line breaks", () => {
+    const body = `${"long  line ".repeat(120).trim()}\n\nsecond part<br>third part`;
+    const html = `<span class="LfYwpe">Reader</span><div aria-label="4 out of 5 stars"></div>Sep 7, 2026
+      <p class="fzDEpf"><span>${body}</span></p>`;
+    const [review] = parseChromeReviewsPage(html, NOW);
+    expect(review.text).toBe(`${"long line ".repeat(120).trim()}\n\nsecond part\nthird part`);
+  });
+
   it("returns empty for empty or review-less HTML", () => {
     expect(parseChromeReviewsPage("", NOW)).toEqual([]);
     expect(parseChromeReviewsPage("<html><body>nothing</body></html>", NOW)).toEqual([]);
   });
 });
 
-describe("firefox reviews page parser", () => {
-  const reviews = parseFirefoxReviewsPage(firefoxHtml, NOW);
+describe("firefox ratings API", () => {
+  const reviews = parseFirefoxRatings(firefoxJson, NOW);
+  const api = JSON.parse(firefoxJson) as {
+    results: Array<{ id: number; score: number; body: string | null; created: string; user: { name: string } }>;
+  };
 
-  it("extracts server-rendered reviews with permalinks and ratings", () => {
-    expect(reviews.length).toBeGreaterThan(2);
-    for (const review of reviews) {
-      expect(review.reviewUrl).toMatch(/addons\.mozilla\.org\/.*\/reviews\/\d+\//);
-      expect(review.rating).toBeGreaterThanOrEqual(1);
+  it("gives name, stars, date and text exactly as the API, also empty text", () => {
+    expect(reviews).toHaveLength(api.results.length);
+    for (const [i, source] of api.results.entries()) {
+      expect(reviews[i]).toMatchObject({
+        id: `firefox:${source.id}`,
+        reviewer: source.user.name,
+        rating: source.score,
+        text: source.body ?? "",
+        dateUtc: Date.parse(source.created),
+        reviewUrl: `https://addons.mozilla.org/en-US/firefox/addon/classroom-quick-downloader/reviews/${source.id}/`,
+      });
     }
+    expect(reviews.filter((r) => r.text === "")).toHaveLength(api.results.filter((r) => !r.body).length);
+    expect(reviews.some((r) => r.text === "")).toBe(true);
   });
 
-  it("captures a known reviewer with text and estimated date", () => {
-    const rouby = reviews.find((r) => r.reviewer === "rouby");
-    expect(rouby).toBeDefined();
-    expect(rouby?.rating).toBe(5);
-    expect(rouby?.dateUtc).not.toBeNull();
+  it("keeps the 1-star review at 1 star with its own name and date", () => {
+    const low = reviews.find((r) => r.id === "firefox:2727851");
+    expect(low).toMatchObject({ rating: 1, reviewer: "Reviewer 2", dateText: "Jul 13, 2026" });
+  });
+
+  it("returns nothing for a broken answer", () => {
+    expect(parseFirefoxRatings("<html>", NOW)).toEqual([]);
+    expect(parseFirefoxRatings("{}", NOW)).toEqual([]);
+  });
+
+  it("overwrites the wrong entries that the page parser stored", () => {
+    const wrong: StoreReview = { ...reviews[1], rating: 5, reviewer: "Somebody else", text: '", "' };
+    const stale: StoreReview = { ...wrong, id: "firefox:1" };
+    const merged = mergeStoreReviews([wrong, stale], reviews);
+    expect(merged.filter((r) => r.store === "firefox")).toHaveLength(reviews.length);
+    expect(merged.find((r) => r.id === wrong.id)).toEqual(reviews[1]);
   });
 });
 
@@ -134,7 +161,7 @@ describe("fetchStoreReviews", () => {
     const okResponse = (body: string) => new Response(body, { status: 200 });
     const snapshot = await fetchStoreReviews(async (url) => {
       if (String(url).includes("chromewebstore")) return okResponse(chromeHtml);
-      if (String(url).includes("addons.mozilla")) return okResponse(firefoxHtml);
+      if (String(url).includes("addons.mozilla")) return okResponse(firefoxJson);
       return new Response("nope", { status: 500 });
     });
     expect(snapshot!.reviews.length).toBeGreaterThan(3);

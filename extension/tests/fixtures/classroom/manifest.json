@@ -59,6 +59,36 @@
       "file": "student-work-teacher-en.html",
       "bytes": 906,
       "sha256": "1b7d8dd9855b20e8ded37d40e608602b4c139f9431181eee4d662ef1473d471a"
+    },
+    {
+      "file": "todo-missing-ar.html",
+      "bytes": 22535,
+      "sha256": "f076a15adf47e8c3749d7c50e51568cde3fdb5d21095007beb83568669ec044a"
+    },
+    {
+      "file": "todo-missing-en.html",
+      "bytes": 22188,
+      "sha256": "418830eb59611785fbcfa2dd29e4ad7641eba9b25475c866c2ef83b8b3190fba"
+    },
+    {
+      "file": "todo-not-turned-in-ar.html",
+      "bytes": 18166,
+      "sha256": "552a360d0ca60eeeb9a191b9370c3a368c6db177551b48473fc1e754397bdb4c"
+    },
+    {
+      "file": "todo-not-turned-in-en.html",
+      "bytes": 17895,
+      "sha256": "284ff1dbd4fa98f13351acb2572e6a6b07fe31a700f4d1a0cb9eea6b0a665987"
+    },
+    {
+      "file": "todo-turned-in-ar.html",
+      "bytes": 31480,
+      "sha256": "2345be12a55b021c9a2d349b1d4f9cc959bd2d3f00ab909e77fae748db7e4dc7"
+    },
+    {
+      "file": "todo-turned-in-en.html",
+      "bytes": 30971,
+      "sha256": "6dd16b718eeb5f32e046ed56f7e64cd131e5d6eb3b0c06cd35e23d2e1be6b4b6"
     }
   ]
 }

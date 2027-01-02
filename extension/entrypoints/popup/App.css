@@ -59,7 +59,7 @@ body {
 
 .cqd-app :is(h1, h2, h3, h4, p, ul) { margin: 0; padding: 0; }
 .cqd-app ul { list-style: none; }
-.cqd-app h1 { font-size: var(--cqd-fs-head); font-weight: 600; line-height: 19px; white-space: nowrap; }
+.cqd-app h1 { font-size: var(--cqd-fs-head); font-weight: 600; line-height: 17px; overflow-wrap: anywhere; text-wrap: balance; }
 .cqd-app h2 { font-size: var(--cqd-fs-head); font-weight: 600; line-height: 20px; }
 .cqd-app h3 { font-size: var(--cqd-fs-body); font-weight: 600; }
 .cqd-app small { color: var(--cqd-soft); font-size: var(--cqd-fs-caption); font-weight: 400; font-variant-numeric: tabular-nums; }
@@ -68,6 +68,8 @@ body {
 .cqd-app :is(button, a) { -webkit-tap-highlight-color: transparent; }
 .cqd-app :focus-visible { outline: 2px solid var(--cqd-focus); outline-offset: 2px; border-radius: 6px; }
 .cqd-app [hidden] { display: none; }
+/* The page takes the focus only when a button goes away: no box around all of it. */
+.cqd-app main:focus { outline: none; }
 .cqd-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .cqd-icon { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -78,7 +80,8 @@ body {
 .cqd-card { flex: none; border: 1px solid var(--cqd-line); border-radius: 12px; background: var(--cqd-face); }
 
 /* ===== Top bar ===== */
-.cqd-header { flex: none; display: flex; align-items: center; gap: 10px; padding: 12px 10px 12px 14px; }
+/* The sheets start under this height. A title on two lines fits in it. */
+.cqd-header { flex: none; display: flex; align-items: center; gap: 10px; height: 58px; padding: 0 10px 0 14px; }
 .cqd-logo { display: block; transition: transform 150ms; }
 .cqd-logo img { display: block; width: 34px; height: 34px; }
 .cqd-logo:active { transform: scale(0.94); }
@@ -232,7 +235,7 @@ html:not([lang='en']) .cqd-app footer p + p::before { content: ' '; }
 
 .cqd-app .cqd-setting { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 46px; padding: 7px 14px; }
 .cqd-setting + .cqd-setting { border-top: 1px solid var(--cqd-line); }
-.cqd-setting > span:not(.cqd-copied) { flex: 1; }
+.cqd-setting > span:not(.cqd-copied, .cqd-select) { flex: 1; }
 .cqd-setting small { display: block; line-height: 15px; }
 .cqd-setting > .cqd-icon { color: var(--cqd-soft); }
 label.cqd-setting { cursor: pointer; }
@@ -244,15 +247,40 @@ label.cqd-setting { cursor: pointer; }
 [dir='rtl'] .cqd-setting [role='switch']:checked::before { transform: translateX(-16px); }
 .cqd-setting [role='switch']:focus-visible { border-radius: 11px; }
 .cqd-setting :disabled { opacity: 0.5; cursor: default; }
-.cqd-setting select { flex: none; max-width: 150px; height: 32px; padding: 0 6px; border: 1px solid var(--cqd-line); border-radius: 8px; color: inherit; background: var(--cqd-back); font: inherit; text-overflow: ellipsis; }
+.cqd-select { position: relative; display: flex; flex: none; }
+.cqd-select .cqd-icon { position: absolute; top: 50%; inset-inline-end: 10px; width: 14px; height: 14px; margin-top: -7px; color: var(--cqd-soft); pointer-events: none; }
+.cqd-setting select { appearance: none; flex: none; max-width: 180px; height: 32px; padding-block: 0; padding-inline: 10px 30px; border: 1px solid var(--cqd-line); border-radius: 8px; color: inherit; background: var(--cqd-back); font: inherit; text-overflow: ellipsis; }
 .cqd-app .cqd-setting-text { flex-direction: column; align-items: stretch; gap: 7px; padding-bottom: 11px; }
 .cqd-setting-text input { height: 34px; padding: 0 10px; border: 1px solid var(--cqd-line); border-radius: 8px; color: inherit; background: var(--cqd-back); font: inherit; }
 .cqd-app .cqd-setting .cqd-button { flex: none; height: 32px; padding: 0 13px; }
-
-.cqd-tabs { position: sticky; top: 0; z-index: 2; flex: none; display: flex; gap: 2px; margin: 0 -14px; padding: 0 10px; border-bottom: 1px solid var(--cqd-line); background: var(--cqd-back); overflow-x: auto; scrollbar-width: none; }
+.cqd-card > button.cqd-setting:first-child { border-start-start-radius: 11px; border-start-end-radius: 11px; }
+.cqd-card > button.cqd-setting:last-child { border-end-start-radius: 11px; border-end-end-radius: 11px; }
+.cqd-app .cqd-setting .cqd-swap { display: grid; grid-template-rows: 100%; overflow: hidden; }
+.cqd-swap > * { grid-area: 1 / 1; height: 100%; transition: translate 220ms var(--cqd-ease); }
+.cqd-swap > span { display: flex; align-items: center; }
+.cqd-app .cqd-swap > .cqd-icon { justify-self: center; width: 18px; height: 100%; translate: 0 100%; }
+.cqd-swap[data-done='true'] > span { translate: 0 -100%; }
+.cqd-app .cqd-swap[data-done='true'] > .cqd-icon { translate: 0 0; }
+.cqd-setting.cqd-nested { border-top: 0; padding-block-start: 0; padding-inline-start: 28px; }
+.cqd-permissions bdi { overflow-wrap: anywhere; }
+.cqd-app .cqd-notice.cqd-ask { flex-direction: column; align-items: stretch; gap: 10px; }
+.cqd-ask > div { display: flex; gap: 8px; }
+.cqd-ask > div > button { flex: 1; }
+.cqd-tabbar { position: sticky; top: 0; z-index: 2; flex: none; margin: 0 -14px; border-bottom: 1px solid var(--cqd-line); background: var(--cqd-back); }
+/* A soft fade says that more tabs are past this edge. */
+.cqd-tabs { --cqd-way: to right; --cqd-start: #000; --cqd-end: #000; display: flex; gap: 2px; padding: 0 10px; overflow-x: auto; scrollbar-width: none; mask-image: linear-gradient(var(--cqd-way), var(--cqd-start), #000 32px, #000 calc(100% - 32px), var(--cqd-end)); }
+[dir='rtl'] .cqd-tabs { --cqd-way: to left; }
+.cqd-tabs[data-more-start] { --cqd-start: transparent; }
+.cqd-tabs[data-more-end] { --cqd-end: transparent; }
 .cqd-app .cqd-tabs button { flex: none; height: 38px; padding: 0 10px; border-bottom: 2px solid transparent; color: var(--cqd-soft); font-weight: 600; white-space: nowrap; }
 .cqd-app .cqd-tabs [aria-selected='true'] { border-color: var(--cqd-green); color: var(--cqd-green); }
 .cqd-tab-panel { display: flex; flex-direction: column; gap: 12px; }
+/* The new tab slides in from its side. It stays inside the padding of the sheet. */
+.cqd-tab-panel[data-from] { --cqd-from: 14px; animation: cqd-tab-in 200ms var(--cqd-ease); }
+.cqd-tab-panel[data-from='start'], [dir='rtl'] .cqd-tab-panel[data-from='end'] { --cqd-from: -14px; }
+[dir='rtl'] .cqd-tab-panel[data-from='start'] { --cqd-from: 14px; }
+@keyframes cqd-tab-in { from { opacity: 0; translate: var(--cqd-from) 0; } }
+.cqd-reduce-motion .cqd-tab-panel { animation: none; }
 .cqd-segments { display: flex; padding: 3px; border-radius: 9px; background: var(--cqd-hover); }
 .cqd-segments label { position: relative; }
 .cqd-segments input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
@@ -300,6 +328,7 @@ label.cqd-setting { cursor: pointer; }
 
 @media (prefers-reduced-motion: reduce) {
   .cqd-app *, .cqd-app *::before, .cqd-app *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  .cqd-app .cqd-tab-panel { animation: none; }
 }
 @media (forced-colors: active) {
   .cqd-setting [role='switch'], .cqd-tile { border: 1px solid CanvasText; }

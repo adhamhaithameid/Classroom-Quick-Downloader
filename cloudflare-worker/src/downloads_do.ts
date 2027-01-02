@@ -32,6 +32,7 @@ import {
   pruneArchive,
   readArchiveStats,
 } from "./event-archive";
+import { updateDailyHistory } from "./board/history";
 import { generateSecureRandomString, secureRandom } from "./downloads_do/helpers";
 import { timingSafeStringEqual } from "./timing";
 
@@ -130,31 +131,44 @@ function normalizeRecentCountReports(input: unknown): RecentCountReport[] {
  */
 export const MAX_DOWNLOAD_COUNT_INSTALLS = 50_000;
 
-// SEC-001: the public backup lane must never carry material that identifies
-// visitors or exposes the admin perimeter. `GET /admin/storage-export?redacted=1`
-// strips it at the source, so the full-fidelity dump never touches a runner or
-// git history. Manual admin exports (no param) keep full fidelity.
+/**
+ * false: the public download number counts downloads only. true adds the
+ * licence checks counted before the 2026-12 fix (about 720,000).
+ */
+const PUBLIC_TOTAL_INCLUDES_LICENCE_CHECKS = false;
 
-const BACKUP_REDACTED_CORE_KEYS: readonly string[] = [
-  "loginAttempts",
-  "ipAllowlist",
-  "ipAllowlistEnabled",
-  "ipAllowlistStepUpBypassEnabled",
-  "dangerActionAuditLogs",
-  "sessionBindingLastExpectedPrefix",
-  "sessionBindingLastActualPrefix",
-  "burstCounts",
-  // SEC-100 (rescan 2026-11-03): persist() spreads every non-destructured
-  // field into analytics_state, so per-IP maps must be named here explicitly
-  // or they ride into the public backup lane (up to 5000 IPs per map).
-  "trackRates",
-  "websiteEventRates",
-  "uninstallRates",
-  "licenseValidateRates",
-  "licenseActivateRates",
-  "ipCounts",
+// SEC-001: `GET /admin/storage-export?redacted=1` feeds a PUBLIC branch. It is
+// an allow list, so a new key is private by default: totals and settings only.
+// No install ID, no row of one event or person, no admin data. Manual admin
+// exports (no param) keep full fidelity.
+const BACKUP_CORE_KEYS: readonly string[] = [
+  "totalEvents",
+  "totalDownloads",
+  "totalSuccess",
+  "totalFail",
+  "totalCancelled",
+  "nonDownloadCorrectionV1",
+  "legacyNonDownloadEvents",
+  "pendingEvents",
+  "lastEventAt",
+  "lastFlushAt",
+  "counters",
+  "reqDailyCounts",
+  "batchSeq",
+  "eventSeq",
+  "committedSeq",
+  "deadLetteredBatchesTotal",
+  "downloadCountsByCountry",
+  "downloadCountsDropped",
+  "uninstallSubmissionsTotal",
+  "uninstallSeq",
+  "hardRemoteOff",
+  "publicSiteMetricsSnapshot",
+  "websitePublicSyncEnabled",
+  "websiteOverrideEnabled",
+  "websiteOverrideDownloads",
+  "websiteOverrideCountries",
 ];
-
 // SEC-101 (rescan 2026-11-03): /track events are rebuilt from this whitelist
 // before buffering — unknown wire keys never reach storage, the D1 archive,
 // or the backup lane. Mirrors the StoredEvent contract in src/types.ts.
@@ -188,38 +202,14 @@ function rebuildWhitelistedTrackEvent(ev: Record<string, unknown>): Record<strin
   return out;
 }
 
-// Visitor-scoped fields: request-scoped session id, per-view page path, and
-// the free-form event meta (page-error beacons embed URLs). Kept fields stay
-// aggregate-only (eventType/action/placement/tsUtc).
-const BACKUP_REDACTED_VISITOR_KEYS: readonly string[] = ["sessionId", "pagePath", "meta"];
-
-const REDACT_WALK_DEPTH_MAX = 12;
-
-function redactUninstallSubmission(row: unknown): unknown {
-  if (!isPlainObject(row)) return row;
-  return {
-    submissionId: row.submissionId,
-    submittedAtUtc: row.submittedAtUtc,
-    browser: row.browser,
-    version: row.version,
-    source: row.source,
-  };
-}
-
-function redactVisitorFields(value: unknown, depth: number): unknown {
-  if (depth > REDACT_WALK_DEPTH_MAX) return value;
-  if (Array.isArray(value)) return value.map((row) => redactVisitorFields(row, depth + 1));
-  if (!isPlainObject(value)) return value;
-  const out: Record<string, unknown> = {};
-  for (const [key, inner] of Object.entries(value)) {
-    if (BACKUP_REDACTED_VISITOR_KEYS.includes(key)) continue;
-    // Uninstall submissions carry visitor free text wherever they persist —
-    // the analytics_state core and the analytics_uninstall shard alike.
-    if (key === "uninstallSubmissions" && Array.isArray(inner)) {
-      out[key] = inner.map(redactUninstallSubmission);
-      continue;
-    }
-    out[key] = redactVisitorFields(inner, depth + 1);
+/** Moves the groups under 5 of a map of counts to `other`. */
+function foldSmallCounts(value: unknown): Record<string, number> {
+  const out: Record<string, number> = {};
+  if (!isPlainObject(value)) return out;
+  for (const [key, count] of Object.entries(value)) {
+    if (typeof count !== "number") continue;
+    const group = count < 5 ? "other" : key;
+    out[group] = (out[group] ?? 0) + count;
   }
   return out;
 }
@@ -227,17 +217,21 @@ function redactVisitorFields(value: unknown, depth: number): unknown {
 export function redactStorageForBackup(
   storage: Record<string, unknown>,
 ): Record<string, unknown> {
-  const out: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(storage)) {
-    if (key === "analytics_state" && isPlainObject(value)) {
-      const core: Record<string, unknown> = { ...value };
-      for (const redactedKey of BACKUP_REDACTED_CORE_KEYS) delete core[redactedKey];
-      out[key] = redactVisitorFields(core, 0);
-      continue;
-    }
-    out[key] = redactVisitorFields(value, 0);
+  const state = storage.analytics_state;
+  if (!isPlainObject(state)) return {};
+  const core: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(state)) {
+    if (BACKUP_CORE_KEYS.includes(key) || /^config[A-Z]/.test(key)) core[key] = value;
   }
-  return out;
+  if (isPlainObject(core.counters)) {
+    core.counters = Object.fromEntries(
+      Object.entries(core.counters).map(([name, counts]) => [name, foldSmallCounts(counts)]),
+    );
+  }
+  if (core.downloadCountsByCountry) {
+    core.downloadCountsByCountry = foldSmallCounts(core.downloadCountsByCountry);
+  }
+  return { analytics_state: core };
 }
 
 type DurableStateShape = {
@@ -3821,6 +3815,14 @@ export class DownloadsDurable {
       );
     }
 
+    // Add the new archive batches to the daily history. The first run fills
+    // the past. Best-effort: the next day takes what this one missed.
+    if (this.env.SITE_CACHE_DB && dailyFlushDue) {
+      await updateDailyHistory(this.env.SITE_CACHE_DB, now).catch((error: unknown) => {
+        logEvent("warn", "daily_history_failed", { error: String(error).slice(0, 200) });
+      });
+    }
+
     // Schedule next daily alarm
     await this.scheduleNextMidnightAlarm();
 
@@ -4477,6 +4479,7 @@ export class DownloadsDurable {
     const duplicateIds: string[] = [];
     const invalidIds: string[] = [];
     const acceptedSeqs: Array<[string, number]> = [];
+    const seqBefore = this.d.eventSeq;
 
     for (const ev of events) {
       // ----- VALIDATION: Event ID required -----
@@ -4509,6 +4512,16 @@ export class DownloadsDurable {
       if (processedSet.has(eventId)) {
         duplicateCount += eventCount;
         duplicateIds.push(eventId);
+        continue;
+      }
+
+      // Licence checks, router decisions and runtime errors are not
+      // downloads. Confirm them, so that old versions empty their queue, and
+      // store nothing.
+      if (!isDownloadFileType(ev.file_type)) {
+        acceptedCount += eventCount;
+        acceptedIds.push(eventId);
+        acceptedSeqs.push([eventId, this.d.eventSeq]);
         continue;
       }
 
@@ -4602,19 +4615,14 @@ export class DownloadsDurable {
       acceptedIds.push(eventId);
       acceptedSeqs.push([eventId, ev.seq]);
       
-      // totalDownloads = all download attempts (success + fail). Events that
-      // are not downloads (entitlement checks, router decisions, runtime
-      // errors) stay out of every download counter.
-      const isDownload = isDownloadFileType(ev.file_type);
-      if (isDownload) {
-        this.d.totalDownloads += eventCount;
-        if (ev.status === "success") {
-          this.d.totalSuccess += eventCount;
-        } else if (ev.status === "cancelled") {
-          this.d.totalCancelled += eventCount;
-        } else {
-          this.d.totalFail += eventCount;
-        }
+      // totalDownloads = all download attempts (success + fail).
+      this.d.totalDownloads += eventCount;
+      if (ev.status === "success") {
+        this.d.totalSuccess += eventCount;
+      } else if (ev.status === "cancelled") {
+        this.d.totalCancelled += eventCount;
+      } else {
+        this.d.totalFail += eventCount;
       }
 
       this.d.pendingEvents += eventCount;
@@ -4646,10 +4654,8 @@ export class DownloadsDurable {
         countryFromRequest ||
         "unknown"
       ).toLowerCase();
-      if (isDownload) {
-        c.byCountry[effectiveCountry] =
-          (c.byCountry[effectiveCountry] || 0) + eventCount;
-      }
+      c.byCountry[effectiveCountry] =
+        (c.byCountry[effectiveCountry] || 0) + eventCount;
 
       // NEW: error-type counter (only for fails)
       if (ev.status === "fail") {
@@ -4689,8 +4695,11 @@ export class DownloadsDurable {
       );
     }
 
-    this.maybeCompactBuffer();
-    await this.persist();
+    // A request that stored nothing costs no row write.
+    if (this.d.eventSeq !== seqBefore || invalidCount > 0) {
+      this.maybeCompactBuffer();
+      await this.persist();
+    }
 
     // Size-based flush to the archive
     const maxBatch =
@@ -4748,11 +4757,10 @@ export class DownloadsDurable {
     return {
       slotKey,
       snapshotAtUtc: now,
-      // Public total: real downloads plus the frozen pre-fix event count,
-      // or the sum of per-install lifetime counts when that is larger.
+      // Public total: real downloads, or the sum of per-install lifetime counts when that is larger.
       downloads: clampInt(
         Math.max(
-          this.d.totalDownloads + (this.d.legacyNonDownloadEvents ?? 0),
+          this.d.totalDownloads + (PUBLIC_TOTAL_INCLUDES_LICENCE_CHECKS ? (this.d.legacyNonDownloadEvents ?? 0) : 0),
           computeDownloadCountAggregates(this.d.downloadCounts).total,
         ),
         0,
@@ -7019,6 +7027,7 @@ export class DownloadsDurable {
         timeZone: "UTC",
         summary: mergedSummary,
         timeBuckets: this.mergeTimeBuckets(first.batch.timeBuckets, second.batch.timeBuckets),
+        nonDownloadsDropped: first.batch.nonDownloadsDropped && second.batch.nonDownloadsDropped,
         doState: first.batch.doState,
         uniqueIps: [],
         delivery: {
@@ -7223,6 +7232,8 @@ export class DownloadsDurable {
       batchId,
       generatedAt: now,
       timeZone: "UTC",
+      // Tells the daily history that these splits hold downloads only.
+      nonDownloadsDropped: true,
       summary,      // Aggregated counters
       timeBuckets,  // Hourly aggregates
       doState,      // DO health snapshot

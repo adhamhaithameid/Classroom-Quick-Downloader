@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   TESTIMONIALS,
-  TESTIMONIAL_AGGREGATE,
+  summarizeRatings,
   mergeLiveTestimonials
 } from './data';
 
@@ -32,15 +32,16 @@ describe('testimonials data integrity', () => {
     }
   });
 
-  it('keeps the aggregate equal to the real weighted store average', () => {
-    // chrome 4.8x25 + edge 5.0x2 + firefox 4.0x4
-    expect(((4.8 * 25 + 5.0 * 2 + 4.0 * 4) / 31).toFixed(1)).toBe(
-      TESTIMONIAL_AGGREGATE.score.toFixed(1)
-    );
-    expect(TESTIMONIAL_AGGREGATE.ratings).toBe(31);
-    // per-store counts must sum to the stated total
-    const sum = Object.values(TESTIMONIAL_AGGREGATE.counts).reduce((a, b) => a + b, 0);
-    expect(sum).toBe(TESTIMONIAL_AGGREGATE.ratings);
+  it('builds the visible rating numbers from the store rows', () => {
+    const summary = summarizeRatings([
+      { key: 'chrome', rating: '4.5', ratingCount: 34 },
+      { key: 'firefox', rating: '4.2', ratingCount: 5 },
+      { key: 'edge', rating: '5.0', ratingCount: 3 }
+    ]);
+    expect(summary?.score).toBe('4.5');
+    expect(summary?.ratings).toBe(42);
+    expect(summary?.stores.map((s) => s.store)).toEqual(['chrome', 'edge', 'firefox']);
+    expect(summarizeRatings([{ key: 'chrome', rating: '', ratingCount: 0 }])).toBeNull();
   });
 
   it('never attributes a review to the developer', () => {
@@ -99,9 +100,54 @@ describe('live review merge whitespace tolerance (bead 9ltz)', () => {
   });
 });
 
+describe('live reviews show as the store has them', () => {
+  const live = (over: Record<string, unknown>) => ({
+    reviewer: 'Some Person',
+    rating: 5,
+    text: 'fine',
+    dateText: 'Oct 1, 2026',
+    store: 'firefox',
+    ...over
+  });
+
+  it('shows 4 and 5 stars, never 3 or less', () => {
+    const merged = mergeLiveTestimonials([], [1, 2, 3, 4, 5].map((n) => live({ reviewer: `P${n}`, rating: n })));
+    expect(merged.map((r) => r.rating)).toEqual([4, 5]);
+  });
+
+  it('drops a baseline review that now has 3 stars or less', () => {
+    const merged = mergeLiveTestimonials(TESTIMONIALS, [
+      live({ reviewer: 'Omar', rating: 1, text: 'Best extension ever. Please download !!!!' })
+    ]);
+    expect(merged.some((r) => r.name === 'Omar')).toBe(false);
+  });
+
+  it('keeps a review without text, with its stars', () => {
+    const merged = mergeLiveTestimonials([], [live({ text: '', rating: 4 })]);
+    expect(merged).toHaveLength(1);
+    expect(merged[0]).toMatchObject({ text: '', rating: 4, initial: 'S' });
+    expect(merged[0].initialBg).toContain('linear-gradient');
+  });
+
+  it('drops comma-only text from a broken parser and keeps emoji-only text', () => {
+    const merged = mergeLiveTestimonials([], [live({ reviewer: 'A', text: ',' }), live({ reviewer: 'B', text: '👍' })]);
+    expect(merged.map((r) => r.text)).toEqual(['👍']);
+  });
+
+  it('does not cut a long review and has no count limit', () => {
+    const text = `line one\n${'x'.repeat(900)}`;
+    const many = Array.from({ length: 80 }, (_, i) => live({ reviewer: `P${i}`, text }));
+    const merged = mergeLiveTestimonials([], many);
+    expect(merged).toHaveLength(80);
+    expect(merged[0].text).toBe(text);
+    expect(componentSource).not.toContain('line-clamp');
+    expect(componentSource).toContain('{#if r.text}');
+  });
+});
+
 describe('testimonials section guardrails', () => {
   it('renders reviews from the shared data module with no progress bar or counter', () => {
-    expect(componentSource).toContain('r.text.replace');
+    expect(componentSource).toContain('{r.text}');
     expect(componentSource).not.toMatch(/ts-progress|ts-counter/i);
   });
 
@@ -136,5 +182,16 @@ describe('testimonials section guardrails', () => {
       const file = join(__dirname, '../../../static', r.avatar ?? '');
       expect(() => readFileSync(file)).not.toThrow();
     }
+  });
+});
+
+describe("live review text change", () => {
+  it("replaces the old text when the edit is after the first 60 characters", () => {
+    const start = "a".repeat(80);
+    const old = { ...TESTIMONIALS[0], name: "Edit Person", text: `${start} old end` };
+    const merged = mergeLiveTestimonials([old], [
+      { reviewer: "Edit Person", rating: 5, text: `${start} new end`, store: old.store },
+    ]);
+    expect(merged.map((r) => r.text)).toEqual([`${start} new end`]);
   });
 });

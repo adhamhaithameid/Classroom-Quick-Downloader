@@ -7,6 +7,7 @@
  * The card is found by its place: the narrow column beside the posts. A phone
  * has no such column, so the button stands above the posts there.
  */
+import { classNameIn } from '../../../detect/structure/class-name';
 import { GOOGLE_POST_ATTR } from '../../../detect/structure/post-root';
 import { createDownloadButton, isCancelArmed } from '../../../ui/download-button/button';
 import { isPageDark } from '../../../ui/theme';
@@ -46,7 +47,7 @@ function findColumn(): Element | null {
 
 /** The last card in the column. Its box is the size that the button takes. */
 function lastCard(column: Element): Element {
-  const cards = [...column.children].filter((el) => el.id !== `${BUTTON_ID}-box` && el.getBoundingClientRect().height > 40);
+  const cards = [...column.children].filter((el) => !el.hasAttribute('data-cqd-injected') && el.getBoundingClientRect().height > 40);
   // Google wraps the cards: go in while there is one box only.
   return cards.length === 1 && cards[0]!.getBoundingClientRect().width === column.getBoundingClientRect().width && getComputedStyle(cards[0]!).borderTopWidth === '0px' && cards[0]!.children.length > 0
     ? lastCard(cards[0]!)
@@ -77,15 +78,10 @@ function show(): void {
   if (button) showRun(button, runFor(button.dataset.cqdClass!));
 }
 
-/**
- * The link to the class in the top bar holds its name and its section. The title
- * of the browser tab is the second choice: on Classwork it says "Classwork for".
- */
+/** The title of the browser tab is the second choice. */
 export function titleOfClass({ id }: ClassPath): string {
-  for (const link of document.querySelectorAll(`nav a[href$="/c/${CSS.escape(id)}"]`)) {
-    const words = [...link.querySelectorAll('span')].filter((el) => el.childElementCount === 0).map((el) => el.textContent.trim()).filter(Boolean);
-    if (words.length > 0) return words.join(' ');
-  }
+  const name = classNameIn(document, id);
+  if (name) return name;
   const cut = document.title.lastIndexOf(' - ');
   return cut > 0 ? document.title.slice(0, cut).trim() : '';
 }
@@ -117,6 +113,7 @@ export function syncPageButton(on: boolean, path = location.pathname): void {
   box = withChevron(button, targetOfPage);
   box.id = `${BUTTON_ID}-box`;
   place(box);
+  fitWords(own);
   // Google redraws the page often: a run that goes on shows on the new button.
   stopRuns = onRunChange(show);
   show();
@@ -138,6 +135,18 @@ function findPlace(): ((el: HTMLElement) => void) | null {
   return post ? (el) => post.parentElement!.before(el) : null;
 }
 
+const NO_ICON = 'cqd-no-icon';
+
+/** Look again each time the button or its words change size: another language, another column. */
+function fitWords(own: HTMLButtonElement): void {
+  if (typeof ResizeObserver === 'undefined') return;
+  const sizes = new ResizeObserver(() => {
+    own.classList.remove(NO_ICON);
+    if (own.scrollWidth > own.clientWidth) own.classList.add(NO_ICON);
+  });
+  for (const el of [own, ...own.querySelectorAll('.cqd-download-all-main, .cqd-download-all-sub')]) sizes.observe(el);
+}
+
 function addStyle(): void {
   if (document.getElementById(`${BUTTON_ID}-style`)) return;
   const style = document.createElement('style');
@@ -148,6 +157,9 @@ function addStyle(): void {
 #${BUTTON_ID} { display: flex; flex: 1; min-width: 0; max-width: none; height: 44px; border-radius: 12px; }
 #${BUTTON_ID} + button { border-start-end-radius: 12px; border-end-end-radius: 12px; }
 #${BUTTON_ID} .cqd-download-all-sub:not(:empty) { max-width: 260px; margin-inline-start: 4px; opacity: 0.9; }
+/* The column is narrow: long words need the room. If they still do not fit, the icon goes, not a word. */
+@media (min-width: 601px) { #${BUTTON_ID} { padding-inline: 8px; } }
+#${BUTTON_ID}.${NO_ICON} .cqd-icon-wrapper { display: none; }
 /* A phone: the size and the shape of "New announcement", which stands above it. */
 @media (max-width: 600px) {
   #${BUTTON_ID}-box { width: fit-content; max-width: 100% !important; margin: 8px 0 12px; }

@@ -15,17 +15,11 @@
  * the stats record does not exist yet (fresh install), a standalone UUID is
  * derived once and persisted at cqd_install_id_v1 so the id is stable from
  * the very first license call. Opaque to the worker either way.
- *
- * Analytics: `entitlement_check` events carry opaque outcome codes only —
- * no key, no install id, no payload. GATED OFF on Firefox so the manifest's
- * data_collection: none stays honest (no new transmitted data).
  */
 
-import { Analytics } from '../utils/analytics';
-import { IS_FIREFOX } from './state';
 import { WORKER_BASE_URL } from '../utils/analytics/constants';
 import { loadDownloadStats } from '../../src/history/download-stats';
-import { createEntitlementController, type EntitlementCheckEvent } from '../../src/entitlement/activate';
+import { createEntitlementController } from '../../src/entitlement/activate';
 import { createChromeLocalStoragePort } from '../../src/entitlement/cache';
 
 /** Standalone install id for installs whose stats record does not exist yet. */
@@ -97,34 +91,6 @@ export async function resolveInstallId(): Promise<string> {
   return fresh;
 }
 
-/** file_type of the entitlement analytics event; not a download (see download-counts.ts). */
-export const ENTITLEMENT_CHECK_FILE_TYPE = 'entitlement_check';
-
-/**
- * Analytics sink: `entitlement_check` events, opaque outcome codes only.
- * No-op on Firefox (data_collection: none — no new data ever transmitted).
- */
-export function emitEntitlementCheck(event: EntitlementCheckEvent): void {
-  if (IS_FIREFOX) return;
-  try {
-    Analytics.track({
-      status:
-        event.outcome === 'licensed' || event.outcome === 'grace'
-          ? 'success'
-          : event.source === 'none' || event.outcome === 'unlicensed'
-            ? 'cancelled'
-            : 'fail',
-      file_type: ENTITLEMENT_CHECK_FILE_TYPE,
-      duration_ms: 0,
-      bypass_used: false,
-      error_type: event.errorCode ?? event.outcome,
-      source: 'entitlement',
-    });
-  } catch {
-    // Analytics must never break an entitlement check.
-  }
-}
-
 /**
  * The background entitlement controller: cached-first, offline-tolerant
  * checks over the existing worker base URL and the shared verify config.
@@ -134,7 +100,6 @@ export const entitlement = createEntitlementController({
   http: (url, init) => fetch(url, init),
   getInstallId: resolveInstallId,
   workerBaseUrl: WORKER_BASE_URL,
-  onCheck: emitEntitlementCheck,
 });
 
 /** Pro flag ONLY — licensed|grace; a lock never touches a free code path. */

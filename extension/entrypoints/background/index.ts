@@ -9,7 +9,9 @@
  * limited to the filename hooks (onDeterminingFilename vs onCreated).
  */
 
-import { findWords, PAGE_WORDS, pickPageWords } from '../../src/ui/words';
+import { resolveTarget } from '../../src/core/acquire/resolve-target';
+import { PAGE_WORDS, pickPageWords } from '../../src/ui/page-words';
+import { findWords } from '../../src/ui/words';
 import {
   pendingByRequestId,
   pendingByUrl,
@@ -38,6 +40,7 @@ import {
 } from './queue';
 import { QUEUE_PORT_NAME, type QueueView } from '../../src/ui/popup/queue-port';
 import { createIconAnimationController } from './icon-animation';
+import { missingAccess } from '../../src/permissions/missing';
 import { createUpdateDotController, ensureUpdateCheckAlarm } from './update-dot';
 import { createIconUpdaters, isClassroomUrl, setActionIcon, GRAY_ICON_PATHS } from './icon-manager';
 import { extractDriveFileId } from './auth-utils';
@@ -82,6 +85,7 @@ import { bridgeRefusal, clickReply, routeToEngine, staysClassic, type EngineRout
 import { handleApiTokenRequest } from './api-token';
 import { EXTENSION_PAGE_ONLY_MESSAGES, isExtensionPageSender } from './sender-guard';
 import { UNINSTALL_SITE_URL } from '../utils/analytics/constants';
+import { isUsageStatsAllowed, USAGE_STATS_ANSWERED_KEY, USAGE_STATS_SETTING_KEY } from '../../src/privacy/usage-stats-consent';
 import { t } from '../content/i18n';
 import { adoptV4Once } from '../../src/engines/adopt-v4';
 import { canRetry, delayForMs, DEFAULT_RETRY_POLICY } from '../../src/retry/backoff';
@@ -124,7 +128,8 @@ function detectRuntimeBrowser(): 'chrome' | 'firefox' | 'edge' {
 /**
  * W3: the uninstall URL now carries compact download totals (d/a) alongside
  * source/browser/version, so they survive uninstall via the website's
- * uninstall page. URL assembly (including the 500-char cap that drops d/a
+ * uninstall page. The totals are usage data: none when the user said no.
+ * URL assembly (including the 500-char cap that drops d/a
  * first) lives in the pure buildUninstallUrl; this stays a thin chrome caller.
  */
 async function initializeUninstallUrl(): Promise<void> {
@@ -133,12 +138,12 @@ async function initializeUninstallUrl(): Promise<void> {
 
   try {
     const extensionVersion = chrome.runtime?.getManifest?.().version || 'unknown';
-    const stats = await loadStats();
+    const stats = (await isUsageStatsAllowed()) ? await loadStats() : undefined;
     const uninstallUrl = buildUninstallUrl(UNINSTALL_SITE_URL, {
       source: 'extension',
       browser: detectRuntimeBrowser(),
       version: extensionVersion,
-      stats: { total: stats.total, attempts: stats.attempts },
+      stats: stats ? { total: stats.total, attempts: stats.attempts } : null,
     });
 
     setUninstallURL(uninstallUrl, () => {
@@ -221,6 +226,11 @@ export default defineBackground(() => {
     .then(() => initializeUninstallUrl())
     .catch(() => {});
   void initializeUninstallUrl();
+  // The browser keeps the address: rebuild it at once when the user says no.
+  chrome.storage.onChanged?.addListener((changes, area) => {
+    if (area === 'local' && (USAGE_STATS_SETTING_KEY in changes || USAGE_STATS_ANSWERED_KEY in changes)) void initializeUninstallUrl();
+  });
+  chrome.permissions?.onRemoved?.addListener(() => void initializeUninstallUrl());
   chrome.runtime.onInstalled?.addListener(() => {
     void adoptV4Once().catch(() => undefined);
     void initializeUninstallUrl();
@@ -267,6 +277,12 @@ export default defineBackground(() => {
   // active items, success/error flash on drain, fed by queue mutations,
   // terminal outcomes, and the global enable toggle.
   const iconAnimation = createIconAnimationController();
+  // A "!" on the icon while the user took a site away.
+  const showAccessAlert = (): void => void missingAccess().then((missing) => iconAnimation.setAlert(missing.length > 0));
+  // At start only when something is missing. A grant wakes this worker and runs the listener.
+  void missingAccess().then((missing) => missing.length > 0 && iconAnimation.setAlert(true));
+  chrome.permissions?.onAdded?.addListener(showAccessAlert);
+  chrome.permissions?.onRemoved?.addListener(showAccessAlert);
   // The spinner counts both engines' live downloads.
   let classicActive = 0;
   let newEngine: EngineWiring | null = null;
@@ -1081,7 +1097,9 @@ export default defineBackground(() => {
       void (async () => {
         const entries = await getHistoryEntries();
         const query = typeof message.query === 'string' ? message.query : '';
-        const rows = searchEntries(entries, query).slice(-50).reverse();
+        // An old re-download named some rows after the address: "download?id=...".
+        const named = entries.filter((row) => !row.filename.startsWith('download?'));
+        const rows = searchEntries(named, query).slice(-50).reverse();
         sendResponse({ ok: true, rows });
       })();
       return true; // async ack (cr9w): false closed the channel before sendResponse ran
@@ -1128,20 +1146,26 @@ export default defineBackground(() => {
 
     // 0h4d.1.6: re-download straight from a history row.
     if (message.type === 'CQD_HISTORY_REDOWNLOAD') {
-      const entryUrl = typeof message.url === 'string' ? message.url : '';
-      const requestId = `redownload-${Date.now()}`;
-      if (entryUrl) {
+      void (async () => {
+        const row = (await getHistoryEntries()).find((entry) => entry.id === message.id);
+        if (!row) return sendResponse({ ok: false });
+        const requestId = `redownload-${Date.now()}`;
+        // An old row of a Google file holds the file name. The new export adds its own ending.
+        const saved = resolveTarget(row.url).source === 'docs' ? row.filename.replace(/\.(docx|xlsx|pptx|pdf|png)$/i, '') : row.filename;
+        const name = row.ask?.name || (saved.startsWith('download?') ? undefined : saved);
+        const ext = row.ext === 'unknown' ? undefined : row.ext;
+        const routed = await routeToEngine(engineRoute, () => ({
+          ...row.ask, requestId, url: row.url, name, ext, via: 'message',
+        }));
+        if (routed) return sendResponse(clickReply(routed.ask, routed.result));
         handleDownloadRequest(
-          { url: entryUrl, requestId },
+          { url: row.url, requestId, fileMeta: { name, ext } },
           { tab: { id: undefined } } as chrome.runtime.MessageSender,
           sendResponse,
         );
-        return true;
-      }
-      sendResponse({ ok: false });
-      return false;
+      })();
+      return true;
     }
-
     return false;
   });
 

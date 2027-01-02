@@ -27,11 +27,6 @@ const GLASS_CONSUMERS: Array<{ file: string; label: string }> = [
 const AMBIENT_COPIES_GONE: Array<{ file: string; marker: string; label: string }> = [
   { file: './overview/+page.svelte', marker: 'class="l2-page-orbs"', label: 'overview' },
   { file: './overview/+page.svelte', marker: 'class="l2-page-grid"', label: 'overview' },
-  {
-    file: './overview-editor/+page.svelte',
-    marker: 'class="l2-page-orbs"',
-    label: 'overview editor'
-  },
   { file: './uninstall/+page.svelte', marker: 'class="un-orbs"', label: 'uninstall' },
   { file: './uninstall/+page.svelte', marker: 'class="un-grid-bg"', label: 'uninstall' },
   { file: './404/+page.svelte', marker: 'class="nf-orbs"', label: '404' },
@@ -118,10 +113,9 @@ describe('style consistency: floating entities scoping', () => {
     expect(overview).toContain('resolvePlacementSvg');
   });
 
-  it('keeps the entity layer scoped to the overview and its editor', () => {
-    // Entities are the overview's editor-connected placement system.
+  it('keeps the entity layer scoped to the overview', () => {
+    // Entities are the overview's placement system.
     expect(read('./overview/+page.svelte')).toContain('l2-page-floats');
-    expect(read('./overview-editor/+page.svelte')).toContain('l2-page-floats');
     // Nowhere else ships an entity layer.
     for (const file of [
       './changelog/+page.svelte',
@@ -151,7 +145,7 @@ describe('style consistency: one shared ambient background', () => {
     expect(ambient).toMatch(/opacity:\s*0\.05/);
     expect(ambient).toContain('linear-gradient');
     expect(ambient).toContain('prefers-reduced-motion');
-    // Entities live ONLY in the overview/editor's own layer.
+    // Entities live ONLY in the overview's own layer.
     expect(ambient).not.toContain('l2-page-floats');
     expect(ambient).not.toContain('defaultPlacements');
 

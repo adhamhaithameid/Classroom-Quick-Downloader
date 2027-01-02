@@ -9,7 +9,7 @@ import { stopClassData, syncClassData } from '../src/v2/render/page/class-data';
 import * as reader from '../src/v2/render/page/class-reader';
 import { installPageFeatures } from '../src/v2/render/page';
 import { removePageButton, syncPageButton } from '../src/v2/render/page/page-download';
-import { allRuns, cancelRun } from '../src/v2/render/page/class-run';
+import { allRuns, cancelRun, stopScans } from '../src/v2/render/page/class-run';
 import { installRunPanel, uninstallRunPanel } from '../src/v2/render/page/run-panel';
 import { removeTopicButtons, syncTopicButtons } from '../src/v2/render/page/topic-download';
 import { removeWorkButton, syncWorkButton } from '../src/v2/render/page/work-download';
@@ -419,14 +419,16 @@ describe('class reader', () => {
     vi.useFakeTimers();
     Element.prototype.scrollIntoView = () => undefined;
     let more = 2;
+    let scrolls = 0;
     serve(`<div data-stream-item-id="s0">${link('zero')}</div>`, (doc) => {
-      Object.defineProperty(doc, 'scrollingElement', { value: { scrollHeight: 1, scrollTo: () => { if (more > 0) doc.body.insertAdjacentHTML('beforeend', `<div data-stream-item-id="s${more}">${link(`more-${more--}`)}</div>`); } } });
+      Object.defineProperty(doc, 'scrollingElement', { value: { scrollHeight: 1, scrollTo: () => { // Up, and then down: Google hears the second one.
+        if (++scrolls % 2 === 0 && more > 0) doc.body.insertAdjacentHTML('beforeend', `<div data-stream-item-id="s${more}">${link(`more-${more--}`)}</div>`); } } });
     });
     const counts: number[] = [];
-    const reading = reader.readStream('/c/x', new AbortController().signal, (files) => counts.push(files.length));
+    const reading = reader.readStream('/c/x', new AbortController().signal, (posts) => counts.push(posts.length));
     await vi.advanceTimersByTimeAsync(20_000);
-    expect((await reading)[0]!.files.map((f) => f.id)).toEqual(['zero', 'more-2', 'more-1']);
-    expect(counts).toEqual([2, 3]);
+    expect((await reading).posts.flatMap((p) => p.files.map((f) => f.id))).toEqual(['zero', 'more-2', 'more-1']);
+    expect([...new Set(counts)]).toEqual([2, 3]);
   });
 
   it('knows a class without posts, and stops on a cancel', async () => {
@@ -434,7 +436,7 @@ describe('class reader', () => {
     serve('<p></p>'.repeat(300));
     const empty = reader.readClasswork('/w/x/t/all', new AbortController().signal);
     await vi.advanceTimersByTimeAsync(8000);
-    expect(await empty).toEqual({ posts: [], unread: [] });
+    expect(await empty).toEqual({ posts: [], unread: [], isWhole: true });
     const stop = new AbortController();
     const cancelled = expect(reader.readStream('/c/x', stop.signal)).rejects.toThrow('cancelled');
     stop.abort();
@@ -461,6 +463,8 @@ describe('"Download all"', () => {
 
   beforeEach(() => {
     vi.useFakeTimers();
+    // Each test reads its own class.
+    stopScans();
     accept = true;
     sent = [];
     document.title = 'Biology - Google Classroom';
@@ -482,9 +486,9 @@ describe('"Download all"', () => {
       options!.onPosts!([{ id: '9', title: 'Week 1', files: [file], state: null }]);
       return { posts: [{ id: '9', title: 'Week 1', files: [file], state: null }], unread: [] };
     });
-    vi.spyOn(reader, 'readStream').mockImplementation(async (_u, _s, onFiles) => {
-      onFiles!([file]);
-      return [{ id: 'stream', title: 'Stream', files: [file, { ...file, id: 'F2' }], state: null }];
+    vi.spyOn(reader, 'readStream').mockImplementation(async (_u, _s, onPosts) => {
+      onPosts!([{ id: 's', title: 'Stream', files: [file], state: null }]);
+      return { posts: [{ id: 's', title: 'Stream', files: [file, { ...file, id: 'F2' }], state: null }], isWhole: true };
     });
     const listen = HTMLButtonElement.prototype.addEventListener;
     vi.spyOn(HTMLButtonElement.prototype, 'addEventListener').mockImplementation(function (this: HTMLButtonElement, type: string, listener: EventListenerOrEventListenerObject) {
@@ -549,8 +553,9 @@ describe('"Download all"', () => {
     expect(button().dataset.state).toBe('error');
     await vi.advanceTimersByTimeAsync(6000);
     vi.mocked(reader.readClasswork).mockResolvedValue({ posts: [], unread: [] });
-    vi.mocked(reader.readStream).mockResolvedValue([]);
+    vi.mocked(reader.readStream).mockResolvedValue({ posts: [], isWhole: true });
     sessionStorage.clear();
+    stopScans();
     sent = [];
     await click();
     expect(sent).toEqual([]);
@@ -577,13 +582,13 @@ describe('"Download all"', () => {
     });
 
     it('says each step, shows every file, and stays on another page', async () => {
-      let answer: (posts: reader.ReadPost[]) => void = () => undefined;
+      let answer: (read: reader.StreamRead) => void = () => undefined;
       vi.mocked(reader.readStream).mockReturnValue(new Promise((resolve) => (answer = resolve)));
       await click();
       expect(part('step').textContent).toBe('Scanning…');
       expect(part('count').textContent).toBe('1 file');
       expect(part('fold').hidden).toBe(true);
-      answer([{ id: 'stream', title: 'Stream', files: [{ ...file, id: 'F2', name: 'b.pdf' }], state: null }]);
+      answer({ posts: [{ id: 's', title: 'Stream', files: [{ ...file, id: 'F2', name: 'b.pdf' }], state: null }], isWhole: true });
       await vi.advanceTimersByTimeAsync(10);
       expect(part('step').textContent).toBe('Downloading…');
       expect([...panel()!.querySelectorAll('.cqd-run-panel-name')].map((el) => el.textContent)).toEqual(['a.pdf', 'b.pdf']);
@@ -604,7 +609,6 @@ describe('"Download all"', () => {
 
     it('stays open with the names of the missing files until the user closes it', async () => {
       await click();
-      part('fold').click();
       progress('L!', 'zip');
       tell({ state: 'saved', done: 0, failed: 2, total: 2 });
       await vi.advanceTimersByTimeAsync(60_000);
@@ -625,9 +629,11 @@ describe('"Download all"', () => {
 
     it('folds the list, and its cross cancels the run', async () => {
       await click();
+      // Small until the user asks for the list.
+      expect(panel()!.dataset.open).toBe('false');
+      part('fold').click();
       expect(panel()!.dataset.open).toBe('true');
       part('fold').click();
-      expect(panel()!.dataset.open).toBe('false');
       expect(part('fold').getAttribute('aria-expanded')).toBe('false');
       part('close').click();
       expect(sent.at(-1)).toMatchObject({ type: 'CQD_ZIP_CANCEL' });

@@ -22,6 +22,7 @@
  *    double gate every CQD sheet uses).
  */
 
+import { lineIcon } from '../ui/download-button/icons';
 import { fireConfettiBurst } from './confetti';
 import { formatMilestoneCount, levelFor } from '../history/download-stats';
 
@@ -76,15 +77,13 @@ const CELEBRATION_SHEET = `
     border-radius: 50%;
     background: #2e7d32;
     color: #ffffff;
-    font-size: 13px;
   }
   .cqd-celebration-close {
+    display: flex;
     flex: none;
     border: none;
     background: transparent;
     color: #5b6670;
-    font-size: 16px;
-    line-height: 1;
     padding: 4px;
     margin: -2px -2px -2px 2px;
     border-radius: 50%;
@@ -94,6 +93,9 @@ const CELEBRATION_SHEET = `
     background: #f0f2f4;
     color: #0f1419;
   }
+  html[data-cqd-theme="dark"] .cqd-celebration-banner { background: #1e1f20; color: #e3e3e3; border-color: #8e918f; }
+  html[data-cqd-theme="dark"] .cqd-celebration-close { color: #c4c7c5; }
+  html[data-cqd-theme="dark"] .cqd-celebration-close:hover { background: #333537; color: #e3e3e3; }
   @keyframes cqd-celebration-in {
     from { opacity: 0; transform: translateY(8px); }
     to { opacity: 1; transform: none; }
@@ -140,7 +142,7 @@ export function showPageCelebration(
   const tick = document.createElement('span');
   tick.className = 'cqd-celebration-tick';
   tick.setAttribute('aria-hidden', 'true');
-  tick.textContent = '✓';
+  tick.innerHTML = lineIcon('check', 14);
 
   const text = document.createElement('span');
   text.className = 'cqd-celebration-text';
@@ -150,7 +152,7 @@ export function showPageCelebration(
   close.type = 'button';
   close.className = 'cqd-celebration-close';
   close.setAttribute('aria-label', 'Dismiss celebration');
-  close.textContent = '×';
+  close.innerHTML = lineIcon('x', 16);
 
   banner.append(tick, text, close);
   layer.appendChild(banner);

@@ -11,7 +11,7 @@ export type TestimonialStore = 'chrome' | 'edge' | 'firefox';
 export interface Testimonial {
   store: TestimonialStore;
   name: string;
-  rating: 5;
+  rating: 4 | 5;
   date: string;
   text: string;
   href: string;
@@ -23,15 +23,27 @@ export interface Testimonial {
   helpful?: string;
 }
 
-export const TESTIMONIAL_AGGREGATE = {
-  score: 4.7 as const,
-  ratings: 31,
-  stores: ['chrome', 'edge', 'firefox'] as const,
-  /** Rating counts per store (total ratings, not just written reviews). */
-  counts: { chrome: 25, edge: 2, firefox: 4 } as const,
-  /** Each store's own average — the weighted mean of these (by counts) is 4.7. */
-  averages: { chrome: 4.8, edge: 5.0, firefox: 4.0 } as const
-};
+const RATING_STORES = ['chrome', 'edge', 'firefox'] as const;
+
+/**
+ * The visible average and rating counts, from the per-store numbers of the site
+ * snapshot (live, or the checked-in bootstrap file). Null when no store has both
+ * a rating and a count.
+ */
+export function summarizeRatings(
+  browsers: ReadonlyArray<{ key: string; rating?: unknown; ratingCount?: unknown }>
+) {
+  const rows = RATING_STORES.flatMap((store) => {
+    const row = browsers.find((b) => b.key === store);
+    const average = Number(row?.rating);
+    const count = Number(row?.ratingCount);
+    return average >= 1 && average <= 5 && count > 0 ? [{ store, average, count }] : [];
+  });
+  const ratings = rows.reduce((sum, r) => sum + r.count, 0);
+  if (ratings === 0) return null;
+  const score = rows.reduce((sum, r) => sum + r.average * r.count, 0) / ratings;
+  return { score: score.toFixed(1), ratings, stores: rows };
+}
 
 const CHROME_REVIEWS_URL =
   'https://chromewebstore.google.com/detail/classroom-quick-downloade/oemoongiefmpmomjikcjmkkkhffcbdid/reviews';
@@ -44,12 +56,26 @@ const ROUBY_FF_URL =
 
 const avatar = (file: string) => `/testimonials/avatars/${file}`;
 
+const INITIAL_COLORS = [
+  'linear-gradient(135deg, #1a8b55, #0f6b3f)',
+  'linear-gradient(135deg, #0078d4, #005a9e)',
+  'linear-gradient(135deg, #b45309, #92400e)',
+  'linear-gradient(135deg, #7c3aed, #5b21b6)',
+  'linear-gradient(135deg, #be185d, #9d174d)'
+];
+
+const STORE_PAGES: Record<TestimonialStore, string> = {
+  chrome: CHROME_REVIEWS_URL,
+  edge: EDGE_REVIEWS_URL,
+  firefox: 'https://addons.mozilla.org/en-US/firefox/addon/classroom-quick-downloader/reviews/'
+};
+
 /**
- * Merge live store reviews (from the Cloudflare worker snapshot) over the
- * curated baseline. Guard rails: only 5-star reviews are showcased, the
- * developer identity is never attributed, duplicates are dropped by
- * reviewer+text, and the total stays bounded. Baseline entries always win —
- * the pipeline can only add or refresh, never remove the approved set.
+ * Merge live store reviews (from the Cloudflare worker snapshot) with the
+ * curated baseline. Every review with 4 or 5 stars shows exactly as the store
+ * has it; a review with 3 stars or less never shows. The developer identity is
+ * never attributed. A baseline entry keeps its avatar picture and gloss while
+ * the live text is the same; a changed live text replaces it.
  */
 export function mergeLiveTestimonials(
   baseline: Testimonial[],
@@ -59,43 +85,54 @@ export function mergeLiveTestimonials(
     text: string;
     dateText?: string;
     store?: string;
+    reviewUrl?: string;
   }> | undefined
 ): Testimonial[] {
   if (!live || live.length === 0) return baseline;
+  const person = (store: string, name: string) => `${store}:${name}`;
   // Whitespace-normalised: store text keeps "\n", live text uses spaces.
-  const dedupeKey = (store: string, name: string, text: string) =>
-    `${store}:${name}:${text.replace(/\s+/g, ' ').toLowerCase().slice(0, 60)}`;
-  const known = new Set(baseline.map((r) => dedupeKey(r.store, r.name, r.text)));
+  const textKey = (text: string) => text.replace(/\s+/g, ' ').trim().toLowerCase();
   const developerPattern = /adham\s+haitham/i;
-  const merged = [...baseline];
+  let kept = [...baseline];
+  const added: Testimonial[] = [];
+  const seen = new Set<string>();
   for (const item of live) {
-    if (merged.length >= 60) break;
-    if (item.rating !== 5) continue;
-    const reviewer = String(item.reviewer ?? '').trim();
-    if (!reviewer || developerPattern.test(reviewer)) continue;
+    const name = String(item.reviewer ?? '').trim();
+    if (!name || developerPattern.test(name)) continue;
     const text = String(item.text ?? '').trim();
-    if (!text) continue;
-    const store = (item.store && ['chrome', 'edge', 'firefox'].includes(item.store)
-      ? item.store
-      : 'chrome') as Testimonial['store'];
-    const key = dedupeKey(store, reviewer, text);
-    if (known.has(key)) continue;
-    known.add(key);
-    merged.push({
+    // Only commas: broken text from the old Firefox page parser, not a review.
+    if (/^[\s,]*,[\s,]*$/.test(text)) continue;
+    const store = (item.store && item.store in STORE_PAGES ? item.store : 'chrome') as TestimonialStore;
+    const who = person(store, name);
+    if (item.rating !== 4 && item.rating !== 5) {
+      kept = kept.filter((r) => person(r.store, r.name) !== who);
+      continue;
+    }
+    const key = `${who}:${textKey(text)}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const index = kept.findIndex(
+      (r) => person(r.store, r.name) === who && (!text || textKey(r.text) === textKey(text))
+    );
+    if (index >= 0) {
+      kept[index] = { ...kept[index], rating: item.rating };
+      continue;
+    }
+    // A new text from a baseline reviewer is an edited review.
+    if (text) kept = kept.filter((r) => person(r.store, r.name) !== who);
+    const code = [...name].reduce((sum, c) => sum + c.codePointAt(0)!, 0);
+    added.push({
       store,
-      name: reviewer,
-      rating: 5,
+      name,
+      rating: item.rating,
       date: String(item.dateText ?? ''),
       text,
-      href:
-        store === 'firefox'
-          ? 'https://addons.mozilla.org/en-US/firefox/addon/classroom-quick-downloader/reviews/'
-          : store === 'edge'
-            ? 'https://microsoftedge.microsoft.com/addons/detail/classroom-quick-downloade/ecojbijjkcjdolpeoiemnccgmaeomcmn'
-            : 'https://chromewebstore.google.com/detail/classroom-quick-downloade/oemoongiefmpmomjikcjmkkkhffcbdid/reviews'
+      href: item.reviewUrl || STORE_PAGES[store],
+      initial: [...name][0].toUpperCase(),
+      initialBg: INITIAL_COLORS[code % INITIAL_COLORS.length]
     });
   }
-  return merged;
+  return [...kept, ...added];
 }
 
 export const TESTIMONIALS: Testimonial[] = [

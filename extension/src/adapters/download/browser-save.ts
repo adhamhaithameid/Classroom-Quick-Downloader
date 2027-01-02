@@ -28,6 +28,7 @@
  */
 
 import type {
+  RefusalReason,
   SaveCapabilities,
   SavedItemFacts,
   SavePort,
@@ -93,6 +94,22 @@ function str(value: unknown): string | undefined {
   return typeof value === 'string' ? value : undefined;
 }
 
+/** First match wins. Chromium: downloads_api.cc and its interrupt reasons. Firefox: ext-downloads.js. */
+const REFUSALS: ReadonlyArray<readonly [RegExp, RefusalReason]> = [
+  [/file ?name/i, 'NAME'],
+  [/\burl\b/i, 'URL'],
+  [/^USER_/, 'CANCELED'],
+  [/^NETWORK_/, 'NETWORK'],
+  [/^SERVER_/, 'SERVER'],
+  [/^FILE_/, 'FILE'],
+];
+
+function refusalOf(error: unknown): RefusalReason | undefined {
+  if (!error) return undefined;
+  const message = String((error as { message?: unknown }).message ?? '');
+  return REFUSALS.find(([words]) => words.test(message))?.[1] ?? 'OTHER';
+}
+
 export function createBrowserSave(options: BrowserSaveOptions): SavePort {
   const { downloads, runtime } = options;
   const { useContainers } = options;
@@ -144,7 +161,7 @@ export function createBrowserSave(options: BrowserSaveOptions): SavePort {
 
       const params: Record<string, unknown> = {
         url: request.url,
-        filename: request.filename,
+        ...(request.filename ? { filename: request.filename } : {}),
         saveAs: false,
         conflictAction: 'uniquify',
       };
@@ -158,21 +175,20 @@ export function createBrowserSave(options: BrowserSaveOptions): SavePort {
 
       try {
         downloads.download(params, (id) => {
-          const failed = !!runtime.lastError || typeof id !== 'number';
-          clearError();
+          const why = refusalOf(runtime.lastError);
           if (settled) {
             if (typeof id === 'number') void discard(id);
             return;
           }
           settled = true;
           clearTimeout(timer);
-          resolve(failed ? { ok: false, reason: 'refused' } : { ok: true, downloadId: id as number });
+          resolve(why || typeof id !== 'number' ? { ok: false, reason: 'refused', why } : { ok: true, downloadId: id });
         });
-      } catch {
+      } catch (error) {
         if (!settled) {
           settled = true;
           clearTimeout(timer);
-          resolve({ ok: false, reason: 'refused' });
+          resolve({ ok: false, reason: 'refused', why: refusalOf(error) });
         }
       }
     });

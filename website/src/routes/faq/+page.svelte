@@ -8,24 +8,18 @@
   import { faqSections as sections } from '#lib/content/faqContent.ts';
   import { lastModForPath } from '#lib/seo/site.ts';
 
-  let openIds = new Set<string>([sections[0]?.items[0]?.id ?? '']);
   let searchQuery = '';
   let activeSection: string | null = null;
 
-  function toggle(id: string): void {
-    if (openIds.has(id)) {
-      openIds.delete(id);
-    } else {
-      openIds.add(id);
-      for (const section of sections) {
-        const item = section.items.find((candidate) => candidate.id === id);
-        if (item) {
-          trackFaqExpand(item.q, section.title);
-          break;
-        }
-      }
+  const firstId = sections[0]?.items[0]?.id;
+
+  // Runs before the browser opens or closes the <details>.
+  function trackOpen(event: MouseEvent, id: string): void {
+    if ((event.currentTarget as HTMLElement).closest('details')?.open) return;
+    for (const section of sections) {
+      const item = section.items.find((candidate) => candidate.id === id);
+      if (item) return void trackFaqExpand(item.q, section.title);
     }
-    openIds = new Set(openIds);
   }
 
   $: filteredSections = (() => {
@@ -90,7 +84,7 @@
   </div>
 
   <!-- Hero -->
-  <section class="fq-hero">
+  <section class="fq-hero section-frost">
     <div class="fq-wrap">
       <span class="fq-label">HELP CENTER</span>
       <h1 class="fq-mega">Frequently asked <span class="hl-em">questions</span></h1>
@@ -158,32 +152,19 @@
             </header>
 
             <div class="fq-list">
-              {#each section.items as item}
-                <button
-                  class="fq-item glass-panel glass-hover"
-                  class:open={openIds.has(item.id)}
-                  type="button"
-                  on:click={() => toggle(item.id)}
-                  aria-expanded={openIds.has(item.id)}
-                  aria-controls={`faq-answer-${item.id}`}
-                >
-                  <div class="fq-question">
+              {#each section.items as item (item.id)}
+                <details class="fq-item glass-panel glass-hover" open={item.id === firstId}>
+                  <summary class="fq-question" on:click={(event) => trackOpen(event, item.id)}>
                     <span class="fq-q-text">{item.q}</span>
                     <span class="fq-chevron" aria-hidden="true">
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                        {#if openIds.has(item.id)}
-                          <line x1="5" y1="12" x2="19" y2="12"></line>
-                        {:else}
-                          <line x1="12" y1="5" x2="12" y2="19"></line>
-                          <line x1="5" y1="12" x2="19" y2="12"></line>
-                        {/if}
+                        <line class="fq-plus" x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
                       </svg>
                     </span>
-                  </div>
-                  {#if openIds.has(item.id)}
-                    <p id={`faq-answer-${item.id}`} class="fq-answer">{item.a}</p>
-                  {/if}
-                </button>
+                  </summary>
+                  <p class="fq-answer">{item.a}</p>
+                </details>
               {/each}
             </div>
           </div>
@@ -217,7 +198,7 @@
     --green-border: rgba(26, 139, 85, 0.12);
     --text: #1a1a2e;
     --text-secondary: #64748b;
-    --muted: #94a3b8;
+    --muted: #64748b;
     --border-subtle: rgba(226, 232, 240, 0.35);
     --radius: 16px;
     --radius-sm: 12px;
@@ -261,24 +242,24 @@
 
   /* Landing pattern: ink headline, one word in the green gradient. */
   .fq-mega :global(.hl-em) {
-    background: linear-gradient(135deg, var(--green), var(--green-light), #10b981);
+    background: linear-gradient(135deg, var(--gc-green-dark), var(--green), var(--gc-green-dark));
     background-size: 200% 200%;
     -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
   }
 
   .fq-sub {
-    font-size: 17px; line-height: 1.7; color: var(--text); opacity: 0.7;
+    font-size: 17px; line-height: 1.7; color: #4b5566;
     max-width: 600px; margin: 0 auto;
   }
 
   .fq-contact-link {
-    color: var(--green); font-weight: 600; text-decoration: underline;
+    color: var(--gc-green-dark); font-weight: 600; text-decoration: underline;
     text-underline-offset: 3px; transition: color 0.2s;
   }
-  .fq-contact-link:hover { color: var(--green-light); }
+  .fq-contact-link:hover { color: var(--gc-green-dark); }
 
   .fq-label {
-    font-size: 12px; font-weight: 700; color: var(--green);
+    font-size: 12px; font-weight: 700; color: var(--gc-green-dark);
     letter-spacing: 0.08em; text-transform: uppercase;
     display: block; margin-bottom: 12px;
   }
@@ -380,7 +361,7 @@
     transform: translateY(-2px);
   }
 
-  .fq-item.open {
+  .fq-item[open] {
     border-color: rgba(26, 139, 85, 0.28);
     box-shadow:
       0 4px 16px rgba(15, 20, 25, 0.06),
@@ -393,7 +374,11 @@
   .fq-question {
     display: flex; justify-content: space-between; align-items: center;
     padding: 16px 18px; gap: 14px;
+    min-height: 44px; list-style: none; cursor: pointer;
   }
+  .fq-question::-webkit-details-marker { display: none; }
+  .fq-question:focus-visible { outline: 2px solid var(--green); outline-offset: -3px; border-radius: inherit; }
+  .fq-item[open] .fq-plus { display: none; }
 
   .fq-q-text {
     font-weight: 700; font-size: 14px; color: var(--text); line-height: 1.5;
@@ -401,7 +386,7 @@
 
   .fq-chevron {
     flex-shrink: 0; width: 22px; height: 22px;
-    color: var(--green);
+    color: var(--gc-green-dark);
     transition: transform 0.2s ease;
   }
 
@@ -440,7 +425,7 @@
   }
 
   .fq-clear-link {
-    background: none; border: none; color: var(--green);
+    background: none; border: none; color: var(--gc-green-dark);
     font-weight: 700; cursor: pointer; text-decoration: underline;
     text-underline-offset: 3px; font-size: inherit; padding: 0;
   }
@@ -479,7 +464,7 @@
   }
 
   .fq-cta-primary {
-    background: linear-gradient(135deg, var(--green), var(--green-light));
+    background: linear-gradient(135deg, #137a47, #15803d);
     color: #fff;
     box-shadow: 0 4px 20px rgba(26,139,85,0.35), 0 0 40px rgba(26,139,85,0.15);
   }
@@ -561,4 +546,7 @@
       border-color: rgba(226, 232, 240, 0.9);
     }
   }
+
+  /* 4.5:1 for small text. */
+  .fq-label, .fq-contact-link { color: var(--gc-green-dark); }
 </style>

@@ -1,5 +1,11 @@
 <script lang="ts">
   import LineIcon from '#lib/components/LineIcon.svelte';
+  import Check from '@lucide/svelte/icons/check';
+  import Rocket from '@lucide/svelte/icons/rocket';
+  import Medal from '@lucide/svelte/icons/medal';
+  import Globe from '@lucide/svelte/icons/globe';
+  import PartyPopper from '@lucide/svelte/icons/party-popper';
+  import Frown from '@lucide/svelte/icons/frown';
   import { resolvePath } from '#lib/navigation/resolvePath.ts';
   import { onMount, type ComponentType } from 'svelte';
   import { fade, fly, scale } from 'svelte/transition';
@@ -9,7 +15,6 @@
   import { resolve } from '$app/paths';
   import { APP_VERSION, SITE_URL, STORE_LINKS } from '#lib/config.ts';
   import SeoMeta from '#lib/components/SeoMeta.svelte';
-  import { AGGREGATE_RATING } from '#lib/seo/aggregate-rating.ts';
   import { detectBrowserFromNavigator, type BrowserKey } from '#lib/browser/detect.ts';
   import { refreshWebsiteSnapshotStore, websiteSnapshotStore } from '#lib/stores/websiteSnapshot.ts';
   import type { MapResponse, OverviewResponse } from '#lib/types/public.ts';
@@ -33,17 +38,8 @@
     type ElementPlacement,
     defaultPlacements,
     clonePlacements,
-    loadPublishedPlacements,
-    loadDraftPlacements,
-    saveDraftPlacements,
-    publishPlacements,
-    discardDraftPlacements,
-    exportPlacementsJSON, importPlacementsJSON,
-    genPlacementId, getBuiltinSvg,
-    maxPlacementZIndex
+    resolvePlacementSvg
   } from '#lib/svgCatalog/placements.ts';
-  import { categories as svgCategories, doodleItems, threeDElements, resolvePlacementSvg } from '#lib/svgCatalog/index.ts';
-  import type { SvgItem } from '#lib/svgCatalog/index.ts';
 
   /* ━━━ Feature toggle: set to false to hide the silly question ━━━ */
   const ENABLE_SILLY_QUESTION = true;
@@ -161,9 +157,6 @@
     isAccessibleForFree: true,
     softwareVersion: latestReleaseVersion.replace(/^v/, ''),
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-    // Real, rating-count-weighted store ratings (bead 6dq); omitted entirely
-    // when the bootstrap snapshot carries no usable rating data.
-    ...AGGREGATE_RATING ? { aggregateRating: AGGREGATE_RATING } : {},
     publisher: { '@id': `${SITE_URL}/#organization` },
     author: { '@type': 'Person', name: 'Adham Haitham', url: STORE_LINKS.github },
     url: buildCanonicalUrl(seoPath),
@@ -271,23 +264,7 @@
     renderHidden: boolean;
   };
 
-  /* ━━━ Edit Mode — inline element editor ━━━ */
-  let editMode = false;
-  let editIsolation = false;
-  let publishedPlacements: ElementPlacement[] = [];
   let placements: ElementPlacement[] = [];
-  let selectedElementId: string | null = null;
-  let pickerOpen = false;
-  let pickerSearch = '';
-  let pickerTab: 'float' | 'doodle' | '3d' = 'float';
-  let importJsonText = '';
-  let showImportPanel = false;
-  let importErrors: string[] = [];
-  let importWarnings: string[] = [];
-  let editorStatus = '';
-  let editorStatusTone: 'ok' | 'warn' | 'error' = 'ok';
-  let statusTimer: ReturnType<typeof setTimeout> | null = null;
-  let selectedPlacement: ElementPlacement | null = null;
   let pinnedSuperchargeStar: RenderPlacement | null = null;
   let visiblePlacements: RenderPlacement[] = [];
   let placementSectionVisible: Record<PlacementSection, boolean> = { ...INITIAL_PLACEMENT_SECTION_VISIBILITY };
@@ -295,8 +272,6 @@
   let placementCanvasLocked = false;
   let frozenPlacementCoords: Record<string, { leftPx: number; topPx: number }> = {};
   let isMobilePlacementsViewport = false;
-  let pickerItems: SvgItem[] = [];
-  let editDrag: { id: string; pointerId: number; startX: number; startY: number; origX: number; origY: number } | null = null;
   let pageEl: HTMLElement | null = null;
 
   let overview: OverviewResponse | null = null;
@@ -361,6 +336,7 @@
   let reducedMotionPreferred = false;
   let noTypedText = '';
   let noShowCta = false;
+  let noShowRocket = false;
   let mapSectionEl: HTMLElement | null = null;
   let mapPromptVisible = false;
   let mapPromptTimer: ReturnType<typeof setTimeout> | null = null;
@@ -513,7 +489,7 @@
       if (saved === 'yes' || saved === 'no') {
         mapInteractionState = saved;
         sillyAnswered = true;
-        if (saved === 'no') { noTypedText = 'What are you waiting for? 🚀'; noShowCta = true; }
+        if (saved === 'no') { noTypedText = 'What are you waiting for?'; noShowRocket = true; noShowCta = true; }
       }
     } catch {}
   }
@@ -526,7 +502,7 @@
   }
 
   function setupMapPromptDelay(): (() => void) | undefined {
-    if (!ENABLE_SILLY_QUESTION || editMode || !mapSectionEl || typeof window === 'undefined') return undefined;
+    if (!ENABLE_SILLY_QUESTION || !mapSectionEl || typeof window === 'undefined') return undefined;
 
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -607,9 +583,9 @@
         const speed = char === ' ' ? 30 : char === '?' ? 200 : 40 + Math.random() * 30;
         promptTimeout(type, speed);
       } else {
-        // Dramatic pause, then emoji
+        // Dramatic pause, then the rocket
         promptTimeout(() => {
-          noTypedText = msg + ' 🚀';
+          noShowRocket = true;
           promptTimeout(() => { noShowCta = true; }, 400);
         }, 500);
       }
@@ -927,58 +903,8 @@
   function handleGlobalKeydown(event: KeyboardEvent): void {
     if (event.key === 'Escape' && mapExpanded) closeMapExpanded();
     if (event.key === 'Escape' && mediaExpanded) closeMediaExpanded();
-    if (event.key === 'Escape' && pickerOpen) pickerOpen = false;
     if (event.key === 'ArrowRight' && mediaExpanded) navigateMedia('next');
     if (event.key === 'ArrowLeft' && mediaExpanded) navigateMedia('prev');
-
-    if (!editMode || !selectedPlacement) return;
-
-    const target = event.target as HTMLElement | null;
-    if (
-      target &&
-      (target.tagName === 'INPUT' ||
-        target.tagName === 'TEXTAREA' ||
-        target.tagName === 'SELECT' ||
-        target.isContentEditable)
-    ) {
-      return;
-    }
-
-    if (selectedPlacement.locked) return;
-
-    const step = event.shiftKey ? 2 : 0.5;
-
-    if (event.key === 'Delete' || event.key === 'Backspace') {
-      event.preventDefault();
-      deleteElement(selectedPlacement.id);
-      return;
-    }
-
-    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'd') {
-      event.preventDefault();
-      duplicateSelectedElement();
-      return;
-    }
-
-    if (event.key === 'ArrowLeft') {
-      event.preventDefault();
-      nudgeSelected(-step, 0);
-      return;
-    }
-    if (event.key === 'ArrowRight') {
-      event.preventDefault();
-      nudgeSelected(step, 0);
-      return;
-    }
-    if (event.key === 'ArrowUp') {
-      event.preventDefault();
-      nudgeSelected(0, -step);
-      return;
-    }
-    if (event.key === 'ArrowDown') {
-      event.preventDefault();
-      nudgeSelected(0, step);
-    }
   }
 
   /* Reveal must fail open: sections are visible by default and JS hides only
@@ -1099,235 +1025,6 @@
     await refreshWebsiteSnapshotStore({ force, userInitiated: force });
   }
 
-  /* ━━━ Edit-mode helpers ━━━ */
-  /** Resolve SVG content for a placement — from catalog or builtins */
-  function resolveSvg(p: ElementPlacement): { svg: string; viewBox: string } {
-    return resolvePlacementSvg(p);
-  }
-
-  function setEditorStatus(message: string, tone: 'ok' | 'warn' | 'error' = 'ok') {
-    editorStatus = message;
-    editorStatusTone = tone;
-    if (statusTimer) clearTimeout(statusTimer);
-    statusTimer = setTimeout(() => {
-      editorStatus = '';
-      statusTimer = null;
-    }, 3500);
-  }
-
-  function toggleEditIsolation() {
-    editIsolation = !editIsolation;
-    setEditorStatus(editIsolation ? 'Page interactions frozen for placement editing.' : 'Page interactions restored.');
-  }
-
-  function persistEditingState() {
-    if (!editMode) return;
-    saveDraftPlacements(placements);
-  }
-
-  function nudgeSelected(dx: number, dy: number): void {
-    if (!selectedPlacement || selectedPlacement.locked) return;
-    updatePlacement(selectedPlacement.id, {
-      x: Math.round(Math.max(-25, Math.min(125, selectedPlacement.x + dx)) * 10) / 10,
-      y: Math.round(Math.max(-25, Math.min(125, selectedPlacement.y + dy)) * 10) / 10
-    });
-  }
-
-  function addElement(type: 'float' | 'doodle' | '3d') {
-    const id = genPlacementId(type);
-    const defaultSamples: Record<'float' | 'doodle' | '3d', string> = {
-      float: 'F-1-1',
-      doodle: doodleItems[0]?.id || 'D-1',
-      '3d': threeDElements[0]?.id || '3D-1'
-    };
-
-    let spawnY = 30;
-    const canvasHeight = placementCanvasHeight > 0 ? placementCanvasHeight : pageEl?.scrollHeight || 0;
-    if (canvasHeight > 0) {
-      const vh = window.innerHeight;
-      const sy = window.scrollY;
-      spawnY = (sy + vh / 2) / canvasHeight * 100;
-      spawnY = Math.round(spawnY * 10) / 10;
-    }
-
-    placements = [
-      ...placements,
-      {
-        id,
-        sampleId: defaultSamples[type],
-        type,
-        section: 'general',
-        x: 50,
-        y: spawnY,
-        size: type === '3d' ? 120 : type === 'float' ? 90 : 60,
-        opacity: type === 'float' ? 0.06 : type === '3d' ? 0.72 : 0.7,
-        rotate: 0,
-        animDuration: type === '3d' ? 14 : 20,
-        color: 'var(--green)',
-        zIndex: maxPlacementZIndex(placements) + 1,
-        hidden: false,
-        locked: false
-      }
-    ];
-    persistEditingState();
-    selectedElementId = id;
-    setEditorStatus(`Added ${type} element '${id}'.`);
-  }
-
-  function duplicateSelectedElement() {
-    if (!selectedPlacement) return;
-    const duplicated: ElementPlacement = {
-      ...selectedPlacement,
-      id: genPlacementId(selectedPlacement.type),
-      x: Math.round(Math.max(-25, Math.min(125, selectedPlacement.x + 2)) * 10) / 10,
-      y: Math.round(Math.max(-25, Math.min(125, selectedPlacement.y + 2)) * 10) / 10,
-      zIndex: maxPlacementZIndex(placements) + 1,
-      locked: false,
-      hidden: false
-    };
-    placements = [...placements, duplicated];
-    persistEditingState();
-    selectedElementId = duplicated.id;
-    setEditorStatus(`Duplicated '${selectedPlacement.id}' -> '${duplicated.id}'.`);
-  }
-
-  function deleteElement(id: string) {
-    placements = placements.filter((p) => p.id !== id);
-    persistEditingState();
-    if (selectedElementId === id) selectedElementId = null;
-    setEditorStatus(`Deleted '${id}'.`, 'warn');
-  }
-
-  function assignSample(sampleId: string) {
-    if (!selectedElementId) return;
-    placements = placements.map((p) => p.id === selectedElementId ? { ...p, sampleId } : p);
-    persistEditingState();
-    pickerOpen = false;
-    setEditorStatus(`Applied sample '${sampleId}'.`);
-  }
-
-  function updatePlacement(id: string, updates: Partial<ElementPlacement>) {
-    placements = placements.map((p) => p.id === id ? { ...p, ...updates } : p);
-    persistEditingState();
-  }
-
-  function bumpSelectedLayer(direction: 'up' | 'down') {
-    if (!selectedPlacement) return;
-    const next = Math.max(0, (selectedPlacement.zIndex ?? 0) + (direction === 'up' ? 1 : -1));
-    updatePlacement(selectedPlacement.id, { zIndex: next });
-  }
-
-  function toggleSelectedLock() {
-    if (!selectedPlacement) return;
-    updatePlacement(selectedPlacement.id, { locked: !selectedPlacement.locked });
-  }
-
-  function toggleSelectedVisibility() {
-    if (!selectedPlacement) return;
-    updatePlacement(selectedPlacement.id, { hidden: !selectedPlacement.hidden });
-  }
-
-  function startEditDrag(e: PointerEvent, p: ElementPlacement) {
-    if (!editMode || p.locked) return;
-    e.preventDefault();
-    e.stopPropagation();
-    selectedElementId = p.id;
-    editDrag = { id: p.id, pointerId: e.pointerId, startX: e.clientX, startY: e.clientY, origX: p.x, origY: p.y };
-  }
-
-  function onEditPointerMove(e: PointerEvent) {
-    if (!editDrag || !pageEl) return;
-    if (e.pointerId !== editDrag.pointerId) return;
-    const rect = pageEl.getBoundingClientRect();
-    const pageW = rect.width;
-    const pageH = placementCanvasHeight > 0 ? placementCanvasHeight : pageEl.scrollHeight;
-    const dx = e.clientX - editDrag.startX;
-    const dy = e.clientY - editDrag.startY;
-    const newX = Math.max(-25, Math.min(125, editDrag.origX + dx / pageW * 100));
-    const newY = Math.max(-25, Math.min(125, editDrag.origY + dy / pageH * 100));
-    const dragId = editDrag.id;
-
-    placements = placements.map((p) => p.id === dragId
-      ? {
-        ...p,
-        x: Math.round(newX * 10) / 10,
-        y: Math.round(newY * 10) / 10
-      }
-      : p);
-  }
-
-  function onEditPointerUp(e: PointerEvent) {
-    if (!editDrag) return;
-    if (e.pointerId !== editDrag.pointerId) return;
-    persistEditingState();
-    editDrag = null;
-  }
-
-  function handleEditExport() {
-    const json = exportPlacementsJSON(placements);
-    navigator.clipboard.writeText(json)
-      .then(() => setEditorStatus('Placements JSON copied to clipboard.'))
-      .catch(() => setEditorStatus('Could not copy JSON to clipboard.', 'error'));
-  }
-
-  function handleEditImport() {
-    const result = importPlacementsJSON(importJsonText);
-    importErrors = result.errors;
-    importWarnings = result.warnings;
-    if (!result.ok) {
-      setEditorStatus('Import failed. Fix JSON and try again.', 'error');
-      return;
-    }
-
-    placements = result.placements;
-    persistEditingState();
-    showImportPanel = false;
-    importJsonText = '';
-    selectedElementId = null;
-    setEditorStatus(
-      result.warnings.length > 0
-        ? `Imported with ${result.warnings.length} warning(s).`
-        : `Imported ${placements.length} placement(s).`,
-      result.warnings.length > 0 ? 'warn' : 'ok'
-    );
-  }
-
-  function handleEditPublish() {
-    publishedPlacements = publishPlacements(placements);
-    placements = clonePlacements(publishedPlacements);
-    setEditorStatus('Draft applied to live overview.', 'ok');
-  }
-
-  function handleEditDiscard() {
-    placements = discardDraftPlacements(publishedPlacements);
-    selectedElementId = null;
-    setEditorStatus('Draft reverted to published version.', 'warn');
-  }
-
-  function handleEditResetDraft() {
-    placements = clonePlacements(defaultPlacements);
-    persistEditingState();
-    selectedElementId = null;
-    setEditorStatus('Draft reset to defaults (not published yet).', 'warn');
-  }
-
-  /** Get all catalog items for the picker */
-  function getPickerItems(tab: 'float' | 'doodle' | '3d', search: string): SvgItem[] {
-    let items: SvgItem[] = [];
-    if (tab === 'float') {
-      items = svgCategories.flatMap((c) => c.items);
-    } else if (tab === 'doodle') {
-      items = doodleItems;
-    } else {
-      items = threeDElements;
-    }
-    if (search.trim()) {
-      const q = search.toLowerCase();
-      items = items.filter((i) => i.id.toLowerCase().includes(q) || i.label.toLowerCase().includes(q));
-    }
-    return items;
-  }
-
   function isPinnedSuperchargeStarPlacement(placement: ElementPlacement): boolean {
     if (placement.id === PINNED_SUPERCHARGE_STAR_ID) return true;
     return placement.sampleId === PINNED_SUPERCHARGE_STAR_SAMPLE_ID && placement.section === 'general';
@@ -1411,19 +1108,17 @@
   }
 
   function placementRenderOpacity(placement: RenderPlacement): number {
-    if (editMode) return placement.renderOpacity;
     if (placementSectionVisible[placement.section]) return placement.renderOpacity;
     return 0;
   }
 
   function placementRevealShift(placement: RenderPlacement): number {
-    if (editMode) return 0;
     if (placementSectionVisible[placement.section]) return 0;
     return 24;
   }
 
   function placementRenderLeftCss(placement: RenderPlacement): string {
-    if (!editMode && placementCanvasLocked) {
+    if (placementCanvasLocked) {
       const frozen = frozenPlacementCoords[placement.id];
       if (frozen) return `${frozen.leftPx}px`;
     }
@@ -1431,7 +1126,7 @@
   }
 
   function placementRenderTopCss(placement: RenderPlacement): string {
-    if (!editMode && placementCanvasLocked) {
+    if (placementCanvasLocked) {
       const frozen = frozenPlacementCoords[placement.id];
       if (frozen) return `${frozen.topPx}px`;
     }
@@ -1440,12 +1135,10 @@
 
   function placementAnimationPlayState(placement: RenderPlacement): 'running' | 'paused' {
     if (placement.renderAnimDuration <= 0) return 'paused';
-    if (editMode) return 'running';
     if (!placementSectionVisible[placement.section]) return 'paused';
     return 'running';
   }
 
-  $: selectedPlacement = placements.find((p) => p.id === selectedElementId) || null;
   $: pinnedSuperchargeStar = isMobilePlacementsViewport
     ? null
     : placements
@@ -1458,8 +1151,7 @@
         .filter((placement) => !placement.renderHidden && !isPinnedSuperchargeStarPlacement(placement))
         .slice()
         .sort((a, b) => a.renderZIndex - b.renderZIndex);
-  $: pickerItems = editMode ? getPickerItems(pickerTab, pickerSearch) : [];
-  $: if (!editMode && placementCanvasLocked) {
+  $: if (placementCanvasLocked) {
     const frozenCount = Object.keys(frozenPlacementCoords).length;
     const needsFreeze =
       frozenCount !== visiblePlacements.length ||
@@ -1478,8 +1170,6 @@
     reducedMotionPreferred = shouldReduceMotion();
     const searchParams = new URLSearchParams(window.location.search);
     const isEmbed = searchParams.has('embed');
-    editMode = searchParams.has('edit');
-    editIsolation = editMode && !searchParams.has('interactive');
     const placementViewportMedia = window.matchMedia(`(max-width: ${MOBILE_PLACEMENT_BREAKPOINT}px)`);
     const onPlacementViewportChange = () => {
       isMobilePlacementsViewport = placementViewportMedia.matches;
@@ -1492,20 +1182,15 @@
       placementViewportMedia.addListener(onPlacementViewportChange);
       stopPlacementViewportWatcher = () => placementViewportMedia.removeListener(onPlacementViewportChange);
     }
-    if (editMode && ENABLE_SILLY_QUESTION) {
-      mapPromptVisible = true;
-    }
-    publishedPlacements = loadPublishedPlacements();
-    placements = editMode
-      ? loadDraftPlacements(publishedPlacements)
-      : clonePlacements(publishedPlacements);
+    placements = clonePlacements(defaultPlacements);
+
     initSillyState();
     /* The globe + heatmap chunks cost seconds of main-thread work, so they
        load only when the map section nears the viewport — never during the
        initial page load (Lighthouse TBT). */
     const mapSection = document.querySelector('[data-placement-section="map"]');
     const mapComponentsLoad =
-      isEmbed || editMode || !('IntersectionObserver' in window) || !mapSection
+      isEmbed || !('IntersectionObserver' in window) || !mapSection
       ? loadMapComponents().catch(() => undefined)
       : new Promise<void>((resolve) => {
         const io = new IntersectionObserver(
@@ -1524,7 +1209,7 @@
 
     /* Reveal must be independent of data loading: if the snapshot API is
        slow or unavailable, sections would otherwise stay hidden forever. */
-    if (isEmbed || editMode) {
+    if (isEmbed) {
       resetPlacementSectionVisibility(true);
       document.querySelectorAll('.l2-reveal').forEach((el) => el.classList.add('in-view'));
     } else {
@@ -1536,10 +1221,8 @@
       requestAnimationFrame(async () => {
         await waitForStableLayoutBeforePlacementLock();
         syncPlacementCanvasHeight(true);
-        if (!editMode) {
-          placementCanvasLocked = true;
-          freezePlacementCoordinates();
-        }
+        placementCanvasLocked = true;
+        freezePlacementCoordinates();
         stopHeavierScroll = initHeavierScroll();
         stopMapPromptDelay = setupMapPromptDelay();
       });
@@ -1553,7 +1236,6 @@
       if (typeof stopMapPromptDelay === 'function') stopMapPromptDelay();
       if (typeof stopPlacementViewportWatcher === 'function') stopPlacementViewportWatcher();
       if (typeof stopReveal === 'function') stopReveal();
-      if (statusTimer) clearTimeout(statusTimer);
       document.body.classList.remove('l2-map-modal-open');
       document.body.classList.remove('l2-media-modal-open');
       clearPromptTimers();
@@ -1608,9 +1290,6 @@
 
 <svelte:window
   on:keydown={handleGlobalKeydown}
-  on:pointermove={onEditPointerMove}
-  on:pointerup={onEditPointerUp}
-  on:pointercancel={onEditPointerUp}
 ></svelte:window>
 
 <!-- SERP guard: the previous 59-char title ("…Google Classroom Bulk
@@ -1634,18 +1313,12 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap" rel="stylesheet" />
 </svelte:head>
 
-<div class="l2" class:edit-mode={editMode} class:edit-isolation={editMode && editIsolation} bind:this={pageEl}>
+<div class="l2" bind:this={pageEl}>
   <div class="l2-page-floats" aria-hidden="true">
     {#each visiblePlacements as p (p.id)}
-      {@const resolved = resolveSvg(p)}
+      {@const resolved = resolvePlacementSvg(p)}
       <div
         class="l2-placement-el"
-        class:edit-selected={editMode && selectedElementId === p.id}
-        class:edit-mode={editMode}
-        class:edit-locked={editMode && !!p.locked}
-        role="button"
-        tabindex={editMode ? 0 : -1}
-        aria-disabled={!editMode}
         style="
           left: {placementRenderLeftCss(p)};
           top: {placementRenderTopCss(p)};
@@ -1659,15 +1332,6 @@
           animation-play-state: {placementAnimationPlayState(p)};
           z-index: {10000 + p.renderZIndex};
         "
-        on:pointerdown={(e) => { if (editMode) startEditDrag(e, p); }}
-        on:click|stopPropagation={() => { if (editMode) { selectedElementId = p.id; } }}
-        on:keydown={(e) => {
-          if (!editMode) return;
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            selectedElementId = p.id;
-          }
-        }}
       >
         <svg
           viewBox={resolved.viewBox}
@@ -1677,10 +1341,6 @@
         >
           {@html resolved.svg}
         </svg>
-        {#if editMode}
-          <button class="el-delete-btn" on:pointerdown|stopPropagation on:click|stopPropagation={() => deleteElement(p.id)} title="Delete">✕</button>
-          <span class="el-id-label">{p.id}</span>
-        {/if}
       </div>
     {/each}
   </div>
@@ -1690,7 +1350,7 @@
     <div class="l2-wrap l2-hero-content">
       <h1 class="l2-mega">
         The free extension that<br/>
-        <span class="l2-em l2-em-supercharge">supercharges{#if pinnedSuperchargeStar}{@const pinnedResolved = resolveSvg(pinnedSuperchargeStar)}{@const pinnedSize = Math.max(18, Math.min(54, pinnedSuperchargeStar.renderSize))}<span
+        <span class="l2-em l2-em-supercharge">supercharges{#if pinnedSuperchargeStar}{@const pinnedResolved = resolvePlacementSvg(pinnedSuperchargeStar)}{@const pinnedSize = Math.max(18, Math.min(54, pinnedSuperchargeStar.renderSize))}<span
             class="l2-supercharge-star"
             aria-hidden="true"
             style="
@@ -1776,7 +1436,7 @@
   </section>
 
   <!-- ━━━━ Why Keep It ━━━━ -->
-  <section class="l2-block l2-block-alt l2-students-section l2-snap">
+  <section class="l2-block l2-block-alt l2-students-section l2-snap section-frost">
     <div class="l2-wrap l2-reveal" data-placement-section="students" style="position:relative">
       <div class="l2-section-head l2-students-head">
         <span class="l2-label">WHY STUDENTS KEEP IT INSTALLED</span>
@@ -1881,7 +1541,7 @@
             <div class="l2-marquee-set" aria-hidden={_dup > 0 ? 'true' : undefined}>
               <div class="l2-mq-item"><span class="l2-mq-num">{formatNumber(downloadCount)}</span><span class="l2-mq-label">Files Downloaded</span></div>
               <span class="l2-mq-dot">•</span>
-              <div class="l2-mq-item"><span class="l2-mq-num">{formatNumber(userCount)}</span><span class="l2-mq-label">Total Installs</span></div>
+              <div class="l2-mq-item"><span class="l2-mq-num">{formatNumber(userCount)}</span><span class="l2-mq-label">Current Installs</span></div>
               <span class="l2-mq-dot">•</span>
               <div class="l2-mq-item"><span class="l2-mq-num">{formatNumber(countryCount)}</span><span class="l2-mq-label">Countries</span></div>
               <span class="l2-mq-dot">•</span>
@@ -2154,22 +1814,22 @@
         <h3>One click. Every file. Clear flags. Done.</h3>
         <ul class="l2-check-list">
           <li>
-            <span class="l2-check">✓</span>
+            <span class="l2-check"><Check size="1em" strokeWidth={3} aria-hidden="true" /></span>
             Batch download all files instantly
           </li>
 
           <li>
-            <span class="l2-check">✓</span>
+            <span class="l2-check"><Check size="1em" strokeWidth={3} aria-hidden="true" /></span>
             Visual flags for edited & commented posts
           </li>
 
           <li>
-            <span class="l2-check">✓</span>
+            <span class="l2-check"><Check size="1em" strokeWidth={3} aria-hidden="true" /></span>
             Works with Classwork & Stream tabs
           </li>
 
           <li>
-            <span class="l2-check">✓</span>
+            <span class="l2-check"><Check size="1em" strokeWidth={3} aria-hidden="true" /></span>
             Supports Google Workspace accounts
           </li>
         </ul>
@@ -2297,7 +1957,7 @@
   {/if}
 
   <!-- ━━━━ Features ━━━━ -->
-  <section class="l2-block l2-block-alt l2-features-section l2-snap">
+  <section class="l2-block l2-block-alt l2-features-section l2-snap section-frost">
     <div class="l2-wrap l2-reveal" data-placement-section="features" style="position:relative">
       <div class="l2-section-head">
         <span class="l2-label">WHY CLASSROOM QUICK DOWNLOADER</span>
@@ -2316,7 +1976,7 @@
   </section>
 
   <!-- ━━━━ How It Works ━━━━ -->
-  <section id="how-it-works" class="l2-block l2-snap">
+  <section id="how-it-works" class="l2-block l2-snap section-frost">
     <div class="l2-wrap l2-reveal" data-placement-section="steps" style="position:relative">
       <div class="l2-section-head">
         <span class="l2-label">HOW IT WORKS</span>
@@ -2333,7 +1993,7 @@
   <TestimonialsSection />
 
   <!-- ━━━━ Social Proof ━━━━ -->
-  <section class="l2-block l2-block-alt l2-snap">
+  <section class="l2-block l2-block-alt l2-snap section-frost">
     <div class="l2-wrap l2-reveal" data-placement-section="proof" style="position:relative">
       <div class="l2-section-head">
         <span class="l2-label">TRUSTED WORLDWIDE</span>
@@ -2426,7 +2086,7 @@
             {#each topCountries as country, i}
               <div class="l2-top-country-card l2-rank-{i} glass-panel" style="--card-i:{i};--rank-color:{i === 0 ? '#ca8a04' : i === 1 ? '#64748b' : '#92400e'};--rank-bg:{i === 0 ? 'rgba(234,179,8,0.08)' : i === 1 ? 'rgba(148,163,184,0.06)' : 'rgba(180,83,9,0.06)'};--rank-border:{i === 0 ? 'rgba(234,179,8,0.3)' : i === 1 ? 'rgba(148,163,184,0.25)' : 'rgba(180,83,9,0.25)'}">
                 <div class="l2-top-rank">
-                  <span class="l2-rank-medal">{i === 0 ? '🥇' : i === 1 ? '🥈' : '🥉'}</span>
+                  <span class="l2-rank-medal"><Medal size="1em" color={['#b7791f', '#718096', '#a0522d'][i]} aria-hidden="true" /></span>
                 </div>
                 <div class="l2-top-info">
                   <strong>{countryName(country.countryCode)}</strong>
@@ -2444,20 +2104,20 @@
               <div class="l2-silly-divider"></div>
               <div class="l2-silly-inline">
                 {#if mapInteractionState === 'idle'}
-                  <h3 class="l2-silly-q">Is your country downloading? 🌍</h3>
+                  <h3 class="l2-silly-q">Is your country downloading? <Globe class="l2-inline-icon" aria-hidden="true" /></h3>
                 <p class="l2-silly-sub">Join students from <strong>{metricsReady ? `${countryCount}+` : 'many'}</strong> countries already using CQD</p>
                   <div class="l2-silly-btns">
-                  <button type="button" class="l2-silly-btn l2-silly-yes" on:click={onMapYes} disabled={sillyAnswered}>Yes 🎉</button>
-                  <button type="button" class="l2-silly-btn l2-silly-no" on:click={onMapNo} disabled={sillyAnswered}>Not yet 😢</button>
+                  <button type="button" class="l2-silly-btn l2-silly-yes" on:click={onMapYes} disabled={sillyAnswered}>Yes <PartyPopper class="l2-inline-icon" aria-hidden="true" /></button>
+                  <button type="button" class="l2-silly-btn l2-silly-no" on:click={onMapNo} disabled={sillyAnswered}>Not yet <Frown class="l2-inline-icon" aria-hidden="true" /></button>
                   </div>
                 {:else if mapInteractionState === 'yes'}
                 <div class="l2-silly-result l2-silly-yay" transition:scale={{ duration: 400, start: 0.3 }}>
-                    <span class="l2-silly-yay-text">Yay! 🎊</span>
+                    <span class="l2-silly-yay-text">Yay! <PartyPopper class="l2-inline-icon" aria-hidden="true" /></span>
                     <p class="l2-silly-yay-sub">You're part of the global Classroom Quick Downloader family!</p>
                   </div>
                 {:else if mapInteractionState === 'no'}
                 <div class="l2-silly-result l2-silly-waiting" transition:scale={{ duration: 400, start: 0.3 }}>
-                  <p class="l2-silly-typed">{noTypedText}<span class="l2-typing-cursor">|</span></p>
+                  <p class="l2-silly-typed">{noTypedText}{#if noShowRocket}{' '}<Rocket class="l2-inline-icon" aria-hidden="true" />{/if}<span class="l2-typing-cursor">|</span></p>
                     {#if noShowCta}
                     <div class="l2-silly-cta-reveal" transition:scale={{ duration: 300, start: 0.7 }}>
                         <a
@@ -2537,239 +2197,6 @@
   <!-- The final "Ready to save hours?" CTA now lives in the site footer
        (SiteFooter.svelte) so it closes every page, not just the overview. -->
 
-  <!-- ━━━━ Edit Mode Toolbar & Picker ━━━━ -->
-  {#if editMode}
-    <div class="edit-toolbar" transition:fade={{ duration: 200 }}>
-      <div class="edit-tb-left">
-        <span class="edit-tb-title">✏️ Element Editor</span>
-        <button class="edit-tb-btn edit-tb-add-float" on:click={() => addElement('float')}>+ Float</button>
-        <button class="edit-tb-btn edit-tb-add-doodle" on:click={() => addElement('doodle')}>+ Doodle</button>
-        <button class="edit-tb-btn edit-tb-add-3d" on:click={() => addElement('3d')}>+ 3D</button>
-        <span class="edit-tb-count">{placements.length} element{placements.length !== 1 ? 's' : ''}</span>
-        {#if editorStatus}
-          <span class="edit-tb-status tone-{editorStatusTone}">{editorStatus}</span>
-        {/if}
-      </div>
-      <div class="edit-tb-right">
-        <button class="edit-tb-btn" on:click={toggleEditIsolation}>{editIsolation ? '🧊 Editing Locked' : '🌐 Page Interactive'}</button>
-        <button class="edit-tb-btn" on:click={handleEditExport}>📋 Export</button>
-        <button
-          class="edit-tb-btn"
-          on:click={() => {
-            const next = !showImportPanel;
-            showImportPanel = next;
-            if (next) {
-              importErrors = [];
-              importWarnings = [];
-            }
-          }}
-        >📥 Import</button>
-        <button class="edit-tb-btn" on:click={handleEditDiscard}>↩️ Discard Draft</button>
-        <button class="edit-tb-btn edit-tb-publish" on:click={handleEditPublish}>✅ Apply Draft</button>
-        <button class="edit-tb-btn edit-tb-reset" on:click={handleEditResetDraft}>🔄 Reset Draft</button>
-      </div>
-    </div>
-
-    {#if selectedPlacement}
-      <div class="edit-inspector" transition:fade={{ duration: 120 }}>
-        <div class="edit-inspector-top">
-          <span class="edit-inspector-id">{selectedPlacement.id}</span>
-          <span class="edit-inspector-type">{selectedPlacement.type}</span>
-          <button class="edit-tb-btn edit-tb-swap" on:click={() => { pickerOpen = true; pickerSearch = ''; }}>🎨 Swap</button>
-          <button class="edit-tb-btn" on:click={duplicateSelectedElement}>⧉ Duplicate</button>
-          <button class="edit-tb-btn" on:click={toggleSelectedVisibility}>{selectedPlacement.hidden ? '👁️ Show' : '🙈 Hide'}</button>
-          <button class="edit-tb-btn" on:click={toggleSelectedLock}>{selectedPlacement.locked ? '🔓 Unlock' : '🔒 Lock'}</button>
-          <button class="edit-tb-btn edit-tb-reset" on:click={() => deleteElement(selectedPlacement.id)}>✕ Delete</button>
-        </div>
-        <div class="edit-inspector-grid">
-          <label class="edit-tb-slider">
-            X: {selectedPlacement.x.toFixed(1)}%
-            <input
-              type="range"
-              min="-25"
-              max="125"
-              step="0.1"
-              value={selectedPlacement.x}
-              on:input={(e) => updatePlacement(selectedPlacement.id, { x: Number(e.currentTarget.value) })}
-            />
-          </label>
-          <label class="edit-tb-slider">
-            Y: {selectedPlacement.y.toFixed(1)}%
-            <input
-              type="range"
-              min="-25"
-              max="125"
-              step="0.1"
-              value={selectedPlacement.y}
-              on:input={(e) => updatePlacement(selectedPlacement.id, { y: Number(e.currentTarget.value) })}
-            />
-          </label>
-          <label class="edit-tb-slider">
-            Size: {selectedPlacement.size}px
-            <input
-              type="range"
-              min="16"
-              max="640"
-              value={selectedPlacement.size}
-              on:input={(e) => updatePlacement(selectedPlacement.id, { size: Number(e.currentTarget.value) })}
-            />
-          </label>
-          <label class="edit-tb-slider">
-            Opacity: {(selectedPlacement.opacity * 100).toFixed(0)}%
-            <input
-              type="range"
-              min="0"
-              max="100"
-              value={selectedPlacement.opacity * 100}
-              on:input={(e) => updatePlacement(selectedPlacement.id, { opacity: Number(e.currentTarget.value) / 100 })}
-            />
-          </label>
-          <label class="edit-tb-slider">
-            Rotate: {selectedPlacement.rotate.toFixed(1)}°
-            <input
-              type="range"
-              min="-360"
-              max="360"
-              step="0.1"
-              value={selectedPlacement.rotate}
-              on:input={(e) => updatePlacement(selectedPlacement.id, { rotate: Number(e.currentTarget.value) })}
-            />
-          </label>
-          <label class="edit-tb-slider">
-            Speed: {selectedPlacement.animDuration.toFixed(1)}s
-            <input
-              type="range"
-              min="0"
-              max="120"
-              step="0.1"
-              value={selectedPlacement.animDuration}
-              on:input={(e) => updatePlacement(selectedPlacement.id, { animDuration: Number(e.currentTarget.value) })}
-            />
-          </label>
-          <label class="edit-tb-slider">
-            Layer: {selectedPlacement.zIndex ?? 0}
-            <input
-              type="range"
-              min="0"
-              max="500"
-              value={selectedPlacement.zIndex ?? 0}
-              on:input={(e) => updatePlacement(selectedPlacement.id, { zIndex: Number(e.currentTarget.value) })}
-            />
-          </label>
-          <label class="edit-tb-slider edit-color-input">
-            Color:
-            <input
-              type="color"
-              value={selectedPlacement.color?.startsWith('#') ? selectedPlacement.color : '#1a8b55'}
-              on:input={(e) => updatePlacement(selectedPlacement.id, { color: e.currentTarget.value })}
-            />
-            <button class="edit-tb-btn" on:click={() => updatePlacement(selectedPlacement.id, { color: 'var(--green)' })}>Theme</button>
-          </label>
-          <label class="edit-tb-slider">
-            Section:
-            <select
-              value={selectedPlacement.section}
-              on:change={(e) => updatePlacement(selectedPlacement.id, { section: e.currentTarget.value as ElementPlacement['section'] })}
-            >
-              <option value="hero">Hero</option>
-              <option value="students">Students</option>
-              <option value="problem">Problem</option>
-              <option value="features">Features</option>
-              <option value="steps">Steps</option>
-              <option value="proof">Proof</option>
-              <option value="map">Map</option>
-              <option value="cta">CTA</option>
-              <option value="general">General</option>
-            </select>
-          </label>
-          <div class="edit-layer-controls">
-            <button class="edit-tb-btn" on:click={() => bumpSelectedLayer('down')}>Layer -1</button>
-            <button class="edit-tb-btn" on:click={() => bumpSelectedLayer('up')}>Layer +1</button>
-          </div>
-        </div>
-      </div>
-    {/if}
-
-    {#if showImportPanel}
-      <div class="edit-import-panel" transition:fade={{ duration: 150 }}>
-        <h4>Import Placements JSON</h4>
-        <textarea class="edit-import-textarea" bind:value={importJsonText} placeholder="Paste JSON here..."></textarea>
-        {#if importWarnings.length > 0}
-          <div class="edit-import-log warn">
-            <strong>Warnings</strong>
-            {#each importWarnings as warning}
-              <div>{warning}</div>
-            {/each}
-          </div>
-        {/if}
-        {#if importErrors.length > 0}
-          <div class="edit-import-log error">
-            <strong>Errors</strong>
-            {#each importErrors as error}
-              <div>{error}</div>
-            {/each}
-          </div>
-        {/if}
-        <div class="edit-import-actions">
-          <button class="edit-tb-btn edit-tb-publish" on:click={handleEditImport}>Apply To Draft</button>
-          <button class="edit-tb-btn" on:click={() => showImportPanel = false}>Cancel</button>
-        </div>
-      </div>
-    {/if}
-
-    {#if pickerOpen}
-      <div
-        class="edit-picker-overlay"
-        role="button"
-        tabindex="0"
-        aria-label="Close sample picker"
-        on:click|self={() => pickerOpen = false}
-        on:keydown={(e) => {
-          if (e.currentTarget !== e.target) return;
-          if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            pickerOpen = false;
-          }
-        }}
-        transition:fade={{ duration: 150 }}
-      >
-        <div class="edit-picker-panel">
-          <div class="edit-picker-header">
-            <h3>Pick a Sample</h3>
-            <button class="edit-picker-close" on:click={() => pickerOpen = false}>✕</button>
-          </div>
-          <div class="edit-picker-tabs">
-            <button class:active={pickerTab === 'float'} on:click={() => pickerTab = 'float'}>🎈 Floats</button>
-            <button class:active={pickerTab === 'doodle'} on:click={() => pickerTab = 'doodle'}>✏️ Doodles</button>
-            <button class:active={pickerTab === '3d'} on:click={() => pickerTab = '3d'}>🧊 3D</button>
-          </div>
-          <input class="edit-picker-search" type="text" placeholder="Search..." bind:value={pickerSearch} />
-          <div class="edit-picker-grid">
-            {#each pickerItems as item (item.id)}
-              <button
-                class="edit-picker-item"
-                class:active={selectedPlacement?.sampleId === item.id}
-                on:click={() => assignSample(item.id)}
-                title={item.label}
-              >
-                <svg
-                  viewBox={pickerTab === '3d' ? '0 0 120 110' : pickerTab === 'doodle' ? '0 0 60 60' : '0 0 64 64'}
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.5"
-                  stroke-linecap="round" stroke-linejoin="round"
-                  style="width:36px;height:36px;color:var(--green);">
-                  {@html item.svg}
-                </svg>
-                <span class="edit-picker-id">{item.id}</span>
-              </button>
-            {/each}
-          </div>
-        </div>
-      </div>
-    {/if}
-  {/if}
-
   <BalloonsOverlay
     visible={celebrationVisible}
     particles={celebrationParticles}
@@ -2788,7 +2215,7 @@
     --dark: #0f1419;
     --text: #1a1a2e;
     --text-secondary: #64748b;
-    --muted: #94a3b8;
+    --muted: #64748b;
     --bg: #fafcfb;
     --card: rgba(255, 255, 255, 0.6);
     --card-solid: #ffffff;
@@ -2806,21 +2233,8 @@
 
   .l2-wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 24px; }
 
-  .l2.edit-isolation {
-    user-select: none;
-    -webkit-user-select: none;
-  }
 
-  .l2.edit-isolation section,
-  .l2.edit-isolation .l2-map-modal-backdrop,
-  .l2.edit-isolation .l2-media-modal-backdrop {
-    pointer-events: none !important;
-  }
 
-  .l2.edit-isolation .l2-page-floats {
-    pointer-events: auto;
-    z-index: 4000;
-  }
 
   /* ── Hero ───────────────────────────── */
   .l2-hero {
@@ -2839,7 +2253,7 @@
     margin: 0 0 24px;
   }
   .l2-em {
-    background: linear-gradient(135deg, var(--green), var(--green-light), #10b981);
+    background: linear-gradient(135deg, var(--gc-green-dark), var(--green), var(--gc-green-dark));
     background-size: 200% 200%;
     -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
     animation: gradient-shift 5s ease-in-out infinite;
@@ -2909,7 +2323,7 @@
   }
 
   .l2-trust-item:hover {
-    color: var(--green);
+    color: var(--gc-green-dark);
     border-color: var(--green-border);
     transform: translateY(-1px);
   }
@@ -3024,7 +2438,7 @@
     border-radius: 12px;
     border: 1px solid rgba(26, 139, 85, 0.26);
     background: var(--green-bg);
-    color: var(--green);
+    color: var(--gc-green-dark);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -3066,236 +2480,17 @@
   /* Config-driven placement elements */
   .l2-placement-el {
     position: absolute;
-    color: var(--green);
+    color: var(--gc-green-dark);
     animation: float-a ease-in-out infinite;
     pointer-events: none;
     transition: box-shadow 0.2s, outline 0.2s, opacity 0.7s ease, margin-top 0.7s ease;
     margin-top: var(--placement-shift, 0px);
     will-change: opacity;
   }
-  .l2-placement-el.edit-mode {
-    pointer-events: auto;
-    cursor: grab;
-    border-radius: 8px;
-  }
-  .l2-placement-el.edit-locked { cursor: not-allowed; opacity: 0.75; }
-  .l2-placement-el.edit-mode:hover {
-    outline: 2px dashed rgba(26,139,85,0.5);
-    outline-offset: 4px;
-    box-shadow: 0 0 20px rgba(26,139,85,0.15);
-  }
-  .l2-placement-el.edit-selected {
-    outline: 2px solid var(--green) !important;
-    outline-offset: 4px;
-    box-shadow: 0 0 30px rgba(26,139,85,0.25);
-    cursor: grabbing;
-  }
-  .l2-placement-el.edit-selected.edit-locked { cursor: not-allowed; }
-  .el-delete-btn {
-    position: absolute; top: -8px; right: -8px;
-    width: 20px; height: 20px; border-radius: 50%;
-    background: #ef4444; color: #fff; border: none;
-    font-size: 10px; font-weight: 700; cursor: pointer;
-    display: none; align-items: center; justify-content: center;
-    z-index: 10; line-height: 1;
-  }
-  .l2-placement-el.edit-mode:hover .el-delete-btn,
-  .l2-placement-el.edit-selected .el-delete-btn { display: flex; }
-  .el-id-label {
-    position: absolute; bottom: -16px; left: 50%; transform: translateX(-50%);
-    font-size: 8px; font-weight: 700; color: var(--green);
-    background: rgba(255,255,255,0.9); padding: 1px 4px; border-radius: 3px;
-    white-space: nowrap; pointer-events: none; display: none;
-  }
-  .l2-placement-el.edit-mode:hover .el-id-label,
-  .l2-placement-el.edit-selected .el-id-label { display: block; }
 
-  /* ── Edit Mode Toolbar ───────────── */
-  .edit-toolbar {
-    position: fixed; bottom: 0; left: 0; right: 0;
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 10px 20px; gap: 8px;
-    background: rgba(15,20,30,0.92); backdrop-filter: blur(12px);
-    border-top: 1px solid rgba(255,255,255,0.1);
-    z-index: 60000; color: #e2e8f0;
-    font-family: var(--font-ui), sans-serif;
-    flex-wrap: wrap;
-  }
-  .edit-tb-left, .edit-tb-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .edit-tb-title { font-weight: 700; font-size: 14px; margin-right: 8px; }
-  .edit-tb-count { font-size: 11px; color: #94a3b8; }
-  .edit-tb-btn {
-    padding: 5px 12px; border-radius: 8px; font-size: 11px; font-weight: 600;
-    border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.06);
-    color: #e2e8f0; cursor: pointer; transition: all 0.15s; white-space: nowrap;
-  }
-  .edit-tb-btn:hover { background: rgba(255,255,255,0.12); }
-  .edit-tb-add-float { border-color: rgba(34,197,94,0.3); color: #22c55e; }
-  .edit-tb-add-doodle { border-color: rgba(59,130,246,0.3); color: #3b82f6; }
-  .edit-tb-add-3d { border-color: rgba(167,139,250,0.3); color: #a78bfa; }
-  .edit-tb-swap { border-color: rgba(251,191,36,0.3); color: #fbbf24; }
-  .edit-tb-publish { border-color: rgba(34,197,94,0.4); color: #4ade80; }
-  .edit-tb-reset { border-color: rgba(239,68,68,0.3); color: #ef4444; }
-  .edit-tb-slider {
-    display: flex; align-items: center; gap: 6px;
-    font-size: 10px; color: #94a3b8;
-  }
-  .edit-tb-slider input[type="range"] { width: 80px; accent-color: var(--green); }
-  .edit-tb-slider select {
-    height: 24px;
-    border-radius: 6px;
-    border: 1px solid rgba(255,255,255,0.12);
-    background: rgba(255,255,255,0.06);
-    color: #e2e8f0;
-    font-size: 11px;
-    padding: 0 6px;
-  }
-  .edit-tb-status {
-    font-size: 11px;
-    padding: 2px 8px;
-    border-radius: 999px;
-    border: 1px solid rgba(255,255,255,0.12);
-  }
-  .edit-tb-status.tone-ok { color: #4ade80; border-color: rgba(74,222,128,0.35); background: rgba(74,222,128,0.1); }
-  .edit-tb-status.tone-warn { color: #fbbf24; border-color: rgba(251,191,36,0.35); background: rgba(251,191,36,0.1); }
-  .edit-tb-status.tone-error { color: #f87171; border-color: rgba(248,113,113,0.35); background: rgba(248,113,113,0.1); }
 
-  .edit-inspector {
-    position: fixed;
-    bottom: 72px;
-    left: 20px;
-    right: 20px;
-    padding: 12px 14px;
-    border-radius: 12px;
-    border: 1px solid rgba(255,255,255,0.1);
-    background: rgba(12, 16, 24, 0.92);
-    backdrop-filter: blur(12px);
-    z-index: 60000;
-    color: #e2e8f0;
-    font-family: var(--font-ui), sans-serif;
-  }
-  .edit-inspector-top {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    align-items: center;
-    margin-bottom: 10px;
-  }
-  .edit-inspector-id {
-    font-family: monospace;
-    font-size: 12px;
-    font-weight: 700;
-    color: #bbf7d0;
-  }
-  .edit-inspector-type {
-    text-transform: uppercase;
-    font-size: 10px;
-    letter-spacing: 0.06em;
-    color: #94a3b8;
-  }
-  .edit-inspector-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 8px 14px;
-    align-items: center;
-  }
-  .edit-color-input input[type="color"] {
-    width: 28px;
-    height: 22px;
-    border: 0;
-    padding: 0;
-    border-radius: 5px;
-    background: transparent;
-    cursor: pointer;
-  }
-  .edit-layer-controls {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-  }
 
-  /* ── Import Panel ────────────────── */
-  .edit-import-panel {
-    position: fixed; bottom: 56px; right: 20px;
-    width: min(520px, calc(100vw - 40px)); padding: 16px;
-    background: rgba(15,20,30,0.96); backdrop-filter: blur(12px);
-    border: 1px solid rgba(255,255,255,0.1); border-radius: 12px;
-    z-index: 60001; color: #e2e8f0;
-    font-family: var(--font-ui), sans-serif;
-  }
-  .edit-import-panel h4 { margin: 0 0 8px; font-size: 14px; font-weight: 700; }
-  .edit-import-textarea {
-    width: 100%; height: 120px; padding: 10px; border-radius: 8px;
-    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
-    color: #e2e8f0; font-size: 11px; font-family: monospace; resize: vertical;
-    box-sizing: border-box; margin-bottom: 8px;
-  }
-  .edit-import-actions { display: flex; gap: 8px; }
-  .edit-import-log {
-    margin-bottom: 8px;
-    border-radius: 8px;
-    padding: 8px;
-    font-size: 11px;
-    line-height: 1.4;
-    max-height: 120px;
-    overflow: auto;
-  }
-  .edit-import-log.warn {
-    background: rgba(251,191,36,0.09);
-    border: 1px solid rgba(251,191,36,0.3);
-    color: #fcd34d;
-  }
-  .edit-import-log.error {
-    background: rgba(248,113,113,0.09);
-    border: 1px solid rgba(248,113,113,0.3);
-    color: #fda4af;
-  }
 
-  /* ── Catalog Picker Popup ─────────── */
-  .edit-picker-overlay {
-    position: fixed; inset: 0; z-index: 60002;
-    background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center;
-  }
-  .edit-picker-panel {
-    width: 600px; max-width: 90vw; max-height: 80vh;
-    background: rgba(15,20,30,0.98); backdrop-filter: blur(16px);
-    border: 1px solid rgba(255,255,255,0.1); border-radius: 16px;
-    padding: 20px; color: #e2e8f0; display: flex; flex-direction: column;
-    font-family: var(--font-ui), sans-serif;
-  }
-  .edit-picker-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-  .edit-picker-header h3 { margin: 0; font-size: 18px; font-weight: 700; }
-  .edit-picker-close {
-    background: none; border: none; color: #94a3b8; font-size: 22px;
-    cursor: pointer; padding: 4px 8px; border-radius: 6px;
-  }
-  .edit-picker-close:hover { background: rgba(255,255,255,0.08); }
-  .edit-picker-tabs { display: flex; gap: 6px; margin-bottom: 10px; }
-  .edit-picker-tabs button {
-    padding: 6px 14px; border-radius: 8px; font-size: 12px; font-weight: 600;
-    border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.04);
-    color: #94a3b8; cursor: pointer; transition: all 0.15s;
-  }
-  .edit-picker-tabs button.active {
-    background: var(--green); color: #fff; border-color: var(--green);
-  }
-  .edit-picker-search {
-    width: 100%; padding: 8px 12px; border-radius: 8px; font-size: 13px;
-    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
-    color: #e2e8f0; margin-bottom: 10px; box-sizing: border-box;
-  }
-  .edit-picker-grid {
-    display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
-    gap: 6px; overflow-y: auto; flex: 1; max-height: 50vh;
-  }
-  .edit-picker-item {
-    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
-    border-radius: 10px; padding: 8px; display: flex; flex-direction: column;
-    align-items: center; gap: 4px; cursor: pointer; transition: all 0.15s;
-  }
-  .edit-picker-item:hover { border-color: rgba(26,139,85,0.4); background: rgba(255,255,255,0.08); }
-  .edit-picker-item.active { border-color: var(--green); background: rgba(26,139,85,0.15); }
-  .edit-picker-id { font-size: 8px; color: #94a3b8; font-family: monospace; font-weight: 600; }
 
   @keyframes float-a {
     0%, 100% { transform: translateY(0) rotate(var(--placement-rotate, 0deg)); }
@@ -3321,7 +2516,7 @@
   }
   .l2-cta-icon { width: 22px; height: 22px; }
   .l2-cta-current {
-    background: linear-gradient(135deg, var(--green), var(--green-light));
+    background: linear-gradient(135deg, #137a47, #15803d);
     color: #fff;
     box-shadow: 0 4px 20px rgba(26, 139, 85, 0.35), 0 0 40px rgba(26, 139, 85, 0.15);
   }
@@ -3331,7 +2526,7 @@
     border: 1.5px solid var(--border-subtle);
     backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
   }
-  .l2-cta-other:hover { border-color: var(--green-border); color: var(--green); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05); }
+  .l2-cta-other:hover { border-color: var(--green-border); color: var(--gc-green-dark); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05); }
 
   /* ── Scrolling Marquee ─────────────── */
   .l2-marquee {
@@ -3371,7 +2566,7 @@
   }
   .l2-mq-item { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
   .l2-mq-num {
-    font-size: 22px; font-weight: 800; color: var(--green);
+    font-size: 22px; font-weight: 800; color: var(--gc-green-dark);
   }
   .l2-mq-label { font-size: 13px; font-weight: 500; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.04em; }
   .l2-mq-dot { color: var(--text-secondary); opacity: 0.72; font-size: 20px; }
@@ -3389,7 +2584,7 @@
   .l2-block { padding: 80px 0; position: relative; z-index: 2; }
   .l2-block-alt { background: transparent; }
   .l2-label {
-    font-size: 12px; font-weight: 700; color: var(--green);
+    font-size: 12px; font-weight: 700; color: var(--gc-green-dark);
     letter-spacing: 0.08em; text-transform: uppercase;
     display: block; margin-bottom: 12px;
   }
@@ -3404,6 +2599,7 @@
   }
 
   .l2-check-list li {
+    text-align: start;
     display: flex;
     align-items: center;
     gap: 10px;
@@ -3412,7 +2608,7 @@
   }
 
   .l2-check {
-    color: var(--green);
+    color: var(--gc-green-dark);
     font-weight: 700;
     font-size: 16px;
   }
@@ -3434,7 +2630,7 @@
     border-radius: 999px;
     background: rgba(26, 139, 85, 0.08);
     border: 1px solid rgba(26, 139, 85, 0.18);
-    color: var(--gc-green);
+    color: var(--gc-green-dark);
     font-size: 13px;
     font-weight: 700;
     text-transform: uppercase;
@@ -3476,7 +2672,7 @@
     display: inline-block;
     padding: 6px 14px;
     border-radius: 10px;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.05em;
@@ -3490,7 +2686,7 @@
 
   .l2-ps-badge-green {
     background: rgba(26, 139, 85, 0.06);
-    color: var(--gc-green);
+    color: var(--gc-green-dark);
     border-color: rgba(26, 139, 85, 0.36);
   }
 
@@ -3892,12 +3088,12 @@
 
   .l2-silly-yes {
     background: rgba(26, 139, 85, 0.08);
-    color: var(--green);
+    color: var(--gc-green-dark);
     border-color: rgba(26, 139, 85, 0.2);
   }
 
   .l2-silly-yes:hover:not(:disabled) {
-    background: var(--green);
+    background: var(--gc-green-dark);
     color: #fff;
     border-color: var(--green);
     transform: scale(1.08) translateY(-2px);
@@ -3968,7 +3164,7 @@
   .l2-typing-cursor {
     animation: cursor-blink 0.6s step-end infinite;
     font-weight: 200;
-    color: var(--green);
+    color: var(--gc-green-dark);
     margin-left: 1px;
   }
 
@@ -4017,7 +3213,7 @@
     color: #92400e;
     border-radius: 999px;
     padding: 7px 12px;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     letter-spacing: 0.04em;
     text-transform: uppercase;
@@ -4043,7 +3239,7 @@
   }
   .l2-step-num {
     width: 48px; height: 48px; border-radius: 50%;
-    background: linear-gradient(135deg, var(--green), var(--green-light));
+    background: linear-gradient(135deg, #137a47, #15803d);
     color: #fff; font-weight: 800; font-size: 20px;
     display: inline-flex; align-items: center; justify-content: center;
     margin-bottom: 16px; position: relative; z-index: 1;
@@ -4062,7 +3258,7 @@
   .l2-proof-card {
     border-radius: var(--radius); padding: 28px; text-align: center;
   }
-  .l2-proof-num { font-size: 28px; font-weight: 800; color: var(--green); margin-bottom: 6px; }
+  .l2-proof-num { font-size: 28px; font-weight: 800; color: var(--gc-green-dark); margin-bottom: 6px; }
   .l2-metric-pending { color: #64748b; font-size: 1em; font-weight: 700; letter-spacing: 0.02em; }
   .l2-proof-label { font-size: 13px; font-weight: 500; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.04em; }
 
@@ -4134,11 +3330,6 @@
     padding: 30px;
   }
 
-  .l2.edit-mode .l2-map-state-card {
-    aspect-ratio: 1 / 1;
-    display: grid;
-    align-content: center;
-  }
 
   .l2-map-frame {
     position: relative;
@@ -4338,7 +3529,7 @@
   @media (max-width: 900px) {
     .l2-feature-grid { grid-template-columns: repeat(2, 1fr); }
     .l2-proof-grid { grid-template-columns: repeat(2, 1fr); }
-    .l2-steps { flex-direction: column; align-items: center; }
+    .l2-steps { flex-direction: column; align-items: center; gap: 24px; }
     .l2-step-line { display: none; }
     .l2-student-grid { grid-template-columns: 1fr; }
     .l2-connector-system { display: none; }
@@ -4355,7 +3546,7 @@
       background: rgba(255, 255, 255, 0.9);
     }
     .l2-map-layout { grid-template-columns: 1fr; gap: 20px; }
-    .l2-map-degraded-note { font-size: 11px; }
+    .l2-map-degraded-note { font-size: 12px; }
     .l2-map-copy { max-width: none; }
     .l2-map-shell { justify-content: center; }
     .l2-map-frame { width: 100%; }
@@ -4394,23 +3585,6 @@
       top: 10px;
       right: 10px;
     }
-    .edit-toolbar {
-      padding: 8px 10px;
-    }
-    .edit-inspector {
-      left: 10px;
-      right: 10px;
-      bottom: 64px;
-      padding: 10px;
-    }
-    .edit-inspector-grid {
-      grid-template-columns: 1fr;
-    }
-    .edit-import-panel {
-      right: 10px;
-      bottom: 52px;
-      width: calc(100vw - 20px);
-    }
     :global(.l2-main-flatmap-modal.heatmap-shell) {
       padding: 6px;
     }
@@ -4437,4 +3611,24 @@
     .l2-hero-actions .l2-cta { justify-content: center; }
     .l2-hero-actions .l2-cta-current { order: -1; }
   }
+  @media (max-width: 400px) {
+    .l2-trust-list { column-gap: 8px; }
+    .l2-trust-item { padding-inline: 10px; letter-spacing: 0.04em; }
+  }
+
+  :global(.l2-inline-icon) { width: 1em; height: 1em; display: inline-block; vertical-align: -0.125em; }
+
+  /* Tap targets: 44 px on phones and touch screens. */
+  @media (max-width: 760px), (pointer: coarse) {
+    /* Small look, 44 px touch area. */
+    .l2-trust-list { row-gap: 16px; }
+    .l2-trust-item { position: relative; }
+    .l2-trust-item::after { content: ""; position: absolute; inset: -8px 0; }
+    .l2-ps-expand-btn { width: 44px; height: 44px; }
+  }
+
+  /* 4.5:1 for small text. */
+  .l2-label { color: var(--gc-green-dark); }
+  /* Green text on a green tint needs one step darker. */
+  .l2-ps-badge-green, .l2-ps-feature-label, .l2-ps-solution-summary .l2-label { color: #0f6636; }
 </style>

@@ -108,3 +108,59 @@
     border-color: rgba(226, 232, 240, 0.9);
   }
 }
+
+/* .section-frost — the top bar glass behind a whole section. A pseudo-element
+   draws it, so the section keeps its size and the page background around the
+   section box stays as it is (clip-path cuts the shadow at that box). */
+.section-frost {
+  --frost-x: 24px;
+  --frost-y: 16px;
+  position: relative;
+  isolation: isolate;
+}
+.section-frost::before {
+  content: "";
+  position: absolute;
+  inset: var(--frost-y) var(--frost-x);
+  z-index: -1;
+  pointer-events: none;
+  border-radius: 28px;
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.66), rgba(239, 247, 250, 0.52));
+  box-shadow:
+    0 4px 12px rgba(15, 20, 25, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  clip-path: inset(calc(-1 * var(--frost-y)) calc(-1 * var(--frost-x)));
+}
+/* The section content is 24 px from the edge: below the 1280 px wrap the panel
+   moves out, so the cards do not touch its border. */
+@media (max-width: 1340px) {
+  .section-frost {
+    --frost-x: 8px;
+  }
+}
+@media (max-width: 760px) {
+  .section-frost {
+    --frost-y: 8px;
+  }
+  .section-frost::before {
+    box-shadow:
+      0 2px 6px rgba(15, 20, 25, 0.05),
+      inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  }
+}
+/* No blur: a solid surface, so the text keeps its contrast. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .section-frost::before {
+    background: #fcfefd;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .section-frost::before {
+    background: #fcfefd;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}

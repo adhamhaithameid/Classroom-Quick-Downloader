@@ -52,7 +52,7 @@ html.cqd-cursor-live * {
   --border-hover: rgba(26, 139, 85, 0.25);
   --text: #1a1a2e;
   --text-secondary: #64748b;
-  --muted: #94a3b8;
+  --muted: #64748b;
   --accent: var(--gc-green);
   --accent-2: var(--gc-green-dark);
 
@@ -265,7 +265,7 @@ select {
 }
 
 .metric-label {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
   text-transform: uppercase;
   letter-spacing: 0.1em;

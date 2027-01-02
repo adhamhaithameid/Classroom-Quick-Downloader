@@ -585,15 +585,18 @@ export function coerceTestimonialsPayload(input: unknown): TestimonialsResponse 
   const rawReviews = Array.isArray(source.reviews) ? source.reviews : [];
   const seen = new Set<string>();
   const reviews: StoreLiveReview[] = [];
+  // The stop counts only reviews above 3 stars. Lower ones never show, so they
+  // must not push a good review out. They have their own stop.
+  let good = 0;
+  let low = 0;
   for (const raw of rawReviews) {
-    if (reviews.length >= 60) break;
     const item = raw as Partial<StoreLiveReview> | null;
     if (!item || typeof item !== 'object') continue;
     const store = typeof item.store === 'string' && TESTIMONIAL_STORE_KEYS.has(item.store)
       ? (item.store as StoreLiveReview['store'])
       : null;
     const reviewer = typeof item.reviewer === 'string' ? item.reviewer.replace(/[<>]/g, '').trim().slice(0, 80) : '';
-    const text = typeof item.text === 'string' ? item.text.replace(/[<>]/g, '').trim().slice(0, 600) : '';
+    const text = typeof item.text === 'string' ? item.text.trim().slice(0, 5000) : '';
     const rating = typeof item.rating === 'number' && Number.isInteger(item.rating) && item.rating >= 1 && item.rating <= 5
       ? item.rating
       : null;
@@ -603,6 +606,7 @@ export function coerceTestimonialsPayload(input: unknown): TestimonialsResponse 
     const id = typeof item.id === 'string' && item.id.length > 0 && item.id.length <= 64 ? item.id : `${store}:${reviewer}`;
     if (seen.has(id)) continue;
     seen.add(id);
+    if ((rating > 3 ? good++ : low++) >= 200) continue;
     reviews.push({
       id,
       store,

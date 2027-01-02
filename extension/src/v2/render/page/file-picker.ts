@@ -9,7 +9,7 @@ import { reportProblem } from '../../../problems/report-problem';
 import { getDownloadButtonState } from '../../../ui/download-button/button';
 import { IMAGES, kindOf, OTHER } from '../../../ui/file-types';
 import { isPageDark } from '../../../ui/theme';
-import { fill, pageWords, type PageWords } from '../../../ui/words';
+import { fill, pageWords, type PageWords } from '../../../ui/page-words';
 import { ensureCopyrightReminderAcknowledged } from '../copyright-reminder';
 import { filesLabel, uiText, pageButtonLabel } from '../ui-text';
 import type { ReadPost } from './class-reader';
@@ -68,7 +68,15 @@ class Picker {
   /** Null: all kinds. */
   private kind: string | null = null;
   private isComplete = false;
-  private readonly stop = new AbortController();
+  /** Nothing proves that the list holds every file of the class. */
+  private isPartial = false;
+  private stop = new AbortController();
+  private readonly bars = make('div', 'bars');
+  private readonly note = make('div', 'note');
+  private readonly why = make('span', 'why');
+  private readonly again = make('button', 'again');
+  /** For screen readers: the start and the end of a scan, not each file. */
+  private readonly said = make('span', 'said');
   private readonly root = make('section', 'box');
   private readonly chips = make('div', 'chips');
   private readonly list = make('div', 'list');
@@ -88,14 +96,23 @@ class Picker {
     head.append(make('h2', 'title', words.chooseFiles), shut);
     const foot = make('div', 'foot');
     foot.append(this.count, this.go);
-    this.count.setAttribute('role', 'status');
+    this.said.setAttribute('role', 'status');
+    this.bars.setAttribute('aria-hidden', 'true');
+    this.bars.append(make('i', 'bar'), make('i', 'bar'), make('i', 'bar'));
+    this.again.textContent = words.scanAgain;
+    this.again.addEventListener('click', () => {
+      shut.focus({ preventScroll: true });
+      void this.read(true);
+    });
+    this.why.dir = 'auto';
+    this.note.append(this.why, this.again);
     this.go.addEventListener('click', (event) => void this.download(event));
     this.root.classList.add(PICKER);
     this.root.classList.toggle('cqd-theme-dark', isPageDark());
     this.root.setAttribute('role', 'dialog');
     this.root.setAttribute('aria-label', words.chooseFiles);
     this.root.setAttribute('data-cqd-injected', 'true');
-    this.root.append(head, this.chips, this.list, foot);
+    this.root.append(head, this.bars, this.chips, this.list, this.note, foot, this.said);
     addStyle();
     document.body.append(this.root);
     this.place();
@@ -104,7 +121,6 @@ class Picker {
     document.addEventListener('pointerdown', this.onOutside, true);
     document.addEventListener('keydown', this.onKey, true);
     window.addEventListener('resize', this.place);
-    this.show();
     void this.read();
   }
 
@@ -145,17 +161,24 @@ class Picker {
     style.transformOrigin = `${box.left + box.width / 2 - left}px ${isAbove ? '100%' : '0'}`;
   };
 
-  private async read(): Promise<void> {
+  private async read(again = false): Promise<void> {
+    this.stop.abort();
+    const { signal } = (this.stop = new AbortController());
+    this.isComplete = this.isPartial = false;
+    this.said.textContent = uiText.scanning();
+    this.show();
     try {
-      const posts = this.target.posts ?? (await readTarget(this.target, this.stop.signal, (found) => this.take(found)));
+      const read = this.target.posts ? { posts: this.target.posts, isWhole: true } : await readTarget({ ...this.target, again }, signal, (found) => this.take(found));
       this.isComplete = true;
-      this.take(posts);
+      this.isPartial = !read.isWhole;
+      this.take(read.posts);
     } catch (error) {
-      if (this.stop.signal.aborted) return;
+      if (signal.aborted) return;
       reportProblem('page.choose-files', error);
-      this.isComplete = true;
+      this.isComplete = this.isPartial = true;
       this.show();
     }
+    if (!signal.aborted) this.said.textContent = [this.isPartial ? this.words.notAllRead : '', filesLabel(this.items.length)].join(' ').trim();
   }
 
   private take(posts: readonly ReadPost[]): void {
@@ -192,6 +215,9 @@ class Picker {
     this.go.textContent = [uiText.download(), chosen || ''].join(' ').trim();
     this.go.disabled = !this.isComplete || chosen === 0;
     this.root.toggleAttribute('data-reading', !this.isComplete);
+    this.bars.hidden = this.isComplete;
+    this.note.hidden = !this.isComplete || !!this.target.posts;
+    this.why.textContent = this.isPartial ? this.words.notAllRead : '';
   }
 
   private showChips(): void {
@@ -221,7 +247,9 @@ class Picker {
     const groups = new Map<string, Item[]>();
     for (const item of this.shown) groups.set(item.group, [...(groups.get(item.group) ?? []), item]);
     const scroll = this.list.scrollTop;
-    this.list.replaceChildren(...[...groups].flatMap(([name, items]) => this.group(name, items)));
+    // Grey rows until the first file comes.
+    const waiting = !this.isComplete && this.items.length === 0 ? [1, 2, 3].map(() => make('div', 'ghost')) : [];
+    this.list.replaceChildren(...waiting, ...[...groups].flatMap(([name, items]) => this.group(name, items)));
     this.list.scrollTop = scroll;
   }
 
@@ -353,10 +381,12 @@ const CSS_TEXT = `
 .${PICKER}-split:has(> [data-state="idle"]) > .${PICKER}-more { display: block; }
 .${PICKER}-split > .cqd-btn { margin: 0 !important; }
 .${PICKER}-split > .cqd-btn[data-state="idle"] { border-start-end-radius: 0 !important; border-end-end-radius: 0 !important; padding-inline-end: 12px; }
-.cqd-theme-dark + .${PICKER}-more { --cqd-more: #006EFF; }
+/* The same pair as the dark "Download all" (sheet.ts). */
+.cqd-theme-dark + .${PICKER}-more { --cqd-more: #5C9DFF; color: #06101F; }
+.cqd-theme-dark + .${PICKER}-more::before { background: rgba(6, 16, 31, 0.4); }
 
 .${PICKER} {
-  --back: #ffffff; --ink: #1f1f1f; --soft: #5f6368; --line: #dadce0; --over: #f1f3f4; --tone: #d3e3fd; --tone-ink: #0842a0; --act: #0b57d0;
+  --back: #ffffff; --ink: #1f1f1f; --soft: #5f6368; --line: #dadce0; --over: #f1f3f4; --tone: #d3e3fd; --tone-ink: #0842a0; --act: #0b57d0; --bad: #b3261e;
   position: fixed; z-index: 2147482000; box-sizing: border-box; display: flex; flex-direction: column;
   width: ${WIDTH}px; max-width: calc(100vw - ${GAP * 2}px); overflow: hidden;
   border: 1px solid var(--line); border-radius: 14px; background: var(--back); color: var(--ink);
@@ -364,7 +394,7 @@ const CSS_TEXT = `
   font: 400 14px/20px "Google Sans", Roboto, Arial, sans-serif; letter-spacing: 0;
   animation: cqd-picker-in 160ms ease-out;
 }
-.${PICKER}.cqd-theme-dark { --back: #232527; --ink: #e3e3e3; --soft: #c4c7c5; --line: #3c4043; --over: #303336; --tone: #0f3a73; --tone-ink: #d3e3fd; --act: #0061FE; color-scheme: dark; }
+.${PICKER}.cqd-theme-dark { --back: #232527; --ink: #e3e3e3; --soft: #c4c7c5; --line: #3c4043; --over: #303336; --tone: #0f3a73; --tone-ink: #d3e3fd; --act: #5C9DFF; --bad: #f2b8b5; color-scheme: dark; }
 @keyframes cqd-picker-in { from { opacity: 0; transform: scale(0.97); } }
 .${PICKER} button { font: inherit; color: inherit; cursor: pointer; }
 .${PICKER} :is(button, input):focus-visible { outline: 2px solid var(--act); outline-offset: 2px; }
@@ -382,15 +412,33 @@ const CSS_TEXT = `
 .${PICKER}-group { font-weight: 600; }
 .${PICKER}-file { padding-inline-start: 44px; }
 :is(.${PICKER}-group, .${PICKER}-file, .${PICKER}-close, .${PICKER}-chip):hover { background: var(--over); }
-.${PICKER}-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.${PICKER}-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; unicode-bidi: plaintext; text-align: left; }
+[dir="rtl"] .${PICKER}-name { text-align: right; }
 .${PICKER}-number { color: var(--soft); font-size: 12px; font-weight: 400; font-variant-numeric: tabular-nums; }
 .${PICKER}-check { flex: none; width: 17px; height: 17px; margin: 0; accent-color: var(--act); cursor: pointer; }
 .${PICKER}-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px 10px 16px; }
 [dir="rtl"] .${PICKER}-foot { padding: 10px 16px 10px 12px; }
 .${PICKER}-count { color: var(--soft); font-variant-numeric: tabular-nums; }
-.${PICKER}[data-reading] .${PICKER}-count { animation: cqd-picker-read 1.2s ease-in-out infinite alternate; }
-@keyframes cqd-picker-read { to { opacity: 0.55; } }
+.${PICKER}-bars { display: flex; flex: none; gap: 4px; padding: 0 16px 10px; }
+.${PICKER}-bars[hidden], .${PICKER}-note[hidden] { display: none; }
+.${PICKER}-bar { position: relative; flex: 1; height: 4px; overflow: hidden; border-radius: 2px; background: var(--line); }
+.${PICKER}-bar:nth-child(2) { flex: 3; }
+.${PICKER}-bar:first-child::before { content: ''; position: absolute; inset: 0; width: 40%; border-radius: 2px; background: var(--act); animation: cqd-picker-run 1.1s linear infinite; }
+@keyframes cqd-picker-run { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+.${PICKER}-ghost { display: flex; align-items: center; gap: 11px; height: 36px; padding: 0 16px; }
+.${PICKER}-ghost::before, .${PICKER}-ghost::after { content: ''; height: 16px; border-radius: 4px; background: var(--over); }
+.${PICKER}-ghost::before { width: 17px; }
+.${PICKER}-ghost::after { width: 62%; }
+.${PICKER}-ghost:nth-child(2)::after { width: 48%; }
+.${PICKER}-ghost:nth-child(3)::after { width: 55%; }
+.${PICKER}-note { display: flex; flex: none; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px 12px; padding: 8px 12px 0 16px; }
+[dir="rtl"] .${PICKER}-note { padding: 8px 16px 0 12px; }
+.${PICKER}-why { flex: 1 1 180px; min-width: 0; color: var(--bad); }
+.${PICKER}-why:empty { display: none; }
+.${PICKER} .${PICKER}-again { height: 32px; padding: 0 12px; border: 1px solid var(--line); border-radius: 16px; background: none; font-size: 13px; }
+.${PICKER}-said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .${PICKER} .${PICKER}-go { flex: none; height: 36px; padding: 0 18px; border: 0; border-radius: 18px; background: var(--act); color: #ffffff; font-weight: 600; font-variant-numeric: tabular-nums; }
+.${PICKER}.cqd-theme-dark .${PICKER}-go:enabled { color: #06101F; }
 .${PICKER} .${PICKER}-go:disabled { background: var(--over); color: var(--soft); cursor: default; }
 
 /* A phone: a sheet at the bottom, with room for a finger. */
@@ -400,7 +448,12 @@ const CSS_TEXT = `
   .${PICKER}-group, .${PICKER}-file { min-height: 46px; }
   .${PICKER} .${PICKER}-chip { height: 38px; }
   .${PICKER} .${PICKER}-go { height: 44px; border-radius: 22px; }
+  .${PICKER} .${PICKER}-again { height: 44px; border-radius: 22px; }
 }
-html.cqd-reduce-motion :is(.${PICKER}, .${PICKER}-count, .${PICKER}-more::after) { animation: none; transition: none; }
-@media (prefers-reduced-motion: reduce) { :is(.${PICKER}, .${PICKER}-count, .${PICKER}-more::after) { animation: none !important; transition: none !important; } }
+html.cqd-reduce-motion :is(.${PICKER}, .${PICKER}-bar::before, .${PICKER}-more::after) { animation: none; transition: none; }
+html.cqd-reduce-motion .${PICKER}-bar::before { width: 100%; opacity: 0.5; }
+@media (prefers-reduced-motion: reduce) {
+  :is(.${PICKER}, .${PICKER}-more::after) { animation: none !important; transition: none !important; }
+  .${PICKER}-bar:first-child::before { width: 100%; opacity: 0.5; animation: none !important; }
+}
 `;

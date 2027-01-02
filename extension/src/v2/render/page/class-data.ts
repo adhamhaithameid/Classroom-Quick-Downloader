@@ -35,30 +35,58 @@ export const streamUrl = ({ account, id }: ClassPath): string => `${account}/c/$
 
 const keyOf = ({ account, id }: ClassPath): string => `cqd-class:${account}:${id}`;
 
-function load(where: ClassPath): Known {
+/** Rows that are read and not saved yet. A save writes the whole class, so it does not happen for each batch. */
+const unsaved = new Map<string, Known>();
+/** Classes that were saved less than 2 s ago. */
+const resting = new Set<string>();
+const SAVE_MS = 2000;
+
+function stored(key: string): Known {
   try {
-    const known = JSON.parse(sessionStorage.getItem(keyOf(where)) ?? '{}') as Known;
-    return Object.fromEntries(Object.entries(known).filter(([, post]) => Date.now() - post.at < (post.files.length > 0 ? FRESH_MS : FRESH_EMPTY_MS)));
+    return JSON.parse(sessionStorage.getItem(key) ?? '{}') as Known;
   } catch {
     return {};
   }
 }
 
-function store(where: ClassPath, known: Known): void {
+const isFresh = (post: Known[string]): boolean => Date.now() - post.at < (post.files.length > 0 ? FRESH_MS : FRESH_EMPTY_MS);
+
+const load = (where: ClassPath): Known =>
+  Object.fromEntries(Object.entries({ ...stored(keyOf(where)), ...unsaved.get(keyOf(where)) }).filter(([, post]) => isFresh(post)));
+
+function store(key: string, known: Known): void {
   try {
-    sessionStorage.setItem(keyOf(where), JSON.stringify(known));
+    sessionStorage.setItem(key, JSON.stringify(known));
   } catch {
     // Full or blocked storage: the class is read again on the next visit.
   }
 }
 
+function save(key: string): void {
+  const news = unsaved.get(key);
+  if (!news) return;
+  unsaved.delete(key);
+  store(key, { ...stored(key), ...news });
+}
+window.addEventListener('pagehide', () => [...unsaved.keys()].forEach(save));
+
 /** The posts of this class that need no new read. */
 export const knownPosts = (where: ClassPath): ReadPost[] => Object.values(load(where));
 
 export function keepPosts(where: ClassPath, posts: readonly ReadPost[]): void {
-  const known = load(where);
-  for (const post of posts) known[post.id] = { ...post, at: Date.now() };
-  store(where, known);
+  const key = keyOf(where);
+  const news = unsaved.get(key) ?? {};
+  for (const post of posts) news[post.id] = { ...post, at: Date.now() };
+  unsaved.set(key, news);
+  // The first rows are saved at once, and the next ones together.
+  if (!resting.has(key)) {
+    save(key);
+    resting.add(key);
+    setTimeout(() => {
+      resting.delete(key);
+      save(key);
+    }, SAVE_MS);
+  }
   show(posts);
 }
 
@@ -77,6 +105,29 @@ function whenIdle(run: () => void): void {
 
 let reading: { key: string; stop: AbortController } | null = null;
 let shownFor = '';
+/** Classes that a download or the file list reads now (class-run.ts). The same rows are not read twice. */
+const held = new Map<string, number>();
+
+export function holdClassData(where: ClassPath): () => void {
+  const key = keyOf(where);
+  held.set(key, (held.get(key) ?? 0) + 1);
+  if (reading?.key === key) stopClassData();
+  return () => void held.set(key, held.get(key)! - 1);
+}
+
+/** Forget rows that must be read again. Without ids: the whole class. */
+export function forgetClass(where: ClassPath, ids?: readonly string[]): void {
+  const key = keyOf(where);
+  save(key);
+  if (!ids) return void sessionStorage.removeItem(key);
+  const known = stored(key);
+  for (const id of ids) {
+    delete known[id];
+    asked.delete(id);
+  }
+  store(key, known);
+}
+
 /** Rows that gave no answer. They are not asked again until the page reloads. */
 const asked = new Set<string>();
 
@@ -91,10 +142,11 @@ function forgetOpenPost(where: ClassPath, path: string): void {
     return;
   }
   asked.delete(id);
+  save(keyOf(where));
   const known = load(where);
   if (!(id in known)) return;
   delete known[id];
-  store(where, known);
+  store(keyOf(where), known);
 }
 
 export function stopClassData(): void {
@@ -113,7 +165,7 @@ export function syncClassData(on: boolean, onNews: () => void, path = location.p
   }
   const key = keyOf(where);
   if (reading && reading.key !== key) stopClassData();
-  if (reading || document.hidden) return;
+  if (reading || document.hidden || held.get(key)) return;
   if (shownFor !== key) {
     shownFor = key;
     show(knownPosts(where));

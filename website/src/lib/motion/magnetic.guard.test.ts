@@ -19,7 +19,6 @@ const PROTOTYPE_HTML = 'prototype-magnetic.html';
    A new use:magnetic anywhere else fails the sweep test below. */
 const WIRED_FILES: Record<string, number> = {
   'src/routes/overview/+page.svelte': 2, // hero loop (conditional) + silly reveal
-  'src/routes/overview-editor/+page.svelte': 3, // hero + silly + final, all conditional or green
   'src/lib/components/SeoContentPage.svelte': 1, // primary CTA, covers all guide pages
   'src/routes/privacy/+page.svelte': 1,
   'src/routes/faq/+page.svelte': 1,

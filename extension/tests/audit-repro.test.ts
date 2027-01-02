@@ -4,6 +4,7 @@
 // message-sender.ts, job-persistence.ts, history-store.ts. Only the browser
 // host and unrelated side modules (icons, analytics, i18n) are faked.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { recordChecksum } from '../src/history/history-store';
 
 const DRIVE_URL = 'https://drive.google.com/file/d/FILE123/view';
 const EXT_ID = 'ext-id';
@@ -50,11 +51,11 @@ async function boot(opts: { storage?: Record<string, unknown>; search?: (q: any)
     return Promise.resolve();
   });
 
-  const downloadCalls: Array<{ url: string; cb?: (id?: number) => void }> = [];
+  const downloadCalls: Array<{ url: string; filename?: string; cb?: (id?: number) => void }> = [];
   let nextId = 1000;
   let deferStart = false;
   c.downloads.download = vi.fn((o: any, cb?: (id?: number) => void) => {
-    downloadCalls.push({ url: o?.url, cb });
+    downloadCalls.push({ url: o?.url, filename: o?.filename, cb });
     if (!deferStart) cb?.(nextId++);
   });
   c.downloads.cancel = vi.fn((_id: number, cb?: Listener) => cb?.());
@@ -346,16 +347,97 @@ describe('AUDIT REPRO — download lifecycle defects (pass = defect present)', (
     expect(h.downloadCalls).toHaveLength(3);
   });
 
-  it('D8-fixed: re-download from history keeps the browser-suggested name', async () => {
-    const h = await boot();
-    h.send(
-      { type: 'CQD_HISTORY_REDOWNLOAD', url: DRIVE_URL },
-      { id: EXT_ID, url: `chrome-extension://${EXT_ID}/popup.html` },
-    );
+  const POPUP = { id: EXT_ID, url: `chrome-extension://${EXT_ID}/popup.html` };
+  const saved = (rows: Array<Record<string, unknown>>) => {
+    const full = rows.map((row) => ({ ts: 1, status: 'success', host: 'drive.google.com', url: DRIVE_URL, ...row }));
+    return { cqd_history_v1: full, cqd_history_integrity_v1: recordChecksum(full) };
+  };
+  const again = async (h: Awaited<ReturnType<typeof boot>>, id: string, sender: unknown = POPUP) => {
+    const responses = h.send({ type: 'CQD_HISTORY_REDOWNLOAD', id }, sender);
+    await vi.advanceTimersByTimeAsync(2_000);
+    return responses;
+  };
+
+  // The popup sends the row, so the old and the new engine both get its name.
+  it('D8-fixed: re-download from history keeps the name of the row', async () => {
+    const h = await boot({ storage: saved([{ id: 'old', filename: 'Lecture 5.pdf', ext: 'pdf' }]) });
+    await again(h, 'old');
     expect(h.downloadCalls).toHaveLength(1);
-    // The browser already knows the name (server header / URL stem).
-    const suggest = h.name({ id: 1000, url: h.downloadCalls[0].url, filename: 'Lecture 5.pdf', mime: 'application/pdf' });
+    const suggest = h.name({ id: 1000, url: h.downloadCalls[0]!.url, filename: 'download', mime: 'application/pdf' });
     expect(suggest).toHaveBeenCalledWith(expect.objectContaining({ filename: 'Lecture 5.pdf' }));
+  });
+
+  it('re-download on the new engine uses the name and the class folder again', async () => {
+    const h = await boot({
+      storage: {
+        cqdV2Mode: 'v4',
+        namingTemplate: '{class}/{filename}',
+        ...saved([{ id: 'old', filename: 'Essay.pdf', ext: 'pdf', ask: { name: 'Essay.pdf', course: 'English' } }]),
+      },
+    });
+    const responses = await again(h, 'old');
+    expect(h.downloadCalls.map((call) => call.filename)).toEqual(['English/Essay.pdf']);
+    expect(responses).toEqual([expect.objectContaining({ started: true })]);
+  });
+
+  it('re-download of an old row of a Google Doc as PDF does not add a second ending', async () => {
+    const h = await boot({
+      storage: { cqdV2Mode: 'v4', googleFileFormat: 'pdf', ...saved([{ id: 'doc', filename: 'Essay.docx', ext: 'docx', url: 'https://docs.google.com/document/d/abc123abc123/edit' }]) },
+    });
+    await again(h, 'doc');
+    expect(h.downloadCalls.map((call) => call.filename)).toEqual(['Essay.pdf']);
+  });
+
+  it('re-download answers the popup when the row is gone or the address is refused', async () => {
+    const h = await boot({ storage: { cqdV2Mode: 'v4', ...saved([{ id: 'bad', filename: 'a.pdf', url: 'http://example.com/a.pdf' }]) } });
+    expect(await again(h, 'none')).toEqual([{ ok: false }]);
+    expect(await again(h, 'bad')).toEqual([expect.objectContaining({ started: false })]);
+    expect(h.downloadCalls).toHaveLength(0);
+  });
+
+  it('a content script can not re-download a row', async () => {
+    const h = await boot({ storage: saved([{ id: 'old', filename: 'a.pdf' }]) });
+    await again(h, 'old', { id: EXT_ID, url: 'https://classroom.google.com/c/a', tab: { id: 5 } });
+    expect(h.downloadCalls).toHaveLength(0);
+  });
+
+  it('does not show rows that an old re-download named after its address', async () => {
+    const h = await boot({ storage: saved([{ id: 'bad', filename: 'download?id=1' }, { id: 'ok', filename: 'a.pdf' }]) });
+    const responses = h.send({ type: 'CQD_HISTORY_GET', query: '' }, POPUP);
+    await vi.advanceTimersByTimeAsync(100);
+    expect((responses[0] as { rows: Array<{ id: string }> }).rows.map((row) => row.id)).toEqual(['ok']);
+  });
+});
+
+describe('uninstall address and the usage stats switch', () => {
+  const run = async (usageStatsEnabled: boolean) => {
+    const urls: URL[] = [];
+    (chrome as any).runtime.setUninstallURL = (url: string, done?: () => void) => {
+      urls.push(new URL(url));
+      done?.();
+    };
+    const listeners: Array<(changes: object, area: string) => void> = [];
+    (chrome as any).storage.onChanged.addListener = (l: (changes: object, area: string) => void) => listeners.push(l);
+    const h = await boot({ storage: { usageStatsEnabled, usageStatsAnswered: true } });
+    await vi.advanceTimersByTimeAsync(100);
+    const last = () => ({ d: urls.at(-1)!.searchParams.get('d'), a: urls.at(-1)!.searchParams.get('a') });
+    const turnOff = async () => {
+      h.store.usageStatsEnabled = false;
+      for (const l of listeners) l({ usageStatsEnabled: { newValue: false } }, 'local');
+      await vi.advanceTimersByTimeAsync(100);
+    };
+    return { last, turnOff };
+  };
+
+  it('carries no totals when the switch is off', async () => {
+    expect((await run(false)).last()).toEqual({ d: null, a: null });
+  });
+
+  it('drops the totals as soon as the user turns the switch off', async () => {
+    const t = await run(true);
+    expect(t.last()).toEqual({ d: '0', a: '0' });
+    await t.turnOff();
+    expect(t.last()).toEqual({ d: null, a: null });
   });
 });
 

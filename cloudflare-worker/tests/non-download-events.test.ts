@@ -112,14 +112,33 @@ describe("non-download analytics events", () => {
       "b1",
     );
     const stats = (await (await obj.fetch(new Request("http://do/stats"))).json()) as StatsBody;
-    expect(stats.totalEvents).toBe(5);
+    // Accepted and confirmed, but not stored.
+    expect(stats.totalEvents).toBe(2);
     expect(stats.totalDownloads).toBe(2);
     expect(stats.totalSuccess).toBe(1);
     expect(stats.totalFail).toBe(1);
     expect(stats.totalCancelled).toBe(0);
-    // type counters still record them for diagnostics
-    expect(stats.counters?.byType?.entitlement_check).toBe(1);
+    expect(stats.counters?.byType?.entitlement_check).toBeUndefined();
     expect(stats.counters?.byCountry?.pk).toBe(2);
+  });
+
+  it("confirms them to the client and keeps them out of the buffer", async () => {
+    const { obj, state } = makeDO();
+    const res = await obj.fetch(
+      new Request("http://do/track", {
+        method: "POST",
+        body: JSON.stringify({
+          events: [{ ...base, id: "noise-1", timestamp: Date.now(), status: "cancelled", file_type: "entitlement_check" }],
+        }),
+      }),
+    );
+    expect(res.status).toBe(202);
+    const reply = (await res.json()) as { accepted: number; acceptedIds: string[]; committedSeq: number };
+    expect(reply).toMatchObject({ accepted: 1, acceptedIds: ["noise-1"], committedSeq: 0 });
+    const stats = (await (await obj.fetch(new Request("http://do/stats"))).json()) as StatsBody & { bufferLength?: number };
+    expect(stats.totalEvents).toBe(0);
+    await state.drain();
+    expect(await state.storage.get("analytics_buffer")).toBeUndefined();
   });
 
   it("corrects an inflated stored total once, on load, without double-subtracting", async () => {
@@ -170,10 +189,9 @@ describe("non-download analytics events", () => {
     }
   });
 
-  it("public total keeps every event counted before the fix, then adds only real downloads", async () => {
-    // Owner decision 2026-12-21: the public number includes the legacy
-    // events (licence checks included) counted before the fix, frozen as an
-    // offset, so it cannot keep growing from licence checks.
+  it("public total shows real downloads only, not the old licence checks", async () => {
+    // Replaces the decision of 2026-12-21 (public number includes the licence
+    // checks counted before the fix).
     const state = new MockState();
     state.storage.seed(STORAGE_KEY, {
       totalEvents: 1000,
@@ -188,7 +206,7 @@ describe("non-download analytics events", () => {
     const pub = (await (await obj.fetch(new Request("http://do/public/site-metrics"))).json()) as {
       totals: { downloads: number };
     };
-    expect(pub.totals.downloads).toBe(1000);
+    expect(pub.totals.downloads).toBe(350);
     const stats = (await (await obj.fetch(new Request("http://do/stats"))).json()) as StatsBody;
     expect(stats.totalDownloads).toBe(350);
   });

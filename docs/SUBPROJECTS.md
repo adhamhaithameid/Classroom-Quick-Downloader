@@ -29,7 +29,7 @@ Most sub-projects should stay embedded: they are coupled through repo-level cont
 | Monorepo orchestration (60+ scripts, `test:strict` chain) | `package.json`, `playwright.config.ts` | — | — | CI, husky | Embedded |
 | Pre-push scope gate | `tools/pre-push-scope.mjs` | 193 | yes | `.husky/pre-push` | Embedded |
 | Production verifier | `tools/verify-production.mjs` | 220 | yes | deploy workflows | Embedded |
-| Version/changelog sync trio | `tools/sync-versions.mjs`, `sync-manual-changelog.mjs`, `generate-full-changelog.mjs` | ~800 | — | version workflows, 3 workspaces | Embedded |
+| Version/changelog sync trio | `tools/sync-versions.mjs`, `sync-manual-changelog.mjs`, `check-changelog.mjs` | ~500 | — | version workflows, 3 workspaces | Embedded |
 | Commit planner | `tools/commit-planner/` | 9,304 | yes (253 tests) | dev only | **Extractable** |
 | Agent audit | `tools/agent-audit/audit.mjs` | 471 | — | `audit:agents` | Embedded |
 | Backup/export to Sheet | `tools/backup-to-sheet.mjs` + workflow | 168 | — | `data-backups.yml` | Embedded |

@@ -16,10 +16,12 @@
   import { websiteSnapshotStore } from '#lib/stores/websiteSnapshot.ts';
   import {
     TESTIMONIALS,
-    TESTIMONIAL_AGGREGATE,
+    summarizeRatings,
     mergeLiveTestimonials,
     type Testimonial
   } from '#lib/testimonials/data.ts';
+
+  import bootstrap from '../../../static/data/bootstrap-snapshot.json';
 
   const AUTOPLAY_MS = 6000;
 
@@ -45,6 +47,11 @@
     TESTIMONIALS,
     $websiteSnapshotStore.snapshot?.testimonials?.reviews
   );
+
+  // One source for the visible rating numbers: the site snapshot.
+  $: ratingSummary =
+    summarizeRatings($websiteSnapshotStore.snapshot?.overview.installs.browsers ?? []) ??
+    summarizeRatings(bootstrap.overview.installs.browsers);
 
   const maxIndex = () => Math.max(0, allReviews.length - perView);
 
@@ -142,30 +149,32 @@
   });
 </script>
 
-<section class:ts-revealed={revealed} class="ts-section" bind:this={rootEl} aria-roledescription="carousel" aria-label="Testimonials">
+<section class:ts-revealed={revealed} class="ts-section section-frost" bind:this={rootEl} aria-roledescription="carousel" aria-label="Testimonials">
   <div class="ts-head">
     <span class="ts-label ts-reveal">TESTIMONIALS</span>
     <h2 class="ts-title ts-reveal" style="--reveal-i:1">What real students say.</h2>
     <p class="ts-desc ts-reveal" style="--reveal-i:2">
-      Real 5-star reviews from the Chrome, Edge and Firefox stores, every card linked to its source.
+      Real 4 and 5-star reviews from the Chrome, Edge and Firefox stores, every card linked to its source.
     </p>
-    <div class="ts-aggregate ts-reveal" style="--reveal-i:2">
-      <span class="score">{TESTIMONIAL_AGGREGATE.score}</span>
-      <span class="stars" role="img" aria-label="{TESTIMONIAL_AGGREGATE.score} out of 5 stars average">
-        {#each Array(5) as _, i (i)}<svg viewBox="0 0 24 24" fill="var(--amber, #f59e0b)" style="--star-i:{i}" aria-hidden="true"><path d="M12 2l2.9 6.26L21.5 9.3l-4.75 4.4 1.15 6.8L12 17.2l-5.9 3.3 1.15-6.8L2.5 9.3l6.6-1.04L12 2z"/></svg>{/each}
-      </span>
-      <span class="meta">
-        across {TESTIMONIAL_AGGREGATE.ratings} ratings
-        <span class="stores">
-          {#each TESTIMONIAL_AGGREGATE.stores as store, i (store)}
-            <span class="storecount" title="{storeNames[store]}: {TESTIMONIAL_AGGREGATE.counts[store]} ratings at {TESTIMONIAL_AGGREGATE.averages[store]}">
-              <svg viewBox={store === 'chrome' ? '0 0 100 100' : store === 'edge' ? '0 0 256 256' : '0 0 512 512'} width="15" height="15" role="img" aria-label={storeNames[store]} style="--star-i:{i}"><use href="#cqd-logo-{store}" /></svg>
-              <b>{TESTIMONIAL_AGGREGATE.counts[store]}</b>
-            </span>
-          {/each}
+    {#if ratingSummary}
+      <div class="ts-aggregate ts-reveal" style="--reveal-i:2">
+        <span class="score">{ratingSummary.score}</span>
+        <span class="stars" role="img" aria-label="{ratingSummary.score} out of 5 stars average">
+          {#each Array(5) as _, i (i)}<svg viewBox="0 0 24 24" fill="var(--amber, #f59e0b)" style="--star-i:{i}" aria-hidden="true"><path d="M12 2l2.9 6.26L21.5 9.3l-4.75 4.4 1.15 6.8L12 17.2l-5.9 3.3 1.15-6.8L2.5 9.3l6.6-1.04L12 2z"/></svg>{/each}
         </span>
-      </span>
-    </div>
+        <span class="meta">
+          across {ratingSummary.ratings} ratings
+          <span class="stores">
+            {#each ratingSummary.stores as { store, average, count }, i (store)}
+              <span class="storecount" title="{storeNames[store]}: {count} ratings at {average.toFixed(1)}">
+                <svg viewBox={store === 'chrome' ? '0 0 100 100' : store === 'edge' ? '0 0 256 256' : '0 0 512 512'} width="15" height="15" role="img" aria-label={storeNames[store]} style="--star-i:{i}"><use href="#cqd-logo-{store}" /></svg>
+                <b>{count}</b>
+              </span>
+            {/each}
+          </span>
+        </span>
+      </div>
+    {/if}
   </div>
 
   <div class="ts-carousel ts-reveal" style="--reveal-i:3">
@@ -191,16 +200,18 @@
               <span class="sheen" aria-hidden="true"></span>
               <div class="top">
                 <span class="bigstars" role="img" aria-label="{r.rating} out of 5 stars">
-                  {#each Array(5) as _, k (k)}<svg viewBox="0 0 24 24" fill="var(--amber, #f59e0b)" style="--star-i:{k}" aria-hidden="true"><path d="M12 2l2.9 6.26L21.5 9.3l-4.75 4.4 1.15 6.8L12 17.2l-5.9 3.3 1.15-6.8L2.5 9.3l6.6-1.04L12 2z"/></svg>{/each}
+                  {#each Array(5) as _, k (k)}<svg viewBox="0 0 24 24" fill={k < r.rating ? 'var(--amber, #f59e0b)' : '#d6dee8'} style="--star-i:{k}" aria-hidden="true"><path d="M12 2l2.9 6.26L21.5 9.3l-4.75 4.4 1.15 6.8L12 17.2l-5.9 3.3 1.15-6.8L2.5 9.3l6.6-1.04L12 2z"/></svg>{/each}
                 </span>
                 <span class="scorechip">
                   <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.26L21.5 9.3l-4.75 4.4 1.15 6.8L12 17.2l-5.9 3.3 1.15-6.8L2.5 9.3l6.6-1.04L12 2z"/></svg>
                   {r.rating}.0
                 </span>
               </div>
-              <p class="quote" dir={r.rtl ? 'rtl' : undefined} lang={r.rtl ? 'ar' : undefined}>
-                <span class="q">&ldquo;</span>{r.text.replace(/\n/g, ' ')}<span class="q">&rdquo;</span>
-              </p>
+              {#if r.text}
+                <p class="quote" dir={r.rtl ? 'rtl' : 'auto'} lang={r.rtl ? 'ar' : undefined}>
+                  <span class="q">&ldquo;</span>{r.text}<span class="q">&rdquo;</span>
+                </p>
+              {/if}
               {#if r.gloss}<p class="gloss">{r.gloss}</p>{/if}
               <div class="foot">
                 {#if r.avatar}
@@ -242,14 +253,12 @@
   .ts-section {
     position: relative;
     padding: var(--space-8, 64px) 0;
-    max-width: 1288px;
-    margin: 0 auto;
     padding-inline: 24px;
   }
   /* section head — mirrors the overview page's .l2-section-head / .l2-label pattern */
   .ts-head { text-align: center; margin: 0 auto 48px; }
   .ts-label {
-    font-size: 12px; font-weight: 700; color: var(--gc-green);
+    font-size: 12px; font-weight: 700; color: var(--gc-green-dark);
     letter-spacing: 0.08em; text-transform: uppercase;
     display: block; margin-bottom: 12px;
   }
@@ -350,9 +359,9 @@
   .tcard:hover .scorechip { transform: scale(1.07); background: rgba(245, 158, 11, 0.16); }
   .tcard .quote {
     margin: 0; font-size: 16.5px; line-height: 1.5; font-weight: 600; letter-spacing: -0.004em; color: var(--text);
-    display: -webkit-box; -webkit-line-clamp: 4; line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
+    white-space: pre-line; overflow-wrap: anywhere;
   }
-  .tcard .quote .q { color: var(--gc-green); }
+  .tcard .quote .q { color: var(--gc-green-dark); }
   .tcard .gloss { margin: -8px 0 0; font-size: 12px; color: var(--muted); }
   .tcard .foot { margin-top: auto; display: flex; align-items: center; gap: 11px; }
   .tcard .avatar {
@@ -363,8 +372,8 @@
   .tcard:hover .avatar { transform: scale(1.08); box-shadow: 0 0 0 3px rgba(26, 139, 85, 0.16); }
   .tcard .avatar.initial { display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 800; font-size: 17px; }
   .tcard .who { display: flex; flex-direction: column; min-width: 0; }
-  .tcard .name { font-size: 13.5px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .tcard .date { font-size: 11px; color: var(--muted); margin-top: 1px; }
+  .tcard .name { font-size: 13.5px; font-weight: 700; color: var(--text); }
+  .tcard .date { font-size: 12px; color: var(--muted); margin-top: 1px; }
   .tcard .openlink { margin-left: auto; font-size: 12px; font-weight: 700; color: var(--gc-green-dark); display: inline-flex; align-items: center; gap: 5px; flex: none; }
   .tcard .olabel {
     background-image: linear-gradient(var(--gc-green-dark), var(--gc-green-dark));
@@ -387,5 +396,13 @@
     .ts-aggregate, .ts-arrow, .ts-arrow .chev, .tcard .olabel, .tcard .oicon {
       transition: none !important; animation: none !important; transform: none !important;
     }
+  }
+
+  /* 4.5:1 for small text. */
+  .ts-label { color: var(--gc-green-dark); }
+
+  /* Keep the cards 24 px inside the frosted panel (inset 24 px). */
+  @media (min-width: 761px) {
+    .ts-section { padding-inline: max(48px, calc((100% - 1232px) / 2)); }
   }
 </style>

@@ -2,38 +2,123 @@
 ### Summary
 Choose the files you want, and change how everything works, all in the popup.
 ### Added
+#### Downloads
 - Choose files: hold "Download all", or press the arrow beside it, and take only what you need.
-- "Download all" on "View your work" saves everything you turned in. It can add a table with your grades.
-- All settings are in the popup now, in five tabs.
+- "Download all" on "View your work" saves everything you turned in, with a table of your grades if you want one.
+- Save Google Docs, Sheets and Slides as PDF.
+#### Settings
 - Pick where files go: a folder for each class or day, or your own name pattern.
-- Save Google Docs, Sheets and Slides as PDF, if you like that more than Word, Excel and PowerPoint.
 - Pick the language, the number of files at the same time, and the buttons that you want to see.
 - Save your settings as a file, and load them on another computer.
 ### Changed
+- All settings are in the popup, in five tabs. The separate options page is gone.
 - A zip has a folder for each topic, with the posts inside it.
 - The download history can be switched off.
+- "Download All button" off now also hides the button on each post.
+### Fixed
+- A class name with a character that Windows refuses, such as "?", no longer stops a download.
+
 ## v1.9.35
 ### Summary
-Save a whole class or one topic with a single click, in a new look, on your phone too.
+The popup speaks 133 languages. This release also holds versions 1.9.28 to 1.9.34, listed below.
 ### Added
-- "Download all" under Upcoming saves the whole class as one zip, with a folder for each post.
-- "Download all" beside the topic filter of Classwork saves what the filter shows: all topics, or the one you picked.
-- "Download topic" on each Classwork topic saves only that topic.
-- A panel shows what is scanned, downloaded and zipped, file by file. It stays when you open another page, and you can cancel.
-- A dark theme for Google Classroom: light, dark, or the same as your device.
-- Due dates show how soon work is due, with a countdown for the last two days.
-- Turned in, Missing and Graded show beside the title of your classwork.
-- 20 levels with names, on a chalkboard in the popup. An eraser and chalk write each new one.
-- Firefox for Android.
-- Rest the mouse on a profile photo, or hold your finger on it, to see it large.
+- The popup and the level names are in 133 languages, in the language of your Classroom.
+- "Download all" beside the topic filter saves all of Classwork, or only the topic that you picked.
+- An "All settings" button in the popup opens the options page.
+- On a touch screen, hold your finger on a profile photo to see it large.
 ### Changed
-- A new popup, in your language: theme and settings at the top, your level, and one history that says why a file is missing.
-- Files that your teacher locked have a padlock and a link, so you can ask for them.
-- Classes are read about twice as fast, and more files download at the same time.
-- On a phone, buttons and flags are made for your thumb.
+- Words such as "Yesterday" and "3 days" follow the rules of your language.
+- Languages that read from right to left turn the whole popup.
 ### Fixed
-- On a weak connection, a file continues where it stopped, and failed files get another try.
-- Closed classwork rows show their download button too.
+- On a phone, the end of a due date no longer shows between the tags of a classwork row.
+
+## v1.9.34 (part of 1.9.35)
+### Summary
+A new popup with your level on a chalkboard.
+### Added
+- Your level shows on a chalkboard. At a new level, an eraser and chalk write the new one.
+- Two new first levels, at 10 and 25 files. Nobody loses a level.
+- The history says why a file is missing, with a button to try again.
+### Changed
+- Theme and settings sit at the top of the popup, and one history shows all your files.
+### Fixed
+- The popup no longer shows two totals that can differ.
+- The dates in this list are the real release dates now.
+
+## v1.9.33 (part of 1.9.35)
+### Summary
+No lost files on a weak connection.
+### Added
+- Nothing in this version.
+### Changed
+- Nothing in this version.
+### Fixed
+- A file in a zip continues where the connection stopped. A file that is not complete is not saved.
+- When the connection breaks while a class is read, the page is tried again, up to four times.
+- After a broken connection, the file is tried with your other Google accounts too.
+
+## v1.9.32 (part of 1.9.35)
+### Summary
+Flags and buttons that fit a phone.
+### Added
+- Nothing in this version.
+### Changed
+- On a phone, a flag is a label on the top edge of the post, so the screen does not cut it off.
+- On a phone, a download button is a large icon with the number of files.
+### Fixed
+- Nothing in this version.
+
+## v1.9.31 (part of 1.9.35)
+### Summary
+Download one topic.
+### Added
+- "Download topic" on each topic of Classwork saves one zip, with a folder for each post.
+### Changed
+- A flag in a Classwork row is a small tag beside the title or the date.
+### Fixed
+- Nothing in this version.
+
+## v1.9.30 (part of 1.9.35)
+### Summary
+See what "Download all" is doing.
+### Added
+- A panel shows each file while it is found, downloaded and zipped. You can cancel there.
+- A second "Download all" waits in line and starts when the first one ends.
+- The words for each step are in 147 languages.
+### Changed
+- Nothing in this version.
+### Fixed
+- Nothing in this version.
+
+## v1.9.29 (part of 1.9.35)
+### Summary
+Faster downloads, and failed files get another try.
+### Added
+- Nothing in this version.
+### Changed
+- Files of a post start much faster, one after the other.
+### Fixed
+- A file that fails because of the connection, or a busy Google, is tried again at the end.
+- A file that never answered no longer holds a zip for up to 7 minutes.
+- A file that your teacher locked now says that it is locked, not "sign in".
+
+## v1.9.28 (part of 1.9.35)
+### Summary
+Download a whole class, a dark theme, due dates and status tags.
+### Added
+#### Downloads
+- "Download all" under Upcoming saves the whole class as one zip, with a folder for each post.
+- Firefox for Android.
+#### On the page
+- A dark theme for Google Classroom: light, dark, or the same as your device.
+- Due dates show how soon work is due, and tags show Turned in, Missing and Graded.
+- Closed classwork rows have a download button, and a resting mouse shows a profile photo large.
+### Changed
+- Classes are read about twice as fast.
+### Fixed
+- A "Download post" run that met a file of another run now ends.
+- On a phone, a closed row with a long title shows its download button.
+
 ## v1.9.27
 ### Summary
 The classic flags are back, and the toolbar icon shows how your downloads end.
@@ -41,301 +126,760 @@ The classic flags are back, and the toolbar icon shows how your downloads end.
 - Save every file in one folder: Options, "Download folder".
 - The download history in the popup opens and closes, and remembers your choice.
 ### Changed
-- Flags are round badges on the edge of a post again, with a colored frame. Point at one to see the number, or click it to open the post.
+- Flags are round badges on the edge of a post again, with a colored frame.
 - When a download fails, the toolbar icon turns red and stays red for a few seconds.
 ### Fixed
 - Changing one setting no longer makes the other settings look reset.
-- The edited flag also shows on a post's own page.
-## v1.9.26
+- The edited flag also shows on the own page of a post.
+
+## v1.9.26 (part of 1.9.24)
 ### Summary
 Badges are right in every language.
+### Added
+- Nothing in this version.
+### Changed
+- Nothing in this version.
 ### Fixed
-- Comment badges count correctly in every language, and wrong badges are gone.
-- Buttons and badges use the right light or dark colors, and speak Norwegian and Filipino on Firefox.
-## v1.9.25
+- Comment badges count correctly in the 55 languages that we test, and wrong badges are gone.
+- File names and typed comments no longer set a false badge.
+- Firefox shows the extension in Norwegian and Filipino.
+
+## v1.9.25 (part of 1.9.24)
 ### Summary
 Downloads are more reliable on real classes.
+### Added
+- Nothing in this version.
 ### Changed
 - One "Download post" button, in the header of the post.
 ### Fixed
 - Buttons appear at once, and stay after Google redraws a file card.
 - Download buttons work on student work again.
-- One click starts one download, and files with unusual characters in their name can be saved.
+- One click starts one download, and a file that Drive refuses is not asked again and again.
+- Buttons are no longer drawn twice when the old engine was chosen before.
+
 ## v1.9.24
 ### Summary
-One fast engine for every browser, and the extension tells us when something breaks.
+One fast way of working for every browser, and the extension tells us when something breaks.
 ### Added
-- Error reports: the place in our code that failed, never a file name, class name or page address. "Share anonymous usage stats" turns them off.
+- Error reports: the place in our code that failed, never a file name or class name. You can turn them off.
 ### Changed
 - The engine choice in the popup is gone, and Classroom pages load over a third less extension code.
+- "Download all classroom" is paused, and the extension no longer asks who you are.
+### Fixed
+- Nothing in this version.
+
 ## v1.9.23
 ### Summary
-Faster flag detection on busy class pages. Your install now shares its total download count (with a random install ID), so the website shows the real number of downloads.
+Faster flags on busy class pages, and a real count of downloads.
+### Added
+- Your install shares its total download count, with a random ID, so the website shows a real number.
+### Changed
+- Nothing in this version.
+### Fixed
+- Flags are found faster on busy class pages.
+
+## v1.9.22.2 (part of 1.9.22, 2026-12-17)
+### Summary
+A first look at a new way to download.
+### Added
+- A switch in the settings to try a new download system on Chrome, Edge, Firefox and Zen.
+### Changed
+- Nothing in this version.
+### Fixed
+- Nothing in this version.
+
+## v1.9.22.1 (part of 1.9.22, 2026-12-17)
+### Summary
+The popup works right in Chrome.
+### Added
+- Nothing in this version.
+### Changed
+- Nothing in this version.
+### Fixed
+- Chrome shows your download history and your level again, not an empty list.
+- Only real downloads are counted.
+- All popup text is readable in the dark theme.
+- A download no longer gets lost when the browser restarts the extension.
+
 ## v1.9.22
 ### Summary
-The update check uses far less network: after a failed check it waits an hour instead of retrying on every wake.
+Much less network use for the update check.
+### Added
+- Nothing in this version.
+### Changed
+- Nothing in this version.
+### Fixed
+- After a failed update check, the extension waits an hour before it tries again.
+
 ## v1.9.21
 ### Summary
-Works everywhere in Classroom now — every page, in your language, including right-to-left layouts.
+Works everywhere in Classroom: every page, in your language, right to left too.
+### Added
+- Buttons work on every Classroom page, not only the stream, and speak the language of the page.
+### Changed
+- Nothing in this version.
+### Fixed
+- Buttons come back when you move between classes or posts.
+
 ## v1.9.20
 ### Summary
-Downloads are far more reliable: automatic retries and resume, Office-file exports for Docs, Sheets and Slides, clean file names on every system, and a retry button when a group download fails.
+Downloads are far more reliable.
+### Added
+- When a group download fails, the button stays with a retry action.
+### Changed
+- Google Docs, Sheets and Slides download as Word, Excel and PowerPoint files.
+### Fixed
+- A download that stops because of the network is tried again and continues.
+- File names work on Windows, Mac and Linux.
+- The same file in two posts finishes both buttons.
+
 ## v1.9.19
 ### Summary
-Fixes for several broken behaviors (batch 1).
+Fixes for several broken things that users reported.
+### Added
+- Nothing in this version.
+### Changed
+- Nothing in this version.
+### Fixed
+- The off switch and the flag switches stay off after you reload the page.
+- A large file is no longer stopped while it still downloads.
+
 ## v1.9.18
 ### Summary
-A much smaller download and a lighter background — better battery life.
+A much smaller extension that uses less battery.
+### Added
+- Nothing in this version.
+### Changed
+- The extension is much smaller to install.
+- It no longer checks its download list in the background.
+### Fixed
+- Nothing in this version.
+
 ## v1.9.17
 ### Summary
 Comment badges no longer show wrong numbers.
+### Added
+- Nothing in this version.
+### Changed
+- Nothing in this version.
+### Fixed
+- Comment badges ignore numbers from other text on the page.
+
 ## v1.9.16
 ### Summary
-Internal cleanup; no behavior change.
+Work behind the scenes.
+### Added
+- Nothing in this version.
+### Changed
+- Old unused code is gone. The extension works as before.
+### Fixed
+- Nothing in this version.
+
 ## v1.9.15
 ### Summary
-Safer file names for downloaded files.
+Safer names for saved files.
+### Added
+- Nothing in this version.
+### Changed
+- Nothing in this version.
+### Fixed
+- Hidden characters that can disguise a file name are removed.
+- A saved file always keeps a safe file type.
+
 ## v1.9.14
 ### Summary
-Security hardening around internal messaging.
+A security fix.
+### Added
+- Nothing in this version.
+### Changed
+- Nothing in this version.
+### Fixed
+- The extension takes messages about your history only from its own pages.
+
 ## v1.9.13
 ### Summary
-Security hardening around file download links.
+A security fix.
+### Added
+- Nothing in this version.
+### Changed
+- Nothing in this version.
+### Fixed
+- File download links can only go to Google Drive and Google Docs.
+
 ## v1.9.12
 ### Summary
-A refreshed look for the popup, options page, and the buttons inside Classroom.
+A new look.
+### Added
+- Nothing in this version.
+### Changed
+- New design for the popup, the options page and the buttons in Classroom.
+### Fixed
+- Nothing in this version.
+
 ## v1.9.11
 ### Summary
-On Firefox we now ask before sending anonymous usage stats, and you can turn them off completely.
+Firefox asks you before it sends anonymous usage numbers.
+### Added
+- A switch in the options to turn usage numbers off.
+- On Firefox, a question before anything is sent.
+### Changed
+- Nothing is sent before you agree.
+### Fixed
+- Nothing in this version.
+
 ## v1.9.10
 ### Summary
-Badges and download buttons now work with the keyboard alone.
+Badges and buttons work with the keyboard.
+### Added
+- Nothing in this version.
+### Changed
+- Nothing in this version.
+### Fixed
+- You can reach badges and download buttons with the keyboard, and see where you are.
+
 ## v1.9.9
 ### Summary
-Buttons appear faster on busy class pages.
+Faster buttons.
+### Added
+- Nothing in this version.
+### Changed
+- Buttons appear faster on busy class pages.
+### Fixed
+- Nothing in this version.
+
 ## v1.9.8
 ### Summary
-Highlight overlays look right on right-to-left pages, and the page layout is left alone.
+Better highlights on right to left pages.
+### Added
+- Nothing in this version.
+### Changed
+- Nothing in this version.
+### Fixed
+- The corners of highlights are right on right to left pages.
+- The extension no longer changes the text direction of Classroom.
+
 ## v1.9.7
 ### Summary
-Internal quality work; no behavior change.
+Work behind the scenes.
+### Added
+- Nothing in this version.
+### Changed
+- Stronger checks of our code. The extension works as before.
+### Fixed
+- Nothing in this version.
+
 ## v1.9.6
 ### Summary
-Snappier detection on long Classroom pages.
+Faster on long class pages.
+### Added
+- Nothing in this version.
+### Changed
+- The extension does less work while it reads a long page.
+### Fixed
+- Nothing in this version.
+
 ## v1.9.5
 ### Summary
-Several behind-the-scenes download bugs fixed.
+Hidden download errors are fixed.
+### Added
+- Nothing in this version.
+### Changed
+- Nothing in this version.
+### Fixed
+- Several errors in the background of downloads are no longer lost without a word.
+
+## v1.9.4.6 (part of 1.9.4, 2026-12-04)
+### Summary
+Fixes for Firefox and for buttons.
+### Added
+- Nothing in this version.
+### Changed
+- Nothing in this version.
+### Fixed
+- Firefox saves a file with its real name, not "download".
+- Firefox no longer reports an error about the language when it starts.
+- The popup has its real name in the list of tabs.
+- Download buttons are no longer lost when you switch a flag off.
+
+## v1.9.4.5 (part of 1.9.4, 2026-11-18)
+### Summary
+Download problems fixed.
+### Added
+- Nothing in this version.
+### Changed
+- Nothing in this version.
+### Fixed
+- A slow download is stopped only when it stalls, not after a fixed time.
+- "Downloaded" shows only when the file is complete, also after the browser paused the extension.
+- Cancel works on the page, and the same file does not start twice.
+- Downloading a file again keeps its name.
+
+## v1.9.4.4 (part of 1.9.4, 2026-11-15)
+### Summary
+No junk files, and no lost history.
+### Added
+- Nothing in this version.
+### Changed
+- Nothing in this version.
+### Fixed
+- A broken or wrong download is deleted from your disk, not only from the list.
+- Two files that finish together both show in your history.
+- "Download all" no longer hangs on your work list.
+- A milestone party is no longer lost when many files finish together.
+
+## v1.9.4.3 (part of 1.9.4, 2026-11-03)
+### Summary
+Small fixes to the icon and the settings.
+### Added
+- Nothing in this version.
+### Changed
+- Nothing in this version.
+### Fixed
+- The "Auto" choice stays selected.
+- The toolbar icon no longer jumps back to an old picture.
+
+## v1.9.4.2 (part of 1.9.4, 2026-10-28)
+### Summary
+Know when an update is ready.
+### Added
+- A red dot on the icon shows that a newer version is out.
+- An "Auto" choice that picks how to download, if you turn it on.
+### Changed
+- Nothing in this version.
+### Fixed
+- Nothing in this version.
+
+## v1.9.4.1 (part of 1.9.4, 2026-10-27)
+### Summary
+An animated toolbar icon, and downloads on assignment pages.
+### Added
+- The toolbar icon moves while files download, and shows how many are left.
+### Changed
+- Nothing in this version.
+### Fixed
+- "Download all" works on the page of an assignment.
+
 ## v1.9.4
 ### Summary
-Brave is detected correctly again.
+Brave is detected correctly again. The steps before this release are listed below.
+### Added
+- Nothing in this version.
+### Changed
+- Nothing in this version.
+### Fixed
+- Brave is detected correctly again.
+
+## v1.9.3
+### Summary
+Download buttons are back on assignment pages.
+### Added
+- Nothing in this version.
+### Changed
+- Nothing in this version.
+### Fixed
+- Google changed its file cards, and the buttons on assignment pages came back with this fix.
+
 ## v1.9.2
 ### Summary
-A fixes release: downloaded files always keep their file extension, turned-off highlights stay off, and the extension checks in with our servers far less often.
+Fixes that users asked for in our survey, and much less network use.
+### Added
+- Nothing in this version.
 ### Changed
-- The extension sends usage stats once an hour instead of every five minutes, and no longer wakes up for a daily changelog check — much lighter on the network.
+- Usage numbers are sent once an hour, not every five minutes.
+- No more daily check for a new changelog.
 ### Fixed
-- Downloaded files always get their file extension, even when the Classroom post title has none (a PowerPoint titled "Unit V" now saves as "Unit V.pptx").
-- Turning off the Comment or Edited highlights now stays off after you close and reopen Classroom.
-- Levels and milestones now start from your existing download history after updating, instead of counting from zero — no surprise "first file" confetti for long-time users.
+- A downloaded file always keeps its file type, such as ".pptx".
+- Highlights that you turn off stay off after you open Classroom again.
+- Levels start from your old download history, not from zero.
 
 ## v1.9.1
 ### Summary
-Your downloads now celebrate with you: confetti at 18 lifetime milestones and a live download counter in the popup.
+Your downloads now celebrate with you, with confetti and levels.
 ### Added
-- Levels: you start at level 0 and climb to level 18 — every milestone is a level.
-- Confetti celebrations when you hit a milestone — from your very first file to one million.
-- A download tracker in the popup showing your lifetime total and how far you are from the next celebration.
-- Milestones now celebrate right on the Classroom page — a small corner banner (with confetti) plays once per milestone, shared with the popup.
+#### Levels
+- Levels from 0 to 18. Each milestone is a new level.
+- Confetti at 18 totals, from your first file to one million.
+#### Where you see it
+- The popup shows your total and how far the next party is.
+- A small banner with confetti on the Classroom page, once for each milestone.
+- You can play the last party again from the popup.
 ### Changed
-- New celebration points keep milestones coming more often as your total grows (2,500; 7,500; 25,000; 75,000; 750,000).
-- Celebrations respect your reduce-motion setting — you still get the good news, minus the confetti.
+- More milestones as your total grows.
+- With reduced motion on, you get the news without confetti.
 ### Fixed
-- Celebrations can no longer duplicate or lose count when many downloads finish at the same time.
+- A party is not shown twice or lost when many files finish together.
+
+## v1.8.9.5 (part of 1.8.9, 2026-10-09)
+### Summary
+Clear words about your privacy.
+### Added
+- A card in the popup lists what is sent and what is not.
+- The options page explains each permission.
+- A note says that we are not part of Google.
+### Changed
+- Nothing in this version.
+### Fixed
+- Nothing in this version.
+
+## v1.8.9.4 (part of 1.8.9, 2026-10-06)
+### Summary
+A calmer popup with new motion.
+### Added
+- A switch that turns all animations off.
+- A water effect while files download, and a star on the support button.
+### Changed
+- A new popup layout and one text size everywhere.
+### Fixed
+- Flag badges are not drawn twice when you turn a flag off and on.
+
+## v1.8.9.3 (part of 1.8.9, 2026-10-02)
+### Summary
+A report for support, and less network use.
+### Added
+- A report page that you can copy or save. It holds no personal data.
+### Changed
+- The extension no longer downloads a settings file every day.
+### Fixed
+- Nothing in this version.
+
+## v1.8.9.2 (part of 1.8.9, 2026-09-30)
+### Summary
+History, settings and a keyboard shortcut.
+### Added
+- A download history in the popup, with one click to download again.
+- An options page for every setting.
+- Press Alt+Shift+D to download all.
+### Changed
+- Nothing in this version.
+### Fixed
+- Nothing in this version.
+
+## v1.8.9.1 (part of 1.8.9, 2026-09-29)
+### Summary
+A smarter download line.
+### Added
+- Downloads wait in line, so the browser is not flooded.
+- A failed download is tried again a few times.
+- The size of each file is checked, so half a file does not count.
+- Each failure has a clear reason.
+### Changed
+- Nothing in this version.
+### Fixed
+- Nothing in this version.
 
 ## v1.8.9
 ### Summary
-The New engine grows up: post-level and classroom-wide downloads work, highlights ring the right post, and the popup gains history, settings, and diagnostics.
+Downloads work on every post, and the New engine is ready. Earlier steps are listed below.
 ### Added
-- Download history in the popup, with one-click re-download.
-- A full options page for every setting.
-- Alt+Shift+D starts a Download All from the keyboard.
-- A diagnostics page that copies or downloads a private-by-default report.
-- A smarter download queue: pacing, size checks, clearer failure reasons, and automatic retries.
-- A refreshed popup: calmer layout, smoother loading animations, and a star shimmer on the support button.
-- A reduce-motion setting that turns off animations everywhere, on top of your system setting.
+- Nothing in this version.
 ### Changed
-- The extension now runs on built-in defaults — it no longer downloads a daily settings file, which makes it lighter on the network.
-- The classroom-wide button is now called "Download Classroom".
-- The engine selector now shows the mode that is actually running, with New as the default.
+- The classroom button is now called "Download Classroom".
 ### Fixed
-- Download All now appears on every post with two or more attachments — including collapsed posts — and counts that post's own files.
-- Change highlights ring the changed post, not the whole classroom.
-- Classroom-wide download works on the New and API engines; the API engine asks for permission once when needed.
+- "Download all" shows on every post with two or more files, also closed posts.
+- A change highlight now goes around the post that changed, not the whole class.
+- "Download Classroom" works with the New engine.
 
 ## v1.8.7
 ### Summary
-Downloads survive browser service-worker restarts — nothing gets stuck or lost mid-download.
+Downloads survive when the browser pauses the extension.
+### Added
+- Nothing in this version.
+### Changed
+- Nothing in this version.
 ### Fixed
-- Fixed downloads becoming stuck when the browser paused the extension in the background.
+- A download no longer gets stuck when the browser pauses the extension in the background.
 
 ## v1.8.6
 ### Summary
-A dedicated security-hardening release: filenames are sanitized against path tricks, stalled starts time out honestly, and background messaging is fully guarded.
-### Security
-- Filenames are hardened before any download starts; manifest permissions tightened; every background message consumer hardened.
+A security release.
+### Added
+- Nothing in this version.
+### Changed
+- The extension asks for fewer permissions.
+### Fixed
+- File names are cleaned before a download starts, so a file cannot go to another folder.
+- A download that never starts is reported after 15 seconds.
+- Other pages can no longer send commands to the extension.
 
 ## v1.8.3
 ### Summary
-Download All Classroom: one click collects every attachment in the class.
+Download a whole class with one click.
 ### Added
-- A class-wide Download All control with smart pacing that stays inside Google Classroom's limits.
+- A "Download Classroom" button that collects every file of the class, at a pace Google accepts.
+### Changed
+- Nothing in this version.
+### Fixed
+- Nothing in this version.
 
 ## v1.8.1
 ### Summary
-The extension now ships in 147 languages.
+The extension speaks 147 languages.
 ### Added
-- Full interface translation coverage with automatic consistency checks.
+- The extension is translated into 147 languages.
+### Changed
+- Nothing in this version.
+### Fixed
+- Nothing in this version.
 
 ## v1.8.0
 ### Summary
-The no-dead-ends release: every download either succeeds or tells you exactly what to do next — with automatic retries, honest timeouts, and an adversarial test program proving it.
+Every download works or tells you what to do next.
 ### Added
-- Added automatic retry with backoff for temporary network and server failures.
-- Added a 150-second download deadline: stalled downloads report "This download timed out. Try again." instead of hanging forever.
-- Added specific failure messages for every error class: disk full, file unavailable, browser blocked, sign-in required, virus-blocked, and more.
+- A failed download is tried again.
+- A download that takes more than 150 seconds is stopped with a message.
+- Clear messages: disk full, file gone, blocked by the browser, or sign in needed.
 ### Changed
-- Downloads now verify what actually landed — Drive error and quota pages are detected and handled, never saved as fake files.
+- The extension checks the finished file, so an error page is never saved as your file.
 ### Fixed
-- Fixed Sheets attachment downloads being rejected as invalid URLs.
+- Google Sheets files are no longer refused as a bad link.
 
 ## v1.7.9
 ### Summary
-Firefox download reporting is now fully honest: success is only reported when the browser confirms the file finished.
+Firefox says "downloaded" only when the file is done.
+### Added
+- Nothing in this version.
 ### Changed
-- Firefox downloads report success only on actual completion — no more phantom successes that later vanish.
+- On Firefox, success shows only when the browser says that the file is complete.
+### Fixed
+- Nothing in this version.
 
 ## v1.7.8
 ### Summary
-Stalled downloads now resolve honestly, and sign-in/error pages are never saved as fake downloads.
+Stuck downloads end, and sign-in pages are not saved as files.
 ### Added
-- Added a hard timeout: a stalled download cancels itself and reports "This download timed out. Try again." instead of hanging.
+- A download that stalls for 150 seconds is cancelled with a message.
+### Changed
+- Nothing in this version.
 ### Fixed
-- Fixed sign-in and error pages being saved as fake download files — they are now detected and reported as sign-in errors.
+- Sign-in and error pages are no longer saved as files. You get a sign-in message.
 
 ## v1.7.7
 ### Summary
-Every download failure now has a classified, actionable outcome.
+Every download failure has a clear message.
 ### Added
-- Added automatic retry for temporary network and server failures.
-- Added specific messages for permanent failures: disk full, file unavailable, browser crashed, file blocked, and more.
+- A download that fails for a short time is tried again.
+- Messages for disk full, file gone, browser crash and blocked file.
+### Changed
+- Nothing in this version.
 ### Fixed
-- Fixed cancellations made from the browser's own download panel showing as errors — they now correctly show as cancelled.
+- A download that you cancel in the browser shows as cancelled, not as an error.
 
 ## v1.7.6
 ### Summary
-Internal hardening: a corpus of eleven real-world download failure scenarios now runs against both the engine's brain and its implementation, and they must agree on every outcome.
+Work behind the scenes: tests for eleven ways that a download can fail.
+### Added
+- Nothing in this version.
+### Changed
+- Nothing in this version.
+### Fixed
+- Nothing in this version.
 
 ## v1.7.5
 ### Summary
-The test simulator learned six new real-world failure shapes — server errors, sign-in redirects, mid-download connection drops, slow streams, empty files and quota pages — so the engine can be verified against them.
+Work behind the scenes: tests with six more kinds of failure.
+### Added
+- Nothing in this version.
+### Changed
+- Nothing in this version.
+### Fixed
+- Nothing in this version.
 
 ## v1.7.4
 ### Summary
-Rendering groundwork for the next engine generation: all page observation now flows through one shared, throttled observer.
+Work behind the scenes on how the extension watches the page.
+### Added
+- Nothing in this version.
+### Changed
+- The extension watches the page in one place. It works as before.
+### Fixed
+- Nothing in this version.
 
 ## v1.7.3
 ### Summary
-Download All is now fully stabilized and the automated QA suite covers the entire manual runbook.
+"Download all" no longer hangs.
+### Added
+- Nothing in this version.
+### Changed
+- Nothing in this version.
 ### Fixed
-- Fixed the root cause of Download All groups hanging on "Downloading…" forever.
-- Fixed Download All progress not updating when the Classroom tab was in the background.
+- "Download all" no longer stays on "Downloading" forever.
+- "Download all" shows its progress when the Classroom tab is in the background.
 
 ## v1.7.2
 ### Summary
-The Engine Mode switch shipped in popup settings (Legacy / New) with live switching and one-click rollback, and page detection is now wired to the download engine through one typed bridge.
+A switch between the old and the new engine.
+### Added
+- An "Engine Mode" switch in the popup: Legacy or New. You can go back with one click.
+### Changed
+- Nothing in this version.
+### Fixed
+- Nothing in this version.
 
 ## v1.7.1
 ### Summary
-The engine's internals now communicate through a typed event bus — the architectural groundwork that lets every later change be measured and rolled back independently.
+Work behind the scenes on how the parts of the extension talk.
+### Added
+- Nothing in this version.
+### Changed
+- Nothing in this version.
+### Fixed
+- Nothing in this version.
 
 ## v1.7.0
 ### Summary
-Zero-window downloads verified end-to-end: the old background-tab workaround is fully removed, and a locked test file proves the invisible account fallback completes real downloads.
+Downloads no longer open extra tabs.
+### Added
+- Nothing in this version.
+### Changed
+- The old trick with a hidden tab is gone.
+### Fixed
+- A late error no longer starts again a download that already worked.
 
 ## v1.6.9
 ### Summary
-The fix for the most-reported download bug: files that start but fail now quietly try your other signed-in accounts, and downloads go straight through Google's direct file endpoint.
+Files that start but fail now try your other Google accounts.
+### Added
+- Nothing in this version.
+### Changed
+- Files download straight from Google, and try each signed-in account.
 ### Fixed
-- Fixed "files start but fail" reports on Firefox-family browsers (zen) and Brave.
-- Fixed Download All groups with one broken file hanging instead of settling.
+- "Files start but fail" on Zen, Firefox and Brave.
+- "Download all" with one broken file now finishes.
 
 ## v1.6.8
 ### Summary
-The automated QA pipeline now replays the entire manual test runbook in real browsers — including real downloads verified byte-for-byte.
+Work behind the scenes: automatic tests that download real files.
+### Added
+- Nothing in this version.
+### Changed
+- Nothing in this version.
+### Fixed
+- Nothing in this version.
 
 ## v1.6.7
 ### Summary
-Foundation for the automated QA program: a local, deterministic Google Classroom simulator that serves real downloadable files under the real Classroom origins.
+Work behind the scenes: a copy of Classroom for tests.
+### Added
+- Nothing in this version.
+### Changed
+- Nothing in this version.
+### Fixed
+- Nothing in this version.
 
 ## v1.6.6
 ### Summary
-Detection and naming hardening: localized type labels no longer leak into filenames, download state races are fixed, and Sheets attachments get their buttons back.
+Better file names, and Sheets files have buttons again.
+### Added
+- Nothing in this version.
+### Changed
+- Nothing in this version.
 ### Fixed
-- Fixed localized type labels (like "Tömörített archívum") leaking into downloaded filenames.
-- Fixed download state races where concurrent downloads of the same file could cross wires.
-- Fixed Google Sheets attachments not getting download buttons.
+- Words such as a file type in your language no longer end up in the file name.
+- Two downloads of the same file no longer mix each other up.
+- Google Sheets files get a download button again.
 
 ## v1.6.5
 ### Summary
-More detection accuracy fixes: comment counts survive markup drift, exclusions match whole tokens, and localized dates parse correctly.
+Fewer wrong flags.
+### Added
+- Nothing in this version.
+### Changed
+- Nothing in this version.
+### Fixed
+- Dates are no longer counted as comments.
+- Words inside other words no longer hide a button.
+- Dates in your language are read correctly.
 
 ## v1.6.4
 ### Summary
-Exclusion matching now operates on whole words, eliminating a family of false-positive detections.
+Fewer wrong flags.
+### Added
+- Nothing in this version.
+### Changed
+- Nothing in this version.
+### Fixed
+- Only whole words count, not a part of a longer word.
 
 ## v1.6.3
 ### Summary
-Detection defenses: number extraction now sanity-checks the page before trusting it.
+Better comment counts.
+### Added
+- Nothing in this version.
+### Changed
+- Nothing in this version.
+### Fixed
+- A number from the page is checked before it is shown.
 
 ## v1.6.2
 ### Summary
-Detection accuracy across scripts: Armenian keywords, exact word-number matching, and Arabic diacritic folding fixed.
+Better flags in Armenian and Arabic.
+### Added
+- Nothing in this version.
+### Changed
+- Nothing in this version.
+### Fixed
+- Armenian words are found, number words must match fully, and Arabic marks no longer hide a word.
 
 ## v1.6.1
 ### Summary
-The Engine V4 foundation: a measurable accuracy standard for the detection engine, a pure download state machine, and hardened release gates. Everything after this version is measured against a fixed corpus.
+Work behind the scenes: a set of test pages that the extension must get right.
 ### Added
-- Added the accuracy corpus and gates: detection decisions are held to labeled expectations across locales, with floors that may only move up.
-- Added typed contracts, an event bus, and a pure acquisition state machine with bounded account rotation and forced deadlines.
+- Nothing in this version.
+### Changed
+- Nothing in this version.
+### Fixed
+- Nothing in this version.
 
 ## v1.6.0
 ### Summary
-The Engine V4 foundation: a measurable accuracy standard for the detection engine, a pure download state machine, and hardened release gates — plus the security-audit roll-up that closed the 1.5 line. Everything after this version is measured against a fixed corpus.
+Safer downloads, and tests that protect the results.
 ### Added
-- Added the accuracy corpus and gates: detection decisions are held to labeled expectations across locales, with floors that may only move up.
-- Added typed contracts, an event bus, and a pure acquisition state machine with bounded account rotation and forced deadlines.
-- Added cryptographically secure download identifiers and hardened release gates.
+- Nothing in this version.
+### Changed
+- Nothing in this version.
 ### Fixed
-- Fixed a race condition where concurrent downloads of the same file could cross wires.
-- Removed an unused browser permission (least privilege).
+- Two downloads of the same file at the same time no longer mix each other up.
+- A browser permission that was not used is gone.
 
 ## v1.5.9
 ### Summary
-A batch of reviewed, low-risk fixes and cleanups rolled into one stable release.
+Small fixes and clean up.
+### Added
+- Nothing in this version.
+### Changed
+- A group of small, checked fixes.
+### Fixed
+- Nothing in this version.
 
 ## v1.5.8
 ### Summary
-Faster page scanning and a fully accessible popup.
+Faster pages and a popup that works with screen readers.
+### Added
+- Names for the popup controls, for screen readers.
 ### Changed
-- Optimized DOM traversal with combined CSS selectors for faster scans on busy pages.
+- Pages are scanned faster.
+### Fixed
+- Nothing in this version.
 
 ## v1.5.7
 ### Summary
-A security-hardening release: the developer debug surface now escapes all runtime values before rendering.
+A security fix.
+### Added
+- Nothing in this version.
+### Changed
+- Newer build tools.
+### Fixed
+- The debug panel cannot run code from the page.
 
 ## v1.5.6
 ### Summary
-A security-and-accessibility release: cryptographically secure download identifiers, fully labeled controls, and deeper Student Work test coverage.
+Safer download IDs and better button names.
+### Added
+- Nothing in this version.
+### Changed
+- Download IDs are made in a safe way.
+### Fixed
+- Buttons with only an icon have a name for screen readers.
 
 ## v1.5.5
 ### Summary
@@ -349,14 +893,13 @@ A leaner packaging release focused on reducing extension size while preserving t
 
 ## v1.5.4
 ### Summary
-A performance-focused release with two measurable speed upgrades in scan and download orchestration paths.
+Work behind the scenes: how usage numbers are sent.
 ### Added
-- Added lightweight scan throttling safeguards for busy Student Work pages.
+- Nothing in this version.
 ### Changed
-- Improved scan scheduling throughput for large submission boards.
-- Improved download state propagation throughput to reduce UI lag during multi-file runs.
+- The extension accepts a weekly schedule for sending its usage numbers.
 ### Fixed
-- Fixed repeated heavy-pass work that could slow down larger Classroom pages.
+- Nothing in this version.
 
 ## v1.5.3
 ### Summary
@@ -370,19 +913,19 @@ Introduced a new detection layer for flags and files to keep ownership mapping s
 
 ## v1.5.2
 ### Summary
-A focused stabilization release delivering bug fixes and stronger security hardening for production classrooms.
+Work behind the scenes: the website and the server only.
 ### Added
-- Added stricter URL validation and safer resolver guardrails for indirect Student Work links.
+- Nothing in this version.
 ### Changed
-- Improved defensive checks around download state transitions and message-bridge handling.
+- The extension works as before.
 ### Fixed
-- Fixed download-state and mapping regressions that could impact reliability under mixed attachment sets.
+- Nothing in this version.
 
 ## v1.5.1
 ### Summary
 Expanded real-world support for the Student Work tap so teachers can download attached files and media directly from submissions.
 ### Added
-- Introduced support for Student Work tap downloads based on real user needs — big thanks to @Ahmed for the valuable feedback 🙌
+- Introduced support for Student Work tap downloads based on real user needs — big thanks to @Ahmed for the valuable feedback
 ### Changed
 - Aligned Student Work button rendering and Download All wiring with the stable classroom download flow.
 ### Fixed
@@ -390,7 +933,7 @@ Expanded real-world support for the Student Work tap so teachers can download at
 
 ## v1.5.0
 ### Summary
-This is the best and most reliable state the extension has reached so far. Download buttons, flag placement, and post detection are now much more accurate in real Google Classroom usage.
+The most reliable version so far. Download buttons, flags and post detection are much more accurate.
 ### Added
 - Better internal engine foundations for safer future upgrades.
 - Stronger protection against bad detections and unstable page structures.
@@ -405,7 +948,7 @@ This is the best and most reliable state the extension has reached so far. Downl
 
 ## v1.4.0
 ### Summary
-A major under-the-hood release that introduced the V2 engine foundation. It made the extension safer to improve without breaking the stable experience you already rely on.
+A big change inside the extension that makes it safer to improve, without changing how you use it.
 ### Added
 - A new V2 engine foundation for smarter discovery, placement, and flag logic.
 - Better internal tooling for testing and catching regressions.
@@ -494,13 +1037,14 @@ Broad security and reliability hardening across extension behavior.
 
 ## v1.2.3
 ### Summary
-Usability and telemetry consistency release.
+Cancel works, and buttons reset by themselves.
 ### Added
-- Better feedback and uninstall data-capture integrations.
+- Cancel one file, or press "Cancel all".
 ### Changed
-- Improved extension schema alignment with backend endpoints.
+- A button goes back to normal 5 seconds after a download ends, so you can download again.
 ### Fixed
-- Fixed inconsistent telemetry fields in specific event paths.
+- Cancelled buttons show the right icon and colour, and can be used again.
+- A memory leak in long browser sessions is fixed.
 
 ## v1.2.2
 ### Summary
@@ -544,50 +1088,54 @@ Late 1.1 line reliability release.
 
 ## v1.1.5
 ### Summary
-Mid 1.1 quality and compatibility release.
+Right-to-left pages and many more languages.
 ### Added
-- Expanded compatibility checks for supported browsers.
+- Edited and comment flags understand many more languages.
 ### Changed
-- Improved popup and runtime consistency.
+- Nothing in this version.
 ### Fixed
-- Fixed minor behavior mismatches in repeated task flows.
+- In Arabic and other right-to-left pages, the button no longer covers the file name.
+- The button is in the right place on the first post.
 
 ## v1.1.1
 ### Summary
-Post-1.1 stabilization release.
+A shorter name.
 ### Added
-- Additional background-flow instrumentation coverage.
+- Nothing in this version.
 ### Changed
-- Improved queue and error-handling defaults.
+- The extension is now called "Classroom Quick Downloader".
 ### Fixed
-- Fixed early 1.1 edge-case runtime failures.
+- Nothing in this version.
 
 ## v1.1.0
 ### Summary
-Feature and packaging expansion release.
+Better downloads in Firefox and in school accounts.
 ### Added
-- Broader multi-browser support improvements.
+- Nothing in this version.
 ### Changed
-- Updated setup and runtime behavior for wider compatibility.
+- New name mark and icons.
 ### Fixed
-- Fixed packaging and configuration mismatches.
+- Downloads use the account of your Classroom page, also school and work accounts.
+- In Firefox, files that need Drive's extra step are tracked.
+- The error icon is easier to see, and the error button fits its text.
+- The edited flag no longer shows a "+" before the number of days.
 
 ## v1.0.1
 ### Summary
-Post-launch stabilization release.
+A new name and description in the store.
 ### Added
-- Better diagnostics for analytics and sync.
+- Nothing in this version.
 ### Changed
-- Improved compatibility in repeat-use scenarios.
+- The store name says "One-Click File Saver", with a longer description.
 ### Fixed
-- Fixed first-wave regressions after 1.0.0 rollout.
+- Nothing in this version.
 
 ## v1.0.0
 ### Summary
-First stable production release.
+First stable release.
 ### Added
-- Core one-click Classroom download experience.
+- Builds for Edge, and the settings that Firefox needs.
 ### Changed
-- Established baseline extension data contracts.
+- New icons, name and description.
 ### Fixed
-- Fixed pre-stable blockers before public release.
+- Nothing in this version.

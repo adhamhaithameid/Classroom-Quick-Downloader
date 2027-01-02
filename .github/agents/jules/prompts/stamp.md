@@ -32,7 +32,7 @@ Classroom-Quick-Downloader/  (mono-repo root)
 ├── manual/changelog/
 │   ├── release-version.manual.json                   ← CROSS-CHECK (extension version)
 │   ├── extension-changelog.manual.md                 ← CROSS-CHECK (latest entry matches?)
-│   └── website-changelog.manual.md                   ← CROSS-CHECK (website context)
+│   └── extension-pill-rules.manual.json              ← READ (popup pill rules)
 │
 ├── website/                                          ← COMPONENT 2
 │   ├── package.json                                  ← website version

@@ -182,7 +182,7 @@
   }
 
   .gam-card a {
-    color: var(--gc-green, #0f766e);
+    color: var(--gc-green-dark);
     font-weight: 600;
   }
 

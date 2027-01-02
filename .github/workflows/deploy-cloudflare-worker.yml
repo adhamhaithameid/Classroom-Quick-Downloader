@@ -7,6 +7,10 @@ name: Deploy Cloudflare Worker
 on:
   workflow_call:
     inputs:
+      approved:
+        description: 'The caller already passed the human approval'
+        type: boolean
+        default: false
       dry_run:
         type: boolean
         default: false
@@ -36,6 +40,16 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      - name: Release hold
+        if: inputs.dry_run != true && vars.RELEASE_HOLD != 'false'
+        run: |
+          echo "::error::Releases are on hold. Set the repository variable RELEASE_HOLD to false to release."
+          exit 1
+      - name: Production branch only (manual start)
+        if: github.event_name == 'workflow_dispatch' && !inputs.approved && inputs.dry_run != true && inputs.allow_non_production != true && github.ref != 'refs/heads/production'
+        run: |
+          echo "::error::Deploys run only from the production branch. Start from production, or set allow_non_production=true for an emergency."
+          exit 1
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -83,9 +97,14 @@ jobs:
     name: Deploy Worker to Cloudflare
     runs-on: ubuntu-latest
     needs: preflight
-    environment: production
+    environment: ${{ inputs.approved && 'release' || 'production' }}
     if: inputs.dry_run != true
     steps:
+      - name: Release hold
+        if: vars.RELEASE_HOLD != 'false'
+        run: |
+          echo "::error::Releases are on hold. Set the repository variable RELEASE_HOLD to false to release."
+          exit 1
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -179,14 +198,14 @@ jobs:
               fi
               status="$?"
               if grep -Eq 'code:[[:space:]]*10023|kv bindings require kv write perms' /tmp/wrangler-deploy-fallback.log; then
-                echo "::warning::Worker deploy skipped: both tokens lack Workers KV write permission (code 10023). Existing deployment remains active."
+                echo "::error::Worker not deployed: both tokens lack Workers KV write permission (code 10023). Existing deployment remains active."
                 echo "deployed=false" >> "$GITHUB_OUTPUT"
-                exit 0
+                exit 1
               fi
             else
-              echo "::warning::Worker deploy skipped: token missing Workers KV write permission (code 10023). Existing deployment remains active."
+              echo "::error::Worker not deployed: token missing Workers KV write permission (code 10023). Existing deployment remains active."
               echo "deployed=false" >> "$GITHUB_OUTPUT"
-              exit 0
+              exit 1
             fi
           fi
 
@@ -199,7 +218,6 @@ jobs:
           PUBLIC_SITE_URL: ${{ vars.PUBLIC_SITE_URL }}
           GITHUB_RUN_ID: ${{ github.run_id }}
           GITHUB_RUN_ATTEMPT: ${{ github.run_attempt }}
-          DEPLOYED: ${{ steps.deploy_worker.outputs.deployed || 'false' }}
         run: |
           set -euo pipefail
           worker_base="${PUBLIC_WORKER_BASE_URL%/}"
@@ -207,10 +225,6 @@ jobs:
           # Browser UA: the edge 502s datacenter ASNs on workers.dev for bare
           # clients, and CI runners are exactly that (bead q8o).
           curl_ua="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36 CQD-CI/1.0"
-          if [ "${DEPLOYED}" != "true" ]; then
-            echo "::notice::Deploy step skipped; running smoke checks against currently active Worker deployment."
-          fi
-
           health_code="000"
           for _ in $(seq 1 20); do
             health_code="$(curl -sS -A "${curl_ua}" -o /tmp/worker-health.json -w "%{http_code}" "${worker_base}/health" || true)"

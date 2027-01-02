@@ -19,3 +19,11 @@ test('the current version has notes', () => {
   const { version } = JSON.parse(readFileSync(new URL('../extension/package.json', import.meta.url), 'utf8'));
   assert.ok(releaseNotes(version).length > 20);
 });
+
+test('adds the split entries of a version, with the marker', () => {
+  const read = () => '## v2.0.0.1 (part of 2.0.0, 2027-01-01)\n### Summary\nFirst step.\n\n## v2.0.0\n### Summary\nAll.\n';
+  assert.equal(
+    releaseNotes('v2.0.0', read),
+    'All.\n\n## v2.0.0.1\nPart of 2.0.0. Not a separate store release.\n\nFirst step.',
+  );
+});

@@ -56,8 +56,8 @@ export const MAX_FILE_NAME_LENGTH = 180;
  * - shortens long names, keeping the extension and whole characters
  *
  * It only removes characters, never adds or reorders them (the core/name
- * property suite pins that). Reserved device names such as CON are left to
- * the browser's own namer, which renames them per platform.
+ * property suite pins that). Device names such as CON are the job of
+ * toSavablePath: a start with such a name is refused.
  */
 export function toPortableFileName(rawName: string): string {
   let name = rawName.replace(/[<>"|?*]/g, '').trim();
@@ -79,19 +79,38 @@ export function toPortableFileName(rawName: string): string {
   return `${base}${ext}`;
 }
 
+/** Names that Windows keeps for devices and for itself, also with an extension: "con.pdf". */
+const WINDOWS_NAME = /^(?:(?:con|prn|aux|nul|clock\$|conin\$|conout\$|(?:com|lpt)[1-9\u00b9\u00b2\u00b3]) *(?:\.|$)|(?:desktop\.ini|thumbs\.db)$)/i;
+/** Windows opens these by itself, so Chromium saves no file with such an end. */
+const SHORTCUT_END = /\.(?:lnk|local|scf|url|\{.*\})$/i;
+
+function toSavablePart(part: string): string {
+  const name = part.replace(/^[ .]+|[ .]+$/g, '');
+  return `${WINDOWS_NAME.test(name) ? '_' : ''}${name}${SHORTCUT_END.test(name) ? '.download' : ''}`;
+}
+
 /**
- * A path that downloads.download() accepts. Every browser refuses invisible
- * characters in a name (direction marks in Arabic and Hebrew, joiners in Persian
- * and in emoji), and Firefox also refuses special spaces, such as the U+202F
- * before "PM" in every Mac screenshot. Such a file did not download at all
- * (live lab, 2026-12-25). The page and the popup keep the full name.
+ * A path that downloads.download() accepts. The browser does not repair a name
+ * that it gets before the start: it refuses the whole download. The rules are
+ * those of Chromium (net/base/filename_util_icu.cc, base/i18n/file_util_icu.cc),
+ * the same on each system, for each part of the path:
+ *
+ * - no invisible characters (direction marks in Arabic and Hebrew, joiners in
+ *   Persian and in emoji), no half emoji, and nothing that Windows forbids;
+ * - no dot or space at an end, no device name of Windows, no shortcut;
+ * - no "~": Chrome 109 refuses it, and Chrome on Windows refuses "ESSAY~1.PDF".
+ *
+ * Firefox also refuses special spaces, such as the U+202F before "PM" in every
+ * Mac screenshot. The page and the popup keep the full name.
  */
 export function toSavablePath(path: string): string {
   return path
     .replace(/[\p{Zs}\p{Zl}\p{Zp}]/gu, ' ')
-    .replace(/[\p{Cc}\p{Cf}]/gu, '')
+    .replace(/[\p{Cc}\p{Cf}\p{Cs}\p{Noncharacter_Code_Point}"*:<>?\\|]/gu, '')
+    .replace(/~/g, '-')
     .split('/')
-    .map((part) => part.trim())
+    .map(toSavablePart)
+    .filter(Boolean)
     .join('/');
 }
 

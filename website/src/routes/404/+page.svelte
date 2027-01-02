@@ -99,7 +99,7 @@
     --green-light: #22c55e;
     --text: #1a1a2e;
     --text-secondary: #64748b;
-    --muted: #94a3b8;
+    --muted: #64748b;
     --border-subtle: rgba(226, 232, 240, 0.35);
     font-family: var(--font-ui), sans-serif;
     color: var(--text);
@@ -153,7 +153,7 @@
 
   /* Landing pattern: ink headline, one word in the green gradient. */
   .nf-mega :global(.hl-em) {
-    background: linear-gradient(135deg, var(--green), var(--green-light), #10b981);
+    background: linear-gradient(135deg, var(--gc-green-dark), var(--green), var(--gc-green-dark));
     background-size: 200% 200%;
     -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
   }
@@ -178,12 +178,12 @@
   }
 
   .nf-btn-primary {
-    background: var(--green);
+    background: var(--gc-green-dark);
     color: #fff;
     box-shadow: 0 4px 20px rgba(26,139,85,0.25);
   }
   .nf-btn-primary:hover {
-    background: var(--green-light);
+    background: #0f6636;
     transform: translateY(-2px);
     box-shadow: 0 6px 28px rgba(26,139,85,0.35);
   }
@@ -195,7 +195,7 @@
   }
   .nf-btn-secondary:hover {
     border-color: rgba(26,139,85,0.25);
-    color: var(--green);
+    color: var(--gc-green-dark);
     transform: translateY(-2px);
     box-shadow: 0 8px 24px rgba(0,0,0,0.05);
   }

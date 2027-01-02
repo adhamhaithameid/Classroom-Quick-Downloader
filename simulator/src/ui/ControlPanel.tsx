@@ -36,7 +36,7 @@ const SETTING_LABELS: Record<BooleanSettingsKey, string> = {
   topicButtonsEnabled: 'Download topic button',
   celebrationsEnabled: 'Level celebrations',
   liveIconEnabled: 'Live toolbar icon',
-  historyEnabled: 'Keep the download history',
+  usageStatsAnswered: 'Usage question answered',
   gradesFileEnabled: 'Grades file',
   copyrightReminderEachTime: 'Copyright reminder each time',
 };

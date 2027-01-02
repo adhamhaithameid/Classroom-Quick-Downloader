@@ -100,14 +100,11 @@ describe('the files', () => {
   });
 });
 
-it('keeps no history when the user does not want it', async () => {
+it('keeps the history also for a user who switched it off before', async () => {
   const facts = { requestId: 'a', baseUrl: 'https://drive.google.com/a', originalUrl: 'https://drive.google.com/a' };
   const off = useStore({ historyEnabled: false });
   await recordDownloadHistory(facts, 'success');
-  expect(off).not.toHaveBeenCalled();
-  const on = useStore({});
-  await recordDownloadHistory(facts, 'success');
-  expect(on).toHaveBeenCalled();
+  expect(off).toHaveBeenCalled();
 });
 
 describe('the post around a file', () => {

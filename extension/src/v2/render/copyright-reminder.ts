@@ -32,7 +32,7 @@
 
 import { loadSettings, saveSetting } from '../../ui/settings/store';
 
-export const COPYRIGHT_DIALOG_LABEL = 'One quick word before your first full download';
+export const COPYRIGHT_DIALOG_LABEL = 'One quick word before you download';
 export const COPYRIGHT_CHECK_LABEL = 'I will use these files for my own study';
 
 const SCRIM_ID = 'cqd-ip-reminder-scrim';
@@ -80,7 +80,7 @@ export function requestCopyrightAcknowledgement(
   scrim.className = 'cqd-ip-reminder-scrim';
   scrim.innerHTML = `
     <div class="cqd-ip-reminder-dialog" data-cqd-ip-dialog role="dialog" aria-modal="true" aria-label="${COPYRIGHT_DIALOG_LABEL}">
-      <h4>One quick word before your first full download</h4>
+      <h4>${COPYRIGHT_DIALOG_LABEL}</h4>
       <p>Materials in a classroom belong to the people who made them — your teachers and school.</p>
       <p>Keep the files for your own study, and follow your school's rules.</p>
       <label class="cqd-ip-reminder-check">
@@ -200,12 +200,16 @@ function ensureStyle(): void {
 @media (prefers-reduced-motion: reduce) {
   .cqd-ip-reminder-cancel, .cqd-ip-reminder-go { transition: none; }
 }
-.cqd-ip-reminder-cancel { background: rgba(15, 23, 42, 0.06); color: #6b7280; }
+.cqd-ip-reminder-cancel { background: rgba(15, 23, 42, 0.06); color: #4b5563; }
 .cqd-ip-reminder-cancel:hover { background: rgba(15, 23, 42, 0.1); color: #0f172a; }
 .cqd-ip-reminder-go { background: #15803d; color: #ffffff; }
 .cqd-ip-reminder-go:hover:enabled { background: #166534; }
 .cqd-ip-reminder-go:disabled { opacity: 0.4; cursor: not-allowed; }
 .cqd-ip-reminder-dialog:focus-visible { outline: 2px solid #16a34a; outline-offset: 2px; }
+html[data-cqd-theme="dark"] .cqd-ip-reminder-dialog { color-scheme: dark; background: #1e1f20; color: #e3e3e3; border-color: #8e918f; }
+html[data-cqd-theme="dark"] .cqd-ip-reminder-dialog p, html[data-cqd-theme="dark"] .cqd-ip-reminder-check { color: #c4c7c5; }
+html[data-cqd-theme="dark"] .cqd-ip-reminder-cancel { background: #333537; color: #e3e3e3; }
+html[data-cqd-theme="dark"] .cqd-ip-reminder-cancel:hover { background: #444746; }
 `;
   document.head.appendChild(style);
 }

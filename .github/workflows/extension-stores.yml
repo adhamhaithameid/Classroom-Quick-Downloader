@@ -58,6 +58,10 @@ on:
         default: false
   workflow_call:
     inputs:
+      approved:
+        description: 'The caller already passed the human approval'
+        type: boolean
+        default: false
       ref:
         type: string
         required: true
@@ -92,8 +96,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      - name: Release hold
+        if: inputs.dry_run != true && vars.RELEASE_HOLD != 'false'
+        run: |
+          echo "::error::Releases are on hold. Set the repository variable RELEASE_HOLD to false to release."
+          exit 1
       - name: Enforce production ref on manual dispatch
-        if: github.event_name == 'workflow_dispatch'
+        if: github.event_name == 'workflow_dispatch' && !inputs.approved
         run: |
           REF="${{ github.event.inputs.ref }}"
           ALLOW="${{ github.event.inputs.allow_non_production }}"
@@ -105,7 +114,7 @@ jobs:
             echo "::warning::NON-PRODUCTION emergency publish authorized by the dispatcher (ref=$REF). The environment approval still applies."
           fi
       - name: Called from production pipeline — ref guard already enforced upstream
-        if: github.event_name == 'workflow_call'
+        if: inputs.approved
         run: echo "ref=${{ inputs.ref }} (called by ${{ github.event.workflow_run.name || 'production pipeline' }}) — preflight owned by caller."
 
   # MEGA-E2E GATE (2026-10-25): no store dispatch may skip the quality
@@ -223,12 +232,17 @@ jobs:
 
   publish-firefox-listed:
     name: Publish to AMO (listed)
-    environment: production
+    environment: ${{ inputs.approved && 'release' || 'production' }}
     needs: [mega-e2e-gate, build-firefox]
     if: always() && needs.build-firefox.result == 'success' && (needs.mega-e2e-gate.result == 'success' || needs.mega-e2e-gate.result == 'skipped') && inputs.publish_amo == true && inputs.dry_run != true
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
+      - name: Release hold
+        if: vars.RELEASE_HOLD != 'false'
+        run: |
+          echo "::error::Releases are on hold. Set the repository variable RELEASE_HOLD to false to release."
+          exit 1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
@@ -258,7 +272,7 @@ jobs:
 
   publish-edge:
     name: Publish to Edge Add-ons
-    environment: production
+    environment: ${{ inputs.approved && 'release' || 'production' }}
     needs: [mega-e2e-gate, build-edge]
     if: always() && needs.build-edge.result == 'success' && (needs.mega-e2e-gate.result == 'success' || needs.mega-e2e-gate.result == 'skipped') && inputs.publish_edge == true && inputs.dry_run != true
     runs-on: ubuntu-latest
@@ -268,6 +282,11 @@ jobs:
     env:
       HAVE_EDGE: ${{ secrets.EDGE_CLIENT_ID != '' && secrets.EDGE_API_KEY != '' }}
     steps:
+      - name: Release hold
+        if: vars.RELEASE_HOLD != 'false'
+        run: |
+          echo "::error::Releases are on hold. Set the repository variable RELEASE_HOLD to false to release."
+          exit 1
       - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
           name: cqd-edge-zip
@@ -300,7 +319,7 @@ jobs:
 
   publish-chrome:
     name: Publish to Chrome Web Store
-    environment: production
+    environment: ${{ inputs.approved && 'release' || 'production' }}
     needs: [mega-e2e-gate, build-chrome]
     if: always() && needs.build-chrome.result == 'success' && (needs.mega-e2e-gate.result == 'success' || needs.mega-e2e-gate.result == 'skipped') && inputs.publish_cws == true && inputs.dry_run != true
     runs-on: ubuntu-latest
@@ -310,6 +329,11 @@ jobs:
       CWS_CLIENT_SECRET_S: ${{ secrets.CWS_CLIENT_SECRET }}
       CWS_REFRESH_TOKEN_S: ${{ secrets.CWS_REFRESH_TOKEN }}
     steps:
+      - name: Release hold
+        if: vars.RELEASE_HOLD != 'false'
+        run: |
+          echo "::error::Releases are on hold. Set the repository variable RELEASE_HOLD to false to release."
+          exit 1
       - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
           name: cqd-chrome-zip
@@ -318,7 +342,7 @@ jobs:
         # Direct API script (replaces the mnao305 action): the CWS item
         # endpoint exposes no readable status, so in-review is classified
         # from the upload error itself — ITEM_NOT_UPDATABLE means the earlier
-        # upload is in review, which is a clean skip, not a failure.
+        # upload is in review, which fails the job: Chrome did not take this version.
         env:
           CWS_CLIENT_ID_S: ${{ secrets.CWS_CLIENT_ID }}
           CWS_CLIENT_SECRET_S: ${{ secrets.CWS_CLIENT_SECRET }}
@@ -338,11 +362,16 @@ jobs:
             "https://www.googleapis.com/upload/chromewebstore/v1.1/items/oemoongiefmpmomjikcjmkkkhffcbdid")
           echo "upload http=$HTTP"
           if [ "$HTTP" = "403" ] && grep -q "ITEM_NOT_UPDATABLE" /tmp/cws-upload-res.json; then
-            echo "::notice::CWS 1.9.1 already in review — upload skipped."
-            exit 0
-          fi
-          if [ "$HTTP" != "200" ]; then
+            VERSION=$(unzip -p ./cqd-chrome.zip manifest.json | jq -r .version)
             cat /tmp/cws-upload-res.json
+            echo "::error::Chrome Web Store did NOT take $VERSION: another version is in review. Re-run the failed job after the review."
+            exit 1
+          fi
+          # HTTP 200 can still hold a refused upload in the body.
+          STATE=$(jq -r '.uploadState // empty' /tmp/cws-upload-res.json)
+          if [ "$HTTP" != "200" ] || [ "$STATE" != "SUCCESS" ]; then
+            cat /tmp/cws-upload-res.json
+            echo "::error::Chrome Web Store refused the upload (http=$HTTP, uploadState=$STATE)."
             exit 1
           fi
           PUB=$(curl -s -o /tmp/cws-pub-res.json -w "%{http_code}" -X POST \

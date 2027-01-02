@@ -6,8 +6,8 @@ Last verified: **2026-09-12** · Site: `website/` (SvelteKit, static adapter, pr
 All 29 pages share the original ambient background rendered once by `AmbientBackground.svelte`
 (mounted in `+layout.svelte`): the pastel 12-orb drifting field (`orb-drift`, no hue-cycle) over
 the 60px vertical/horizontal grid lines at 0.05 opacity, plus the two soft `body::before/after`
-washes in `app.css`. The floating entity layer lives only on `/`, `/overview`, and
-`/overview-editor` (their editor-connected `l2-page-floats` layer). Motion is disabled under
+washes in `app.css`. The floating entity layer lives only on `/` and `/overview`
+(the `l2-page-floats` layer). Motion is disabled under
 `prefers-reduced-motion`.
 
 ## How this is generated / where to change things
@@ -24,7 +24,6 @@ washes in `app.css`. The floating entity layer lives only on `/`, `/overview`, a
 |---|-------|---------|:---:|:---:|
 | 1 | `/` | Home — renders the full product overview page (canonical home) | ✅ | prerendered |
 | 2 | `/overview` | Duplicate of `/` (same component). The worker answers it with a 301 to `/` | — | prerendered (not served) |
-| 3 | `/overview-editor` | Internal editor for overview decorative placements (floats/doodles/3D) | — | prerendered |
 | 4 | `/changelog` | Release changelog | ✅ | prerendered |
 | 5 | `/faq` | FAQ | ✅ | prerendered |
 | 6 | `/privacy` | Privacy policy | ✅ | prerendered |

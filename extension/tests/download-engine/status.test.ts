@@ -105,12 +105,21 @@ describe('new engine: settle bookkeeping', () => {
         originalUrl: 'https://drive.google.com/file/d/f1/view',
         fileMeta: { name: 'Essay.pdf', ext: 'pdf' },
         totalBytes: 50,
+        ask: { name: 'Essay' },
       },
       status: 'success',
       errorCode: undefined,
     });
     expect(plan.notify).toBe('success');
     expect(plan.count).toBe(true);
+  });
+
+  it('gives History what the page said about the file', () => {
+    const asked = job();
+    const ask = { ...asked.ask, name: 'Essay', course: 'English', topic: 'Week 1', post: 'Read this', kind: 'docs' };
+    expect(settlePlan({ ...asked, ask }, 'done', 4_000).history?.row.ask).toEqual({
+      name: 'Essay', course: 'English', topic: 'Week 1', post: 'Read this', kind: 'docs',
+    });
   });
 
   it('records a failure with its code and does not count it', () => {

@@ -55,6 +55,34 @@ describe('new engine: browser save adapter', () => {
     expect(await save.start({ url: 'https://x', filename: 'b' })).toEqual({ ok: false, reason: 'refused' });
   });
 
+  it.each([
+    ['Invalid filename', 'NAME'],
+    ['filename must not contain illegal characters', 'NAME'],
+    ['Invalid URL', 'URL'],
+    ['USER_CANCELED', 'CANCELED'],
+    ['NETWORK_FAILED', 'NETWORK'],
+    ['SERVER_FORBIDDEN', 'SERVER'],
+    ['FILE_ACCESS_DENIED', 'FILE'],
+    ['Cannot save "My secret essay.pdf"', 'OTHER'],
+  ])('keeps a short reason for "%s", never the words', async (message, why) => {
+    const runtime = { lastError: { message } };
+    const save = createBrowserSave({
+      downloads: api({ download: (_o, callback) => callback(undefined) }),
+      runtime,
+      useContainers: false,
+    });
+    expect(await save.start({ url: 'https://x', filename: 'b' })).toEqual({ ok: false, reason: 'refused', why });
+  });
+
+  it('keeps a reason when the browser throws', async () => {
+    const save = createBrowserSave({
+      downloads: api({ download: () => { throw new TypeError('Error in invocation of downloads.download'); } }),
+      runtime: {},
+      useContainers: false,
+    });
+    expect(await save.start({ url: 'https://x', filename: 'b' })).toEqual({ ok: false, reason: 'refused', why: 'OTHER' });
+  });
+
   it('times out a start that never answers and discards it if it starts later', async () => {
     vi.useFakeTimers();
     let late: ((id?: number) => void) | undefined;

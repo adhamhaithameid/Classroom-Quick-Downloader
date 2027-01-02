@@ -5,7 +5,8 @@ import type { ReadPost } from '../src/v2/render/page/class-reader';
 import * as run from '../src/v2/render/page/class-run';
 import { chosenPosts, closePicker, holdToChoose, itemsOf, kindOfFile, withChevron } from '../src/v2/render/page/file-picker';
 import { createDownloadButton, setDownloadButtonState } from '../src/ui/download-button/button';
-import { PAGE_WORDS, pageWords, pickPageWords, ENGLISH } from '../src/ui/words';
+import { PAGE_WORDS, pageWords, pickPageWords } from '../src/ui/page-words';
+import { ENGLISH } from '../src/ui/words';
 
 const file = (name: string, id = name): ReadPost['files'][number] => ({ id, name, url: `https://drive.google.com/file/d/${id}/view` });
 const post = (id: string, topic: string | undefined, ...names: string[]): ReadPost => ({ id, title: `Post ${id}`, state: null, files: names.map((name) => file(name)), topic });
@@ -39,7 +40,8 @@ describe('the panel', () => {
   let button: HTMLButtonElement;
   let split: HTMLElement;
   let found: (posts: ReadPost[]) => void;
-  let finish: (posts: ReadPost[]) => void;
+  let finish: (posts: ReadPost[], isWhole?: boolean) => void;
+  let asked: run.Target;
   let fail: (error: Error) => void;
   let signal: AbortSignal;
   const more = (): Element => split.children[1]!;
@@ -53,10 +55,11 @@ describe('the panel', () => {
       return Promise.resolve(stored);
     }) as never);
     vi.mocked(chrome.runtime.sendMessage).mockImplementation(((_m: unknown, done?: (v: unknown) => void) => done?.(undefined)) as never);
-    vi.spyOn(run, 'readTarget').mockImplementation((_t, s, onFound) => {
+    vi.spyOn(run, 'readTarget').mockImplementation((t, s, onFound) => {
+      asked = t;
       signal = s;
       found = onFound;
-      return new Promise((resolve, reject) => ([finish, fail] = [resolve, reject]));
+      return new Promise((resolve, reject) => ([finish, fail] = [(posts, isWhole = true) => resolve({ posts, isWhole }), reject]));
     });
     vi.spyOn(run, 'addRun').mockImplementation(() => undefined);
     const listen = EventTarget.prototype.addEventListener;
@@ -161,6 +164,32 @@ describe('the panel', () => {
     await vi.advanceTimersByTimeAsync(0);
     expect(text('count')).toEqual(['0 of 0 files']);
     expect(part<HTMLButtonElement>('go')[0]!.disabled).toBe(true);
+    // An error is never "complete".
+    expect(text('why')).toEqual(['Some posts did not load.']);
+  });
+
+  it('shows a bar and grey rows while it reads, and tells a screen reader the start and the end', async () => {
+    await press(more());
+    expect([part('bars')[0]!.hidden, part('ghost').length, text('said'), part('note')[0]!.hidden]).toEqual([false, 3, ['Scanning…'], true]);
+    expect(part('count')[0]!.getAttribute('role')).toBeNull();
+    found([POSTS[0]!]);
+    expect([part('ghost').length, text('said')]).toEqual([0, ['Scanning…']]);
+    finish(POSTS);
+    await vi.advanceTimersByTimeAsync(0);
+    expect([part('bars')[0]!.hidden, text('said')]).toEqual([true, ['4 files']]);
+  });
+
+  it('says when the list is not complete, lets the found part go, and scans again', async () => {
+    await press(more());
+    finish(POSTS, false);
+    await vi.advanceTimersByTimeAsync(0);
+    expect([text('why'), text('again'), part<HTMLButtonElement>('go')[0]!.disabled]).toEqual([['Some posts did not load.'], ['Scan again'], false]);
+    await press(part('again')[0]!);
+    expect(asked.again).toBe(true);
+    expect(part<HTMLButtonElement>('go')[0]!.disabled).toBe(true);
+    finish(POSTS);
+    await vi.advanceTimersByTimeAsync(0);
+    expect([text('why'), part('note')[0]!.hidden]).toEqual([[''], false]);
   });
 
   it('a script on the page can not open it', async () => {

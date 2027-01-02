@@ -11,81 +11,252 @@
       "changes": [
         "Summary: Choose the files you want, and change how everything works, all in the popup.",
         "Added: Choose files: hold \"Download all\", or press the arrow beside it, and take only what you need.",
-        "Added: \"Download all\" on \"View your work\" saves everything you turned in. It can add a table with your grades.",
-        "Added: All settings are in the popup now, in five tabs.",
+        "Added: \"Download all\" on \"View your work\" saves everything you turned in, with a table of your grades if you want one.",
+        "Added: Save Google Docs, Sheets and Slides as PDF.",
         "Added: Pick where files go: a folder for each class or day, or your own name pattern.",
-        "Added: Save Google Docs, Sheets and Slides as PDF, if you like that more than Word, Excel and PowerPoint.",
         "Added: Pick the language, the number of files at the same time, and the buttons that you want to see.",
         "Added: Save your settings as a file, and load them on another computer.",
+        "Changed: All settings are in the popup, in five tabs. The separate options page is gone.",
         "Changed: A zip has a folder for each topic, with the posts inside it.",
-        "Changed: The download history can be switched off."
+        "Changed: The download history can be switched off.",
+        "Changed: \"Download All button\" off now also hides the button on each post.",
+        "Fixed: A class name with a character that Windows refuses, such as \"?\", no longer stops a download."
       ],
       "added": [
         "Choose files: hold \"Download all\", or press the arrow beside it, and take only what you need.",
-        "\"Download all\" on \"View your work\" saves everything you turned in. It can add a table with your grades.",
-        "All settings are in the popup now, in five tabs.",
+        "\"Download all\" on \"View your work\" saves everything you turned in, with a table of your grades if you want one.",
+        "Save Google Docs, Sheets and Slides as PDF.",
         "Pick where files go: a folder for each class or day, or your own name pattern.",
-        "Save Google Docs, Sheets and Slides as PDF, if you like that more than Word, Excel and PowerPoint.",
         "Pick the language, the number of files at the same time, and the buttons that you want to see.",
         "Save your settings as a file, and load them on another computer."
       ],
       "changed": [
+        "All settings are in the popup, in five tabs. The separate options page is gone.",
         "A zip has a folder for each topic, with the posts inside it.",
-        "The download history can be switched off."
+        "The download history can be switched off.",
+        "\"Download All button\" off now also hides the button on each post."
       ],
-      "fixed": [],
+      "fixed": [
+        "A class name with a character that Windows refuses, such as \"?\", no longer stops a download."
+      ],
       "isImportant": false
     },
     {
       "id": "manual-1.9.35-2",
       "version": "1.9.35",
       "date": "2027-01-01T00:00:00.000Z",
-      "summary": "Save a whole class or one topic with a single click, in a new look, on your phone too.",
+      "summary": "The popup speaks 133 languages. This release also holds versions 1.9.28 to 1.9.34, listed below.",
       "changes": [
-        "Summary: Save a whole class or one topic with a single click, in a new look, on your phone too.",
-        "Added: \"Download all\" under Upcoming saves the whole class as one zip, with a folder for each post.",
-        "Added: \"Download all\" beside the topic filter of Classwork saves what the filter shows: all topics, or the one you picked.",
-        "Added: \"Download topic\" on each Classwork topic saves only that topic.",
-        "Added: A panel shows what is scanned, downloaded and zipped, file by file. It stays when you open another page, and you can cancel.",
-        "Added: A dark theme for Google Classroom: light, dark, or the same as your device.",
-        "Added: Due dates show how soon work is due, with a countdown for the last two days.",
-        "Added: Turned in, Missing and Graded show beside the title of your classwork.",
-        "Added: 20 levels with names, on a chalkboard in the popup. An eraser and chalk write each new one.",
-        "Added: Firefox for Android.",
-        "Added: Rest the mouse on a profile photo, or hold your finger on it, to see it large.",
-        "Changed: A new popup, in your language: theme and settings at the top, your level, and one history that says why a file is missing.",
-        "Changed: Files that your teacher locked have a padlock and a link, so you can ask for them.",
-        "Changed: Classes are read about twice as fast, and more files download at the same time.",
-        "Changed: On a phone, buttons and flags are made for your thumb.",
-        "Fixed: On a weak connection, a file continues where it stopped, and failed files get another try.",
-        "Fixed: Closed classwork rows show their download button too."
+        "Summary: The popup speaks 133 languages. This release also holds versions 1.9.28 to 1.9.34, listed below.",
+        "Added: The popup and the level names are in 133 languages, in the language of your Classroom.",
+        "Added: \"Download all\" beside the topic filter saves all of Classwork, or only the topic that you picked.",
+        "Added: An \"All settings\" button in the popup opens the options page.",
+        "Added: On a touch screen, hold your finger on a profile photo to see it large.",
+        "Changed: Words such as \"Yesterday\" and \"3 days\" follow the rules of your language.",
+        "Changed: Languages that read from right to left turn the whole popup.",
+        "Fixed: On a phone, the end of a due date no longer shows between the tags of a classwork row."
       ],
       "added": [
-        "\"Download all\" under Upcoming saves the whole class as one zip, with a folder for each post.",
-        "\"Download all\" beside the topic filter of Classwork saves what the filter shows: all topics, or the one you picked.",
-        "\"Download topic\" on each Classwork topic saves only that topic.",
-        "A panel shows what is scanned, downloaded and zipped, file by file. It stays when you open another page, and you can cancel.",
-        "A dark theme for Google Classroom: light, dark, or the same as your device.",
-        "Due dates show how soon work is due, with a countdown for the last two days.",
-        "Turned in, Missing and Graded show beside the title of your classwork.",
-        "20 levels with names, on a chalkboard in the popup. An eraser and chalk write each new one.",
-        "Firefox for Android.",
-        "Rest the mouse on a profile photo, or hold your finger on it, to see it large."
+        "The popup and the level names are in 133 languages, in the language of your Classroom.",
+        "\"Download all\" beside the topic filter saves all of Classwork, or only the topic that you picked.",
+        "An \"All settings\" button in the popup opens the options page.",
+        "On a touch screen, hold your finger on a profile photo to see it large."
       ],
       "changed": [
-        "A new popup, in your language: theme and settings at the top, your level, and one history that says why a file is missing.",
-        "Files that your teacher locked have a padlock and a link, so you can ask for them.",
-        "Classes are read about twice as fast, and more files download at the same time.",
-        "On a phone, buttons and flags are made for your thumb."
+        "Words such as \"Yesterday\" and \"3 days\" follow the rules of your language.",
+        "Languages that read from right to left turn the whole popup."
       ],
       "fixed": [
-        "On a weak connection, a file continues where it stopped, and failed files get another try.",
-        "Closed classwork rows show their download button too."
+        "On a phone, the end of a due date no longer shows between the tags of a classwork row."
       ],
       "isImportant": false
     },
     {
-      "id": "manual-1.9.27-3",
+      "id": "manual-1.9.34-3",
+      "version": "1.9.34",
+      "date": "2026-12-31T00:00:00.000Z",
+      "summary": "Part of 1.9.35. Not a separate store release. A new popup with your level on a chalkboard.",
+      "changes": [
+        "Summary: Part of 1.9.35. Not a separate store release. A new popup with your level on a chalkboard.",
+        "Added: Your level shows on a chalkboard. At a new level, an eraser and chalk write the new one.",
+        "Added: Two new first levels, at 10 and 25 files. Nobody loses a level.",
+        "Added: The history says why a file is missing, with a button to try again.",
+        "Changed: Theme and settings sit at the top of the popup, and one history shows all your files.",
+        "Fixed: The popup no longer shows two totals that can differ.",
+        "Fixed: The dates in this list are the real release dates now."
+      ],
+      "added": [
+        "Your level shows on a chalkboard. At a new level, an eraser and chalk write the new one.",
+        "Two new first levels, at 10 and 25 files. Nobody loses a level.",
+        "The history says why a file is missing, with a button to try again."
+      ],
+      "changed": [
+        "Theme and settings sit at the top of the popup, and one history shows all your files."
+      ],
+      "fixed": [
+        "The popup no longer shows two totals that can differ.",
+        "The dates in this list are the real release dates now."
+      ],
+      "isImportant": false
+    },
+    {
+      "id": "manual-1.9.33-4",
+      "version": "1.9.33",
+      "date": "2026-12-31T00:00:00.000Z",
+      "summary": "Part of 1.9.35. Not a separate store release. No lost files on a weak connection.",
+      "changes": [
+        "Summary: Part of 1.9.35. Not a separate store release. No lost files on a weak connection.",
+        "Added: Nothing in this version.",
+        "Changed: Nothing in this version.",
+        "Fixed: A file in a zip continues where the connection stopped. A file that is not complete is not saved.",
+        "Fixed: When the connection breaks while a class is read, the page is tried again, up to four times.",
+        "Fixed: After a broken connection, the file is tried with your other Google accounts too."
+      ],
+      "added": [
+        "Nothing in this version."
+      ],
+      "changed": [
+        "Nothing in this version."
+      ],
+      "fixed": [
+        "A file in a zip continues where the connection stopped. A file that is not complete is not saved.",
+        "When the connection breaks while a class is read, the page is tried again, up to four times.",
+        "After a broken connection, the file is tried with your other Google accounts too."
+      ],
+      "isImportant": false
+    },
+    {
+      "id": "manual-1.9.32-5",
+      "version": "1.9.32",
+      "date": "2026-12-31T00:00:00.000Z",
+      "summary": "Part of 1.9.35. Not a separate store release. Flags and buttons that fit a phone.",
+      "changes": [
+        "Summary: Part of 1.9.35. Not a separate store release. Flags and buttons that fit a phone.",
+        "Added: Nothing in this version.",
+        "Changed: On a phone, a flag is a label on the top edge of the post, so the screen does not cut it off.",
+        "Changed: On a phone, a download button is a large icon with the number of files.",
+        "Fixed: Nothing in this version."
+      ],
+      "added": [
+        "Nothing in this version."
+      ],
+      "changed": [
+        "On a phone, a flag is a label on the top edge of the post, so the screen does not cut it off.",
+        "On a phone, a download button is a large icon with the number of files."
+      ],
+      "fixed": [
+        "Nothing in this version."
+      ],
+      "isImportant": false
+    },
+    {
+      "id": "manual-1.9.31-6",
+      "version": "1.9.31",
+      "date": "2026-12-31T00:00:00.000Z",
+      "summary": "Part of 1.9.35. Not a separate store release. Download one topic.",
+      "changes": [
+        "Summary: Part of 1.9.35. Not a separate store release. Download one topic.",
+        "Added: \"Download topic\" on each topic of Classwork saves one zip, with a folder for each post.",
+        "Changed: A flag in a Classwork row is a small tag beside the title or the date.",
+        "Fixed: Nothing in this version."
+      ],
+      "added": [
+        "\"Download topic\" on each topic of Classwork saves one zip, with a folder for each post."
+      ],
+      "changed": [
+        "A flag in a Classwork row is a small tag beside the title or the date."
+      ],
+      "fixed": [
+        "Nothing in this version."
+      ],
+      "isImportant": false
+    },
+    {
+      "id": "manual-1.9.30-7",
+      "version": "1.9.30",
+      "date": "2026-12-31T00:00:00.000Z",
+      "summary": "Part of 1.9.35. Not a separate store release. See what \"Download all\" is doing.",
+      "changes": [
+        "Summary: Part of 1.9.35. Not a separate store release. See what \"Download all\" is doing.",
+        "Added: A panel shows each file while it is found, downloaded and zipped. You can cancel there.",
+        "Added: A second \"Download all\" waits in line and starts when the first one ends.",
+        "Added: The words for each step are in 147 languages.",
+        "Changed: Nothing in this version.",
+        "Fixed: Nothing in this version."
+      ],
+      "added": [
+        "A panel shows each file while it is found, downloaded and zipped. You can cancel there.",
+        "A second \"Download all\" waits in line and starts when the first one ends.",
+        "The words for each step are in 147 languages."
+      ],
+      "changed": [
+        "Nothing in this version."
+      ],
+      "fixed": [
+        "Nothing in this version."
+      ],
+      "isImportant": false
+    },
+    {
+      "id": "manual-1.9.29-8",
+      "version": "1.9.29",
+      "date": "2026-12-31T00:00:00.000Z",
+      "summary": "Part of 1.9.35. Not a separate store release. Faster downloads, and failed files get another try.",
+      "changes": [
+        "Summary: Part of 1.9.35. Not a separate store release. Faster downloads, and failed files get another try.",
+        "Added: Nothing in this version.",
+        "Changed: Files of a post start much faster, one after the other.",
+        "Fixed: A file that fails because of the connection, or a busy Google, is tried again at the end.",
+        "Fixed: A file that never answered no longer holds a zip for up to 7 minutes.",
+        "Fixed: A file that your teacher locked now says that it is locked, not \"sign in\"."
+      ],
+      "added": [
+        "Nothing in this version."
+      ],
+      "changed": [
+        "Files of a post start much faster, one after the other."
+      ],
+      "fixed": [
+        "A file that fails because of the connection, or a busy Google, is tried again at the end.",
+        "A file that never answered no longer holds a zip for up to 7 minutes.",
+        "A file that your teacher locked now says that it is locked, not \"sign in\"."
+      ],
+      "isImportant": false
+    },
+    {
+      "id": "manual-1.9.28-9",
+      "version": "1.9.28",
+      "date": "2026-12-31T00:00:00.000Z",
+      "summary": "Part of 1.9.35. Not a separate store release. Download a whole class, a dark theme, due dates and status tags.",
+      "changes": [
+        "Summary: Part of 1.9.35. Not a separate store release. Download a whole class, a dark theme, due dates and status tags.",
+        "Added: \"Download all\" under Upcoming saves the whole class as one zip, with a folder for each post.",
+        "Added: Firefox for Android.",
+        "Added: A dark theme for Google Classroom: light, dark, or the same as your device.",
+        "Added: Due dates show how soon work is due, and tags show Turned in, Missing and Graded.",
+        "Added: Closed classwork rows have a download button, and a resting mouse shows a profile photo large.",
+        "Changed: Classes are read about twice as fast.",
+        "Fixed: A \"Download post\" run that met a file of another run now ends.",
+        "Fixed: On a phone, a closed row with a long title shows its download button."
+      ],
+      "added": [
+        "\"Download all\" under Upcoming saves the whole class as one zip, with a folder for each post.",
+        "Firefox for Android.",
+        "A dark theme for Google Classroom: light, dark, or the same as your device.",
+        "Due dates show how soon work is due, and tags show Turned in, Missing and Graded.",
+        "Closed classwork rows have a download button, and a resting mouse shows a profile photo large."
+      ],
+      "changed": [
+        "Classes are read about twice as fast."
+      ],
+      "fixed": [
+        "A \"Download post\" run that met a file of another run now ends.",
+        "On a phone, a closed row with a long title shows its download button."
+      ],
+      "isImportant": false
+    },
+    {
+      "id": "manual-1.9.27-10",
       "version": "1.9.27",
       "date": "2026-12-26T00:00:00.000Z",
       "summary": "The classic flags are back, and the toolbar icon shows how your downloads end.",
@@ -93,898 +264,1659 @@
         "Summary: The classic flags are back, and the toolbar icon shows how your downloads end.",
         "Added: Save every file in one folder: Options, \"Download folder\".",
         "Added: The download history in the popup opens and closes, and remembers your choice.",
-        "Changed: Flags are round badges on the edge of a post again, with a colored frame. Point at one to see the number, or click it to open the post.",
+        "Changed: Flags are round badges on the edge of a post again, with a colored frame.",
         "Changed: When a download fails, the toolbar icon turns red and stays red for a few seconds.",
         "Fixed: Changing one setting no longer makes the other settings look reset.",
-        "Fixed: The edited flag also shows on a post's own page."
+        "Fixed: The edited flag also shows on the own page of a post."
       ],
       "added": [
         "Save every file in one folder: Options, \"Download folder\".",
         "The download history in the popup opens and closes, and remembers your choice."
       ],
       "changed": [
-        "Flags are round badges on the edge of a post again, with a colored frame. Point at one to see the number, or click it to open the post.",
+        "Flags are round badges on the edge of a post again, with a colored frame.",
         "When a download fails, the toolbar icon turns red and stays red for a few seconds."
       ],
       "fixed": [
         "Changing one setting no longer makes the other settings look reset.",
-        "The edited flag also shows on a post's own page."
+        "The edited flag also shows on the own page of a post."
       ],
       "isImportant": false
     },
     {
-      "id": "manual-1.9.26-4",
+      "id": "manual-1.9.26-11",
       "version": "1.9.26",
       "date": "2026-12-26T00:00:00.000Z",
-      "summary": "Badges are right in every language.",
+      "summary": "Part of 1.9.24. Not a separate store release. Badges are right in every language.",
       "changes": [
-        "Summary: Badges are right in every language.",
-        "Fixed: Comment badges count correctly in every language, and wrong badges are gone.",
-        "Fixed: Buttons and badges use the right light or dark colors, and speak Norwegian and Filipino on Firefox."
+        "Summary: Part of 1.9.24. Not a separate store release. Badges are right in every language.",
+        "Added: Nothing in this version.",
+        "Changed: Nothing in this version.",
+        "Fixed: Comment badges count correctly in the 55 languages that we test, and wrong badges are gone.",
+        "Fixed: File names and typed comments no longer set a false badge.",
+        "Fixed: Firefox shows the extension in Norwegian and Filipino."
       ],
-      "added": [],
-      "changed": [],
+      "added": [
+        "Nothing in this version."
+      ],
+      "changed": [
+        "Nothing in this version."
+      ],
       "fixed": [
-        "Comment badges count correctly in every language, and wrong badges are gone.",
-        "Buttons and badges use the right light or dark colors, and speak Norwegian and Filipino on Firefox."
+        "Comment badges count correctly in the 55 languages that we test, and wrong badges are gone.",
+        "File names and typed comments no longer set a false badge.",
+        "Firefox shows the extension in Norwegian and Filipino."
       ],
       "isImportant": false
     },
     {
-      "id": "manual-1.9.25-5",
+      "id": "manual-1.9.25-12",
       "version": "1.9.25",
       "date": "2026-12-26T00:00:00.000Z",
-      "summary": "Downloads are more reliable on real classes.",
+      "summary": "Part of 1.9.24. Not a separate store release. Downloads are more reliable on real classes.",
       "changes": [
-        "Summary: Downloads are more reliable on real classes.",
+        "Summary: Part of 1.9.24. Not a separate store release. Downloads are more reliable on real classes.",
+        "Added: Nothing in this version.",
         "Changed: One \"Download post\" button, in the header of the post.",
         "Fixed: Buttons appear at once, and stay after Google redraws a file card.",
         "Fixed: Download buttons work on student work again.",
-        "Fixed: One click starts one download, and files with unusual characters in their name can be saved."
+        "Fixed: One click starts one download, and a file that Drive refuses is not asked again and again.",
+        "Fixed: Buttons are no longer drawn twice when the old engine was chosen before."
       ],
-      "added": [],
+      "added": [
+        "Nothing in this version."
+      ],
       "changed": [
         "One \"Download post\" button, in the header of the post."
       ],
       "fixed": [
         "Buttons appear at once, and stay after Google redraws a file card.",
         "Download buttons work on student work again.",
-        "One click starts one download, and files with unusual characters in their name can be saved."
+        "One click starts one download, and a file that Drive refuses is not asked again and again.",
+        "Buttons are no longer drawn twice when the old engine was chosen before."
       ],
       "isImportant": false
     },
     {
-      "id": "manual-1.9.24-6",
+      "id": "manual-1.9.24-13",
       "version": "1.9.24",
       "date": "2026-12-26T00:00:00.000Z",
-      "summary": "One fast engine for every browser, and the extension tells us when something breaks.",
+      "summary": "One fast way of working for every browser, and the extension tells us when something breaks.",
       "changes": [
-        "Summary: One fast engine for every browser, and the extension tells us when something breaks.",
-        "Added: Error reports: the place in our code that failed, never a file name, class name or page address. \"Share anonymous usage stats\" turns them off.",
-        "Changed: The engine choice in the popup is gone, and Classroom pages load over a third less extension code."
+        "Summary: One fast way of working for every browser, and the extension tells us when something breaks.",
+        "Added: Error reports: the place in our code that failed, never a file name or class name. You can turn them off.",
+        "Changed: The engine choice in the popup is gone, and Classroom pages load over a third less extension code.",
+        "Changed: \"Download all classroom\" is paused, and the extension no longer asks who you are.",
+        "Fixed: Nothing in this version."
       ],
       "added": [
-        "Error reports: the place in our code that failed, never a file name, class name or page address. \"Share anonymous usage stats\" turns them off."
+        "Error reports: the place in our code that failed, never a file name or class name. You can turn them off."
       ],
       "changed": [
-        "The engine choice in the popup is gone, and Classroom pages load over a third less extension code."
+        "The engine choice in the popup is gone, and Classroom pages load over a third less extension code.",
+        "\"Download all classroom\" is paused, and the extension no longer asks who you are."
       ],
-      "fixed": [],
+      "fixed": [
+        "Nothing in this version."
+      ],
       "isImportant": false
     },
     {
-      "id": "manual-1.9.23-7",
+      "id": "manual-1.9.23-14",
       "version": "1.9.23",
       "date": "2026-12-21T00:00:00.000Z",
-      "summary": "Faster flag detection on busy class pages. Your install now shares its total download count (with a random install ID), so the website shows the real number of downloads.",
+      "summary": "Faster flags on busy class pages, and a real count of downloads.",
       "changes": [
-        "Summary: Faster flag detection on busy class pages. Your install now shares its total download count (with a random install ID), so the website shows the real number of downloads."
+        "Summary: Faster flags on busy class pages, and a real count of downloads.",
+        "Added: Your install shares its total download count, with a random ID, so the website shows a real number.",
+        "Changed: Nothing in this version.",
+        "Fixed: Flags are found faster on busy class pages."
       ],
-      "added": [],
-      "changed": [],
-      "fixed": [],
+      "added": [
+        "Your install shares its total download count, with a random ID, so the website shows a real number."
+      ],
+      "changed": [
+        "Nothing in this version."
+      ],
+      "fixed": [
+        "Flags are found faster on busy class pages."
+      ],
       "isImportant": false
     },
     {
-      "id": "manual-1.9.22-8",
+      "id": "manual-1.9.22.2-15",
+      "version": "1.9.22.2",
+      "date": "2026-12-17T00:00:00.000Z",
+      "summary": "Part of 1.9.22. Not a separate store release. A first look at a new way to download.",
+      "changes": [
+        "Summary: Part of 1.9.22. Not a separate store release. A first look at a new way to download.",
+        "Added: A switch in the settings to try a new download system on Chrome, Edge, Firefox and Zen.",
+        "Changed: Nothing in this version.",
+        "Fixed: Nothing in this version."
+      ],
+      "added": [
+        "A switch in the settings to try a new download system on Chrome, Edge, Firefox and Zen."
+      ],
+      "changed": [
+        "Nothing in this version."
+      ],
+      "fixed": [
+        "Nothing in this version."
+      ],
+      "isImportant": false
+    },
+    {
+      "id": "manual-1.9.22.1-16",
+      "version": "1.9.22.1",
+      "date": "2026-12-17T00:00:00.000Z",
+      "summary": "Part of 1.9.22. Not a separate store release. The popup works right in Chrome.",
+      "changes": [
+        "Summary: Part of 1.9.22. Not a separate store release. The popup works right in Chrome.",
+        "Added: Nothing in this version.",
+        "Changed: Nothing in this version.",
+        "Fixed: Chrome shows your download history and your level again, not an empty list.",
+        "Fixed: Only real downloads are counted.",
+        "Fixed: All popup text is readable in the dark theme.",
+        "Fixed: A download no longer gets lost when the browser restarts the extension."
+      ],
+      "added": [
+        "Nothing in this version."
+      ],
+      "changed": [
+        "Nothing in this version."
+      ],
+      "fixed": [
+        "Chrome shows your download history and your level again, not an empty list.",
+        "Only real downloads are counted.",
+        "All popup text is readable in the dark theme.",
+        "A download no longer gets lost when the browser restarts the extension."
+      ],
+      "isImportant": false
+    },
+    {
+      "id": "manual-1.9.22-17",
       "version": "1.9.22",
       "date": "2026-12-21T00:00:00.000Z",
-      "summary": "The update check uses far less network: after a failed check it waits an hour instead of retrying on every wake.",
+      "summary": "Much less network use for the update check.",
       "changes": [
-        "Summary: The update check uses far less network: after a failed check it waits an hour instead of retrying on every wake."
+        "Summary: Much less network use for the update check.",
+        "Added: Nothing in this version.",
+        "Changed: Nothing in this version.",
+        "Fixed: After a failed update check, the extension waits an hour before it tries again."
       ],
-      "added": [],
-      "changed": [],
-      "fixed": [],
+      "added": [
+        "Nothing in this version."
+      ],
+      "changed": [
+        "Nothing in this version."
+      ],
+      "fixed": [
+        "After a failed update check, the extension waits an hour before it tries again."
+      ],
       "isImportant": false
     },
     {
-      "id": "manual-1.9.21-9",
+      "id": "manual-1.9.21-18",
       "version": "1.9.21",
       "date": "2026-12-14T00:00:00.000Z",
-      "summary": "Works everywhere in Classroom now — every page, in your language, including right-to-left layouts.",
+      "summary": "Works everywhere in Classroom: every page, in your language, right to left too.",
       "changes": [
-        "Summary: Works everywhere in Classroom now — every page, in your language, including right-to-left layouts."
+        "Summary: Works everywhere in Classroom: every page, in your language, right to left too.",
+        "Added: Buttons work on every Classroom page, not only the stream, and speak the language of the page.",
+        "Changed: Nothing in this version.",
+        "Fixed: Buttons come back when you move between classes or posts."
       ],
-      "added": [],
-      "changed": [],
-      "fixed": [],
+      "added": [
+        "Buttons work on every Classroom page, not only the stream, and speak the language of the page."
+      ],
+      "changed": [
+        "Nothing in this version."
+      ],
+      "fixed": [
+        "Buttons come back when you move between classes or posts."
+      ],
       "isImportant": false
     },
     {
-      "id": "manual-1.9.20-10",
+      "id": "manual-1.9.20-19",
       "version": "1.9.20",
       "date": "2026-12-14T00:00:00.000Z",
-      "summary": "Downloads are far more reliable: automatic retries and resume, Office-file exports for Docs, Sheets and Slides, clean file names on every system, and a retry button when a group download fails.",
+      "summary": "Downloads are far more reliable.",
       "changes": [
-        "Summary: Downloads are far more reliable: automatic retries and resume, Office-file exports for Docs, Sheets and Slides, clean file names on every system, and a retry button when a group download fails."
+        "Summary: Downloads are far more reliable.",
+        "Added: When a group download fails, the button stays with a retry action.",
+        "Changed: Google Docs, Sheets and Slides download as Word, Excel and PowerPoint files.",
+        "Fixed: A download that stops because of the network is tried again and continues.",
+        "Fixed: File names work on Windows, Mac and Linux.",
+        "Fixed: The same file in two posts finishes both buttons."
       ],
-      "added": [],
-      "changed": [],
-      "fixed": [],
+      "added": [
+        "When a group download fails, the button stays with a retry action."
+      ],
+      "changed": [
+        "Google Docs, Sheets and Slides download as Word, Excel and PowerPoint files."
+      ],
+      "fixed": [
+        "A download that stops because of the network is tried again and continues.",
+        "File names work on Windows, Mac and Linux.",
+        "The same file in two posts finishes both buttons."
+      ],
       "isImportant": false
     },
     {
-      "id": "manual-1.9.19-11",
+      "id": "manual-1.9.19-20",
       "version": "1.9.19",
       "date": "2026-12-14T00:00:00.000Z",
-      "summary": "Fixes for several broken behaviors (batch 1).",
+      "summary": "Fixes for several broken things that users reported.",
       "changes": [
-        "Summary: Fixes for several broken behaviors (batch 1)."
+        "Summary: Fixes for several broken things that users reported.",
+        "Added: Nothing in this version.",
+        "Changed: Nothing in this version.",
+        "Fixed: The off switch and the flag switches stay off after you reload the page.",
+        "Fixed: A large file is no longer stopped while it still downloads."
       ],
-      "added": [],
-      "changed": [],
-      "fixed": [],
+      "added": [
+        "Nothing in this version."
+      ],
+      "changed": [
+        "Nothing in this version."
+      ],
+      "fixed": [
+        "The off switch and the flag switches stay off after you reload the page.",
+        "A large file is no longer stopped while it still downloads."
+      ],
       "isImportant": false
     },
     {
-      "id": "manual-1.9.18-12",
+      "id": "manual-1.9.18-21",
       "version": "1.9.18",
       "date": "2026-12-14T00:00:00.000Z",
-      "summary": "A much smaller download and a lighter background — better battery life.",
+      "summary": "A much smaller extension that uses less battery.",
       "changes": [
-        "Summary: A much smaller download and a lighter background — better battery life."
+        "Summary: A much smaller extension that uses less battery.",
+        "Added: Nothing in this version.",
+        "Changed: The extension is much smaller to install.",
+        "Changed: It no longer checks its download list in the background.",
+        "Fixed: Nothing in this version."
       ],
-      "added": [],
-      "changed": [],
-      "fixed": [],
+      "added": [
+        "Nothing in this version."
+      ],
+      "changed": [
+        "The extension is much smaller to install.",
+        "It no longer checks its download list in the background."
+      ],
+      "fixed": [
+        "Nothing in this version."
+      ],
       "isImportant": false
     },
     {
-      "id": "manual-1.9.17-13",
+      "id": "manual-1.9.17-22",
       "version": "1.9.17",
       "date": "2026-12-14T00:00:00.000Z",
       "summary": "Comment badges no longer show wrong numbers.",
       "changes": [
-        "Summary: Comment badges no longer show wrong numbers."
+        "Summary: Comment badges no longer show wrong numbers.",
+        "Added: Nothing in this version.",
+        "Changed: Nothing in this version.",
+        "Fixed: Comment badges ignore numbers from other text on the page."
       ],
-      "added": [],
-      "changed": [],
-      "fixed": [],
+      "added": [
+        "Nothing in this version."
+      ],
+      "changed": [
+        "Nothing in this version."
+      ],
+      "fixed": [
+        "Comment badges ignore numbers from other text on the page."
+      ],
       "isImportant": false
     },
     {
-      "id": "manual-1.9.16-14",
+      "id": "manual-1.9.16-23",
       "version": "1.9.16",
       "date": "2026-12-14T00:00:00.000Z",
-      "summary": "Internal cleanup; no behavior change.",
+      "summary": "Work behind the scenes.",
       "changes": [
-        "Summary: Internal cleanup; no behavior change."
+        "Summary: Work behind the scenes.",
+        "Added: Nothing in this version.",
+        "Changed: Old unused code is gone. The extension works as before.",
+        "Fixed: Nothing in this version."
       ],
-      "added": [],
-      "changed": [],
-      "fixed": [],
+      "added": [
+        "Nothing in this version."
+      ],
+      "changed": [
+        "Old unused code is gone. The extension works as before."
+      ],
+      "fixed": [
+        "Nothing in this version."
+      ],
       "isImportant": false
     },
     {
-      "id": "manual-1.9.15-15",
+      "id": "manual-1.9.15-24",
       "version": "1.9.15",
       "date": "2026-12-14T00:00:00.000Z",
-      "summary": "Safer file names for downloaded files.",
+      "summary": "Safer names for saved files.",
       "changes": [
-        "Summary: Safer file names for downloaded files."
+        "Summary: Safer names for saved files.",
+        "Added: Nothing in this version.",
+        "Changed: Nothing in this version.",
+        "Fixed: Hidden characters that can disguise a file name are removed.",
+        "Fixed: A saved file always keeps a safe file type."
       ],
-      "added": [],
-      "changed": [],
-      "fixed": [],
+      "added": [
+        "Nothing in this version."
+      ],
+      "changed": [
+        "Nothing in this version."
+      ],
+      "fixed": [
+        "Hidden characters that can disguise a file name are removed.",
+        "A saved file always keeps a safe file type."
+      ],
       "isImportant": false
     },
     {
-      "id": "manual-1.9.14-16",
+      "id": "manual-1.9.14-25",
       "version": "1.9.14",
       "date": "2026-12-14T00:00:00.000Z",
-      "summary": "Security hardening around internal messaging.",
+      "summary": "A security fix.",
       "changes": [
-        "Summary: Security hardening around internal messaging."
+        "Summary: A security fix.",
+        "Added: Nothing in this version.",
+        "Changed: Nothing in this version.",
+        "Fixed: The extension takes messages about your history only from its own pages."
       ],
-      "added": [],
-      "changed": [],
-      "fixed": [],
+      "added": [
+        "Nothing in this version."
+      ],
+      "changed": [
+        "Nothing in this version."
+      ],
+      "fixed": [
+        "The extension takes messages about your history only from its own pages."
+      ],
       "isImportant": false
     },
     {
-      "id": "manual-1.9.13-17",
+      "id": "manual-1.9.13-26",
       "version": "1.9.13",
       "date": "2026-12-14T00:00:00.000Z",
-      "summary": "Security hardening around file download links.",
+      "summary": "A security fix.",
       "changes": [
-        "Summary: Security hardening around file download links."
+        "Summary: A security fix.",
+        "Added: Nothing in this version.",
+        "Changed: Nothing in this version.",
+        "Fixed: File download links can only go to Google Drive and Google Docs."
       ],
-      "added": [],
-      "changed": [],
-      "fixed": [],
+      "added": [
+        "Nothing in this version."
+      ],
+      "changed": [
+        "Nothing in this version."
+      ],
+      "fixed": [
+        "File download links can only go to Google Drive and Google Docs."
+      ],
       "isImportant": false
     },
     {
-      "id": "manual-1.9.12-18",
+      "id": "manual-1.9.12-27",
       "version": "1.9.12",
       "date": "2026-12-14T00:00:00.000Z",
-      "summary": "A refreshed look for the popup, options page, and the buttons inside Classroom.",
+      "summary": "A new look.",
       "changes": [
-        "Summary: A refreshed look for the popup, options page, and the buttons inside Classroom."
+        "Summary: A new look.",
+        "Added: Nothing in this version.",
+        "Changed: New design for the popup, the options page and the buttons in Classroom.",
+        "Fixed: Nothing in this version."
       ],
-      "added": [],
-      "changed": [],
-      "fixed": [],
+      "added": [
+        "Nothing in this version."
+      ],
+      "changed": [
+        "New design for the popup, the options page and the buttons in Classroom."
+      ],
+      "fixed": [
+        "Nothing in this version."
+      ],
       "isImportant": false
     },
     {
-      "id": "manual-1.9.11-19",
+      "id": "manual-1.9.11-28",
       "version": "1.9.11",
       "date": "2026-12-14T00:00:00.000Z",
-      "summary": "On Firefox we now ask before sending anonymous usage stats, and you can turn them off completely.",
+      "summary": "Firefox asks you before it sends anonymous usage numbers.",
       "changes": [
-        "Summary: On Firefox we now ask before sending anonymous usage stats, and you can turn them off completely."
+        "Summary: Firefox asks you before it sends anonymous usage numbers.",
+        "Added: A switch in the options to turn usage numbers off.",
+        "Added: On Firefox, a question before anything is sent.",
+        "Changed: Nothing is sent before you agree.",
+        "Fixed: Nothing in this version."
       ],
-      "added": [],
-      "changed": [],
-      "fixed": [],
+      "added": [
+        "A switch in the options to turn usage numbers off.",
+        "On Firefox, a question before anything is sent."
+      ],
+      "changed": [
+        "Nothing is sent before you agree."
+      ],
+      "fixed": [
+        "Nothing in this version."
+      ],
       "isImportant": false
     },
     {
-      "id": "manual-1.9.10-20",
+      "id": "manual-1.9.10-29",
       "version": "1.9.10",
       "date": "2026-12-14T00:00:00.000Z",
-      "summary": "Badges and download buttons now work with the keyboard alone.",
+      "summary": "Badges and buttons work with the keyboard.",
       "changes": [
-        "Summary: Badges and download buttons now work with the keyboard alone."
+        "Summary: Badges and buttons work with the keyboard.",
+        "Added: Nothing in this version.",
+        "Changed: Nothing in this version.",
+        "Fixed: You can reach badges and download buttons with the keyboard, and see where you are."
       ],
-      "added": [],
-      "changed": [],
-      "fixed": [],
+      "added": [
+        "Nothing in this version."
+      ],
+      "changed": [
+        "Nothing in this version."
+      ],
+      "fixed": [
+        "You can reach badges and download buttons with the keyboard, and see where you are."
+      ],
       "isImportant": false
     },
     {
-      "id": "manual-1.9.9-21",
+      "id": "manual-1.9.9-30",
       "version": "1.9.9",
       "date": "2026-12-14T00:00:00.000Z",
-      "summary": "Buttons appear faster on busy class pages.",
+      "summary": "Faster buttons.",
       "changes": [
-        "Summary: Buttons appear faster on busy class pages."
+        "Summary: Faster buttons.",
+        "Added: Nothing in this version.",
+        "Changed: Buttons appear faster on busy class pages.",
+        "Fixed: Nothing in this version."
       ],
-      "added": [],
-      "changed": [],
-      "fixed": [],
+      "added": [
+        "Nothing in this version."
+      ],
+      "changed": [
+        "Buttons appear faster on busy class pages."
+      ],
+      "fixed": [
+        "Nothing in this version."
+      ],
       "isImportant": false
     },
     {
-      "id": "manual-1.9.8-22",
+      "id": "manual-1.9.8-31",
       "version": "1.9.8",
       "date": "2026-12-14T00:00:00.000Z",
-      "summary": "Highlight overlays look right on right-to-left pages, and the page layout is left alone.",
+      "summary": "Better highlights on right to left pages.",
       "changes": [
-        "Summary: Highlight overlays look right on right-to-left pages, and the page layout is left alone."
+        "Summary: Better highlights on right to left pages.",
+        "Added: Nothing in this version.",
+        "Changed: Nothing in this version.",
+        "Fixed: The corners of highlights are right on right to left pages.",
+        "Fixed: The extension no longer changes the text direction of Classroom."
       ],
-      "added": [],
-      "changed": [],
-      "fixed": [],
+      "added": [
+        "Nothing in this version."
+      ],
+      "changed": [
+        "Nothing in this version."
+      ],
+      "fixed": [
+        "The corners of highlights are right on right to left pages.",
+        "The extension no longer changes the text direction of Classroom."
+      ],
       "isImportant": false
     },
     {
-      "id": "manual-1.9.7-23",
+      "id": "manual-1.9.7-32",
       "version": "1.9.7",
       "date": "2026-12-14T00:00:00.000Z",
-      "summary": "Internal quality work; no behavior change.",
+      "summary": "Work behind the scenes.",
       "changes": [
-        "Summary: Internal quality work; no behavior change."
+        "Summary: Work behind the scenes.",
+        "Added: Nothing in this version.",
+        "Changed: Stronger checks of our code. The extension works as before.",
+        "Fixed: Nothing in this version."
       ],
-      "added": [],
-      "changed": [],
-      "fixed": [],
+      "added": [
+        "Nothing in this version."
+      ],
+      "changed": [
+        "Stronger checks of our code. The extension works as before."
+      ],
+      "fixed": [
+        "Nothing in this version."
+      ],
       "isImportant": false
     },
     {
-      "id": "manual-1.9.6-24",
+      "id": "manual-1.9.6-33",
       "version": "1.9.6",
       "date": "2026-12-14T00:00:00.000Z",
-      "summary": "Snappier detection on long Classroom pages.",
+      "summary": "Faster on long class pages.",
       "changes": [
-        "Summary: Snappier detection on long Classroom pages."
+        "Summary: Faster on long class pages.",
+        "Added: Nothing in this version.",
+        "Changed: The extension does less work while it reads a long page.",
+        "Fixed: Nothing in this version."
       ],
-      "added": [],
-      "changed": [],
-      "fixed": [],
+      "added": [
+        "Nothing in this version."
+      ],
+      "changed": [
+        "The extension does less work while it reads a long page."
+      ],
+      "fixed": [
+        "Nothing in this version."
+      ],
       "isImportant": false
     },
     {
-      "id": "manual-1.9.5-25",
+      "id": "manual-1.9.5-34",
       "version": "1.9.5",
       "date": "2026-12-14T00:00:00.000Z",
-      "summary": "Several behind-the-scenes download bugs fixed.",
+      "summary": "Hidden download errors are fixed.",
       "changes": [
-        "Summary: Several behind-the-scenes download bugs fixed."
+        "Summary: Hidden download errors are fixed.",
+        "Added: Nothing in this version.",
+        "Changed: Nothing in this version.",
+        "Fixed: Several errors in the background of downloads are no longer lost without a word."
       ],
-      "added": [],
-      "changed": [],
-      "fixed": [],
+      "added": [
+        "Nothing in this version."
+      ],
+      "changed": [
+        "Nothing in this version."
+      ],
+      "fixed": [
+        "Several errors in the background of downloads are no longer lost without a word."
+      ],
       "isImportant": false
     },
     {
-      "id": "manual-1.9.4-26",
+      "id": "manual-1.9.4.6-35",
+      "version": "1.9.4.6",
+      "date": "2026-12-04T00:00:00.000Z",
+      "summary": "Part of 1.9.4. Not a separate store release. Fixes for Firefox and for buttons.",
+      "changes": [
+        "Summary: Part of 1.9.4. Not a separate store release. Fixes for Firefox and for buttons.",
+        "Added: Nothing in this version.",
+        "Changed: Nothing in this version.",
+        "Fixed: Firefox saves a file with its real name, not \"download\".",
+        "Fixed: Firefox no longer reports an error about the language when it starts.",
+        "Fixed: The popup has its real name in the list of tabs.",
+        "Fixed: Download buttons are no longer lost when you switch a flag off."
+      ],
+      "added": [
+        "Nothing in this version."
+      ],
+      "changed": [
+        "Nothing in this version."
+      ],
+      "fixed": [
+        "Firefox saves a file with its real name, not \"download\".",
+        "Firefox no longer reports an error about the language when it starts.",
+        "The popup has its real name in the list of tabs.",
+        "Download buttons are no longer lost when you switch a flag off."
+      ],
+      "isImportant": false
+    },
+    {
+      "id": "manual-1.9.4.5-36",
+      "version": "1.9.4.5",
+      "date": "2026-11-18T00:00:00.000Z",
+      "summary": "Part of 1.9.4. Not a separate store release. Download problems fixed.",
+      "changes": [
+        "Summary: Part of 1.9.4. Not a separate store release. Download problems fixed.",
+        "Added: Nothing in this version.",
+        "Changed: Nothing in this version.",
+        "Fixed: A slow download is stopped only when it stalls, not after a fixed time.",
+        "Fixed: \"Downloaded\" shows only when the file is complete, also after the browser paused the extension.",
+        "Fixed: Cancel works on the page, and the same file does not start twice.",
+        "Fixed: Downloading a file again keeps its name."
+      ],
+      "added": [
+        "Nothing in this version."
+      ],
+      "changed": [
+        "Nothing in this version."
+      ],
+      "fixed": [
+        "A slow download is stopped only when it stalls, not after a fixed time.",
+        "\"Downloaded\" shows only when the file is complete, also after the browser paused the extension.",
+        "Cancel works on the page, and the same file does not start twice.",
+        "Downloading a file again keeps its name."
+      ],
+      "isImportant": false
+    },
+    {
+      "id": "manual-1.9.4.4-37",
+      "version": "1.9.4.4",
+      "date": "2026-11-15T00:00:00.000Z",
+      "summary": "Part of 1.9.4. Not a separate store release. No junk files, and no lost history.",
+      "changes": [
+        "Summary: Part of 1.9.4. Not a separate store release. No junk files, and no lost history.",
+        "Added: Nothing in this version.",
+        "Changed: Nothing in this version.",
+        "Fixed: A broken or wrong download is deleted from your disk, not only from the list.",
+        "Fixed: Two files that finish together both show in your history.",
+        "Fixed: \"Download all\" no longer hangs on your work list.",
+        "Fixed: A milestone party is no longer lost when many files finish together."
+      ],
+      "added": [
+        "Nothing in this version."
+      ],
+      "changed": [
+        "Nothing in this version."
+      ],
+      "fixed": [
+        "A broken or wrong download is deleted from your disk, not only from the list.",
+        "Two files that finish together both show in your history.",
+        "\"Download all\" no longer hangs on your work list.",
+        "A milestone party is no longer lost when many files finish together."
+      ],
+      "isImportant": false
+    },
+    {
+      "id": "manual-1.9.4.3-38",
+      "version": "1.9.4.3",
+      "date": "2026-11-03T00:00:00.000Z",
+      "summary": "Part of 1.9.4. Not a separate store release. Small fixes to the icon and the settings.",
+      "changes": [
+        "Summary: Part of 1.9.4. Not a separate store release. Small fixes to the icon and the settings.",
+        "Added: Nothing in this version.",
+        "Changed: Nothing in this version.",
+        "Fixed: The \"Auto\" choice stays selected.",
+        "Fixed: The toolbar icon no longer jumps back to an old picture."
+      ],
+      "added": [
+        "Nothing in this version."
+      ],
+      "changed": [
+        "Nothing in this version."
+      ],
+      "fixed": [
+        "The \"Auto\" choice stays selected.",
+        "The toolbar icon no longer jumps back to an old picture."
+      ],
+      "isImportant": false
+    },
+    {
+      "id": "manual-1.9.4.2-39",
+      "version": "1.9.4.2",
+      "date": "2026-10-28T00:00:00.000Z",
+      "summary": "Part of 1.9.4. Not a separate store release. Know when an update is ready.",
+      "changes": [
+        "Summary: Part of 1.9.4. Not a separate store release. Know when an update is ready.",
+        "Added: A red dot on the icon shows that a newer version is out.",
+        "Added: An \"Auto\" choice that picks how to download, if you turn it on.",
+        "Changed: Nothing in this version.",
+        "Fixed: Nothing in this version."
+      ],
+      "added": [
+        "A red dot on the icon shows that a newer version is out.",
+        "An \"Auto\" choice that picks how to download, if you turn it on."
+      ],
+      "changed": [
+        "Nothing in this version."
+      ],
+      "fixed": [
+        "Nothing in this version."
+      ],
+      "isImportant": false
+    },
+    {
+      "id": "manual-1.9.4.1-40",
+      "version": "1.9.4.1",
+      "date": "2026-10-27T00:00:00.000Z",
+      "summary": "Part of 1.9.4. Not a separate store release. An animated toolbar icon, and downloads on assignment pages.",
+      "changes": [
+        "Summary: Part of 1.9.4. Not a separate store release. An animated toolbar icon, and downloads on assignment pages.",
+        "Added: The toolbar icon moves while files download, and shows how many are left.",
+        "Changed: Nothing in this version.",
+        "Fixed: \"Download all\" works on the page of an assignment."
+      ],
+      "added": [
+        "The toolbar icon moves while files download, and shows how many are left."
+      ],
+      "changed": [
+        "Nothing in this version."
+      ],
+      "fixed": [
+        "\"Download all\" works on the page of an assignment."
+      ],
+      "isImportant": false
+    },
+    {
+      "id": "manual-1.9.4-41",
       "version": "1.9.4",
       "date": "2026-12-14T00:00:00.000Z",
-      "summary": "Brave is detected correctly again.",
+      "summary": "Brave is detected correctly again. The steps before this release are listed below.",
       "changes": [
-        "Summary: Brave is detected correctly again."
+        "Summary: Brave is detected correctly again. The steps before this release are listed below.",
+        "Added: Nothing in this version.",
+        "Changed: Nothing in this version.",
+        "Fixed: Brave is detected correctly again."
       ],
-      "added": [],
-      "changed": [],
-      "fixed": [],
+      "added": [
+        "Nothing in this version."
+      ],
+      "changed": [
+        "Nothing in this version."
+      ],
+      "fixed": [
+        "Brave is detected correctly again."
+      ],
       "isImportant": false
     },
     {
-      "id": "manual-1.9.2-27",
+      "id": "manual-1.9.3-42",
+      "version": "1.9.3",
+      "date": "2026-10-25T00:00:00.000Z",
+      "summary": "Download buttons are back on assignment pages.",
+      "changes": [
+        "Summary: Download buttons are back on assignment pages.",
+        "Added: Nothing in this version.",
+        "Changed: Nothing in this version.",
+        "Fixed: Google changed its file cards, and the buttons on assignment pages came back with this fix."
+      ],
+      "added": [
+        "Nothing in this version."
+      ],
+      "changed": [
+        "Nothing in this version."
+      ],
+      "fixed": [
+        "Google changed its file cards, and the buttons on assignment pages came back with this fix."
+      ],
+      "isImportant": false
+    },
+    {
+      "id": "manual-1.9.2-43",
       "version": "1.9.2",
       "date": "2026-10-24T00:00:00.000Z",
-      "summary": "A fixes release: downloaded files always keep their file extension, turned-off highlights stay off, and the extension checks in with our servers far less often.",
+      "summary": "Fixes that users asked for in our survey, and much less network use.",
       "changes": [
-        "Summary: A fixes release: downloaded files always keep their file extension, turned-off highlights stay off, and the extension checks in with our servers far less often.",
-        "Changed: The extension sends usage stats once an hour instead of every five minutes, and no longer wakes up for a daily changelog check — much lighter on the network.",
-        "Fixed: Downloaded files always get their file extension, even when the Classroom post title has none (a PowerPoint titled \"Unit V\" now saves as \"Unit V.pptx\").",
-        "Fixed: Turning off the Comment or Edited highlights now stays off after you close and reopen Classroom.",
-        "Fixed: Levels and milestones now start from your existing download history after updating, instead of counting from zero — no surprise \"first file\" confetti for long-time users."
+        "Summary: Fixes that users asked for in our survey, and much less network use.",
+        "Added: Nothing in this version.",
+        "Changed: Usage numbers are sent once an hour, not every five minutes.",
+        "Changed: No more daily check for a new changelog.",
+        "Fixed: A downloaded file always keeps its file type, such as \".pptx\".",
+        "Fixed: Highlights that you turn off stay off after you open Classroom again.",
+        "Fixed: Levels start from your old download history, not from zero."
       ],
-      "added": [],
+      "added": [
+        "Nothing in this version."
+      ],
       "changed": [
-        "The extension sends usage stats once an hour instead of every five minutes, and no longer wakes up for a daily changelog check — much lighter on the network."
+        "Usage numbers are sent once an hour, not every five minutes.",
+        "No more daily check for a new changelog."
       ],
       "fixed": [
-        "Downloaded files always get their file extension, even when the Classroom post title has none (a PowerPoint titled \"Unit V\" now saves as \"Unit V.pptx\").",
-        "Turning off the Comment or Edited highlights now stays off after you close and reopen Classroom.",
-        "Levels and milestones now start from your existing download history after updating, instead of counting from zero — no surprise \"first file\" confetti for long-time users."
+        "A downloaded file always keeps its file type, such as \".pptx\".",
+        "Highlights that you turn off stay off after you open Classroom again.",
+        "Levels start from your old download history, not from zero."
       ],
       "isImportant": false
     },
     {
-      "id": "manual-1.9.1-28",
+      "id": "manual-1.9.1-44",
       "version": "1.9.1",
-      "date": "2026-10-04T00:00:00.000Z",
-      "summary": "Your downloads now celebrate with you: confetti at 18 lifetime milestones and a live download counter in the popup.",
+      "date": "2026-10-09T00:00:00.000Z",
+      "summary": "Your downloads now celebrate with you, with confetti and levels.",
       "changes": [
-        "Summary: Your downloads now celebrate with you: confetti at 18 lifetime milestones and a live download counter in the popup.",
-        "Added: Levels: you start at level 0 and climb to level 18 — every milestone is a level.",
-        "Added: Confetti celebrations when you hit a milestone — from your very first file to one million.",
-        "Added: A download tracker in the popup showing your lifetime total and how far you are from the next celebration.",
-        "Added: Milestones now celebrate right on the Classroom page — a small corner banner (with confetti) plays once per milestone, shared with the popup.",
-        "Changed: New celebration points keep milestones coming more often as your total grows (2,500; 7,500; 25,000; 75,000; 750,000).",
-        "Changed: Celebrations respect your reduce-motion setting — you still get the good news, minus the confetti.",
-        "Fixed: Celebrations can no longer duplicate or lose count when many downloads finish at the same time."
+        "Summary: Your downloads now celebrate with you, with confetti and levels.",
+        "Added: Levels from 0 to 18. Each milestone is a new level.",
+        "Added: Confetti at 18 totals, from your first file to one million.",
+        "Added: The popup shows your total and how far the next party is.",
+        "Added: A small banner with confetti on the Classroom page, once for each milestone.",
+        "Added: You can play the last party again from the popup.",
+        "Changed: More milestones as your total grows.",
+        "Changed: With reduced motion on, you get the news without confetti.",
+        "Fixed: A party is not shown twice or lost when many files finish together."
       ],
       "added": [
-        "Levels: you start at level 0 and climb to level 18 — every milestone is a level.",
-        "Confetti celebrations when you hit a milestone — from your very first file to one million.",
-        "A download tracker in the popup showing your lifetime total and how far you are from the next celebration.",
-        "Milestones now celebrate right on the Classroom page — a small corner banner (with confetti) plays once per milestone, shared with the popup."
+        "Levels from 0 to 18. Each milestone is a new level.",
+        "Confetti at 18 totals, from your first file to one million.",
+        "The popup shows your total and how far the next party is.",
+        "A small banner with confetti on the Classroom page, once for each milestone.",
+        "You can play the last party again from the popup."
       ],
       "changed": [
-        "New celebration points keep milestones coming more often as your total grows (2,500; 7,500; 25,000; 75,000; 750,000).",
-        "Celebrations respect your reduce-motion setting — you still get the good news, minus the confetti."
+        "More milestones as your total grows.",
+        "With reduced motion on, you get the news without confetti."
       ],
       "fixed": [
-        "Celebrations can no longer duplicate or lose count when many downloads finish at the same time."
+        "A party is not shown twice or lost when many files finish together."
       ],
       "isImportant": false
     },
     {
-      "id": "manual-1.8.9-29",
+      "id": "manual-1.8.9.5-45",
+      "version": "1.8.9.5",
+      "date": "2026-10-09T00:00:00.000Z",
+      "summary": "Part of 1.8.9. Not a separate store release. Clear words about your privacy.",
+      "changes": [
+        "Summary: Part of 1.8.9. Not a separate store release. Clear words about your privacy.",
+        "Added: A card in the popup lists what is sent and what is not.",
+        "Added: The options page explains each permission.",
+        "Added: A note says that we are not part of Google.",
+        "Changed: Nothing in this version.",
+        "Fixed: Nothing in this version."
+      ],
+      "added": [
+        "A card in the popup lists what is sent and what is not.",
+        "The options page explains each permission.",
+        "A note says that we are not part of Google."
+      ],
+      "changed": [
+        "Nothing in this version."
+      ],
+      "fixed": [
+        "Nothing in this version."
+      ],
+      "isImportant": false
+    },
+    {
+      "id": "manual-1.8.9.4-46",
+      "version": "1.8.9.4",
+      "date": "2026-10-06T00:00:00.000Z",
+      "summary": "Part of 1.8.9. Not a separate store release. A calmer popup with new motion.",
+      "changes": [
+        "Summary: Part of 1.8.9. Not a separate store release. A calmer popup with new motion.",
+        "Added: A switch that turns all animations off.",
+        "Added: A water effect while files download, and a star on the support button.",
+        "Changed: A new popup layout and one text size everywhere.",
+        "Fixed: Flag badges are not drawn twice when you turn a flag off and on."
+      ],
+      "added": [
+        "A switch that turns all animations off.",
+        "A water effect while files download, and a star on the support button."
+      ],
+      "changed": [
+        "A new popup layout and one text size everywhere."
+      ],
+      "fixed": [
+        "Flag badges are not drawn twice when you turn a flag off and on."
+      ],
+      "isImportant": false
+    },
+    {
+      "id": "manual-1.8.9.3-47",
+      "version": "1.8.9.3",
+      "date": "2026-10-02T00:00:00.000Z",
+      "summary": "Part of 1.8.9. Not a separate store release. A report for support, and less network use.",
+      "changes": [
+        "Summary: Part of 1.8.9. Not a separate store release. A report for support, and less network use.",
+        "Added: A report page that you can copy or save. It holds no personal data.",
+        "Changed: The extension no longer downloads a settings file every day.",
+        "Fixed: Nothing in this version."
+      ],
+      "added": [
+        "A report page that you can copy or save. It holds no personal data."
+      ],
+      "changed": [
+        "The extension no longer downloads a settings file every day."
+      ],
+      "fixed": [
+        "Nothing in this version."
+      ],
+      "isImportant": false
+    },
+    {
+      "id": "manual-1.8.9.2-48",
+      "version": "1.8.9.2",
+      "date": "2026-09-30T00:00:00.000Z",
+      "summary": "Part of 1.8.9. Not a separate store release. History, settings and a keyboard shortcut.",
+      "changes": [
+        "Summary: Part of 1.8.9. Not a separate store release. History, settings and a keyboard shortcut.",
+        "Added: A download history in the popup, with one click to download again.",
+        "Added: An options page for every setting.",
+        "Added: Press Alt+Shift+D to download all.",
+        "Changed: Nothing in this version.",
+        "Fixed: Nothing in this version."
+      ],
+      "added": [
+        "A download history in the popup, with one click to download again.",
+        "An options page for every setting.",
+        "Press Alt+Shift+D to download all."
+      ],
+      "changed": [
+        "Nothing in this version."
+      ],
+      "fixed": [
+        "Nothing in this version."
+      ],
+      "isImportant": false
+    },
+    {
+      "id": "manual-1.8.9.1-49",
+      "version": "1.8.9.1",
+      "date": "2026-09-29T00:00:00.000Z",
+      "summary": "Part of 1.8.9. Not a separate store release. A smarter download line.",
+      "changes": [
+        "Summary: Part of 1.8.9. Not a separate store release. A smarter download line.",
+        "Added: Downloads wait in line, so the browser is not flooded.",
+        "Added: A failed download is tried again a few times.",
+        "Added: The size of each file is checked, so half a file does not count.",
+        "Added: Each failure has a clear reason.",
+        "Changed: Nothing in this version.",
+        "Fixed: Nothing in this version."
+      ],
+      "added": [
+        "Downloads wait in line, so the browser is not flooded.",
+        "A failed download is tried again a few times.",
+        "The size of each file is checked, so half a file does not count.",
+        "Each failure has a clear reason."
+      ],
+      "changed": [
+        "Nothing in this version."
+      ],
+      "fixed": [
+        "Nothing in this version."
+      ],
+      "isImportant": false
+    },
+    {
+      "id": "manual-1.8.9-50",
       "version": "1.8.9",
-      "date": "2026-10-03T00:00:00.000Z",
-      "summary": "The New engine grows up: post-level and classroom-wide downloads work, highlights ring the right post, and the popup gains history, settings, and diagnostics.",
+      "date": "2026-10-09T00:00:00.000Z",
+      "summary": "Downloads work on every post, and the New engine is ready. Earlier steps are listed below.",
       "changes": [
-        "Summary: The New engine grows up: post-level and classroom-wide downloads work, highlights ring the right post, and the popup gains history, settings, and diagnostics.",
-        "Added: Download history in the popup, with one-click re-download.",
-        "Added: A full options page for every setting.",
-        "Added: Alt+Shift+D starts a Download All from the keyboard.",
-        "Added: A diagnostics page that copies or downloads a private-by-default report.",
-        "Added: A smarter download queue: pacing, size checks, clearer failure reasons, and automatic retries.",
-        "Added: A refreshed popup: calmer layout, smoother loading animations, and a star shimmer on the support button.",
-        "Added: A reduce-motion setting that turns off animations everywhere, on top of your system setting.",
-        "Changed: The extension now runs on built-in defaults — it no longer downloads a daily settings file, which makes it lighter on the network.",
-        "Changed: The classroom-wide button is now called \"Download Classroom\".",
-        "Changed: The engine selector now shows the mode that is actually running, with New as the default.",
-        "Fixed: Download All now appears on every post with two or more attachments — including collapsed posts — and counts that post's own files.",
-        "Fixed: Change highlights ring the changed post, not the whole classroom.",
-        "Fixed: Classroom-wide download works on the New and API engines; the API engine asks for permission once when needed."
+        "Summary: Downloads work on every post, and the New engine is ready. Earlier steps are listed below.",
+        "Added: Nothing in this version.",
+        "Changed: The classroom button is now called \"Download Classroom\".",
+        "Fixed: \"Download all\" shows on every post with two or more files, also closed posts.",
+        "Fixed: A change highlight now goes around the post that changed, not the whole class.",
+        "Fixed: \"Download Classroom\" works with the New engine."
       ],
       "added": [
-        "Download history in the popup, with one-click re-download.",
-        "A full options page for every setting.",
-        "Alt+Shift+D starts a Download All from the keyboard.",
-        "A diagnostics page that copies or downloads a private-by-default report.",
-        "A smarter download queue: pacing, size checks, clearer failure reasons, and automatic retries.",
-        "A refreshed popup: calmer layout, smoother loading animations, and a star shimmer on the support button.",
-        "A reduce-motion setting that turns off animations everywhere, on top of your system setting."
+        "Nothing in this version."
       ],
       "changed": [
-        "The extension now runs on built-in defaults — it no longer downloads a daily settings file, which makes it lighter on the network.",
-        "The classroom-wide button is now called \"Download Classroom\".",
-        "The engine selector now shows the mode that is actually running, with New as the default."
+        "The classroom button is now called \"Download Classroom\"."
       ],
       "fixed": [
-        "Download All now appears on every post with two or more attachments — including collapsed posts — and counts that post's own files.",
-        "Change highlights ring the changed post, not the whole classroom.",
-        "Classroom-wide download works on the New and API engines; the API engine asks for permission once when needed."
+        "\"Download all\" shows on every post with two or more files, also closed posts.",
+        "A change highlight now goes around the post that changed, not the whole class.",
+        "\"Download Classroom\" works with the New engine."
       ],
       "isImportant": false
     },
     {
-      "id": "manual-1.8.7-30",
+      "id": "manual-1.8.7-51",
       "version": "1.8.7",
       "date": "2026-09-28T00:00:00.000Z",
-      "summary": "Downloads survive browser service-worker restarts — nothing gets stuck or lost mid-download.",
+      "summary": "Downloads survive when the browser pauses the extension.",
       "changes": [
-        "Summary: Downloads survive browser service-worker restarts — nothing gets stuck or lost mid-download.",
-        "Fixed: Fixed downloads becoming stuck when the browser paused the extension in the background."
+        "Summary: Downloads survive when the browser pauses the extension.",
+        "Added: Nothing in this version.",
+        "Changed: Nothing in this version.",
+        "Fixed: A download no longer gets stuck when the browser pauses the extension in the background."
       ],
-      "added": [],
-      "changed": [],
+      "added": [
+        "Nothing in this version."
+      ],
+      "changed": [
+        "Nothing in this version."
+      ],
       "fixed": [
-        "Fixed downloads becoming stuck when the browser paused the extension in the background."
+        "A download no longer gets stuck when the browser pauses the extension in the background."
       ],
       "isImportant": false
     },
     {
-      "id": "manual-1.8.6-31",
+      "id": "manual-1.8.6-52",
       "version": "1.8.6",
       "date": "2026-09-28T00:00:00.000Z",
-      "summary": "A dedicated security-hardening release: filenames are sanitized against path tricks, stalled starts time out honestly, and background messaging is fully guarded.",
+      "summary": "A security release.",
       "changes": [
-        "Summary: A dedicated security-hardening release: filenames are sanitized against path tricks, stalled starts time out honestly, and background messaging is fully guarded.",
-        "Changed: Filenames are hardened before any download starts; manifest permissions tightened; every background message consumer hardened."
+        "Summary: A security release.",
+        "Added: Nothing in this version.",
+        "Changed: The extension asks for fewer permissions.",
+        "Fixed: File names are cleaned before a download starts, so a file cannot go to another folder.",
+        "Fixed: A download that never starts is reported after 15 seconds.",
+        "Fixed: Other pages can no longer send commands to the extension."
       ],
-      "added": [],
+      "added": [
+        "Nothing in this version."
+      ],
       "changed": [
-        "Filenames are hardened before any download starts; manifest permissions tightened; every background message consumer hardened."
+        "The extension asks for fewer permissions."
       ],
-      "fixed": [],
+      "fixed": [
+        "File names are cleaned before a download starts, so a file cannot go to another folder.",
+        "A download that never starts is reported after 15 seconds.",
+        "Other pages can no longer send commands to the extension."
+      ],
       "isImportant": false
     },
     {
-      "id": "manual-1.8.3-32",
+      "id": "manual-1.8.3-53",
       "version": "1.8.3",
       "date": "2026-09-24T00:00:00.000Z",
-      "summary": "Download All Classroom: one click collects every attachment in the class.",
+      "summary": "Download a whole class with one click.",
       "changes": [
-        "Summary: Download All Classroom: one click collects every attachment in the class.",
-        "Added: A class-wide Download All control with smart pacing that stays inside Google Classroom's limits."
+        "Summary: Download a whole class with one click.",
+        "Added: A \"Download Classroom\" button that collects every file of the class, at a pace Google accepts.",
+        "Changed: Nothing in this version.",
+        "Fixed: Nothing in this version."
       ],
       "added": [
-        "A class-wide Download All control with smart pacing that stays inside Google Classroom's limits."
+        "A \"Download Classroom\" button that collects every file of the class, at a pace Google accepts."
       ],
-      "changed": [],
-      "fixed": [],
+      "changed": [
+        "Nothing in this version."
+      ],
+      "fixed": [
+        "Nothing in this version."
+      ],
       "isImportant": false
     },
     {
-      "id": "manual-1.8.1-33",
+      "id": "manual-1.8.1-54",
       "version": "1.8.1",
       "date": "2026-09-18T00:00:00.000Z",
-      "summary": "The extension now ships in 147 languages.",
+      "summary": "The extension speaks 147 languages.",
       "changes": [
-        "Summary: The extension now ships in 147 languages.",
-        "Added: Full interface translation coverage with automatic consistency checks."
+        "Summary: The extension speaks 147 languages.",
+        "Added: The extension is translated into 147 languages.",
+        "Changed: Nothing in this version.",
+        "Fixed: Nothing in this version."
       ],
       "added": [
-        "Full interface translation coverage with automatic consistency checks."
+        "The extension is translated into 147 languages."
       ],
-      "changed": [],
-      "fixed": [],
+      "changed": [
+        "Nothing in this version."
+      ],
+      "fixed": [
+        "Nothing in this version."
+      ],
       "isImportant": false
     },
     {
-      "id": "manual-1.8.0-34",
+      "id": "manual-1.8.0-55",
       "version": "1.8.0",
       "date": "2026-09-17T00:00:00.000Z",
-      "summary": "The no-dead-ends release: every download either succeeds or tells you exactly what to do next — with automatic retries, honest timeouts, and an adversarial test program proving it.",
+      "summary": "Every download works or tells you what to do next.",
       "changes": [
-        "Summary: The no-dead-ends release: every download either succeeds or tells you exactly what to do next — with automatic retries, honest timeouts, and an adversarial test program proving it.",
-        "Added: Added automatic retry with backoff for temporary network and server failures.",
-        "Added: Added a 150-second download deadline: stalled downloads report \"This download timed out. Try again.\" instead of hanging forever.",
-        "Added: Added specific failure messages for every error class: disk full, file unavailable, browser blocked, sign-in required, virus-blocked, and more.",
-        "Changed: Downloads now verify what actually landed — Drive error and quota pages are detected and handled, never saved as fake files.",
-        "Fixed: Fixed Sheets attachment downloads being rejected as invalid URLs."
+        "Summary: Every download works or tells you what to do next.",
+        "Added: A failed download is tried again.",
+        "Added: A download that takes more than 150 seconds is stopped with a message.",
+        "Added: Clear messages: disk full, file gone, blocked by the browser, or sign in needed.",
+        "Changed: The extension checks the finished file, so an error page is never saved as your file.",
+        "Fixed: Google Sheets files are no longer refused as a bad link."
       ],
       "added": [
-        "Added automatic retry with backoff for temporary network and server failures.",
-        "Added a 150-second download deadline: stalled downloads report \"This download timed out. Try again.\" instead of hanging forever.",
-        "Added specific failure messages for every error class: disk full, file unavailable, browser blocked, sign-in required, virus-blocked, and more."
+        "A failed download is tried again.",
+        "A download that takes more than 150 seconds is stopped with a message.",
+        "Clear messages: disk full, file gone, blocked by the browser, or sign in needed."
       ],
       "changed": [
-        "Downloads now verify what actually landed — Drive error and quota pages are detected and handled, never saved as fake files."
+        "The extension checks the finished file, so an error page is never saved as your file."
       ],
       "fixed": [
-        "Fixed Sheets attachment downloads being rejected as invalid URLs."
+        "Google Sheets files are no longer refused as a bad link."
       ],
       "isImportant": false
     },
     {
-      "id": "manual-1.7.9-35",
+      "id": "manual-1.7.9-56",
       "version": "1.7.9",
       "date": "2026-09-17T00:00:00.000Z",
-      "summary": "Firefox download reporting is now fully honest: success is only reported when the browser confirms the file finished.",
+      "summary": "Firefox says \"downloaded\" only when the file is done.",
       "changes": [
-        "Summary: Firefox download reporting is now fully honest: success is only reported when the browser confirms the file finished.",
-        "Changed: Firefox downloads report success only on actual completion — no more phantom successes that later vanish."
+        "Summary: Firefox says \"downloaded\" only when the file is done.",
+        "Added: Nothing in this version.",
+        "Changed: On Firefox, success shows only when the browser says that the file is complete.",
+        "Fixed: Nothing in this version."
       ],
-      "added": [],
+      "added": [
+        "Nothing in this version."
+      ],
       "changed": [
-        "Firefox downloads report success only on actual completion — no more phantom successes that later vanish."
+        "On Firefox, success shows only when the browser says that the file is complete."
       ],
-      "fixed": [],
+      "fixed": [
+        "Nothing in this version."
+      ],
       "isImportant": false
     },
     {
-      "id": "manual-1.7.8-36",
+      "id": "manual-1.7.8-57",
       "version": "1.7.8",
       "date": "2026-09-17T00:00:00.000Z",
-      "summary": "Stalled downloads now resolve honestly, and sign-in/error pages are never saved as fake downloads.",
+      "summary": "Stuck downloads end, and sign-in pages are not saved as files.",
       "changes": [
-        "Summary: Stalled downloads now resolve honestly, and sign-in/error pages are never saved as fake downloads.",
-        "Added: Added a hard timeout: a stalled download cancels itself and reports \"This download timed out. Try again.\" instead of hanging.",
-        "Fixed: Fixed sign-in and error pages being saved as fake download files — they are now detected and reported as sign-in errors."
+        "Summary: Stuck downloads end, and sign-in pages are not saved as files.",
+        "Added: A download that stalls for 150 seconds is cancelled with a message.",
+        "Changed: Nothing in this version.",
+        "Fixed: Sign-in and error pages are no longer saved as files. You get a sign-in message."
       ],
       "added": [
-        "Added a hard timeout: a stalled download cancels itself and reports \"This download timed out. Try again.\" instead of hanging."
+        "A download that stalls for 150 seconds is cancelled with a message."
       ],
-      "changed": [],
+      "changed": [
+        "Nothing in this version."
+      ],
       "fixed": [
-        "Fixed sign-in and error pages being saved as fake download files — they are now detected and reported as sign-in errors."
+        "Sign-in and error pages are no longer saved as files. You get a sign-in message."
       ],
       "isImportant": false
     },
     {
-      "id": "manual-1.7.7-37",
+      "id": "manual-1.7.7-58",
       "version": "1.7.7",
       "date": "2026-09-17T00:00:00.000Z",
-      "summary": "Every download failure now has a classified, actionable outcome.",
+      "summary": "Every download failure has a clear message.",
       "changes": [
-        "Summary: Every download failure now has a classified, actionable outcome.",
-        "Added: Added automatic retry for temporary network and server failures.",
-        "Added: Added specific messages for permanent failures: disk full, file unavailable, browser crashed, file blocked, and more.",
-        "Fixed: Fixed cancellations made from the browser's own download panel showing as errors — they now correctly show as cancelled."
+        "Summary: Every download failure has a clear message.",
+        "Added: A download that fails for a short time is tried again.",
+        "Added: Messages for disk full, file gone, browser crash and blocked file.",
+        "Changed: Nothing in this version.",
+        "Fixed: A download that you cancel in the browser shows as cancelled, not as an error."
       ],
       "added": [
-        "Added automatic retry for temporary network and server failures.",
-        "Added specific messages for permanent failures: disk full, file unavailable, browser crashed, file blocked, and more."
+        "A download that fails for a short time is tried again.",
+        "Messages for disk full, file gone, browser crash and blocked file."
       ],
-      "changed": [],
+      "changed": [
+        "Nothing in this version."
+      ],
       "fixed": [
-        "Fixed cancellations made from the browser's own download panel showing as errors — they now correctly show as cancelled."
+        "A download that you cancel in the browser shows as cancelled, not as an error."
       ],
       "isImportant": false
     },
     {
-      "id": "manual-1.7.6-38",
+      "id": "manual-1.7.6-59",
       "version": "1.7.6",
       "date": "2026-09-17T00:00:00.000Z",
-      "summary": "Internal hardening: a corpus of eleven real-world download failure scenarios now runs against both the engine's brain and its implementation, and they must agree on every outcome.",
+      "summary": "Work behind the scenes: tests for eleven ways that a download can fail.",
       "changes": [
-        "Summary: Internal hardening: a corpus of eleven real-world download failure scenarios now runs against both the engine's brain and its implementation, and they must agree on every outcome."
+        "Summary: Work behind the scenes: tests for eleven ways that a download can fail.",
+        "Added: Nothing in this version.",
+        "Changed: Nothing in this version.",
+        "Fixed: Nothing in this version."
       ],
-      "added": [],
-      "changed": [],
-      "fixed": [],
+      "added": [
+        "Nothing in this version."
+      ],
+      "changed": [
+        "Nothing in this version."
+      ],
+      "fixed": [
+        "Nothing in this version."
+      ],
       "isImportant": false
     },
     {
-      "id": "manual-1.7.5-39",
+      "id": "manual-1.7.5-60",
       "version": "1.7.5",
       "date": "2026-09-14T00:00:00.000Z",
-      "summary": "The test simulator learned six new real-world failure shapes — server errors, sign-in redirects, mid-download connection drops, slow streams, empty files and quota pages — so the engine can be verified against them.",
+      "summary": "Work behind the scenes: tests with six more kinds of failure.",
       "changes": [
-        "Summary: The test simulator learned six new real-world failure shapes — server errors, sign-in redirects, mid-download connection drops, slow streams, empty files and quota pages — so the engine can be verified against them."
+        "Summary: Work behind the scenes: tests with six more kinds of failure.",
+        "Added: Nothing in this version.",
+        "Changed: Nothing in this version.",
+        "Fixed: Nothing in this version."
       ],
-      "added": [],
-      "changed": [],
-      "fixed": [],
+      "added": [
+        "Nothing in this version."
+      ],
+      "changed": [
+        "Nothing in this version."
+      ],
+      "fixed": [
+        "Nothing in this version."
+      ],
       "isImportant": false
     },
     {
-      "id": "manual-1.7.4-40",
+      "id": "manual-1.7.4-61",
       "version": "1.7.4",
       "date": "2026-09-14T00:00:00.000Z",
-      "summary": "Rendering groundwork for the next engine generation: all page observation now flows through one shared, throttled observer.",
+      "summary": "Work behind the scenes on how the extension watches the page.",
       "changes": [
-        "Summary: Rendering groundwork for the next engine generation: all page observation now flows through one shared, throttled observer."
+        "Summary: Work behind the scenes on how the extension watches the page.",
+        "Added: Nothing in this version.",
+        "Changed: The extension watches the page in one place. It works as before.",
+        "Fixed: Nothing in this version."
       ],
-      "added": [],
-      "changed": [],
-      "fixed": [],
+      "added": [
+        "Nothing in this version."
+      ],
+      "changed": [
+        "The extension watches the page in one place. It works as before."
+      ],
+      "fixed": [
+        "Nothing in this version."
+      ],
       "isImportant": false
     },
     {
-      "id": "manual-1.7.3-41",
+      "id": "manual-1.7.3-62",
       "version": "1.7.3",
       "date": "2026-09-14T00:00:00.000Z",
-      "summary": "Download All is now fully stabilized and the automated QA suite covers the entire manual runbook.",
+      "summary": "\"Download all\" no longer hangs.",
       "changes": [
-        "Summary: Download All is now fully stabilized and the automated QA suite covers the entire manual runbook.",
-        "Fixed: Fixed the root cause of Download All groups hanging on \"Downloading…\" forever.",
-        "Fixed: Fixed Download All progress not updating when the Classroom tab was in the background."
+        "Summary: \"Download all\" no longer hangs.",
+        "Added: Nothing in this version.",
+        "Changed: Nothing in this version.",
+        "Fixed: \"Download all\" no longer stays on \"Downloading\" forever.",
+        "Fixed: \"Download all\" shows its progress when the Classroom tab is in the background."
       ],
-      "added": [],
-      "changed": [],
+      "added": [
+        "Nothing in this version."
+      ],
+      "changed": [
+        "Nothing in this version."
+      ],
       "fixed": [
-        "Fixed the root cause of Download All groups hanging on \"Downloading…\" forever.",
-        "Fixed Download All progress not updating when the Classroom tab was in the background."
+        "\"Download all\" no longer stays on \"Downloading\" forever.",
+        "\"Download all\" shows its progress when the Classroom tab is in the background."
       ],
       "isImportant": false
     },
     {
-      "id": "manual-1.7.2-42",
+      "id": "manual-1.7.2-63",
       "version": "1.7.2",
       "date": "2026-09-14T00:00:00.000Z",
-      "summary": "The Engine Mode switch shipped in popup settings (Legacy / New) with live switching and one-click rollback, and page detection is now wired to the download engine through one typed bridge.",
+      "summary": "A switch between the old and the new engine.",
       "changes": [
-        "Summary: The Engine Mode switch shipped in popup settings (Legacy / New) with live switching and one-click rollback, and page detection is now wired to the download engine through one typed bridge."
+        "Summary: A switch between the old and the new engine.",
+        "Added: An \"Engine Mode\" switch in the popup: Legacy or New. You can go back with one click.",
+        "Changed: Nothing in this version.",
+        "Fixed: Nothing in this version."
       ],
-      "added": [],
-      "changed": [],
-      "fixed": [],
+      "added": [
+        "An \"Engine Mode\" switch in the popup: Legacy or New. You can go back with one click."
+      ],
+      "changed": [
+        "Nothing in this version."
+      ],
+      "fixed": [
+        "Nothing in this version."
+      ],
       "isImportant": false
     },
     {
-      "id": "manual-1.7.1-43",
+      "id": "manual-1.7.1-64",
       "version": "1.7.1",
       "date": "2026-09-13T00:00:00.000Z",
-      "summary": "The engine's internals now communicate through a typed event bus — the architectural groundwork that lets every later change be measured and rolled back independently.",
+      "summary": "Work behind the scenes on how the parts of the extension talk.",
       "changes": [
-        "Summary: The engine's internals now communicate through a typed event bus — the architectural groundwork that lets every later change be measured and rolled back independently."
+        "Summary: Work behind the scenes on how the parts of the extension talk.",
+        "Added: Nothing in this version.",
+        "Changed: Nothing in this version.",
+        "Fixed: Nothing in this version."
       ],
-      "added": [],
-      "changed": [],
-      "fixed": [],
+      "added": [
+        "Nothing in this version."
+      ],
+      "changed": [
+        "Nothing in this version."
+      ],
+      "fixed": [
+        "Nothing in this version."
+      ],
       "isImportant": false
     },
     {
-      "id": "manual-1.7.0-44",
+      "id": "manual-1.7.0-65",
       "version": "1.7.0",
       "date": "2026-09-13T00:00:00.000Z",
-      "summary": "Zero-window downloads verified end-to-end: the old background-tab workaround is fully removed, and a locked test file proves the invisible account fallback completes real downloads.",
+      "summary": "Downloads no longer open extra tabs.",
       "changes": [
-        "Summary: Zero-window downloads verified end-to-end: the old background-tab workaround is fully removed, and a locked test file proves the invisible account fallback completes real downloads."
+        "Summary: Downloads no longer open extra tabs.",
+        "Added: Nothing in this version.",
+        "Changed: The old trick with a hidden tab is gone.",
+        "Fixed: A late error no longer starts again a download that already worked."
       ],
-      "added": [],
-      "changed": [],
-      "fixed": [],
+      "added": [
+        "Nothing in this version."
+      ],
+      "changed": [
+        "The old trick with a hidden tab is gone."
+      ],
+      "fixed": [
+        "A late error no longer starts again a download that already worked."
+      ],
       "isImportant": false
     },
     {
-      "id": "manual-1.6.9-45",
+      "id": "manual-1.6.9-66",
       "version": "1.6.9",
       "date": "2026-09-13T00:00:00.000Z",
-      "summary": "The fix for the most-reported download bug: files that start but fail now quietly try your other signed-in accounts, and downloads go straight through Google's direct file endpoint.",
+      "summary": "Files that start but fail now try your other Google accounts.",
       "changes": [
-        "Summary: The fix for the most-reported download bug: files that start but fail now quietly try your other signed-in accounts, and downloads go straight through Google's direct file endpoint.",
-        "Fixed: Fixed \"files start but fail\" reports on Firefox-family browsers (zen) and Brave.",
-        "Fixed: Fixed Download All groups with one broken file hanging instead of settling."
+        "Summary: Files that start but fail now try your other Google accounts.",
+        "Added: Nothing in this version.",
+        "Changed: Files download straight from Google, and try each signed-in account.",
+        "Fixed: \"Files start but fail\" on Zen, Firefox and Brave.",
+        "Fixed: \"Download all\" with one broken file now finishes."
       ],
-      "added": [],
-      "changed": [],
+      "added": [
+        "Nothing in this version."
+      ],
+      "changed": [
+        "Files download straight from Google, and try each signed-in account."
+      ],
       "fixed": [
-        "Fixed \"files start but fail\" reports on Firefox-family browsers (zen) and Brave.",
-        "Fixed Download All groups with one broken file hanging instead of settling."
+        "\"Files start but fail\" on Zen, Firefox and Brave.",
+        "\"Download all\" with one broken file now finishes."
       ],
       "isImportant": false
     },
     {
-      "id": "manual-1.6.8-46",
+      "id": "manual-1.6.8-67",
       "version": "1.6.8",
       "date": "2026-09-13T00:00:00.000Z",
-      "summary": "The automated QA pipeline now replays the entire manual test runbook in real browsers — including real downloads verified byte-for-byte.",
+      "summary": "Work behind the scenes: automatic tests that download real files.",
       "changes": [
-        "Summary: The automated QA pipeline now replays the entire manual test runbook in real browsers — including real downloads verified byte-for-byte."
+        "Summary: Work behind the scenes: automatic tests that download real files.",
+        "Added: Nothing in this version.",
+        "Changed: Nothing in this version.",
+        "Fixed: Nothing in this version."
       ],
-      "added": [],
-      "changed": [],
-      "fixed": [],
+      "added": [
+        "Nothing in this version."
+      ],
+      "changed": [
+        "Nothing in this version."
+      ],
+      "fixed": [
+        "Nothing in this version."
+      ],
       "isImportant": false
     },
     {
-      "id": "manual-1.6.7-47",
+      "id": "manual-1.6.7-68",
       "version": "1.6.7",
       "date": "2026-09-12T00:00:00.000Z",
-      "summary": "Foundation for the automated QA program: a local, deterministic Google Classroom simulator that serves real downloadable files under the real Classroom origins.",
+      "summary": "Work behind the scenes: a copy of Classroom for tests.",
       "changes": [
-        "Summary: Foundation for the automated QA program: a local, deterministic Google Classroom simulator that serves real downloadable files under the real Classroom origins."
+        "Summary: Work behind the scenes: a copy of Classroom for tests.",
+        "Added: Nothing in this version.",
+        "Changed: Nothing in this version.",
+        "Fixed: Nothing in this version."
       ],
-      "added": [],
-      "changed": [],
-      "fixed": [],
+      "added": [
+        "Nothing in this version."
+      ],
+      "changed": [
+        "Nothing in this version."
+      ],
+      "fixed": [
+        "Nothing in this version."
+      ],
       "isImportant": false
     },
     {
-      "id": "manual-1.6.6-48",
+      "id": "manual-1.6.6-69",
       "version": "1.6.6",
       "date": "2026-09-12T00:00:00.000Z",
-      "summary": "Detection and naming hardening: localized type labels no longer leak into filenames, download state races are fixed, and Sheets attachments get their buttons back.",
+      "summary": "Better file names, and Sheets files have buttons again.",
       "changes": [
-        "Summary: Detection and naming hardening: localized type labels no longer leak into filenames, download state races are fixed, and Sheets attachments get their buttons back.",
-        "Fixed: Fixed localized type labels (like \"Tömörített archívum\") leaking into downloaded filenames.",
-        "Fixed: Fixed download state races where concurrent downloads of the same file could cross wires.",
-        "Fixed: Fixed Google Sheets attachments not getting download buttons."
+        "Summary: Better file names, and Sheets files have buttons again.",
+        "Added: Nothing in this version.",
+        "Changed: Nothing in this version.",
+        "Fixed: Words such as a file type in your language no longer end up in the file name.",
+        "Fixed: Two downloads of the same file no longer mix each other up.",
+        "Fixed: Google Sheets files get a download button again."
       ],
-      "added": [],
-      "changed": [],
+      "added": [
+        "Nothing in this version."
+      ],
+      "changed": [
+        "Nothing in this version."
+      ],
       "fixed": [
-        "Fixed localized type labels (like \"Tömörített archívum\") leaking into downloaded filenames.",
-        "Fixed download state races where concurrent downloads of the same file could cross wires.",
-        "Fixed Google Sheets attachments not getting download buttons."
+        "Words such as a file type in your language no longer end up in the file name.",
+        "Two downloads of the same file no longer mix each other up.",
+        "Google Sheets files get a download button again."
       ],
       "isImportant": false
     },
     {
-      "id": "manual-1.6.5-49",
+      "id": "manual-1.6.5-70",
       "version": "1.6.5",
       "date": "2026-09-12T00:00:00.000Z",
-      "summary": "More detection accuracy fixes: comment counts survive markup drift, exclusions match whole tokens, and localized dates parse correctly.",
+      "summary": "Fewer wrong flags.",
       "changes": [
-        "Summary: More detection accuracy fixes: comment counts survive markup drift, exclusions match whole tokens, and localized dates parse correctly."
+        "Summary: Fewer wrong flags.",
+        "Added: Nothing in this version.",
+        "Changed: Nothing in this version.",
+        "Fixed: Dates are no longer counted as comments.",
+        "Fixed: Words inside other words no longer hide a button.",
+        "Fixed: Dates in your language are read correctly."
       ],
-      "added": [],
-      "changed": [],
-      "fixed": [],
+      "added": [
+        "Nothing in this version."
+      ],
+      "changed": [
+        "Nothing in this version."
+      ],
+      "fixed": [
+        "Dates are no longer counted as comments.",
+        "Words inside other words no longer hide a button.",
+        "Dates in your language are read correctly."
+      ],
       "isImportant": false
     },
     {
-      "id": "manual-1.6.4-50",
+      "id": "manual-1.6.4-71",
       "version": "1.6.4",
       "date": "2026-09-11T00:00:00.000Z",
-      "summary": "Exclusion matching now operates on whole words, eliminating a family of false-positive detections.",
+      "summary": "Fewer wrong flags.",
       "changes": [
-        "Summary: Exclusion matching now operates on whole words, eliminating a family of false-positive detections."
+        "Summary: Fewer wrong flags.",
+        "Added: Nothing in this version.",
+        "Changed: Nothing in this version.",
+        "Fixed: Only whole words count, not a part of a longer word."
       ],
-      "added": [],
-      "changed": [],
-      "fixed": [],
+      "added": [
+        "Nothing in this version."
+      ],
+      "changed": [
+        "Nothing in this version."
+      ],
+      "fixed": [
+        "Only whole words count, not a part of a longer word."
+      ],
       "isImportant": false
     },
     {
-      "id": "manual-1.6.3-51",
+      "id": "manual-1.6.3-72",
       "version": "1.6.3",
       "date": "2026-09-10T00:00:00.000Z",
-      "summary": "Detection defenses: number extraction now sanity-checks the page before trusting it.",
+      "summary": "Better comment counts.",
       "changes": [
-        "Summary: Detection defenses: number extraction now sanity-checks the page before trusting it."
+        "Summary: Better comment counts.",
+        "Added: Nothing in this version.",
+        "Changed: Nothing in this version.",
+        "Fixed: A number from the page is checked before it is shown."
       ],
-      "added": [],
-      "changed": [],
-      "fixed": [],
+      "added": [
+        "Nothing in this version."
+      ],
+      "changed": [
+        "Nothing in this version."
+      ],
+      "fixed": [
+        "A number from the page is checked before it is shown."
+      ],
       "isImportant": false
     },
     {
-      "id": "manual-1.6.2-52",
+      "id": "manual-1.6.2-73",
       "version": "1.6.2",
       "date": "2026-09-10T00:00:00.000Z",
-      "summary": "Detection accuracy across scripts: Armenian keywords, exact word-number matching, and Arabic diacritic folding fixed.",
+      "summary": "Better flags in Armenian and Arabic.",
       "changes": [
-        "Summary: Detection accuracy across scripts: Armenian keywords, exact word-number matching, and Arabic diacritic folding fixed."
+        "Summary: Better flags in Armenian and Arabic.",
+        "Added: Nothing in this version.",
+        "Changed: Nothing in this version.",
+        "Fixed: Armenian words are found, number words must match fully, and Arabic marks no longer hide a word."
       ],
-      "added": [],
-      "changed": [],
-      "fixed": [],
+      "added": [
+        "Nothing in this version."
+      ],
+      "changed": [
+        "Nothing in this version."
+      ],
+      "fixed": [
+        "Armenian words are found, number words must match fully, and Arabic marks no longer hide a word."
+      ],
       "isImportant": false
     },
     {
-      "id": "manual-1.6.1-53",
+      "id": "manual-1.6.1-74",
       "version": "1.6.1",
       "date": "2026-09-10T00:00:00.000Z",
-      "summary": "The Engine V4 foundation: a measurable accuracy standard for the detection engine, a pure download state machine, and hardened release gates. Everything after this version is measured against a fixed corpus.",
+      "summary": "Work behind the scenes: a set of test pages that the extension must get right.",
       "changes": [
-        "Summary: The Engine V4 foundation: a measurable accuracy standard for the detection engine, a pure download state machine, and hardened release gates. Everything after this version is measured against a fixed corpus.",
-        "Added: Added the accuracy corpus and gates: detection decisions are held to labeled expectations across locales, with floors that may only move up.",
-        "Added: Added typed contracts, an event bus, and a pure acquisition state machine with bounded account rotation and forced deadlines."
+        "Summary: Work behind the scenes: a set of test pages that the extension must get right.",
+        "Added: Nothing in this version.",
+        "Changed: Nothing in this version.",
+        "Fixed: Nothing in this version."
       ],
       "added": [
-        "Added the accuracy corpus and gates: detection decisions are held to labeled expectations across locales, with floors that may only move up.",
-        "Added typed contracts, an event bus, and a pure acquisition state machine with bounded account rotation and forced deadlines."
+        "Nothing in this version."
       ],
-      "changed": [],
-      "fixed": [],
+      "changed": [
+        "Nothing in this version."
+      ],
+      "fixed": [
+        "Nothing in this version."
+      ],
       "isImportant": false
     },
     {
-      "id": "manual-1.6.0-54",
+      "id": "manual-1.6.0-75",
       "version": "1.6.0",
       "date": "2026-09-10T00:00:00.000Z",
-      "summary": "The Engine V4 foundation: a measurable accuracy standard for the detection engine, a pure download state machine, and hardened release gates — plus the security-audit roll-up that closed the 1.5 line. Everything after this version is measured against a fixed corpus.",
+      "summary": "Safer downloads, and tests that protect the results.",
       "changes": [
-        "Summary: The Engine V4 foundation: a measurable accuracy standard for the detection engine, a pure download state machine, and hardened release gates — plus the security-audit roll-up that closed the 1.5 line. Everything after this version is measured against a fixed corpus.",
-        "Added: Added the accuracy corpus and gates: detection decisions are held to labeled expectations across locales, with floors that may only move up.",
-        "Added: Added typed contracts, an event bus, and a pure acquisition state machine with bounded account rotation and forced deadlines.",
-        "Added: Added cryptographically secure download identifiers and hardened release gates.",
-        "Fixed: Fixed a race condition where concurrent downloads of the same file could cross wires.",
-        "Fixed: Removed an unused browser permission (least privilege)."
+        "Summary: Safer downloads, and tests that protect the results.",
+        "Added: Nothing in this version.",
+        "Changed: Nothing in this version.",
+        "Fixed: Two downloads of the same file at the same time no longer mix each other up.",
+        "Fixed: A browser permission that was not used is gone."
       ],
       "added": [
-        "Added the accuracy corpus and gates: detection decisions are held to labeled expectations across locales, with floors that may only move up.",
-        "Added typed contracts, an event bus, and a pure acquisition state machine with bounded account rotation and forced deadlines.",
-        "Added cryptographically secure download identifiers and hardened release gates."
+        "Nothing in this version."
       ],
-      "changed": [],
+      "changed": [
+        "Nothing in this version."
+      ],
       "fixed": [
-        "Fixed a race condition where concurrent downloads of the same file could cross wires.",
-        "Removed an unused browser permission (least privilege)."
+        "Two downloads of the same file at the same time no longer mix each other up.",
+        "A browser permission that was not used is gone."
       ],
       "isImportant": false
     },
     {
-      "id": "manual-1.5.9-55",
+      "id": "manual-1.5.9-76",
       "version": "1.5.9",
       "date": "2026-06-10T00:00:00.000Z",
-      "summary": "A batch of reviewed, low-risk fixes and cleanups rolled into one stable release.",
+      "summary": "Small fixes and clean up.",
       "changes": [
-        "Summary: A batch of reviewed, low-risk fixes and cleanups rolled into one stable release."
+        "Summary: Small fixes and clean up.",
+        "Added: Nothing in this version.",
+        "Changed: A group of small, checked fixes.",
+        "Fixed: Nothing in this version."
       ],
-      "added": [],
-      "changed": [],
-      "fixed": [],
+      "added": [
+        "Nothing in this version."
+      ],
+      "changed": [
+        "A group of small, checked fixes."
+      ],
+      "fixed": [
+        "Nothing in this version."
+      ],
       "isImportant": false
     },
     {
-      "id": "manual-1.5.8-56",
+      "id": "manual-1.5.8-77",
       "version": "1.5.8",
       "date": "2026-05-26T00:00:00.000Z",
-      "summary": "Faster page scanning and a fully accessible popup.",
+      "summary": "Faster pages and a popup that works with screen readers.",
       "changes": [
-        "Summary: Faster page scanning and a fully accessible popup.",
-        "Changed: Optimized DOM traversal with combined CSS selectors for faster scans on busy pages."
+        "Summary: Faster pages and a popup that works with screen readers.",
+        "Added: Names for the popup controls, for screen readers.",
+        "Changed: Pages are scanned faster.",
+        "Fixed: Nothing in this version."
       ],
-      "added": [],
+      "added": [
+        "Names for the popup controls, for screen readers."
+      ],
       "changed": [
-        "Optimized DOM traversal with combined CSS selectors for faster scans on busy pages."
+        "Pages are scanned faster."
       ],
-      "fixed": [],
+      "fixed": [
+        "Nothing in this version."
+      ],
       "isImportant": false
     },
     {
-      "id": "manual-1.5.7-57",
+      "id": "manual-1.5.7-78",
       "version": "1.5.7",
       "date": "2026-04-04T00:00:00.000Z",
-      "summary": "A security-hardening release: the developer debug surface now escapes all runtime values before rendering.",
+      "summary": "A security fix.",
       "changes": [
-        "Summary: A security-hardening release: the developer debug surface now escapes all runtime values before rendering."
+        "Summary: A security fix.",
+        "Added: Nothing in this version.",
+        "Changed: Newer build tools.",
+        "Fixed: The debug panel cannot run code from the page."
       ],
-      "added": [],
-      "changed": [],
-      "fixed": [],
+      "added": [
+        "Nothing in this version."
+      ],
+      "changed": [
+        "Newer build tools."
+      ],
+      "fixed": [
+        "The debug panel cannot run code from the page."
+      ],
       "isImportant": false
     },
     {
-      "id": "manual-1.5.6-58",
+      "id": "manual-1.5.6-79",
       "version": "1.5.6",
       "date": "2026-03-20T00:00:00.000Z",
-      "summary": "A security-and-accessibility release: cryptographically secure download identifiers, fully labeled controls, and deeper Student Work test coverage.",
+      "summary": "Safer download IDs and better button names.",
       "changes": [
-        "Summary: A security-and-accessibility release: cryptographically secure download identifiers, fully labeled controls, and deeper Student Work test coverage."
+        "Summary: Safer download IDs and better button names.",
+        "Added: Nothing in this version.",
+        "Changed: Download IDs are made in a safe way.",
+        "Fixed: Buttons with only an icon have a name for screen readers."
       ],
-      "added": [],
-      "changed": [],
-      "fixed": [],
+      "added": [
+        "Nothing in this version."
+      ],
+      "changed": [
+        "Download IDs are made in a safe way."
+      ],
+      "fixed": [
+        "Buttons with only an icon have a name for screen readers."
+      ],
       "isImportant": false
     },
     {
-      "id": "manual-1.5.5-59",
+      "id": "manual-1.5.5-80",
       "version": "1.5.5",
       "date": "2026-03-17T00:00:00.000Z",
       "summary": "A leaner packaging release focused on reducing extension size while preserving the same classroom behavior.",
@@ -1006,31 +1938,29 @@
       "isImportant": false
     },
     {
-      "id": "manual-1.5.4-60",
+      "id": "manual-1.5.4-81",
       "version": "1.5.4",
       "date": "2026-03-16T00:00:00.000Z",
-      "summary": "A performance-focused release with two measurable speed upgrades in scan and download orchestration paths.",
+      "summary": "Work behind the scenes: how usage numbers are sent.",
       "changes": [
-        "Summary: A performance-focused release with two measurable speed upgrades in scan and download orchestration paths.",
-        "Added: Added lightweight scan throttling safeguards for busy Student Work pages.",
-        "Changed: Improved scan scheduling throughput for large submission boards.",
-        "Changed: Improved download state propagation throughput to reduce UI lag during multi-file runs.",
-        "Fixed: Fixed repeated heavy-pass work that could slow down larger Classroom pages."
+        "Summary: Work behind the scenes: how usage numbers are sent.",
+        "Added: Nothing in this version.",
+        "Changed: The extension accepts a weekly schedule for sending its usage numbers.",
+        "Fixed: Nothing in this version."
       ],
       "added": [
-        "Added lightweight scan throttling safeguards for busy Student Work pages."
+        "Nothing in this version."
       ],
       "changed": [
-        "Improved scan scheduling throughput for large submission boards.",
-        "Improved download state propagation throughput to reduce UI lag during multi-file runs."
+        "The extension accepts a weekly schedule for sending its usage numbers."
       ],
       "fixed": [
-        "Fixed repeated heavy-pass work that could slow down larger Classroom pages."
+        "Nothing in this version."
       ],
       "isImportant": false
     },
     {
-      "id": "manual-1.5.3-61",
+      "id": "manual-1.5.3-82",
       "version": "1.5.3",
       "date": "2026-03-15T00:00:00.000Z",
       "summary": "Introduced a new detection layer for flags and files to keep ownership mapping stable across complex Classroom layouts.",
@@ -1052,40 +1982,40 @@
       "isImportant": false
     },
     {
-      "id": "manual-1.5.2-62",
+      "id": "manual-1.5.2-83",
       "version": "1.5.2",
       "date": "2026-03-14T00:00:00.000Z",
-      "summary": "A focused stabilization release delivering bug fixes and stronger security hardening for production classrooms.",
+      "summary": "Work behind the scenes: the website and the server only.",
       "changes": [
-        "Summary: A focused stabilization release delivering bug fixes and stronger security hardening for production classrooms.",
-        "Added: Added stricter URL validation and safer resolver guardrails for indirect Student Work links.",
-        "Changed: Improved defensive checks around download state transitions and message-bridge handling.",
-        "Fixed: Fixed download-state and mapping regressions that could impact reliability under mixed attachment sets."
+        "Summary: Work behind the scenes: the website and the server only.",
+        "Added: Nothing in this version.",
+        "Changed: The extension works as before.",
+        "Fixed: Nothing in this version."
       ],
       "added": [
-        "Added stricter URL validation and safer resolver guardrails for indirect Student Work links."
+        "Nothing in this version."
       ],
       "changed": [
-        "Improved defensive checks around download state transitions and message-bridge handling."
+        "The extension works as before."
       ],
       "fixed": [
-        "Fixed download-state and mapping regressions that could impact reliability under mixed attachment sets."
+        "Nothing in this version."
       ],
       "isImportant": false
     },
     {
-      "id": "manual-1.5.1-63",
+      "id": "manual-1.5.1-84",
       "version": "1.5.1",
       "date": "2026-03-13T00:00:00.000Z",
       "summary": "Expanded real-world support for the Student Work tap so teachers can download attached files and media directly from submissions.",
       "changes": [
         "Summary: Expanded real-world support for the Student Work tap so teachers can download attached files and media directly from submissions.",
-        "Added: Introduced support for Student Work tap downloads based on real user needs — big thanks to @Ahmed for the valuable feedback 🙌",
+        "Added: Introduced support for Student Work tap downloads based on real user needs — big thanks to @Ahmed for the valuable feedback",
         "Changed: Aligned Student Work button rendering and Download All wiring with the stable classroom download flow.",
         "Fixed: Fixed early Student Work gaps where some submissions were not reachable through the normal download UX."
       ],
       "added": [
-        "Introduced support for Student Work tap downloads based on real user needs — big thanks to @Ahmed for the valuable feedback 🙌"
+        "Introduced support for Student Work tap downloads based on real user needs — big thanks to @Ahmed for the valuable feedback"
       ],
       "changed": [
         "Aligned Student Work button rendering and Download All wiring with the stable classroom download flow."
@@ -1096,12 +2026,12 @@
       "isImportant": false
     },
     {
-      "id": "manual-1.5.0-64",
+      "id": "manual-1.5.0-85",
       "version": "1.5.0",
       "date": "2026-03-10T00:00:00.000Z",
-      "summary": "This is the best and most reliable state the extension has reached so far. Download buttons, flag placement, and post detection are now much more accurate in real Google Classroom usage.",
+      "summary": "The most reliable version so far. Download buttons, flags and post detection are much more accurate.",
       "changes": [
-        "Summary: This is the best and most reliable state the extension has reached so far. Download buttons, flag placement, and post detection are now much more accurate in real Google Classroom usage.",
+        "Summary: The most reliable version so far. Download buttons, flags and post detection are much more accurate.",
         "Added: Better internal engine foundations for safer future upgrades.",
         "Added: Stronger protection against bad detections and unstable page structures.",
         "Changed: Download buttons are now much more careful about where they appear.",
@@ -1128,12 +2058,12 @@
       "isImportant": false
     },
     {
-      "id": "manual-1.4.0-65",
+      "id": "manual-1.4.0-86",
       "version": "1.4.0",
       "date": "2026-03-08T00:00:00.000Z",
-      "summary": "A major under-the-hood release that introduced the V2 engine foundation. It made the extension safer to improve without breaking the stable experience you already rely on.",
+      "summary": "A big change inside the extension that makes it safer to improve, without changing how you use it.",
       "changes": [
-        "Summary: A major under-the-hood release that introduced the V2 engine foundation. It made the extension safer to improve without breaking the stable experience you already rely on.",
+        "Summary: A big change inside the extension that makes it safer to improve, without changing how you use it.",
         "Added: A new V2 engine foundation for smarter discovery, placement, and flag logic.",
         "Added: Better internal tooling for testing and catching regressions.",
         "Changed: The extension architecture is now much more structured and ready for future upgrades.",
@@ -1152,9 +2082,9 @@
       "isImportant": false
     },
     {
-      "id": "manual-1.3.9-66",
+      "id": "manual-1.3.9-87",
       "version": "1.3.9",
-      "date": "2026-03-05T00:00:00.000Z",
+      "date": "2026-03-06T00:00:00.000Z",
       "summary": "Improved release consistency and user-facing clarity across the website and extension experiences.",
       "changes": [
         "Summary: Improved release consistency and user-facing clarity across the website and extension experiences.",
@@ -1180,7 +2110,7 @@
       "isImportant": false
     },
     {
-      "id": "manual-1.3.8-67",
+      "id": "manual-1.3.8-88",
       "version": "1.3.8",
       "date": "2026-03-02T00:00:00.000Z",
       "summary": "Improved changelog reliability so users always receive updates, even when the version number stays the same.",
@@ -1208,7 +2138,7 @@
       "isImportant": true
     },
     {
-      "id": "manual-1.3.7-68",
+      "id": "manual-1.3.7-89",
       "version": "1.3.7",
       "date": "2026-03-01T00:00:00.000Z",
       "summary": "Improved daily reliability and clearer release communication for normal users.",
@@ -1236,7 +2166,7 @@
       "isImportant": true
     },
     {
-      "id": "manual-1.3.6-69",
+      "id": "manual-1.3.6-90",
       "version": "1.3.6",
       "date": "2026-02-20T00:00:00.000Z",
       "summary": "Focused on stability and compatibility hardening for heavy classroom workloads.",
@@ -1264,9 +2194,9 @@
       "isImportant": false
     },
     {
-      "id": "manual-1.3.0-70",
+      "id": "manual-1.3.0-91",
       "version": "1.3.0",
-      "date": "2026-02-18T00:00:00.000Z",
+      "date": "2026-02-09T00:00:00.000Z",
       "summary": "Delivered major reliability, remote-config, and analytics improvements.",
       "changes": [
         "Summary: Delivered major reliability, remote-config, and analytics improvements.",
@@ -1292,7 +2222,7 @@
       "isImportant": false
     },
     {
-      "id": "manual-1.2.7-71",
+      "id": "manual-1.2.7-92",
       "version": "1.2.7",
       "date": "2026-02-04T00:00:00.000Z",
       "summary": "Broad security and reliability hardening across extension behavior.",
@@ -1320,29 +2250,31 @@
       "isImportant": false
     },
     {
-      "id": "manual-1.2.3-72",
+      "id": "manual-1.2.3-93",
       "version": "1.2.3",
       "date": "2026-02-02T00:00:00.000Z",
-      "summary": "Usability and telemetry consistency release.",
+      "summary": "Cancel works, and buttons reset by themselves.",
       "changes": [
-        "Summary: Usability and telemetry consistency release.",
-        "Added: Better feedback and uninstall data-capture integrations.",
-        "Changed: Improved extension schema alignment with backend endpoints.",
-        "Fixed: Fixed inconsistent telemetry fields in specific event paths."
+        "Summary: Cancel works, and buttons reset by themselves.",
+        "Added: Cancel one file, or press \"Cancel all\".",
+        "Changed: A button goes back to normal 5 seconds after a download ends, so you can download again.",
+        "Fixed: Cancelled buttons show the right icon and colour, and can be used again.",
+        "Fixed: A memory leak in long browser sessions is fixed."
       ],
       "added": [
-        "Better feedback and uninstall data-capture integrations."
+        "Cancel one file, or press \"Cancel all\"."
       ],
       "changed": [
-        "Improved extension schema alignment with backend endpoints."
+        "A button goes back to normal 5 seconds after a download ends, so you can download again."
       ],
       "fixed": [
-        "Fixed inconsistent telemetry fields in specific event paths."
+        "Cancelled buttons show the right icon and colour, and can be used again.",
+        "A memory leak in long browser sessions is fixed."
       ],
       "isImportant": false
     },
     {
-      "id": "manual-1.2.2-73",
+      "id": "manual-1.2.2-94",
       "version": "1.2.2",
       "date": "2026-01-31T00:00:00.000Z",
       "summary": "Cancel-flow polish release.",
@@ -1364,7 +2296,7 @@
       "isImportant": false
     },
     {
-      "id": "manual-1.2.1-74",
+      "id": "manual-1.2.1-95",
       "version": "1.2.1",
       "date": "2026-01-29T00:00:00.000Z",
       "summary": "Unified cancel-system iteration release.",
@@ -1386,7 +2318,7 @@
       "isImportant": false
     },
     {
-      "id": "manual-1.2.0-75",
+      "id": "manual-1.2.0-96",
       "version": "1.2.0",
       "date": "2026-01-27T00:00:00.000Z",
       "summary": "Cancel feature baseline release.",
@@ -1408,7 +2340,7 @@
       "isImportant": false
     },
     {
-      "id": "manual-1.1.10-76",
+      "id": "manual-1.1.10-97",
       "version": "1.1.10",
       "date": "2026-01-25T00:00:00.000Z",
       "summary": "Late 1.1 line reliability release.",
@@ -1430,112 +2362,120 @@
       "isImportant": false
     },
     {
-      "id": "manual-1.1.5-77",
+      "id": "manual-1.1.5-98",
       "version": "1.1.5",
       "date": "2026-01-22T00:00:00.000Z",
-      "summary": "Mid 1.1 quality and compatibility release.",
+      "summary": "Right-to-left pages and many more languages.",
       "changes": [
-        "Summary: Mid 1.1 quality and compatibility release.",
-        "Added: Expanded compatibility checks for supported browsers.",
-        "Changed: Improved popup and runtime consistency.",
-        "Fixed: Fixed minor behavior mismatches in repeated task flows."
+        "Summary: Right-to-left pages and many more languages.",
+        "Added: Edited and comment flags understand many more languages.",
+        "Changed: Nothing in this version.",
+        "Fixed: In Arabic and other right-to-left pages, the button no longer covers the file name.",
+        "Fixed: The button is in the right place on the first post."
       ],
       "added": [
-        "Expanded compatibility checks for supported browsers."
+        "Edited and comment flags understand many more languages."
       ],
       "changed": [
-        "Improved popup and runtime consistency."
+        "Nothing in this version."
       ],
       "fixed": [
-        "Fixed minor behavior mismatches in repeated task flows."
+        "In Arabic and other right-to-left pages, the button no longer covers the file name.",
+        "The button is in the right place on the first post."
       ],
       "isImportant": false
     },
     {
-      "id": "manual-1.1.1-78",
+      "id": "manual-1.1.1-99",
       "version": "1.1.1",
-      "date": "2026-01-21T00:00:00.000Z",
-      "summary": "Post-1.1 stabilization release.",
+      "date": "2025-12-21T00:00:00.000Z",
+      "summary": "A shorter name.",
       "changes": [
-        "Summary: Post-1.1 stabilization release.",
-        "Added: Additional background-flow instrumentation coverage.",
-        "Changed: Improved queue and error-handling defaults.",
-        "Fixed: Fixed early 1.1 edge-case runtime failures."
+        "Summary: A shorter name.",
+        "Added: Nothing in this version.",
+        "Changed: The extension is now called \"Classroom Quick Downloader\".",
+        "Fixed: Nothing in this version."
       ],
       "added": [
-        "Additional background-flow instrumentation coverage."
+        "Nothing in this version."
       ],
       "changed": [
-        "Improved queue and error-handling defaults."
+        "The extension is now called \"Classroom Quick Downloader\"."
       ],
       "fixed": [
-        "Fixed early 1.1 edge-case runtime failures."
+        "Nothing in this version."
       ],
       "isImportant": false
     },
     {
-      "id": "manual-1.1.0-79",
+      "id": "manual-1.1.0-100",
       "version": "1.1.0",
-      "date": "2026-01-20T00:00:00.000Z",
-      "summary": "Feature and packaging expansion release.",
+      "date": "2025-12-21T00:00:00.000Z",
+      "summary": "Better downloads in Firefox and in school accounts.",
       "changes": [
-        "Summary: Feature and packaging expansion release.",
-        "Added: Broader multi-browser support improvements.",
-        "Changed: Updated setup and runtime behavior for wider compatibility.",
-        "Fixed: Fixed packaging and configuration mismatches."
+        "Summary: Better downloads in Firefox and in school accounts.",
+        "Added: Nothing in this version.",
+        "Changed: New name mark and icons.",
+        "Fixed: Downloads use the account of your Classroom page, also school and work accounts.",
+        "Fixed: In Firefox, files that need Drive's extra step are tracked.",
+        "Fixed: The error icon is easier to see, and the error button fits its text.",
+        "Fixed: The edited flag no longer shows a \"+\" before the number of days."
       ],
       "added": [
-        "Broader multi-browser support improvements."
+        "Nothing in this version."
       ],
       "changed": [
-        "Updated setup and runtime behavior for wider compatibility."
+        "New name mark and icons."
       ],
       "fixed": [
-        "Fixed packaging and configuration mismatches."
+        "Downloads use the account of your Classroom page, also school and work accounts.",
+        "In Firefox, files that need Drive's extra step are tracked.",
+        "The error icon is easier to see, and the error button fits its text.",
+        "The edited flag no longer shows a \"+\" before the number of days."
       ],
       "isImportant": false
     },
     {
-      "id": "manual-1.0.1-80",
+      "id": "manual-1.0.1-101",
       "version": "1.0.1",
       "date": "2025-12-20T00:00:00.000Z",
-      "summary": "Post-launch stabilization release.",
+      "summary": "A new name and description in the store.",
       "changes": [
-        "Summary: Post-launch stabilization release.",
-        "Added: Better diagnostics for analytics and sync.",
-        "Changed: Improved compatibility in repeat-use scenarios.",
-        "Fixed: Fixed first-wave regressions after 1.0.0 rollout."
+        "Summary: A new name and description in the store.",
+        "Added: Nothing in this version.",
+        "Changed: The store name says \"One-Click File Saver\", with a longer description.",
+        "Fixed: Nothing in this version."
       ],
       "added": [
-        "Better diagnostics for analytics and sync."
+        "Nothing in this version."
       ],
       "changed": [
-        "Improved compatibility in repeat-use scenarios."
+        "The store name says \"One-Click File Saver\", with a longer description."
       ],
       "fixed": [
-        "Fixed first-wave regressions after 1.0.0 rollout."
+        "Nothing in this version."
       ],
       "isImportant": false
     },
     {
-      "id": "manual-1.0.0-81",
+      "id": "manual-1.0.0-102",
       "version": "1.0.0",
-      "date": "2025-12-10T00:00:00.000Z",
-      "summary": "First stable production release.",
+      "date": "2025-12-17T00:00:00.000Z",
+      "summary": "First stable release.",
       "changes": [
-        "Summary: First stable production release.",
-        "Added: Core one-click Classroom download experience.",
-        "Changed: Established baseline extension data contracts.",
-        "Fixed: Fixed pre-stable blockers before public release."
+        "Summary: First stable release.",
+        "Added: Builds for Edge, and the settings that Firefox needs.",
+        "Changed: New icons, name and description.",
+        "Fixed: Nothing in this version."
       ],
       "added": [
-        "Core one-click Classroom download experience."
+        "Builds for Edge, and the settings that Firefox needs."
       ],
       "changed": [
-        "Established baseline extension data contracts."
+        "New icons, name and description."
       ],
       "fixed": [
-        "Fixed pre-stable blockers before public release."
+        "Nothing in this version."
       ],
       "isImportant": false
     }
@@ -1564,11 +2504,11 @@
         "color": "default"
       }
     ],
-    "lastUpdated": 1798812281531
+    "lastUpdated": 1798875070872
   },
   "meta": {
     "applyMode": "manual",
-    "liveUpdatedAt": 1798812281531,
-    "contentChecksum": "manual-1798812281531"
+    "liveUpdatedAt": 1798875070872,
+    "contentChecksum": "manual-1798875070872"
   }
 }

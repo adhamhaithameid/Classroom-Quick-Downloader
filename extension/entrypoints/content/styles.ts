@@ -41,8 +41,8 @@ const FLAG_SHEET = `
     /* BOTH OVERLAY (Red) - Direct Class */
     .cqd-overlay-container.cqd-both {
       box-shadow:
-        inset 0 0 0 2px #FF4036,
-        0 0 12px rgba(255, 64, 54, 0.70);
+        inset 0 0 0 2px #D6291F,
+        0 0 12px rgba(214, 41, 31, 0.70);
     }
 
     /* PERMANENT BOLD styling (always applied to marked elements) */
@@ -54,25 +54,25 @@ const FLAG_SHEET = `
 
     /* COLOR highlight classes (applied on click, temporary) */
     .cqd-color-comment {
-      color: var(--cqd-color-comment) !important;
+      color: var(--cqd-ink-comment) !important;
       text-shadow: 0 0 8px rgba(155, 0, 255, 0.4);
     }
     .cqd-color-edited {
-      color: var(--cqd-color-edited) !important;
+      color: var(--cqd-ink-edited) !important;
       text-shadow: 0 0 8px rgba(0, 214, 238, 0.4);
     }
     /* Special class for "Both" - applies Red to everything */
     .cqd-color-both {
-      color: #FF4036 !important;
-      text-shadow: 0 0 8px rgba(255, 64, 54, 0.4);
+      color: var(--cqd-ink-both) !important;
+      text-shadow: 0 0 8px rgba(214, 41, 31, 0.4);
     }
 
     /* Inner element pulse (NO SCALE, just color/shadow transition) */
     /* BOTH OVERLAY (Red) - Direct Class */
     .cqd-overlay-container.cqd-both {
       box-shadow:
-        inset 0 0 0 2px #FF4036,
-        0 0 12px rgba(255, 64, 54, 0.70);
+        inset 0 0 0 2px #D6291F,
+        0 0 12px rgba(214, 41, 31, 0.70);
     }
 
     /* Inner element pulse (NO SCALE, just color/shadow transition) */
@@ -142,28 +142,28 @@ const FLAG_SHEET = `
     @keyframes cqd-pulse-both-anim {
       0% {
         box-shadow: 
-          inset 0 0 0 2px #FF4036,
-          0 0 12px rgba(255, 64, 54, 0.7);
+          inset 0 0 0 2px #D6291F,
+          0 0 12px rgba(214, 41, 31, 0.7);
       }
       15% {
         box-shadow: 
-          inset 0 0 0 2px #FF4036,
-          0 0 0 0 rgba(255, 64, 54, 0.6);
+          inset 0 0 0 2px #D6291F,
+          0 0 0 0 rgba(214, 41, 31, 0.6);
       }
       50% {
         box-shadow: 
-          inset 0 0 0 2px #FF4036,
-          0 0 0 14px rgba(255, 64, 54, 0);
+          inset 0 0 0 2px #D6291F,
+          0 0 0 14px rgba(214, 41, 31, 0);
       }
       85% {
         box-shadow: 
-          inset 0 0 0 2px #FF4036,
-          0 0 0 0 rgba(255, 64, 54, 0);
+          inset 0 0 0 2px #D6291F,
+          0 0 0 0 rgba(214, 41, 31, 0);
       }
       100% {
         box-shadow: 
-          inset 0 0 0 2px #FF4036,
-          0 0 12px rgba(255, 64, 54, 0.7);
+          inset 0 0 0 2px #D6291F,
+          0 0 12px rgba(214, 41, 31, 0.7);
       }
     }
 
@@ -209,12 +209,19 @@ export function injectStyles(): void {
       --cqd-transition: 120ms cubic-bezier(0.2, 0, 0, 1);
       --cqd-color-comment: #9B00FF;
       --cqd-color-edited: #007F8D;
+      --cqd-ink-comment: #9B00FF;
+      --cqd-ink-edited: #006B77;
+      --cqd-ink-both: #C5221F;
       --cqd-shadow-base: 0 0px 10px rgba(15, 23, 42, 0.22);
       --cqd-shadow-hover: 0 10px 24px rgba(15, 23, 42, 0.30);
     }
 
-    .cqd-theme-dark {
+    .cqd-theme-dark,
+    html[data-cqd-theme="dark"] {
       --cqd-color-edited: #00D6EE;
+      --cqd-ink-comment: #C88BFF;
+      --cqd-ink-edited: #00D6EE;
+      --cqd-ink-both: #FF8A80;
     }
 
     div[data-stream-item-id] {

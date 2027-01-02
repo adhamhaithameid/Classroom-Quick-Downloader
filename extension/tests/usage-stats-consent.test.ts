@@ -5,14 +5,16 @@ import {
   USAGE_STATS_DATA_TYPE,
 } from '../src/privacy/usage-stats-consent';
 
-const chromeDeps = (setting: unknown) => ({
+const chromeDeps = (setting: unknown, answered: unknown = true) => ({
   isFirefox: false,
   readSetting: async () => setting,
+  readAnswered: async () => answered,
 });
 
 const firefoxDeps = (setting: unknown, dataCollection?: string[] | 'throw') => ({
   isFirefox: true,
   readSetting: async () => setting,
+  readAnswered: async () => undefined,
   getAllPermissions: async () => {
     if (dataCollection === 'throw') throw new Error('no api');
     return dataCollection ? { data_collection: dataCollection } : {};
@@ -20,7 +22,13 @@ const firefoxDeps = (setting: unknown, dataCollection?: string[] | 'throw') => (
 });
 
 describe('usage stats consent gate', () => {
-  it('Chrome and Edge: on by default, off only on an explicit false', async () => {
+  it('Chrome and Edge: nothing is sent before the user answers', async () => {
+    expect(await isUsageStatsAllowed(chromeDeps(true, null))).toBe(false);
+    expect(await isUsageStatsAllowed(chromeDeps(true, false))).toBe(false);
+    expect(await isUsageStatsAllowed(chromeDeps(true, 'yes'))).toBe(false);
+  });
+
+  it('Chrome and Edge: after an answer, off only on an explicit false', async () => {
     expect(await isUsageStatsAllowed(chromeDeps(undefined))).toBe(true);
     expect(await isUsageStatsAllowed(chromeDeps(true))).toBe(true);
     expect(await isUsageStatsAllowed(chromeDeps('garbage'))).toBe(true);
@@ -43,6 +51,7 @@ describe('usage stats consent gate', () => {
     expect(
       await isUsageStatsAllowed({
         isFirefox: false,
+        readAnswered: async () => true,
         readSetting: async () => {
           throw new Error('storage gone');
         },

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ArrowUpRight from '@lucide/svelte/icons/arrow-up-right';
   import BrandIcon from '#lib/components/BrandIcon.svelte';
   import BrowserIcon from '#lib/components/BrowserIcon.svelte';
   import { resolvePath } from '#lib/navigation/resolvePath.ts';
@@ -798,17 +799,17 @@
           <ul class="ft-links ft-links-install">
             <li>
               <a href={storeLink('chrome')} target="_blank" rel="noopener noreferrer" on:click={() => trackFooterInstall('chrome')}>
-                <span class="ft-link-icon ft-browser-icon"><BrowserIcon browser="chrome" /></span>Chrome <span class="ft-arrow" aria-hidden="true">↗</span>
+                <span class="ft-link-icon ft-browser-icon"><BrowserIcon browser="chrome" /></span>Chrome <span class="ft-arrow" aria-hidden="true"><ArrowUpRight size="1em" aria-hidden="true" /></span>
               </a>
             </li>
             <li>
               <a href={storeLink('firefox')} target="_blank" rel="noopener noreferrer" on:click={() => trackFooterInstall('firefox')}>
-                <span class="ft-link-icon ft-browser-icon"><BrowserIcon browser="firefox" /></span>Firefox <span class="ft-arrow" aria-hidden="true">↗</span>
+                <span class="ft-link-icon ft-browser-icon"><BrowserIcon browser="firefox" /></span>Firefox <span class="ft-arrow" aria-hidden="true"><ArrowUpRight size="1em" aria-hidden="true" /></span>
               </a>
             </li>
             <li>
               <a href={storeLink('edge')} target="_blank" rel="noopener noreferrer" on:click={() => trackFooterInstall('edge')}>
-                <span class="ft-link-icon ft-browser-icon"><BrowserIcon browser="edge" /></span>Edge <span class="ft-arrow" aria-hidden="true">↗</span>
+                <span class="ft-link-icon ft-browser-icon"><BrowserIcon browser="edge" /></span>Edge <span class="ft-arrow" aria-hidden="true"><ArrowUpRight size="1em" aria-hidden="true" /></span>
               </a>
             </li>
             <li><a href={resolvePath('install/chrome')}>Chrome guide</a></li>
@@ -835,7 +836,7 @@
               <a href={githubUrl} target="_blank" rel="noopener noreferrer"><span class="ft-link-icon"><BrandIcon brand="github" /></span>GitHub</a>
             </li>
             <li>
-              <a class="ft-link-bmc" href={BUY_COFFEE_URL} target="_blank" rel="noopener noreferrer nofollow"><span class="ft-link-icon"><BrandIcon brand="bmc" /></span>Buy Me a Coffee <span class="ft-arrow" aria-hidden="true">↗</span></a>
+              <a class="ft-link-bmc" href={BUY_COFFEE_URL} target="_blank" rel="noopener noreferrer nofollow"><span class="ft-link-icon"><BrandIcon brand="bmc" /></span>Buy Me a Coffee <span class="ft-arrow" aria-hidden="true"><ArrowUpRight size="1em" aria-hidden="true" /></span></a>
             </li>
             <li>
               <a href={reportIssueUrl} target="_blank" rel="noopener noreferrer">Report issue</a>
@@ -866,7 +867,7 @@
       <p data-ft>© {currentYear} Classroom Quick Downloader</p>
       <p data-ft>Not affiliated with Google or Google Classroom</p>
       <a class="ft-credit" href={CREATOR_URL} target="_blank" rel="noopener noreferrer" data-ft>
-        Built by Adham Haitham <span class="ft-credit-arrow" aria-hidden="true">↗</span>
+        Built by Adham Haitham <span class="ft-credit-arrow" aria-hidden="true"><ArrowUpRight size="1em" aria-hidden="true" /></span>
       </a>
     </div>
   </div>
@@ -935,7 +936,7 @@
 
   .ft-eyebrow {
     margin: 0 0 22px;
-    color: var(--gc-green-dark);
+    color: #0f6636;
     font-size: 12px;
     font-weight: 700;
     letter-spacing: 0.22em;
@@ -1020,8 +1021,8 @@
   .ft-cta-primary {
     position: relative;
     overflow: hidden;
-    background: var(--gc-green);
-    border-color: var(--gc-green);
+    background: var(--gc-green-dark);
+    border-color: var(--gc-green-dark);
     color: #fff;
   }
 
@@ -1077,7 +1078,7 @@
   .ft-label {
     margin: 0 0 20px;
     color: var(--ft-text-3);
-    font-size: 11.5px;
+    font-size: 12px;
     font-weight: 700;
     letter-spacing: 0.18em;
     text-transform: uppercase;
@@ -1213,7 +1214,7 @@
   .ft-legal p {
     margin: 0;
     color: var(--ft-text-3);
-    font-size: 11.5px;
+    font-size: 12px;
     font-weight: 600;
     letter-spacing: 0.14em;
     text-transform: uppercase;
@@ -1226,7 +1227,7 @@
     min-height: 24px;
     gap: 4px;
     color: var(--ft-text-2);
-    font-size: 11.5px;
+    font-size: 12px;
     font-weight: 600;
     letter-spacing: 0.14em;
     text-transform: uppercase;
@@ -1375,6 +1376,10 @@
     .ft-magnet {
       width: 100%;
     }
+    /* The button for this browser comes first. */
+    .ft-magnet:has(.ft-cta-primary) {
+      order: -1;
+    }
 
     .ft-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1427,5 +1432,11 @@
       text-align: center;
       gap: 10px;
     }
+  }
+
+  /* Tap targets: 44 px on phones and touch screens. */
+  @media (max-width: 760px), (pointer: coarse) {
+    .ft-links a { padding-block: 13px; min-width: 44px; }
+    .ft-credit { min-height: 44px; }
   }
 </style>

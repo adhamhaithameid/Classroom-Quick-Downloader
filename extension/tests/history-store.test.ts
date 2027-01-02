@@ -173,10 +173,38 @@ describe('history write serialization', () => {
     });
   }
 
+  // The owner wants one row for each file: History says which files they have.
+  it('moves the row of a file to the top when it is downloaded again', async () => {
+    useRealMapStorage();
+    const other = 'https://drive.google.com/file/d/OTHER/view';
+    await recordDownloadHistory(makePending({ requestId: 'one' }), 'success');
+    await recordDownloadHistory(makePending({ requestId: 'two', originalUrl: other, baseUrl: other }), 'success');
+    // The same file through another address of Drive.
+    const again = 'https://drive.google.com/open?id=FILE123';
+    await recordDownloadHistory(makePending({ requestId: 'three', originalUrl: again }), 'success');
+    expect((await getHistory()).map((e) => e.id)).toEqual(['two', 'three']);
+  });
+
+  it('keeps a saved file as saved when a later try fails', async () => {
+    useRealMapStorage();
+    await recordDownloadHistory(makePending({ requestId: 'one' }), 'failed', 'NETWORK_FAILED');
+    await recordDownloadHistory(makePending({ requestId: 'two' }), 'success');
+    await recordDownloadHistory(makePending({ requestId: 'three' }), 'failed', 'NETWORK_FAILED');
+    expect((await getHistory()).map((e) => [e.id, e.status])).toEqual([['two', 'success']]);
+  });
+
+  it('keeps what the page said about the file, for a later download', async () => {
+    useRealMapStorage();
+    const ask = { name: 'Essay', course: 'English', topic: 'Week 1', post: 'Read this' };
+    await recordDownloadHistory({ ...makePending(), ask }, 'success');
+    expect((await getHistory())[0]?.ask).toEqual(ask);
+  });
+
   it('keeps both rows when two settles land in the same tick', async () => {
     useRealMapStorage();
     const first = recordDownloadHistory(makePending({ requestId: 'req-b' }), 'success');
-    const second = recordDownloadHistory(makePending({ requestId: 'req-c' }), 'success');
+    const url = 'https://drive.google.com/file/d/OTHER/view';
+    const second = recordDownloadHistory(makePending({ requestId: 'req-c', originalUrl: url }), 'success');
     await Promise.all([first, second]);
     const entries = await getHistory();
     expect(entries.map((e) => e.id).sort()).toEqual(['req-b', 'req-c']);

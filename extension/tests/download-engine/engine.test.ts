@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { DownloadJob, EngineStatus, JobAsker, SavedItemFacts } from '../../src/contracts/download';
+import type { DownloadJob, EngineStatus, JobAsker, SavedItemFacts, SaveRequest, SaveStartResult } from '../../src/contracts/download';
 import { JOB_STORE_KEY } from '../../src/adapters/download/job-store';
 import { createFakeSavePort } from '../fakes/fake-save-port';
 import { createFakeJobStore, memoryStorage } from '../fakes/fake-job-store';
@@ -12,8 +12,14 @@ const flush = async () => {
   for (let i = 0; i < 200; i += 1) await Promise.resolve();
 };
 
-function setup(itemFor: (id: number) => SavedItemFacts | null, storage = memoryStorage()) {
-  const save = createFakeSavePort(itemFor);
+function setup(
+  itemFor: (id: number) => SavedItemFacts | null,
+  storage = memoryStorage(),
+  onChange?: () => void,
+  refuse?: (request: SaveRequest) => SaveStartResult | undefined,
+) {
+  const save = createFakeSavePort(itemFor, refuse);
+  const refusals: string[] = [];
   const reports: Array<{ asker: JobAsker; status: EngineStatus }> = [];
   const settled: Array<{ job: DownloadJob; outcome: string }> = [];
   let clock = 1_000;
@@ -31,8 +37,10 @@ function setup(itemFor: (id: number) => SavedItemFacts | null, storage = memoryS
     report: (_job, asker, status) => reports.push({ asker, status }),
     onSettled: (job, outcome) => settled.push({ job, outcome }),
     wake: () => undefined,
+    onChange,
+    onRefused: (why) => refusals.push(why),
   });
-  return { engine, save, reports, settled, storage, advance: (ms: number) => (clock += ms) };
+  return { engine, save, refusals, reports, settled, storage, advance: (ms: number) => (clock += ms) };
 }
 
 describe('new engine: shell', () => {
@@ -113,6 +121,62 @@ describe('new engine: shell', () => {
     await flush();
     expect(t.engine.nameFor({ id: 101, mime: 'application/pdf' })).toBe('Slides.pdf');
     expect(t.engine.nameFor({ id: 999 })).toBeUndefined();
+  });
+
+  // Chrome can ask for the name while another file of the post is still being
+  // written to storage. The id of this file is not stored then.
+  it('knows the name by URL until the download id is stored', async () => {
+    let release = () => {};
+    const held = new Promise<void>((resolve) => (release = resolve));
+    const t = setup(() => null);
+    const read = t.save.port.read;
+    t.save.port.read = async (id) => (id === 101 ? (await held, null) : read(id));
+    const starts: Array<() => void> = [];
+    const start = t.save.port.start;
+    const urls: string[] = [];
+    t.save.port.start = (request) =>
+      new Promise((resolve) => {
+        urls.push(request.url);
+        starts.push(() => resolve(start(request)));
+      });
+
+    await t.engine.ask({ requestId: 'a', url: 'https://drive.google.com/file/d/one/view', name: 'one.pdf' });
+    await flush();
+    t.advance(DEFAULT_START_GAP_MS);
+    await t.engine.ask({ requestId: 'b', url: 'https://drive.google.com/file/d/two/view', name: 'two.pdf' });
+    await flush();
+    starts[0]!();
+    await flush(); // file one now holds the line
+    starts[1]!();
+    await flush();
+
+    expect(t.engine.nameFor({ id: 102, url: urls[1] })).toBe('two.pdf');
+    release();
+    await flush();
+    expect(t.engine.nameFor({ id: 102 })).toBe('two.pdf');
+  });
+
+  it('forgets the address when storing the id throws', async () => {
+    const t = setup(() => null, memoryStorage(), () => {
+      if (t.engine.liveJobs()[0]?.phase === 'running') throw new Error('boom');
+    });
+    const listeners = process.listeners('unhandledRejection');
+    process.removeAllListeners('unhandledRejection');
+    const rejected: unknown[] = [];
+    process.on('unhandledRejection', (error) => rejected.push(error));
+    try {
+      await t.engine.ask({ requestId: 'a', url: 'https://drive.google.com/file/d/x/view', name: 'x.pdf' });
+      await flush();
+      vi.useRealTimers();
+      await new Promise((resolve) => setTimeout(resolve, 10));
+      vi.useFakeTimers();
+    } finally {
+      process.removeAllListeners('unhandledRejection');
+      for (const listener of listeners) process.on('unhandledRejection', listener);
+    }
+    expect(rejected).toHaveLength(1);
+    const url = t.save.starts[0]!.url;
+    expect(t.engine.nameFor({ id: 999, url })).toBeUndefined();
   });
 
   it('passes on saved bytes at each tick and gives up on a stalled transfer', async () => {
@@ -225,5 +289,69 @@ describe('new engine: shell', () => {
     const second = await engine.ask({ requestId: 'b', url: 'https://drive.google.com/open?id=q', via: 'bridge' });
     expect(second.joined).toBe(true);
     expect(reports).toEqual([{ asker: expect.objectContaining({ requestId: 'b' }), status: { kind: 'queued' } }]);
+  });
+
+  it('stops a file that starts after the user cancelled', async () => {
+    const { engine, save, settled } = setup(() => null);
+    let answer: (result: SaveStartResult) => void = () => undefined;
+    save.port.start = () => new Promise((resolve) => (answer = resolve));
+    await engine.ask({ requestId: 'r1', url: 'https://drive.google.com/file/d/F1/view', name: 'Essay.pdf' });
+    await flush();
+    await engine.cancel('r1');
+    answer({ ok: true, downloadId: 77 });
+    await flush();
+    expect(settled.map(({ outcome }) => outcome)).toEqual(['cancelled']);
+    expect(save.discarded).toEqual([77]);
+  });
+
+  describe('a start that the browser refuses', () => {
+    const ask = { requestId: 'r1', url: 'https://drive.google.com/file/d/F1/view', name: 'Essay.pdf', course: 'Bio', tabId: 1 };
+    const afterTheWait = async (s: ReturnType<typeof setup>) => {
+      await s.engine.ask(ask);
+      await flush();
+      s.advance(1_001);
+      await s.engine.tick();
+      await flush();
+    };
+
+    it('starts again without the name, so a name the browser hates never loses the file', async () => {
+      const s = setup(
+        () => ({ downloadId: 101, state: 'complete', mime: 'application/pdf', filename: '/d/Essay.pdf' }),
+        undefined,
+        undefined,
+        (request) => (request.filename ? { ok: false, reason: 'refused', why: 'NAME' } : undefined),
+      );
+      await afterTheWait(s);
+      expect(s.save.starts.map((start) => start.filename)).toEqual(['Bio/Essay.pdf', undefined]);
+      expect(s.settled[0]?.outcome).toBe('done');
+      expect(s.refusals).toEqual(['NAME']);
+    });
+
+    it('gives Firefox a plain name, because Firefox reads none from the answer', async () => {
+      const s = setup(
+        () => null,
+        undefined,
+        undefined,
+        (request) => (request.filename?.includes('Essay') ? { ok: false, reason: 'refused', why: 'NAME' } : undefined),
+      );
+      s.save.port.capabilities.determiningFilename = false;
+      await afterTheWait(s);
+      expect(s.save.starts[1]?.filename).toBe('classroom_download.pdf');
+    });
+
+    it.each(['NETWORK', 'URL'] as const)('keeps the name in Firefox when the refusal is not about the name: %s', async (why) => {
+      let tries = 0;
+      const s = setup(() => null, undefined, undefined, () => ((tries += 1) === 1 ? { ok: false, reason: 'refused', why } : undefined));
+      s.save.port.capabilities.determiningFilename = false;
+      await afterTheWait(s);
+      expect(s.save.starts.map((start) => start.filename)).toEqual(['Bio/Essay.pdf', 'Bio/Essay.pdf']);
+    });
+
+    it('fails with the reason of the last refusal', async () => {
+      const s = setup(() => null, undefined, undefined, () => ({ ok: false, reason: 'refused', why: 'CANCELED' }));
+      await afterTheWait(s);
+      expect(s.settled[0]?.outcome).toBe('failed');
+      expect(s.settled[0]?.job.errorCode).toBe('BROWSER_START_FAIL_CANCELED');
+    });
   });
 });

@@ -1,6 +1,6 @@
 # Backups & Data Portability
 
-Last updated: 2026-09-21
+Last updated: 2027-01-02
 Owner: CQD platform maintainers
 
 This is the canonical document for how the project's analytics data is backed
@@ -16,10 +16,11 @@ history with it.
 
 | Data | Primary store | Backed up daily? |
 | --- | --- | --- |
-| Extension download analytics (aggregated batch envelopes) | D1 `SITE_CACHE_DB` → `event_archive` table | ✅ `backups/latest/event-archive.{json,csv}` |
+| Extension download analytics (aggregated batch envelopes) | D1 `SITE_CACHE_DB` → `event_archive` table | ❌ not in Git: private Google Sheet (§3) and the daily sums |
+| Daily history (sums for each day: files, failures, reasons, splits) | D1 `SITE_CACHE_DB` → `daily` table, never pruned | ✅ `backups/latest/daily.csv` (days older than 3 days, no group under 5) |
 | Live counters (downloads, countries, browser/OS/language breakdowns) | Durable Object state | ✅ `backups/latest/do-storage.json` (redacted mode) |
-| Website telemetry (CTA/map/error events) | Durable Object queue → D1 archive | ✅ (kind `website-events` rows) |
-| Uninstall feedback | Durable Object (`analytics_uninstall` shard) | ✅ (inside `do-storage.json`; free text stripped in redacted mode) |
+| Website telemetry (CTA/map/error events) | Durable Object queue → D1 archive | ❌ not in Git: private Google Sheet (§3) |
+| Uninstall feedback | Durable Object (`analytics_uninstall` shard) | ❌ never in the public backup; totals only |
 | Public website snapshot (last-good) | KV `site:v1:snapshot` | ✅ `backups/latest/public-snapshot.json` |
 | Store stats + scrape health + trends | KV `site:v1:store-stats` / `scrape-health` / `trends` | ❌ regenerable — scraper rebuilds these automatically |
 | Bootstrap snapshot (first-paint fallback) | Git: `website/static/data/bootstrap-snapshot.json` | ✅ by definition (committed) |
@@ -46,32 +47,32 @@ Steps:
 2. **Sheet build** — `tools/backup-to-sheet.mjs` converts the rows to
    `event-archive.csv` plus a per-kind `backup-summary.csv`.
 3. **DO state dump** — `GET /admin/storage-export?redacted=1` with the
-   `DO_SHARED_SECRET` secret; writes `do-storage.json` (8 MB cap, truncated
-   flag set if hit). Redacted mode strips visitor-identifying and
-   admin-perimeter material (SEC-001): login attempts, the IP allowlist,
-   danger-action audit logs, session-binding prefixes, uninstall free text,
-   and telemetry `sessionId`/`pagePath`/`meta`. Skips with a warning if the
-   secret is absent.
+   `DO_SHARED_SECRET` secret; writes `do-storage.json`. Redacted mode is an
+   allow list (SEC-001): totals and settings only, and groups under 5 are
+   `other`. It holds no install ID, no row of one event or person, no uninstall
+   row and no admin data. Skips with a warning if the secret is absent.
 4. **Public snapshot** — fetches `/api/public/website/snapshot` (no auth).
-5. **Commit** — everything lands under `backups/latest/` on the dedicated
-   `data-backups` branch with `[skip ci]` (main's ruleset rejects the bot's
-   unattributed push). The branch is force-reset on top of main per run, so
-   `backups/latest/` holds the newest snapshot; older snapshots live in
-   dangling commits until garbage collection, not in branch history.
-   `do-storage.json` itself is gitignored on main (SEC-001) and force-added
-   here so only the backup lane carries it.
-6. **Google Sheets push (optional)** — overwrites the configured Google Sheet
+5. **Guard** — `tools/backup-guard.mjs` drops a file that holds a private key,
+   and the run ends red. While the live worker is older than this rule, each
+   run is red and holds no `do-storage.json`. A missing or smaller file keeps
+   the copy of the last good day.
+6. **Commit** — the `data-backups` branch is `main` plus one commit, force
+   pushed, so old private rows do not stay in its history. It holds
+   `backups/latest/` and one copy for each month in `backups/monthly/<YYYY-MM>/`
+   (`daily.csv` and `do-storage.json`). The event archive is not committed.
+   Commits from before this rule stay readable on GitHub by their SHA.
+7. **Google Sheets push (optional)** — overwrites the configured Google Sheet
    with the full archive (see §3). Skipped unless credentials are configured.
 
 ### Files committed
 
 | File | Contents |
 | --- | --- |
-| `backups/latest/event-archive.json` | Raw `wrangler d1 execute --json` output |
-| `backups/latest/event-archive.csv` | One row per batch: batch_id, kind, created_at_utc (+ISO), event_count, weighted_count, archived_at_utc (+ISO) |
+| `backups/latest/daily.csv` | One row per day, kind and key: ok, fail, people. Groups under 5 are `other` |
 | `backups/latest/backup-summary.csv` | Per-kind totals (batches / events / weighted) |
-| `backups/latest/do-storage.json` | Redacted Durable Object state (SEC-001: no login attempts, IP allowlist, audit logs, session-binding prefixes, uninstall free text, or telemetry `sessionId`/`pagePath`/`meta`). Full-fidelity exports stay on demand: admin curl without the param |
+| `backups/latest/do-storage.json` | Totals and settings of the Durable Object (allow list) |
 | `backups/latest/public-snapshot.json` | Last public website snapshot |
+| `backups/monthly/<YYYY-MM>/` | `daily.csv` and `do-storage.json` of the last good day of the month |
 
 ### Manual triggers
 
@@ -122,23 +123,17 @@ The private key file is kept locally outside the repo (never commit it).
 
 ## 4. Restore procedures
 
-**Archive rows → D1:** the CSV/JSON is a faithful copy of `event_archive`.
-Re-import via `wrangler d1 execute cqd_site_cache --remote --file=<dump>` if a
-database is ever recreated (the table schema lives in
-`cloudflare-worker/src/event-archive.ts`).
+**Archive rows:** the CSV/JSON export is **not** a full copy of
+`event_archive`. It has batch ids, times and counts, but no `payload`, so it
+cannot rebuild the table or the daily history.
+**Daily history → D1:** `daily.csv` holds the sums. Create the table from the
+schema in `cloudflare-worker/src/board/history.ts` and import the rows. This is
+the copy that keeps days, reasons and countries.
 
-**DO state:** `do-storage.json` is a key→value map of the DO's storage in
-redacted form (SEC-001). Restoring means re-seeding a fresh DO from it —
-feasible because all large collections are sharded under stable keys
-(`analytics_state`, `analytics_buffer`, `analytics_pending_batches`,
-`analytics_processed_ids`, `analytics_website_telemetry`,
-`analytics_changelog`, `analytics_uninstall`). Note the DO **rebuilds its
-live counters from its own state**, so restoring the DO restores the
-website's numbers too. The redacted strip is lossy by design: the IP
-allowlist, audit logs, uninstall free text, and telemetry session ids are
-not restorable from backup — the allowlist is owner config (re-add by
-hand) and the rest is diagnostic-only.
-
+**DO state:** `do-storage.json` holds `analytics_state` with the totals and the
+settings only. To restore the public numbers, seed a fresh DO with this key.
+Events not yet archived, uninstall rows, IP allowlist and audit logs are not in
+the backup. Add the allowlist again by hand.
 **Website numbers with no Cloudflare at all:** the static site bundle carries
 `bootstrap-snapshot.json`; serving `build/` from any static host restores the
 public site with real (baked) numbers. Regenerate anytime with

@@ -37,6 +37,7 @@ import { recordDownloadEvent } from '../../utils/analytics';
 import { recordDownloadHistory } from '../../../src/history/history-store';
 import { countCompletedDownload } from '../../../src/history/download-stats';
 import { reportDownloadCount } from '../../utils/analytics/count-reporter';
+import { reportProblem } from '../../../src/problems/report-problem';
 import { ignoreRejection } from '../../../src/shared/ignore-rejection';
 
 export const ENGINE_TICK_ALARM = 'CQD_DOWNLOAD_ENGINE_TICK';
@@ -213,6 +214,7 @@ export async function startDownloadEngine(options: StartOptions): Promise<Engine
     isPaused: () => getQueueSnapshot().paused,
     report: (job, asker, status) => report(options.bridge, job, asker, status),
     onSettled: (job, outcome) => settle(job, outcome, options.notifySettled),
+    onRefused: (why) => reportProblem('download.refused', { name: why }),
     wake: (at) => {
       if (timer) clearTimeout(timer);
       timer = undefined;

@@ -36,7 +36,7 @@ function scenario() {
         posts: [
           {
             id: "dl-post",
-            attachments: [drive("dl-pdf-1", "lecture.pdf"), drive("dl-zip-1", "bundle.zip", "zip"), sheets("dl-xlsx-1", "grades.xlsx")],
+            attachments: [drive("dl-pdf-1", "lecture.pdf"), drive("dl-zip-1", "bundle.zip", "zip"), sheets("dl-xlsx-1", "grades.xlsx"), drive("dl-con-1", "Con.pdf")],
           },
           {
             id: "dl-bypass",
@@ -119,6 +119,16 @@ test.describe("qa-06 downloads", () => {
         await expect(btn).toHaveClass(/cqd-success/, { timeout: 10_000 });
         await check.screenshot(`download-${i + 1}-success`);
       }
+    });
+  });
+
+  test("a file whose name the browser refuses is still saved", async () => {
+    await runCheck(test.info(), page, capture, "qa-06-refused-name", RUNBOOK_REF + " (names)", async (check) => {
+      // Windows keeps "Con" for a device, so Chromium on every system refuses a start with that name.
+      const btn = page.locator(`[data-attachment-id="dl-con-1"] ${SELECTORS.downloadButton}`);
+      await btn.click();
+      await expect(btn).toHaveClass(/cqd-success/, { timeout: 15_000 });
+      check.assert("the download with a device name ended well", true);
     });
   });
 

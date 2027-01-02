@@ -3,7 +3,7 @@
  * Complements the existing publicSite.test.ts which covers happy paths.
  */
 import { describe, expect, it } from 'vitest';
-import { coerceOverviewPayload, coerceMapPayload } from './publicSite';
+import { coerceOverviewPayload, coerceMapPayload, coerceTestimonialsPayload } from './publicSite';
 
 // ────────────────────────────────────────────────
 // coerceOverviewPayload edge cases
@@ -174,5 +174,30 @@ describe('coerceMapPayload — edge cases', () => {
     // FR has no count (defaults to 0) → filtered out
     // second has no countryCode (defaults to '') → filtered out  
     expect(payload.countries).toEqual([]);
+  });
+});
+
+describe("coerceTestimonialsPayload review stop", () => {
+  const review = (i: number, rating: number, text = "fine") => ({
+    id: `r${i}`,
+    store: "chrome",
+    reviewer: `P${i}`,
+    rating,
+    text,
+    reviewUrl: "https://example.test/r",
+  });
+
+  it("counts only reviews above 3 stars toward the stop", () => {
+    const low = Array.from({ length: 250 }, (_, i) => review(i, 1 + (i % 3)));
+    const good = Array.from({ length: 250 }, (_, i) => review(1000 + i, 4 + (i % 2)));
+    const out = coerceTestimonialsPayload({ reviews: [...low, ...good] })!.reviews;
+    expect(out.filter((r) => r.rating > 3)).toHaveLength(200);
+    // Low ratings still arrive: they remove an old baseline review.
+    expect(out.some((r) => r.rating <= 3)).toBe(true);
+  });
+
+  it("keeps line breaks in the text", () => {
+    const out = coerceTestimonialsPayload({ reviews: [review(1, 5, "one\n\ntwo")] });
+    expect(out!.reviews[0].text).toBe("one\n\ntwo");
   });
 });

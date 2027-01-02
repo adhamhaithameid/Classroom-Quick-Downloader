@@ -3,7 +3,7 @@
 import { DEFAULT_SETTINGS, migrateRawSettings, SETTINGS_KEYS, type Settings, type SettingsKey } from './store';
 
 /** What the user agreed to. It is not in the file, and a reset does not touch it. */
-const CONSENT: readonly SettingsKey[] = ['apiBetaConfirmed', 'copyrightReminderAcknowledged', 'usageStatsEnabled'];
+const CONSENT: readonly SettingsKey[] = ['apiBetaConfirmed', 'copyrightReminderAcknowledged', 'usageStatsEnabled', 'usageStatsAnswered'];
 const KEYS = SETTINGS_KEYS.filter((key) => !CONSENT.includes(key));
 const MARK = 'classroom-quick-downloader-settings';
 const MAX_TEXT = 200;

@@ -8,26 +8,26 @@
     "ok": true,
     "generatedAt": 1797832857111,
     "totals": {
-      "downloads": 990331,
-      "success": 256303,
-      "fail": 12044
+      "downloads": 996940,
+      "success": 262638,
+      "fail": 10835
     },
     "installs": {
-      "usersTotal": 3265,
-      "lastSyncedAtUtc": 1797832855809,
+      "usersTotal": 2243,
+      "lastSyncedAtUtc": 1798856212692,
       "browsers": [
         {
           "key": "chrome",
           "name": "Chrome",
-          "usersCount": 3000,
+          "usersCount": 2000,
           "version": "1.9.21",
-          "rating": "4.6",
-          "ratingCount": 33
+          "rating": "4.5",
+          "ratingCount": 34
         },
         {
           "key": "firefox",
           "name": "Firefox",
-          "usersCount": 105,
+          "usersCount": 103,
           "version": "1.9.21",
           "rating": "4.2",
           "ratingCount": 5
@@ -35,7 +35,7 @@
         {
           "key": "edge",
           "name": "Edge",
-          "usersCount": 160,
+          "usersCount": 140,
           "version": "1.9.21",
           "rating": "5.0",
           "ratingCount": 3

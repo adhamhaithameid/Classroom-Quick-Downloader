@@ -3,6 +3,8 @@
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import App from '../entrypoints/popup/App';
 import { Board } from '../entrypoints/popup/board-canvas';
 import { boardInfo } from '../entrypoints/popup/board-info';
@@ -24,6 +26,14 @@ let sent: Array<Record<string, unknown>>;
 let toPage: unknown[];
 let tabUrl: string;
 let watchers: Array<(changes: object, area: string) => void>;
+/** The sites that the browser gives us, and what the popup asked for. */
+let granted: Set<string>;
+let askedFor: string[][];
+let answersYes: boolean;
+let accessWatchers: Array<() => void>;
+let reloaded: number[];
+const CLASSROOM = 'https://classroom.google.com/*';
+const HOSTS = ['https://drive.google.com/*', CLASSROOM];
 const real = globalThis.chrome;
 
 const setStats = (count: number, change: Partial<DownloadStats> = {}): Record<string, unknown> => {
@@ -42,11 +52,12 @@ beforeEach(() => {
   [store, rows, sent, toPage, watchers] = [setStats(137), [], [], [], []];
   store.local_stats = { total: 130, byType: { pdf: 64, pptx: 30, ppt: 6, docx: 21, xlsx: 5, zip: 4 } };
   tabUrl = 'https://classroom.google.com/c/1';
+  [granted, askedFor, answersYes, accessWatchers, reloaded] = [new Set(HOSTS), [], true, [], []];
   vi.stubGlobal('chrome', {
     runtime: {
       id: 'me',
       lastError: null,
-      getManifest: () => ({ version: '1.9.27' }),
+      getManifest: () => ({ version: '1.9.27', host_permissions: HOSTS }),
       connect: () => undefined,
       sendMessage: (message: Record<string, unknown>, done?: (answer: unknown) => void) => {
         sent.push(message);
@@ -57,7 +68,20 @@ beforeEach(() => {
         } else done?.(undefined);
       },
     },
+    permissions: {
+      contains: async ({ origins }: { origins: string[] }) => origins.every((origin) => granted.has(origin)),
+      request: async ({ origins }: { origins: string[] }) => {
+        askedFor.push(origins);
+        if (!answersYes) return false;
+        for (const origin of origins) granted.add(origin);
+        for (const tell of accessWatchers) tell();
+        return true;
+      },
+      onAdded: { addListener: (tell: () => void) => accessWatchers.push(tell), removeListener: () => undefined },
+      onRemoved: { addListener: (tell: () => void) => accessWatchers.push(tell), removeListener: () => undefined },
+    },
     tabs: {
+      reload: (id: number) => void reloaded.push(id),
       query: (_query: unknown, done: (tabs: object[]) => void) => done([{ id: 7, url: tabUrl }]),
       sendMessage: (_id: number, message: unknown) => toPage.push(message),
     },
@@ -154,9 +178,9 @@ describe('the history', () => {
     expect([...container.querySelectorAll('.cqd-file-note')].map((el) => el.textContent)).toEqual(['2.5 MB', 'Locked by the teacher · Open', 'Not downloaded · Try again', '2.5 MB']);
     expect(get<HTMLAnchorElement>('.cqd-file-note a').href).toBe(rows[1]!.url);
     await click(button('Try again: c.pdf'));
-    expect(sent.at(-1)).toEqual({ type: 'CQD_HISTORY_REDOWNLOAD', url: rows[2]!.url });
+    expect(sent.at(-1)).toEqual({ type: 'CQD_HISTORY_REDOWNLOAD', id: rows[2]!.id });
     await click(button('Download again: a.pdf'));
-    expect(sent.at(-1)).toEqual({ type: 'CQD_HISTORY_REDOWNLOAD', url: rows[0]!.url });
+    expect(sent.at(-1)).toEqual({ type: 'CQD_HISTORY_REDOWNLOAD', id: rows[0]!.id });
   });
 
   it('folds whole, and only the files, and remembers it', async () => {
@@ -330,7 +354,7 @@ describe('the settings', () => {
     await tab('Classroom');
     expect(switches()).toEqual(['Button on each file', 'Download All button', 'Download topic button', 'Status tags', 'Due date highlights', 'Comment flags', 'Edited flags', 'Combined flags', 'Large photos']);
     await tab('Privacy');
-    expect(switches()).toEqual(['Keep the download history', 'Share anonymous usage stats']);
+    expect(switches()).toEqual(['Share anonymous usage stats']);
     await tab('Advanced');
     // Containers are for Firefox only.
     expect(switches()).toEqual([]);
@@ -470,6 +494,194 @@ describe('the settings', () => {
   });
 });
 
+const tabNamed = (name: string): HTMLElement => [...container.querySelectorAll<HTMLElement>('[role="tab"]')].find((el) => el.textContent === name)!;
+const selectAs = async (label: string, value: string): Promise<void> => {
+  const select = get<HTMLSelectElement>(`select[aria-label="${label}"]`);
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value')!.set!.call(select, value);
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  await settle();
+};
+const css = (): string => readFileSync(path.resolve(__dirname, '../entrypoints/popup/App.css'), 'utf8');
+
+describe('the look', () => {
+  it('has a square logo, gray away from Classroom', async () => {
+    await open();
+    const src = (): string => get('.cqd-logo img').getAttribute('src')!;
+    expect(src()).toBe('/icon/96.png');
+    for (const file of ['96.png', '96-gray.png']) {
+      const head = readFileSync(path.resolve(__dirname, '../public/icon', file));
+      expect(head.readUInt32BE(16)).toBe(head.readUInt32BE(20));
+    }
+    await act(async () => root.unmount());
+    tabUrl = 'https://example.com/';
+    await open();
+    expect(src()).toBe('/icon/96-gray.png');
+  });
+
+  it('rounds the hover of the first and last row of a card', () => {
+    expect(css()).toMatch(/\.cqd-card > button\.cqd-setting:first-child \{ border-start-start-radius: 11px; border-start-end-radius: 11px; \}/);
+    expect(css()).toMatch(/\.cqd-card > button\.cqd-setting:last-child \{ border-end-start-radius: 11px; border-end-end-radius: 11px; \}/);
+  });
+
+  it('draws its own chevron on a menu, at the end of the line', async () => {
+    await open();
+    await click(button('Extension Settings'));
+    expect(get('select[aria-label="Language"]').parentElement!.matches('.cqd-select')).toBe(true);
+    expect(get('select[aria-label="Language"] + svg').classList).toContain('cqd-icon');
+    expect(css()).toMatch(/select \{[^}]*appearance: none/);
+    expect(css()).toMatch(/\.cqd-select \.cqd-icon \{[^}]*inset-inline-end: 10px/);
+  });
+
+  it('slides a tab in from the side where it is, and not on the first view', async () => {
+    await open();
+    await click(button('Extension Settings'));
+    const from = (): string | undefined => get('[role="tabpanel"]').dataset.from;
+    expect(from()).toBeUndefined();
+    await click(tabNamed('Privacy'));
+    expect(from()).toBe('end');
+    await click(tabNamed('Downloads'));
+    expect(from()).toBe('start');
+    expect(css()).toContain('.cqd-reduce-motion .cqd-tab-panel { animation: none; }');
+    expect(css()).toMatch(/prefers-reduced-motion: reduce\) \{[^@]*\.cqd-tab-panel \{ animation: none; \}/);
+  });
+
+  it('swaps the word Copy for a check mark, and only when the copy worked', async () => {
+    let fails = false;
+    vi.stubGlobal('navigator', { languages: ['en'], userAgent: 'test', clipboard: { writeText: async () => { if (fails) throw new Error('no'); } } });
+    await open();
+    await click(button('Extension Settings'));
+    await click(tabNamed('Advanced'));
+    const copy = button('Copy: Report for support');
+    expect([copy.querySelector('span')?.textContent, copy.querySelector('svg') !== null, copy.dataset.done]).toEqual(['Copy', true, 'false']);
+    await click(copy);
+    expect(copy.dataset.done).toBe('true');
+    await settle(2300);
+    expect(copy.dataset.done).toBe('false');
+    fails = true;
+    await click(copy);
+    expect(copy.dataset.done).toBe('false');
+  });
+});
+
+describe('two themes', () => {
+  const isDark = (): boolean => get('.cqd-app').classList.contains('cqd-dark');
+
+  it('follows Classroom for a user with an old saved theme', async () => {
+    store.classroomTheme = 'dark';
+    await open();
+    expect(isDark()).toBe(true);
+    expect(store.popupTheme).toBe('same');
+  });
+
+  it('keeps the page alone when the popup has its own theme', async () => {
+    store.classroomTheme = 'dark';
+    await open();
+    await click(button('Extension Settings'));
+    await selectAs('Popup theme', 'light');
+    expect([isDark(), store.popupTheme, store.classroomTheme]).toEqual([false, 'light', 'dark']);
+    // The button at the top changes what the user sees: here only the popup.
+    await click(button('Dark theme'));
+    expect([isDark(), store.popupTheme, store.classroomTheme]).toEqual([true, 'dark', 'dark']);
+    await click(button('Dark theme'));
+    expect([isDark(), store.popupTheme, store.classroomTheme]).toEqual([false, 'light', 'dark']);
+  });
+});
+
+describe('the sites that are not allowed', () => {
+  const alert = (): HTMLElement | null => container.querySelector('.cqd-access');
+  const permissionsCard = async (): Promise<string> => {
+    await click(button('Extension Settings'));
+    await click(tabNamed('Privacy'));
+    return get('.cqd-permissions').textContent!;
+  };
+
+  it('says nothing when all is allowed', async () => {
+    await open();
+    expect(alert()).toBeNull();
+    expect(await permissionsCard()).toBe('PermissionsSite access is complete.');
+  });
+
+  it('lists only what is missing, asks for only that inside the click, and offers a reload', async () => {
+    granted.delete(CLASSROOM);
+    tabUrl = '';
+    await open();
+    expect(alert()!.textContent).toContain('Classroom access is off');
+    expect(get('.cqd-brand').textContent).not.toContain('Not on Classroom');
+    expect(container.querySelector('.cqd-open-classroom')).toBeNull();
+    const card = await permissionsCard();
+    expect(card).toContain('classroom.google.com');
+    expect(card).not.toContain('drive.google.com');
+    tabUrl = 'https://classroom.google.com/c/1';
+    // No wait between the click and the question: the browser refuses it after one.
+    get<HTMLButtonElement>('.cqd-access button').focus();
+    get<HTMLButtonElement>('.cqd-access button').click();
+    expect(askedFor).toEqual([[CLASSROOM]]);
+    await settle();
+    expect(alert()).toBeNull();
+    expect(document.activeElement).toBe(get('main'));
+    expect(reloaded).toEqual([]);
+    button('Reload').focus();
+    await click(button('Reload'));
+    expect(reloaded).toEqual([7]);
+    expect(document.activeElement).toBe(get('main'));
+  });
+
+  it('keeps the line after a no', async () => {
+    granted.delete('https://drive.google.com/*');
+    answersYes = false;
+    await open();
+    expect(alert()!.textContent).toContain('Some access is off');
+    await click(get('.cqd-access button'));
+    expect(alert()).not.toBeNull();
+  });
+});
+
+describe('the question about usage stats', () => {
+  const question = (): HTMLElement | null => container.querySelector('.cqd-ask');
+
+  it('is there until the user answers, and saves a yes', async () => {
+    await open();
+    expect(question()!.textContent).toContain('Share anonymous usage stats?');
+    expect(store.usageStatsAnswered).toBe(false);
+    await click(button('Yes, share'));
+    expect(question()).toBeNull();
+    expect(store).toMatchObject({ usageStatsAnswered: true, usageStatsEnabled: true });
+  });
+
+  it.each(['Yes, share', 'No thanks'])('keeps the focus on the page after "%s"', async (answer) => {
+    await open();
+    button(answer).focus();
+    await click(button(answer));
+    expect(document.activeElement).toBe(get('main'));
+    expect(get('main').tabIndex).toBe(-1);
+  });
+  it('saves a no', async () => {
+    await open();
+    await click(button('No thanks'));
+    expect(question()).toBeNull();
+    expect(store).toMatchObject({ usageStatsAnswered: true, usageStatsEnabled: false });
+  });
+
+  it('does not ask a user who said no before', async () => {
+    store.usageStatsEnabled = false;
+    await open();
+    expect(question()).toBeNull();
+    expect(store.usageStatsEnabled).toBe(false);
+  });
+
+  it('shows the switch off before an answer, and counts the switch as an answer', async () => {
+    await open();
+    await click(button('Extension Settings'));
+    await click(tabNamed('Privacy'));
+    const toggle = get<HTMLInputElement>('[aria-label="Share anonymous usage stats"]');
+    expect(toggle.checked).toBe(false);
+    await click(toggle);
+    expect(store).toMatchObject({ usageStatsAnswered: true, usageStatsEnabled: true });
+  });
+});
+
 describe('where the user is', () => {
   it.each(['https://example.com/', 'https://classroom.google.com.evil.example/', 'about:blank', ''])('is not Classroom: "%s"', async (url) => {
     tabUrl = url;
@@ -480,7 +692,7 @@ describe('where the user is', () => {
   });
 
   it('says that the extension is off, and turns it on', async () => {
-    store.extensionEnabled = false;
+    Object.assign(store, { extensionEnabled: false, usageStatsAnswered: true });
     await open();
     expect(get('.cqd-app').classList).toContain('cqd-off');
     await click(button('Turn on'));

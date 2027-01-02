@@ -33,6 +33,8 @@ const USES: Record<string, Use> = {
   'border-right-color': 'line',
   'border-bottom-color': 'line',
   'border-left-color': 'line',
+  // The cards of the Gemini page: a class rule puts white or a pastel in here.
+  '--gm3-card-filled-container-color': 'surface',
 };
 
 interface Change {
