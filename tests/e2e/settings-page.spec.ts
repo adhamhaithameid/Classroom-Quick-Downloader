@@ -79,7 +79,7 @@ test.describe('the settings', () => {
     await page.getByLabel('Language', { exact: true }).selectOption('ar');
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
     await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
-    await page.locator('#cqd-settings select').first().selectOption('en');
+    await page.locator('#cqd-settings select:has(option[value="en"])').selectOption('en');
     await expect(page.getByRole('tab', { name: 'General' })).toBeVisible();
   });
 
