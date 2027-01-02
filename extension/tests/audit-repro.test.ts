@@ -21,9 +21,6 @@ async function boot(opts: { storage?: Record<string, unknown>; search?: (q: any)
     setIconOverrideImageData: vi.fn(),
     GRAY_ICON_PATHS: {},
   }));
-  vi.doMock('../entrypoints/background/analytics-alarm', () => ({
-    ensureAnalyticsAlarm: vi.fn(),
-  }));
   const recordSpy = vi.fn();
   vi.doMock('../entrypoints/utils/analytics', () => ({
     Analytics: { flush: vi.fn(async () => {}) },

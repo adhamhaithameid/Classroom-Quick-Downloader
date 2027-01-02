@@ -26,14 +26,30 @@ export const privacyContent: ManualPrivacyContent = {
       id: 'what-we-collect',
       title: 'What we collect',
       summary:
-        'We collect aggregate usage signals to measure reliability and improve the extension over time.',
+        'After you say yes, the extension sends counts once a day. They hold no ID and no names of files, classes or people.',
       bullets: [
-        'Download outcomes (success, fail, cancel) as counts — never individual file details.',
-        'Browser and extension version for compatibility tracking.',
-        'Country-level activity trends for service quality monitoring.',
-        "Your install's total number of downloaded files, with a random install ID that is not linked to your name, email or Google account. Sent at most once a week and on download milestones; on Firefox only if you allow technical data.",
-        'Error reports when something in the extension fails: the place in our own code, the kind of error, the extension version, the browser and the operating system. They hold no error text, page address, file name, class name or install ID. We keep them for 90 days.',
-        'Aggregate page and interaction counts on the CQD website (e.g. which guides are read or which FAQ questions are opened) — no personal identifiers attached.'
+        'Only after you say yes: one message a day, on your first use, with no ID. Each line below is a field of it.',
+        'v, vLast: the extension version now, and on your last day of use.',
+        'ago: days since your last day of use (1 to 14). The counts are from that day.',
+        'b, form, lang: browser, computer or phone, and the language of your browser.',
+        'Country: taken from the request by Cloudflare. We do not store your address.',
+        'first, newWeek, newMonth: first day of use of a new install, of this week, of this month.',
+        'age, often, back: time since install and days of use, in groups, and a return in the second week.',
+        'updated: the version changed.',
+        'opened, saw: a Classroom page was open, and a button was on it.',
+        'firstFile: when your first file was saved, as a group, sent once.',
+        'noButton, noAccess: a page had files but no button, or site access is off.',
+        'ok, fail, cancel, retried: numbers of files, never their names.',
+        'why: up to 5 failure reasons from a fixed list.',
+        'kind, wait: files by kind (PDF, slides and so on) and by how long they took.',
+        'scan, less, scanTime, scanSize: how scans of a class ended, how long they took and how many files they found, in groups.',
+        'used: which features you used.',
+        'off: which switches are not at their normal value.',
+        'page: whether you saw a teacher page or only other class pages.',
+        'past, saved, level: sent once after your yes: your saved files as a group, files by kind as groups, age group and level.',
+        'no: if you press "No thanks" or turn the switch off, we get {"no":1} once and nothing else. Not on Firefox. No answer sends nothing.',
+        'Error reports when something in the extension fails: the place in our own code, the kind of error, the version, the browser and the operating system. No error text, page address, file name or class name. We keep them for 90 days.',
+        'Aggregate page and interaction counts on the CQD website, with no personal identifiers.'
       ]
     },
     {
@@ -81,7 +97,7 @@ export const privacyContent: ManualPrivacyContent = {
       bullets: [
         'Aggregate download counts and country totals are kept for lifetime statistics.',
         'Error reports are deleted after 90 days.',
-        'No individual session logs are retained. The only identifier is the random install ID of the download count, described above.',
+        'The daily message is not kept: it only adds to totals of the day. From version 2.0 the extension sends no ID. Older versions still send their events and a random install ID.',
         'Rate-limiting data (e.g. IP-based cooldowns) is ephemeral and expires automatically.',
         'You can request deletion of any data via the contact email — though there is no personal data to delete.'
       ]

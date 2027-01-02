@@ -288,9 +288,12 @@ describe('the bars and the pages', () => {
     await open();
     await click(button('Privacy & data'));
     const text = get('#cqd-privacy').textContent;
-    expect(text).toContain('Anonymous usage stats: outcomes, file types, browser, system, app version, language, timing, and errors.');
-    expect(text).toContain('Never file names or file contents.');
-    expect(get('footer').textContent).toContain("Not affiliated with Google.Downloads belong to their owners. Follow your school's policies.");
+    expect(text).toContain('We get counts of downloads, features, settings and errors, with browser, language and country.');
+    expect(text).toContain('Never names of files, classes or people. If you say no, we count only that answer.');
+    // The two lines about Google and owners end this page. The first screen keeps only the maker.
+    expect(text.endsWith("Not affiliated with Google.Downloads belong to their owners. Follow your school's policies.")).toBe(true);
+    expect(get('footer p').textContent).toBe('Designed & built by Adham Haitham');
+    expect(get('footer').textContent).not.toContain('Not affiliated');
   });
 
   it('every link goes where it says', async () => {

@@ -4,7 +4,7 @@
 
 **Classroom Quick Downloader** — Privacy Policy
 
-> *Last Updated: December 2026*
+> *Last Updated: January 2027*
 
 ---
 
@@ -21,87 +21,87 @@ Here's the honest truth:
 
 ---
 
-## 📊 Data We Collect (The "Yes" List)
+## 📊 Data We Collect
 
-We collect **anonymous telemetry** to monitor system health and improve the extension. Here's the complete list of data points we track:
+**Only after you say yes.** No answer means no. On Firefox the browser asks you, and nothing is sent unless you allow it.
 
-| Data Point | Example | Purpose |
-|---|---|---|
-| **Status** | `"success"`, `"fail"`, or `"cancelled"` | Track completion outcomes and cancellation behavior |
-| **File Type** | `"pdf"`, `"docx"`, `"pptx"` | Understand which file types are most common |
-| **Browser** | `"chrome"`, `"edge"`, `"firefox"` | Ensure compatibility across browsers |
-| **Operating System** | `"win"`, `"mac"`, `"linux"` | Ensure compatibility across platforms |
-| **Extension Version** | `"1.3.6"` | Track adoption of new versions |
-| **Download Duration** | `1500` (milliseconds) | Monitor download speeds |
-| **Bypass Used** | `true` or `false` | Track usage of the Drive bypass feature |
-| **Error Type** | `"NETWORK_ERROR"` | Diagnose and fix bugs |
-| **Language** | `"en-US"`, `"ar-EG"` | Understand our global user base |
-| **Country** | `"US"`, `"EG"`, `"IN"` | Geographic distribution (see below) |
-| **Timestamp** | Unix timestamp | Aggregate data into hourly buckets |
+From version 2.0 the extension sends **one message a day**, on the first day you use it. It has **no ID**: no install ID, no random number, no session, no exact time. Each message holds at most these fields. Our worker adds them to daily totals and does not keep the message.
 
-### Accuracy Notes (Transparency)
+### Who and how often
 
-- Download analytics are designed to be highly accurate, but cancellation metrics are **best effort** at very small time windows.
-- If a user clicks **Cancel immediately after clicking Download** (roughly the first ~1 second), that cancellation can be undercounted due to browser/event timing races.
-- Cancellations triggered after this brief startup window are tracked normally.
-- We keep this behavior documented on purpose so analytics expectations stay honest while we continue improving instrumentation.
-
-### How We Determine Your Location
-
-We use your **IP address** to determine your **country** only—never your city, neighborhood, or precise GPS location.
-
-Here's how it works:
-
-1. When you download a file, the extension sends a small telemetry packet to our secure Cloudflare Worker.
-2. Cloudflare automatically provides the **country code** based on your IP (e.g., `"EG"` for Egypt).
-3. We store **only the country code**—we never see or store your IP address.
-
-This means we know "50 users are from Egypt," but we have **no way of knowing** if *you* are one of them.
-
----
-
-## 🚫 Data We Do NOT Collect (The "No" List)
-
-We want to be crystal clear about what we **never** touch:
-
-| ❌ We Do NOT Collect | Explanation |
+| Field | What it says |
 |---|---|
-| **Google Account Credentials** | We never see your email, password, or OAuth tokens. The extension uses your browser's native session. |
-| **Personal Identifiable Information (PII)** | We do not collect your name, email, student ID, or any other identifying information. |
-| **Contents of Your Files** | We never read, analyze, or transmit the actual files you download. We only see the file *type* (e.g., "pdf"), not its contents. |
-| **Course Names or Classroom Content** | We do not scrape page content, assignment names, course titles, or teacher comments. |
-| **Your IP Address** | While Cloudflare uses your IP to determine your country, we never see or store the IP itself. |
-| **Browsing History** | We do not track which pages you visit, which courses you're enrolled in, or your activity on Google Classroom. |
-| **Device Fingerprints** | We do not fingerprint your device. The only identifier is a random install ID (see "Lifetime download count" below). It is not linked to your name, email or Google account. |
+| `v` | The extension version |
+| `vLast` | The version on your last day of use |
+| `ago` | Days since your last day of use (1 to 14). The counts below are from that day |
+| `b` | Browser: Chrome, Edge, Firefox, Opera, Safari or other |
+| `form` | Computer or phone |
+| `lang` | The language of your browser, first part only |
+| `first` | First day of use of a new install |
+| `newWeek` | First day of use this week |
+| `newMonth` | First day of use this month |
+| `age` | Time since install, in 4 groups. The install day stays on your device |
+| `often` | Days of use in the last 7, in 3 groups |
+| `back` | You used it again 8 to 14 days after install (sent once) |
+| `updated` | The version changed |
 
----
+Cloudflare gives our worker your **country** from the address of the request. We store only the country. We do not store the address.
 
-## 🔬 How We Use This Data
+### First steps and trouble
 
-All collected data serves **one purpose**: making the extension better for everyone.
-
-### Specific Use Cases
-
-| Use Case | Example |
+| Field | What it says |
 |---|---|
-| **System Health Monitoring** | "Are downloads failing today? Is there a bug in the latest version?" |
-| **Bug Diagnosis** | "PDF downloads from Firefox are failing with error `NETWORK_ERROR`. We need to investigate." |
-| **Feature Usage** | "The Drive bypass feature is used by 30% of downloads. It's worth keeping." |
-| **Product Improvement Prioritization** | "Near-cancel timing is undercounted in a small window; prioritize client instrumentation improvements in extension/worker/backend." |
-| **Geographic Distribution** | "We have a large user base in Egypt. Should we add Arabic support?" |
+| `opened` | A Classroom page was open |
+| `saw` | A download button was on the page |
+| `firstFile` | Your first saved file ever: on day 0, in week 1, or later (sent once) |
+| `noButton` | A page had files but no button |
+| `noAccess` | Access to a Google site is off |
 
-### Aggregation, Not Individual Tracking
+### Files and scans: counts and groups, never names
 
-Our backend stores data as **aggregate counters**, not individual user profiles. This means:
+| Field | What it says |
+|---|---|
+| `ok` | Saved files (at most 500) |
+| `fail` | Failed files |
+| `cancel` | Downloads you stopped |
+| `retried` | Downloads that needed a second try |
+| `why` | Up to 5 reasons for failures, only from a fixed list in our code |
+| `kind` | Files in 8 groups: PDF, slides, document, sheet, picture, sound or video, zip, other |
+| `wait` | Files that took under 5 seconds, 5 to 30 seconds, or more |
+| `scan` | Scans of a class: complete, not complete, stopped by you, failed |
+| `less` | A scan found fewer files than the page shows |
+| `scanTime` | Scans in 4 time groups |
+| `scanSize` | Scans in 4 size groups |
 
-- We see: `"PDF downloads today: 500, Failures: 12"`
-- We **don't** see: `"John Doe downloaded 3 PDFs at 3:45 PM"`
+### Features and settings
 
-There is no user ID, session ID, or any mechanism to link data points back to a specific person.
+| Field | What it says |
+|---|---|
+| `used` | Which features you used: `one`, `post`, `topic`, `class`, `choose`, `todo`, `grades`, `dark`, `popup`, `history`, `zoom` |
+| `off` | Which switches are not at their normal value: `all`, `flags`, `due`, `status`, `celebrate`, `icon`, and whether a `folder` or `template` is set (never its text) |
+| `page` | `t` if you saw a teacher page that day, `s` if only other class pages |
 
-### Lifetime download count (since extension 1.9.23)
+### The past of this browser: sent once
 
-Each install has a random install ID, made on your device. The extension sends this ID with your install's total number of downloaded files and your browser name. It sends this on download milestones, on every 100th download, and at most once a week. The worker keeps one counter per install ID (the highest total it has seen) to add up the real number of downloads. The install ID is not linked to your name, email, Google account or IP address. On Firefox the extension sends it only if you allow technical data. You can turn usage stats off in the extension settings to stop it.
+| Field | What it says |
+|---|---|
+| `past` | Sent with one message after your yes, then never again |
+| `saved` | Your saved files in total, as a group: 0, 1 to 9, 10 to 99, 100 to 499, 500 or more. `past` also holds the same groups for each kind of file and the age group |
+| `level` | Your level in the popup |
+
+### If you say no
+
+| Field | What it says |
+|---|---|
+| `no` | When you press "No thanks", or turn the switch off later, the extension sends `{"no":1}` **once** and nothing else: no version, no browser, no language. We add 1 to a counter of the day and keep no country. Not on Firefox. If you give no answer, nothing is sent |
+
+After a "no", no usage data is sent, and the counts that waited on your device are deleted.
+
+### Other requests
+
+- **Release notes:** the extension asks our worker for the notes of a new version.
+- **License:** only if you typed a license key. It sends the key and a license ID made for this. No other user has an ID.
+- **When you remove the extension:** the browser opens our uninstall page with the source, browser and version. After a yes, it also has two download counts as groups (0, 1 to 9, 10 to 99, 100 or more), never the exact totals.
 
 ### Error reports (since extension 1.9.24)
 
@@ -119,34 +119,12 @@ The last 20 problems also stay on your device, for the Diagnostics page. Error r
 
 ## 🏛️ Data Storage & Security
 
-### Infrastructure Overview
-
-Your anonymous telemetry flows through a **secure, privacy-respecting pipeline**:
-
-```
-Your Browser → Cloudflare Worker and its databases → Daily backup (counters only)
-                      ↓
-             (Country derived here,
-              IP address DISCARDED)
-```
-
-### Security Measures
-
-| Layer | Security Measure |
-|---|---|
-| **Transmission** | All data is sent over **HTTPS** (TLS 1.3). |
-| **Edge Processing** | Data is processed by a **Cloudflare Worker**, benefiting from Cloudflare's enterprise-grade security. |
-| **Storage** | Aggregated data is stored in our own **Cloudflare databases** (Durable Object and D1). |
-| **Access Control** | The backend server requires authentication for all sensitive endpoints. |
-| **Archival** | Daily backups of the aggregated counters go to a **restricted Google Sheet** and to the project repository. They hold no user content. |
-
-### Data Retention
-
-- **Raw event buffers** are processed and flushed within minutes.
-- **Aggregated hourly data** is retained indefinitely for trend analysis.
-- **Error reports** are deleted after 90 days.
-- **Per-install download counters** (random install ID, total count, browser, last update time) are kept for trend analysis. Turning off usage stats or uninstalling the extension stops new reports. A counter holds only a random ID, a number, a browser name and a time.
-- Apart from these counters, there are no individual-level records.
+- All data goes over **HTTPS** to our own **Cloudflare Worker** and its databases.
+- The worker adds each daily message to totals of the day. It does not keep the message or your address.
+- Daily totals are kept to see trends. After three days, a country or language with fewer than 5 moves into "other".
+- Error reports are deleted after 90 days.
+- A daily backup of the totals goes to a restricted Google Sheet and to the project repository.
+- **Older versions** (before 2.0) send one event for each file, and since 1.9.23 a random install ID with the total number of files. The worker still accepts them. An update to 2.0 deletes the ID and the waiting events from your device. The counters that the worker already has are kept.
 
 ---
 
@@ -203,11 +181,10 @@ We take every privacy concern seriously and will respond promptly.
 | Question | Answer |
 |---|---|
 | **Do you collect personal data?** | No. We collect only anonymous usage metrics. |
-| **Can you see my files?** | No. We only see the file *type* (e.g., "pdf"), never the contents. |
-| **Do you know who I am?** | No. There is no login. The only identifier is a random install ID for the download count. |
+| **Can you see my files?** | No. We get only counts by kind of file, never names or contents. |
+| **Do you know who I am?** | No. There is no login, and from version 2.0 no ID. |
 | **Where is my data stored?** | On servers operated by Cloudflare. |
-| **Can I opt out?** | Yes. Turn off **Share anonymous usage stats** in the extension's Options page. On Firefox 140 and newer, the browser also asks you at install, and nothing is sent unless you allow it. |
-| **Are cancellation metrics always 100% exact?** | Almost. Very fast "near-cancel" actions right after clicking download can be undercounted; this is a known, documented limitation. |
+| **Can I opt out?** | Yes. Say "No thanks", or turn off **Share anonymous usage stats** in the popup settings. On Firefox 140 and newer, the browser also asks you at install, and nothing is sent unless you allow it. |
 
 ---
 

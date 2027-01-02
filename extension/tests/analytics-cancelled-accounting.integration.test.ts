@@ -31,15 +31,9 @@ function makeEvent(overrides: Partial<AnalyticsEvent> = {}): AnalyticsEvent {
   return {
     status: 'success',
     file_type: 'pdf',
-    browser: 'chrome',
-    os: 'macos',
-    ext_version: '1.3.6-test',
     duration_ms: 1500,
     bypass_used: false,
     language: 'en',
-    timestamp: Date.now() - 1000,
-    id: `it-${Math.random().toString(36).slice(2, 10)}`,
-    retryCount: 0,
     ...overrides,
   };
 }

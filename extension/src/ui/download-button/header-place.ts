@@ -12,6 +12,7 @@
  */
 
 import { POST_ROOT_SELECTOR } from '../../detect/structure/post-root';
+import { bumpOnce } from '../../privacy/daily-bump';
 
 const MENU = [
   '[data-guided-help-id="streamItemActionMenuGH"]',
@@ -262,6 +263,7 @@ export function placeAfterTitle(btn: HTMLElement, title: HTMLElement): boolean {
 }
 
 function start(place: Place): void {
+  bumpOnce('saw');
   place.btn.classList.add('cqd-in-header');
   put(place, 'row');
   places.set(place.header, place);

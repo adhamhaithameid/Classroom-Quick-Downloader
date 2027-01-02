@@ -63,19 +63,9 @@
       "count": 2
     }
   },
-  "entrypoints/utils/analytics/flush.ts": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    }
-  },
-  "entrypoints/utils/analytics/index.ts": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    }
-  },
   "entrypoints/utils/analytics/storage.ts": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 4
+      "count": 3
     }
   },
   "src/adapters/clock/system-clock.ts": {
@@ -219,11 +209,6 @@
     }
   },
   "tests/dom.test.ts": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    }
-  },
-  "tests/download-count-reporter.test.ts": {
     "@typescript-eslint/no-unused-vars": {
       "count": 1
     }

@@ -65,7 +65,7 @@ describe('seedStatsFromLegacyCount (pure)', () => {
     // History is acknowledged, not re-celebrated.
     expect(stats.milestonePending).toBeNull();
     expect(stats.countedDownloadIds).toEqual([]);
-    expect(stats.installId).toBeTruthy();
+    expect(stats).not.toHaveProperty('installId');
   });
 
   it('a legacy count below the first rung is level 0 with no milestone', () => {
@@ -121,12 +121,12 @@ describe('ensureDownloadStatsSeeded (serialized chain)', () => {
   });
 
   it('never touches an existing valid record, whatever the provider says', async () => {
-    await saveDownloadStats({ ...seedStatsFromLegacyCount(7), installId: 'keep-me' });
+    await saveDownloadStats({ ...seedStatsFromLegacyCount(7), countedDownloadIds: ['keep-me'] });
     setLegacyLifetimeCountProvider(async () => 9999);
 
     const stats = await ensureDownloadStatsSeeded();
     expect(stats.lifetimeCount).toBe(7);
-    expect(stats.installId).toBe('keep-me');
+    expect(stats.countedDownloadIds).toEqual(['keep-me']);
   });
 
   it('a fresh install (no provider) keeps the in-memory zero record and writes nothing', async () => {
@@ -177,5 +177,26 @@ describe('ensureDownloadStatsSeeded (serialized chain)', () => {
     expect(seeded.lifetimeCount).toBe(523);
     expect(seeded.lastMilestoneReached).toBe(500);
     expect(levelFor(seeded.lifetimeCount)).toBe(7);
+  });
+});
+
+describe('a new install', () => {
+  it('counts its first file once, also when the local total has it already', async () => {
+    statsStore.clear();
+    installMemoryStorage();
+    let localTotal = 0;
+    setLegacyLifetimeCountProvider(() => Promise.resolve(localTotal));
+    await ensureDownloadStatsSeeded();
+    localTotal = 1; // the local stats heard of the file first
+    expect((await countCompletedDownload('first')).stats.lifetimeCount).toBe(1);
+  });
+
+  it('asks again after a read that failed', async () => {
+    statsStore.clear();
+    installMemoryStorage();
+    const read = vi.fn<() => Promise<number>>().mockRejectedValueOnce(new Error('busy')).mockResolvedValue(40);
+    setLegacyLifetimeCountProvider(read);
+    expect((await ensureDownloadStatsSeeded()).lifetimeCount).toBe(0);
+    expect((await ensureDownloadStatsSeeded()).lifetimeCount).toBe(40);
   });
 });

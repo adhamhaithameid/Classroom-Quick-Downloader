@@ -301,6 +301,7 @@ label.cqd-setting { cursor: pointer; }
 .cqd-privacy { padding: 14px; }
 .cqd-app .cqd-privacy p { color: var(--cqd-soft); }
 .cqd-app .cqd-privacy p:not(:last-child) { margin-bottom: 10px; }
+.cqd-app .cqd-legal p { color: var(--cqd-soft); font-size: var(--cqd-fs-fine); text-align: center; }
 
 @media (hover: hover) {
   .cqd-logo:hover { transform: scale(1.07) rotate(-2deg); }

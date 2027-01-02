@@ -22,7 +22,7 @@
  *
  * Pure orchestration: storage, HTTP, clock, install id, and analytics sink
  * are all injected. Raw license keys and install IDs NEVER appear in a log
- * line, a thrown message, or an analytics event (the module does not log;
+ * line, a thrown message, or a message (the module does not log;
  * codes only).
  */
 

@@ -148,9 +148,6 @@ async function loadFlow(options: FlowOptions = {}) {
     },
     cleanupOrphanedPendingDownloads: vi.fn(),
   }));
-  vi.doMock('../entrypoints/background/analytics-alarm', () => ({
-    ensureAnalyticsAlarm: vi.fn(),
-  }));
   vi.doMock('../entrypoints/background/message-sender', () => ({ sendStatusToTab: sendStatusSpy, setDownloadStatusListener: vi.fn() }));
   vi.doMock('../entrypoints/utils/analytics', () => ({
     // W3: background chains .then on the startup flush; mock must resolve.

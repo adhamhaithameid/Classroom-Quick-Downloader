@@ -72,13 +72,11 @@ describe('background/index', () => {
     for (let i = 0; i < 25; i++) await Promise.resolve();
   }
 
-  it('wires listeners and initializes analytics alarm on startup', async () => {
+  it('wires listeners and starts no analytics alarm on startup', async () => {
     vi.resetModules();
 
     const updateTabIcon = vi.fn();
     const updateGlobalIcon = vi.fn();
-    const ensureAnalyticsAlarm = vi.fn();
-    const refreshRemoteAnalyticsConfig = vi.fn(async () => {});
     const setUninstallURL = vi.fn((_url: string, callback?: () => void) => {
       callback?.();
     });
@@ -107,9 +105,6 @@ describe('background/index', () => {
       cleanup: vi.fn(),
       cleanupOrphanedPendingDownloads: vi.fn(),
     }));
-    vi.doMock('../entrypoints/background/analytics-alarm', () => ({
-      ensureAnalyticsAlarm,
-    }));
     vi.doMock('../entrypoints/background/message-sender', () => ({
       sendStatusToTab: vi.fn(),
       setDownloadStatusListener: vi.fn(),
@@ -121,10 +116,6 @@ describe('background/index', () => {
       eventContextFor: (pending: unknown) => ({} as Record<string, unknown>),
 }));
     vi.doMock('../entrypoints/utils/analytics', () => ({
-      // W3: the background chains .then on the startup flush, so the mock must
-      // resolve like the real Analytics.flush() promise.
-      Analytics: { flush: vi.fn(async () => {}) },
-      refreshRemoteAnalyticsConfig,
       recordDownloadEvent: vi.fn(),
     }));
     vi.doMock('../entrypoints/content/i18n', () => ({
@@ -148,17 +139,11 @@ describe('background/index', () => {
 
     // 82gr: the worker reads the stored engineBase itself.
     expect(chrome.storage.local.get).toHaveBeenCalledWith('cqdEngineBase');
-    expect(ensureAnalyticsAlarm).toHaveBeenCalledTimes(1);
-    // Free model: the startup remote-config fetch is removed entirely
-    // (free-fleet /config traffic dropped to zero; Pro re-enables later).
-    expect(refreshRemoteAnalyticsConfig).not.toHaveBeenCalled();
     expect(updateGlobalIcon).toHaveBeenCalledWith(false);
-    // W3: the URL is set once directly and once after the startup flush
-    // resolves (post-flush stats refresh); the last setUninstallURL call wins.
     expect(setUninstallURL).toHaveBeenCalled();
-    // Two onInstalled listeners: the analytics uninstall flow plus the
-    // update-dot controller (bead 08fg.3).
-    expect(onInstalledAddListener).toHaveBeenCalledTimes(2);
+    // Three onInstalled listeners: the uninstall address, the daily message and
+    // the update-dot controller (bead 08fg.3).
+    expect(onInstalledAddListener).toHaveBeenCalledTimes(3);
     const lastCallIndex = setUninstallURL.mock.calls.length - 1;
     const uninstallUrl = String(setUninstallURL.mock.calls[lastCallIndex]?.[0] || '');
     expect(uninstallUrl).toContain('/uninstall?');
@@ -231,9 +216,6 @@ describe('background/index', () => {
     vi.doMock('../entrypoints/background/cleanup', () => ({
       cleanup,
       cleanupOrphanedPendingDownloads: vi.fn(),
-    }));
-    vi.doMock('../entrypoints/background/analytics-alarm', () => ({
-      ensureAnalyticsAlarm: vi.fn(),
     }));
     vi.doMock('../entrypoints/background/message-sender', () => ({
       sendStatusToTab,
@@ -308,9 +290,6 @@ describe('background/index', () => {
       cleanup: vi.fn(),
       cleanupOrphanedPendingDownloads: vi.fn(),
     }));
-    vi.doMock('../entrypoints/background/analytics-alarm', () => ({
-      ensureAnalyticsAlarm: vi.fn(),
-    }));
     vi.doMock('../entrypoints/background/message-sender', () => ({
       sendStatusToTab: vi.fn(),
       setDownloadStatusListener: vi.fn(),
@@ -378,9 +357,6 @@ describe('background/index', () => {
     vi.doMock('../entrypoints/background/cleanup', () => ({
       cleanup: vi.fn(),
       cleanupOrphanedPendingDownloads: vi.fn(),
-    }));
-    vi.doMock('../entrypoints/background/analytics-alarm', () => ({
-      ensureAnalyticsAlarm: vi.fn(),
     }));
     vi.doMock('../entrypoints/background/message-sender', () => ({
       sendStatusToTab: vi.fn(),
@@ -543,9 +519,6 @@ describe('background/index', () => {
     vi.doMock('../entrypoints/background/cleanup', () => ({
       cleanup,
       cleanupOrphanedPendingDownloads: vi.fn(),
-    }));
-    vi.doMock('../entrypoints/background/analytics-alarm', () => ({
-      ensureAnalyticsAlarm: vi.fn(),
     }));
     vi.doMock('../entrypoints/background/message-sender', () => ({ sendStatusToTab, setDownloadStatusListener: vi.fn() }));
     vi.doMock('../entrypoints/background/download-handler', () => ({

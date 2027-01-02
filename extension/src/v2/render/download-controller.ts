@@ -34,6 +34,7 @@ import {
 } from '../../ui/download-button/button';
 import { postAround } from './page/post-name';
 import { findGroupButton, setupDelegatedClickHandler } from './button-renderer';
+import { bump } from '../../privacy/daily-bump';
 
 // ============================================================================
 // MODULE STATE — one page-wide instance, wired by v2_bootstrap
@@ -164,6 +165,7 @@ function wireClicks(root: HTMLElement): void {
   setupDelegatedClickHandler(
     root,
     (fileId, url, name, ext, button) => {
+      bump('used.one');
       handleSingleDownloadClickV2(button, fileId, url, name, ext);
     },
     (postId, button) => {

@@ -51,7 +51,6 @@ import { loadSettings, watchSettings, type Settings } from '../../src/ui/setting
 import { cachedSettings, settingsReady, resolveDownloadFilename, startNameTemplateWatcher } from './name-template';
 import { cleanup, cleanupOrphanedPendingDownloads } from './cleanup';
 import { createProgressPoller, isTruncatedDownload } from './progress-poll';
-import { ensureAnalyticsAlarm } from './analytics-alarm';
 import { sendStatusToTab } from './message-sender';
 import { discardDownload } from './discard-download';
 import { installClassZip, zipNameFor } from './class-zip';
@@ -64,7 +63,9 @@ import {
   restartPending,
   eventContextFor,
 } from './download-handler';
-import { Analytics, recordDownloadEvent } from '../utils/analytics';
+import { recordDownloadEvent } from '../utils/analytics';
+import { installDaily, noteSaved } from './daily';
+import { removeOldTelemetry } from './old-data';
 import { installProblemLog } from './problem-log';
 import { reportProblem } from '../../src/problems/report-problem';
 import { buildUninstallUrl } from '../utils/analytics/flush';
@@ -104,7 +105,6 @@ import {
   setLegacyLifetimeCountProvider,
   CQD_STATS_CLAIM_CELEBRATION,
 } from '../../src/history/download-stats';
-import { reportDownloadCount, reportLifetimeCountIfDue } from '../utils/analytics/count-reporter';
 import { ignoreRejection } from '../../src/shared/ignore-rejection';
 import { runStartupEntitlementCheck } from './entitlement';
 import {
@@ -197,8 +197,6 @@ function isStudentWorkResolvePublishMessage(value: unknown): value is StudentWor
 export default defineBackground(() => {
   // 82gr: load the persisted engineBase flag first (never rejects).
   void loadEngineBase();
-  // Initialize analytics alarms
-  ensureAnalyticsAlarm();
   // Levels + confetti must start from the real history, not from zero: a
   // missing stats record (first wake after updating from pre-1.9.0) is
   // seeded from the legacy analytics success counter. Runs on every wake;
@@ -215,24 +213,18 @@ export default defineBackground(() => {
   startNameTemplateWatcher();
   // Keep and report what goes wrong, without user content (docs/ERROR_REPORTS.md).
   installProblemLog();
-  // Free model: no remote-config fetch. /config dominated the Worker's API
-  // traffic (~95%) and exhausted its free-plan quota daily. Re-introduce
-  // refreshRemoteAnalyticsConfig() behind a Pro entitlement gate.
-  // Startup catch-up: the flush decision gates everything, so this is safe and
-  // idempotent (no-op unless a trigger is due, e.g. weekly slot catch-up).
-  // W3: once the flush resolves, rebuild the uninstall URL so it carries the
-  // post-flush local stats (last setUninstallURL call wins).
-  Analytics.flush()
-    .then(() => initializeUninstallUrl())
-    .catch(() => {});
+  // The daily message: counts, and one send on the first use of a day.
+  installDaily();
   void initializeUninstallUrl();
   // The browser keeps the address: rebuild it at once when the user says no.
   chrome.storage.onChanged?.addListener((changes, area) => {
     if (area === 'local' && (USAGE_STATS_SETTING_KEY in changes || USAGE_STATS_ANSWERED_KEY in changes)) void initializeUninstallUrl();
   });
   chrome.permissions?.onRemoved?.addListener(() => void initializeUninstallUrl());
-  chrome.runtime.onInstalled?.addListener(() => {
+  chrome.runtime.onInstalled?.addListener((details) => {
     void adoptV4Once().catch(() => undefined);
+    // An update removes the id and the events of older versions.
+    if (details?.reason === 'update') void removeOldTelemetry().catch((e) => reportProblem('background.old-data', e));
     void initializeUninstallUrl();
   });
 
@@ -316,9 +308,6 @@ export default defineBackground(() => {
     }
   });
   void updateDot.checkNow();
-  // Per-install lifetime total, at most once a week (consent-gated).
-  void reportLifetimeCountIfDue();
-
   // Initial extension state check
   const showIcon = ({ extensionEnabled, liveIconEnabled }: Settings): void => {
     iconAnimation.setEnabled(extensionEnabled && liveIconEnabled); // clears any frame override first
@@ -532,14 +521,7 @@ export default defineBackground(() => {
     // restart-safe); milestone detection rides the same transaction.
     void countCompletedDownload(pending.requestId).then((settle) => {
       if (!settle.changed) return;
-      // Count reporting: milestone crossings plus a cheap every-100 drift
-      // beacon (consent-gated in sendCountReport).
-      if (settle.crossed.length > 0 || settle.stats.lifetimeCount % 100 === 0) {
-        void reportDownloadCount({
-          installId: settle.stats.installId,
-          lifetimeCount: settle.stats.lifetimeCount,
-        });
-      }
+      void noteSaved(settle.stats.lifetimeCount);
     });
     cleanup(pending, downloadId);
   }

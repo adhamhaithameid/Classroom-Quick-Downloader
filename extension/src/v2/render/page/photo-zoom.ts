@@ -1,3 +1,4 @@
+import { bumpOnce } from '../../../privacy/daily-bump';
 // filepath: extension/src/v2/render/page/photo-zoom.ts
 /**
  * PHOTO ZOOM (#1058): rest the mouse on a person's photo and see it large. On a
@@ -79,6 +80,7 @@ function show({ box, small, large }: { box: DOMRect; small: string; large: strin
   card.style.top = `${top}px`;
   card.style.transformOrigin = `${right ? 0 : SIZE}px ${box.top + box.height / 2 - top}px`;
   card.classList.add('cqd-open');
+  bumpOnce('used.zoom');
 }
 
 function onMove({ clientX: x, clientY: y, pointerType }: PointerEvent): void {

@@ -13,6 +13,8 @@ import { giveToPage, isAndroid } from './android-downloads';
 import { discardDownload } from './discard-download';
 import { cachedSettings, settingsReady } from './name-template';
 import { isExtensionPageSender } from './sender-guard';
+import { bump } from '../../src/privacy/daily-bump';
+import { noteSaved } from './daily';
 
 const PAGE = 'zip.html';
 const FALLBACK_TITLE = 'Google Classroom';
@@ -66,8 +68,11 @@ function tell(id: string, tabId: number | undefined, progress: ZipProgress): voi
 }
 
 async function onEnd(id: string, progress: ZipProgress): Promise<void> {
+  if (progress.state === 'cancelled') bump('cancel');
   if (progress.state !== 'saved') return;
-  for (let n = 0; n < progress.done; n += 1) await countCompletedDownload(`${id}-${n}`);
+  bump('ok', progress.done);
+  bump('fail', progress.failed);
+  for (let n = 0; n < progress.done; n += 1) await noteSaved((await countCompletedDownload(`${id}-${n}`)).stats.lifetimeCount);
 }
 
 let opening: Promise<void> | null = null;

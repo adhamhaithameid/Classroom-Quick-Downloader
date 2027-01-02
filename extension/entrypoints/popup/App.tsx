@@ -21,6 +21,7 @@ import { SettingsPage } from './Settings';
 import { Sheet } from './Sheet';
 import { useAccess } from './use-access';
 import { loadWords, popupLanguage, say } from './words';
+import { bump, tellSaidNo } from '../../src/privacy/daily-bump';
 
 type Page = 'settings' | 'changelog' | 'privacy' | 'share';
 
@@ -77,6 +78,8 @@ export default function App() {
     });
   }, [isBlocked]);
 
+  useEffect(() => bump('used.popup'), []);
+
   useEffect(() => {
     void loadSettings().then((loaded) => dispatch({ type: 'settings-loaded', settings: loaded }));
     return watchSettings((changed) => dispatch({ type: 'settings-synced', settings: changed }));
@@ -112,14 +115,15 @@ export default function App() {
     const answer = { usageStatsEnabled: isYes, usageStatsAnswered: true };
     keepFocus();
     dispatch({ type: 'settings-patched', settings: { ...settings, ...answer } });
-    void saveSettings(answer);
+    void saveSettings(answer).then(() => (isYes ? undefined : tellSaidNo()));
   };
 
   const change = (key: SettingsKey, value: boolean | string): void => {
     if (!settings) return;
     if (key === 'usageStatsEnabled' && !settings.usageStatsAnswered) return answerStats(value === true);
     dispatch({ type: 'settings-patched', settings: { ...settings, [key]: value } });
-    void saveSetting(key, value);
+    const saved = saveSetting(key, value);
+    if (key === 'usageStatsEnabled' && value === false) void saved.then(tellSaidNo);
     if (key.endsWith('FlagEnabled')) tellPage(key, value === true);
   };
   const toggle = (key: BooleanSettingsKey): void => change(key, !settings?.[key]);
@@ -189,7 +193,7 @@ export default function App() {
           <LevelBoard key={language} isCalm={isCalm} celebrates={settings?.celebrationsEnabled ?? true} />
           {isAsking && (
             <div className="cqd-card cqd-notice cqd-ask">
-              <p><b>{say('askStats')}</b> {say('statsText')}</p>
+              <p><b>{say('askStats')}</b> {say('askStatsText')}</p>
               <div>
                 <button type="button" onClick={() => answerStats(true)}>{say('askStatsYes')}</button>
                 <button type="button" onClick={() => answerStats(false)}>{say('askStatsNo')}</button>
@@ -208,7 +212,7 @@ export default function App() {
             </div>
           )}
           <QueueCard queue={queue} />
-          <History total={total} shares={shares} rows={rows} query={query} onQuery={setQuery} onClear={clearHistory} onDownload={(id) => ask({ type: 'CQD_HISTORY_REDOWNLOAD', id })} />
+          <History total={total} shares={shares} rows={rows} query={query} onQuery={(text) => { bump('used.history'); setQuery(text); }} onClear={clearHistory} onDownload={(id) => { bump('used.history'); ask({ type: 'CQD_HISTORY_REDOWNLOAD', id }); }} />
         </main>
         <footer>
           <nav>
@@ -218,8 +222,7 @@ export default function App() {
             <a className="cqd-button" href={REPORT_URL} target="_blank" rel="noreferrer">{say('report')}</a>
             <button type="button" className="cqd-button" onClick={() => open('privacy')}>{say('privacy')}</button>
           </nav>
-          <p>{beforeName}<a href={AUTHOR_URL} target="_blank" rel="noreferrer">Adham Haitham</a>{afterName} · {say('notAffiliated')}</p>
-          <p>{say('owners')}</p>
+          <p>{beforeName}<a href={AUTHOR_URL} target="_blank" rel="noreferrer">Adham Haitham</a>{afterName}</p>
         </footer>
       </div>
 
